@@ -94,7 +94,7 @@ header.top .wrap { display: flex; align-items: center; gap: 8px 12px; padding-to
   .bar > .wrap { gap: 5px; }
   .bar .step, .bar .home { width: 36px; }
   .bar .home { margin-right: 2px; font-size: 17px; }
-  #annoBtn { width: 38px; }
+  #annoBtn, #findBtn { width: 38px; }
   #tocBtn { padding: 6px 10px; }
 }
 .bar .step:disabled { opacity: .4; cursor: default; }
@@ -118,6 +118,47 @@ header.top .wrap { display: flex; align-items: center; gap: 8px 12px; padding-to
 .toc .subs { padding: 0 0 6px; }
 .toc .sub { display: block; width: 100%; text-align: left; font-size: 13.5px; padding: 4px 16px 4px 48px; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .toc .sub:hover { color: var(--text); background: var(--bg); }
+/* 探す（🔍） */
+#findBtn { width: 46px; flex: none; font-size: 15px; }
+#findBtn.on { border-color: var(--accent); }
+.find .drop-in { padding: 0 0 8px; }
+.fd-head { position: sticky; top: 0; z-index: 1; padding: 10px 12px; background: var(--panel); border-bottom: 1px solid var(--border); }
+.fd-box { display: flex; align-items: center; gap: 6px; padding: 0 4px 0 12px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; }
+.fd-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.fd-box > span { color: var(--muted); font-size: 14px; }
+#fq { flex: 1; min-width: 0; padding: 9px 0; font: inherit; font-size: 16px; color: var(--text); background: none; border: 0; outline: none; }
+#fq::-webkit-search-cancel-button { display: none; }
+#fqX { flex: none; width: 34px; height: 34px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 14px; cursor: pointer; }
+#fqX:hover { color: var(--text); background: var(--th); }
+.fd-sec { margin: 14px 16px 4px; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .03em; }
+.fd-empty { margin: 0; padding: 18px 16px 10px; font-size: 13.5px; color: var(--muted); text-align: center; }
+.fd-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 14px; }
+.fd-chip { padding: 3px 13px; font-size: 13.5px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+.fd-chip:hover { border-color: var(--accent); }
+.fd-def { margin: 12px 12px 0; padding: 9px 12px; font-size: 13.5px; line-height: 1.7; background: var(--th); border-left: 4px solid var(--accent); border-radius: 8px; }
+.fd-def-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.fd-def-h b { color: var(--accent); }
+.fd-def-h b.code { font: 600 13px ui-monospace, Menlo, Consolas, monospace; }
+.fd-def-h span { font-size: 12px; color: var(--muted); }
+.fd-def-t { white-space: pre-line; }
+.fd-hit { display: block; width: 100%; padding: 7px 16px; text-align: left; font-size: 14px; line-height: 1.65; color: var(--text); background: none; border: 0; cursor: pointer; }
+.fd-hit:hover, .fd-hit:focus-visible { background: var(--bg); outline: none; }
+.fd-hit.big { width: calc(100% - 24px); margin: 2px 12px 0; padding: 9px 12px; border: 1.5px solid var(--accent); border-radius: 10px; }
+.fd-where { display: block; font-size: 11.5px; line-height: 1.5; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-snip mark, mark.find-hit { color: inherit; background: var(--hl-yellow); border-radius: 2px; }
+.fd-grp { border-top: 1px solid var(--border); margin-top: 4px; }
+.fd-ch { display: flex; justify-content: space-between; gap: 10px; padding: 8px 16px 0; font-size: 13px; font-weight: 700; color: var(--accent); }
+.fd-ch small { flex: none; font-weight: 400; color: var(--muted); }
+.fd-more { margin: 0 0 4px 16px; padding: 2px 0; font-size: 13px; color: var(--link); background: none; border: 0; cursor: pointer; }
+mark.find-hit.cur { color: #1e2a1c; background: #ffb347; box-shadow: 0 0 0 2px #ffb347; }
+#findBar { position: fixed; left: max(12px, calc(50vw - 400px)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 20;   /* 右下の「訳す」とかぶらないように左へ */
+  display: flex; align-items: center; gap: 2px; max-width: calc(100vw - 136px); padding: 3px 4px;
+  background: var(--panel); border: 1.5px solid var(--accent); border-radius: 999px; box-shadow: 0 6px 22px rgba(0,0,0,.25); font-size: 13.5px; }
+#findBar[hidden] { display: none; }
+#findBar button { min-width: 36px; height: 36px; padding: 0 8px; font-size: 14px; color: var(--text); background: none; border: 0; border-radius: 999px; cursor: pointer; }
+#findBar button:hover { background: var(--th); }
+#findBar .fb-q { max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+#findBar .fb-n { min-width: 56px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
 main { padding-bottom: 30px; }
 .msg { color: var(--muted); text-align: center; padding: 50px 0; }
 .msg.err { color: var(--err); }
@@ -491,11 +532,21 @@ li > .sticky-bar { margin-top: 4px; }
       <button type="button" class="step" id="prev" aria-label="前の章">◀</button>
       <button type="button" id="tocBtn" aria-expanded="false"><span class="t" id="chTitle"></span><span class="caret">▼</span></button>
       <button type="button" class="step" id="next" aria-label="次の章">▶</button>
+      <button type="button" id="findBtn" aria-expanded="false" title="この教科書の中を探す" aria-label="この教科書の中を探す">🔍</button>
       <button type="button" id="annoBtn" aria-expanded="false" title="付箋・線・メモの一覧">🔖</button>
     </div>
     <div class="drop toc" id="toc" hidden><div class="wrap"><div class="drop-in" id="tocIn"></div></div></div>
+    <div class="drop find" id="find" hidden><div class="wrap"><div class="drop-in">
+      <div class="fd-head"><label class="fd-box"><span aria-hidden="true">🔍</span>
+        <input type="search" id="fq" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        <button type="button" id="fqX" aria-label="消す" hidden>✕</button></label></div>
+      <div id="fRes"></div>
+    </div></div></div>
     <div class="drop notes" id="notes" hidden><div class="wrap"><div class="drop-in" id="notesIn"></div></div></div>
   </div>
+  <div id="findBar" hidden><button type="button" class="fb-q"></button><span class="fb-n"></span>
+    <button type="button" data-fb="-1" aria-label="前">▲</button><button type="button" data-fb="1" aria-label="次">▼</button>
+    <button type="button" data-fb="x" aria-label="閉じる">✕</button></div>
   <main class="wrap">
     <article id="body"><p class="msg">読み込み中…</p></article>
     <nav class="pager" id="pager"></nav>
@@ -637,7 +688,10 @@ li > .sticky-bar { margin-top: 4px; }
           wSay: "発音を聞く", wNone: "まだチェックした単語はありません。わからない単語の ○ を押すと、ここに集まります。",
           wNoHit: "見つかりません", wWords: "語", wBack: "← 話題の一覧", wPrev: "◀ 前", wNextP: "次 ▶", wNextT: "次の話題へ",
           wChkTitle: "✓ チェックした単語", wFound: "の検索結果",
-          wFirst: "最初の話題へ" },
+          wFirst: "最初の話題へ",
+          find: "この教科書の中を探す", fPh: "言葉を入れる（例: NPU）", fHint: "この教科書の全部の章から探します",
+          fRecent: "最近探した言葉", fDef: "説明している所", fCount: "{n} か所・{c} 章", fMore: "あと {n} か所を見る",
+          fNone: "「{q}」は見つかりませんでした", fLost: "本文の中で場所が見つかりませんでした", fClear: "消す" },
     en: { prev: "Previous", next: "Next", shelf: "📚 Textbooks", home: "Back to all textbooks", close: "Close",
           copy: "Copy", copied: "Copied",
           fig: "Fig. ", load: "Loading…", loadErr: "Could not load",
@@ -648,7 +702,10 @@ li > .sticky-bar { margin-top: 4px; }
           wSay: "Hear it", wNone: "No words marked yet. Tap the ○ next to a word you don't know to collect it here.",
           wNoHit: "No matches", wWords: "words", wBack: "← All topics", wPrev: "◀ Prev", wNextP: "Next ▶", wNextT: "Next topic",
           wChkTitle: "✓ Marked words", wFound: ": search results",
-          wFirst: "Back to the first topic" },
+          wFirst: "Back to the first topic",
+          find: "Search this book", fPh: "Type a word (e.g. NPU)", fHint: "Searches every chapter of this book",
+          fRecent: "Recent searches", fDef: "Where it is explained", fMore: "Show {n} more",
+          fNone: "No matches for “{q}”", fLost: "Could not find the place in the text", fClear: "Clear" },
   };
 
   const params = new URLSearchParams(location.search);
@@ -1483,6 +1540,7 @@ li > .sticky-bar { margin-top: 4px; }
     const seq = ++showSeq;
     state.idx = Math.max(0, Math.min(chapters.length - 1, idx));
     state.lang = book.langs.includes(lang) ? lang : book.langs[0];
+    if (fnd.lang && fnd.lang !== state.lang) endFind();   // 探した結果は、その言葉の本文のもの
     pickGlossary();
     const ch = chapters[state.idx];
     document.documentElement.lang = state.lang;
@@ -1493,6 +1551,7 @@ li > .sticky-bar { margin-top: 4px; }
     $("homeBtn").setAttribute("aria-label", t("home"));
     $("footNote").textContent = L(book.note, state.lang);
     $("prev").setAttribute("aria-label", t("prev")); $("next").setAttribute("aria-label", t("next"));
+    $("findBtn").title = t("find"); $("findBtn").setAttribute("aria-label", t("find")); $("fq").placeholder = t("fPh"); $("fqX").setAttribute("aria-label", t("fClear"));
     document.querySelectorAll("#langs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === state.lang ? "true" : "false"));
     $("chTitle").textContent = L(ch.title, state.lang);
     $("prev").disabled = state.idx === 0;
@@ -1523,6 +1582,7 @@ li > .sticky-bar { margin-top: 4px; }
     const h = "#ch=" + state.idx + (book.langs.length > 1 && state.lang !== book.langs[0] ? "&lang=" + state.lang : "");
     if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h);
     applyAnno();
+    if (!$("findBar").hidden) markFind();
     goAnchor(pos);
     keepAnchor(pos);
     savePos();
@@ -1555,6 +1615,7 @@ li > .sticky-bar { margin-top: 4px; }
   function closeDrops() {
     $("toc").hidden = true; $("tocBtn").setAttribute("aria-expanded", "false");
     $("notes").hidden = true; $("annoBtn").classList.remove("on"); $("annoBtn").setAttribute("aria-expanded", "false");
+    $("find").hidden = true; $("findBtn").classList.remove("on"); $("findBtn").setAttribute("aria-expanded", "false");
   }
   $("tocBtn").addEventListener("click", () => {
     if (!$("toc").hidden) return closeDrops();
@@ -2499,8 +2560,13 @@ li > .sticky-bar { margin-top: 4px; }
   });
   document.addEventListener("click", (e) => {
     if (!e.target.isConnected) return;
-    if (!e.target.closest("#tocBtn, #annoBtn, .drop-in") && (!$("toc").hidden || !$("notes").hidden)) closeDrops();
+    if (!e.target.closest("#tocBtn, #annoBtn, #findBtn, #findBar, .drop-in") && (!$("toc").hidden || !$("notes").hidden || !$("find").hidden)) closeDrops();
     if (!e.target.closest("#body, #tip")) hideTip();
+  });
+  document.addEventListener("keydown", (e) => {   // / か Ctrl+K（⌘K）で探す
+    if (!book || $("reader").hidden) return;
+    const typing = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
+    if ((e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); openFind(); }
   });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
@@ -2558,6 +2624,257 @@ li > .sticky-bar { margin-top: 4px; }
     const next = en ? `Next: ${nm(nx)} (${fmtLeft(p.left, true)} to go)` : `次は ${nm(nx)}（あと ${fmtLeft(p.left)}）`;
     popup(`<img src="${q.img}" alt=""><b>${head}</b><p>${home ? (en ? `Lap ${p.lap + 1} starts. ` : `${p.lap + 1}周目へ。`) : ""}${next}</p>`, 7000);
   }
+
+
+  // =====================================================================
+  // 探す（🔍）: この教科書の全部の章から言葉を探し、説明している所へ飛ぶ
+  // =====================================================================
+  const FIND_HIST = "textbooks-find-hist";
+  const fIndex = {};                                   // 本と言葉ごとの索引（章ごとの本文の文字）
+  const fnd = { q: "", lang: "", hits: [], cur: -1, open: new Set(), timer: 0, seq: 0 };
+  // 1文字ずつ、長さを変えずにそろえる（全角と半角、大文字と小文字、ひらがなとカタカナ）
+  function normCh(c) {
+    let n = c.normalize("NFKC");
+    if (n.length !== c.length) n = c;
+    const lo = n.toLowerCase();
+    if (lo.length === n.length) n = lo;
+    const k = n.charCodeAt(0);
+    return n.length === 1 && k >= 0x3041 && k <= 0x3096 ? String.fromCharCode(k + 0x60) : n;
+  }
+  const normStr = (s) => { let o = ""; for (const c of s) o += normCh(c); return o; };
+  const FIND_BLOCK = "h1,h2,h3,h4,p,li,td,th,pre,figcaption,blockquote,summary,dt,dd";
+  // 英数字の言葉は、単語の途中には当てない（NPU が input に当たらないように）。loose なら途中にも当てる
+  const isAN = (c) => !!c && /[a-z0-9]/.test(c);
+  function spotsOf(norm, nq, loose, max) {
+    const out = [], l = isAN(nq[0]), r = isAN(nq[nq.length - 1]);
+    for (let p = norm.indexOf(nq); p >= 0 && out.length < max;) {
+      if (loose || !((l && isAN(norm[p - 1])) || (r && isAN(norm[p + nq.length])))) { out.push(p); p = norm.indexOf(nq, p + nq.length); }
+      else p = norm.indexOf(nq, p + 1);
+    }
+    return out;
+  }
+  function findIndex(lang) {
+    const key = book.id + ":" + lang;
+    if (!fIndex[key]) fIndex[key] = Promise.all(chapters.map((c, i) => loadMd(i, lang).then((md) => {
+      const keep = wordBook;                           // render は単語帳を wordBook に入れるので、あとで戻す
+      const tpl = document.createElement("template");  // template の中なら、画像や動画を読み込まない
+      tpl.innerHTML = "<div>" + render(md, figPrefix(c)).html + "</div>";   // 外側の文字にも親を作る
+      const words = /```words/.test(md) && wordBook ? wordBook.all : [];
+      wordBook = keep;
+      const idx = textIndex(tpl.content.firstChild), heads = [];
+      idx.nodes.forEach((n, k) => {                    // 見出しの始まりの場所（結果に「どの見出しの中か」を出す）
+        const h = n.parentElement.closest("h1,h2,h3,h4");
+        if (h && (!heads.length || heads[heads.length - 1].el !== h)) heads.push({ el: h, at: idx.starts[k], text: h.textContent.trim() });
+      });
+      return { idx, norm: normStr(idx.text), heads, words };
+    }).catch((e) => { console.warn("探す: 読めない章", c.file, e); return null; })));
+    return fIndex[key];
+  }
+  function nodeIndexAt(idx, off) {
+    let lo = 0, hi = idx.starts.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (idx.starts[mid] <= off) lo = mid; else hi = mid - 1; }
+    return lo;
+  }
+  const markHtml = (s, p, n) => esc(s.slice(0, p)) + "<mark>" + esc(s.slice(p, p + n)) + "</mark>" + esc(s.slice(p + n));
+  // 1か所の結果。score は「ここで説明していそうか」（見出し・太字・「〜は」「（〜）」で高くする）
+  function makeHit(ci, ch, p, n, lang) {
+    const { idx } = ci, T = idx.text, k = nodeIndexAt(idx, p), el = idx.nodes[k].parentElement;
+    if (el.closest("[hidden]")) return null;          // 答え合わせのあとに出る文などは探さない
+    const block = el.closest(FIND_BLOCK);
+    let bs = p, be = p + n;
+    if (block) {
+      let a = k, b = k;
+      while (a > 0 && block.contains(idx.nodes[a - 1])) a--;
+      while (b < idx.nodes.length - 1 && block.contains(idx.nodes[b + 1])) b++;
+      bs = idx.starts[a]; be = idx.starts[b] + idx.nodes[b].data.length;
+    }
+    const isHead = !!(block && /^H[1-4]$/.test(block.tagName));
+    let head = null;
+    for (const h of ci.heads) if (h.at <= p) head = h;
+    const before = T.slice(Math.max(bs, p - 3), p), after = T.slice(p + n, Math.min(be, p + n + 12));
+    let score = 0;
+    if (isHead) score += T.slice(bs, be).trim().length <= n + 10 ? 6 : 3;
+    if (el.closest("strong, b")) score += 4;
+    if (lang === "en" ? /^\s*(is |are |means |stands for |\()/i.test(after) : /^\s*(とは|は|って|：|:|（|\()/.test(after)) score += 3;
+    if (/[（(]\s*$/.test(before) && /^\s*[）)]/.test(after)) score += 3;
+    if (el.closest("pre, code")) score -= 2;
+    const s0 = Math.max(bs, p - 24), e0 = Math.min(be, p + n + 40);
+    const snip = (s0 > bs ? "…" : "") + markHtml(T.slice(s0, e0), p - s0, n) + (e0 < be ? "…" : "");
+    return { ch, score, where: isHead || !head ? "" : head.text, snip: snip.replace(/\s+/g, " "), anchor: makeAnchor(T, p, p + n) };
+  }
+  async function doFind() {
+    const seq = ++fnd.seq, q = $("fq").value.trim(), nq = normStr(q), lang = state.lang;
+    if (!$("findBar").hidden) endFind();              // 新しく探すときは、前の印を消す
+    fnd.q = q; fnd.lang = lang; fnd.hits = []; fnd.cur = -1; fnd.open = new Set();
+    if (!nq) return renderFind();
+    const ready = fIndex[book.id + ":" + lang];
+    if (!ready) $("fRes").innerHTML = `<p class="fd-empty">${t("load")}</p>`;
+    const all = await findIndex(lang);
+    if (seq !== fnd.seq) return;
+    const collect = (loose) => {
+      const hits = [];
+      all.forEach((ci, ch) => {
+        if (!ci) return;
+        for (const p of spotsOf(ci.norm, nq, loose, 2000 - hits.length)) {
+          const h = makeHit(ci, ch, p, nq.length, lang);
+          if (h) hits.push(h);
+        }
+        for (const r of ci.words) {                    // 単語帳の単語（単語と意味）
+          const s = r.w + " — " + r.mean, p = spotsOf(normStr(s), nq, loose, 1)[0];
+          if (p != null) hits.push({ ch, word: true, score: normStr(r.w) === nq ? 5 : 0, where: "", snip: markHtml(s, p, nq.length) });
+        }
+      });
+      return hits;
+    };
+    fnd.loose = false;
+    fnd.hits = collect(false);
+    if (!fnd.hits.length && /[a-z0-9]/.test(nq)) { fnd.loose = true; fnd.hits = collect(true); }
+    renderFind();
+  }
+  // 言葉の説明（terms.json・glossary.json にあれば、結果のいちばん上に出す）
+  function findDef(q) {
+    const nq = normStr(q);
+    const tm = terms.find((x) => [x.ja, x.en, ...(x.match_ja || []), ...(x.match_en || [])].some((v) => v && normStr(v) === nq));
+    if (tm) return state.lang === "en" ? { label: tm.en || tm.ja, sub: tm.ja, text: tm.mean_en || tm.mean_ja || "" }
+      : { label: tm.ja, sub: [tm.yomi, tm.en].filter(Boolean).join(" / "), text: tm.mean_ja || tm.en || "" };
+    for (const k of Object.keys(glossary)) {
+      if (k[0] === "_" || typeof glossary[k] !== "string") continue;
+      if (normStr(k) === nq || normStr(k.replace(/^\$ /, "")) === nq) return { label: k, text: glossary[k], code: true };
+    }
+    return null;
+  }
+  const findHist = () => { try { return JSON.parse(store.get(FIND_HIST, "[]")) || []; } catch (e) { return []; } };
+  const addHist = (q) => { if (q) store.set(FIND_HIST, JSON.stringify([q, ...findHist().filter((x) => x !== q)].slice(0, 8))); };
+  function hitBtn(i, big) {
+    const h = fnd.hits[i], ch = L(chapters[h.ch].title, state.lang);
+    const where = big ? ch + (h.where ? " › " + h.where : "") : h.where;
+    return `<button type="button" class="fd-hit${big ? " big" : ""}" data-hit="${i}">${where ? `<span class="fd-where">${esc(where)}</span>` : ""}`
+      + `<span class="fd-snip">${h.snip}</span></button>`;
+  }
+  function renderFind() {
+    const q = fnd.q, hits = fnd.hits, el = $("fRes");
+    $("fqX").hidden = !$("fq").value;
+    if (!q) {
+      const hist = findHist();
+      el.innerHTML = (hist.length ? `<p class="fd-sec">${t("fRecent")}</p><div class="fd-chips">`
+        + hist.map((h) => `<button type="button" class="fd-chip" data-fq="${esc(h)}">${esc(h)}</button>`).join("") + `</div>` : "")
+        + `<p class="fd-empty">${t("fHint")}</p>`;
+      return;
+    }
+    const def = findDef(q);
+    let html = def ? `<div class="fd-def"><div class="fd-def-h"><b${def.code ? ' class="code"' : ""}>${esc(def.label)}</b>`
+      + (def.sub ? `<span>${esc(def.sub)}</span>` : "") + `</div><div class="fd-def-t">${esc(def.text)}</div></div>` : "";
+    if (!hits.length) { el.innerHTML = html + `<p class="fd-empty">${t("fNone").replace("{q}", esc(q))}</p>`; return; }
+    let best = -1;                                     // 説明していそうな所（点がいちばん高い所。同じなら前の章）
+    hits.forEach((h, i) => { if (h.score >= 3 && (best < 0 || h.score > hits[best].score)) best = i; });
+    if (best >= 0) html += `<p class="fd-sec">📖 ${t("fDef")}</p>` + hitBtn(best, true);
+    const groups = new Map();
+    hits.forEach((h, i) => { if (!groups.has(h.ch)) groups.set(h.ch, []); groups.get(h.ch).push(i); });
+    const count = state.lang === "en" ? `${hits.length} place${hits.length > 1 ? "s" : ""} in ${groups.size} chapter${groups.size > 1 ? "s" : ""}`
+      : t("fCount").replace("{n}", hits.length).replace("{c}", groups.size);
+    html += `<p class="fd-sec">${count}</p>`;
+    for (const [ch, list] of groups) {
+      const all = fnd.open.has(ch) || list.length <= 4;
+      html += `<div class="fd-grp"><div class="fd-ch"><span>${esc(L(chapters[ch].title, state.lang))}</span><small>${list.length}</small></div>`
+        + list.slice(0, all ? list.length : 3).map((i) => hitBtn(i)).join("")
+        + (all ? "" : `<button type="button" class="fd-more" data-more="${ch}">${t("fMore").replace("{n}", list.length - 3)}</button>`) + `</div>`;
+    }
+    el.innerHTML = html;
+  }
+  // 今の章の本文で、探した言葉に印を付ける（多すぎるときは 300 か所まで）
+  const findMark = () => { const m = document.createElement("mark"); m.className = "find-hit"; return m; };
+  function clearFind() { body.querySelectorAll("mark.find-hit").forEach((m) => m.replaceWith(...m.childNodes)); }
+  function markFind() {
+    clearFind();
+    const nq = normStr(fnd.q);
+    if (!nq || fnd.lang !== state.lang) return;
+    const idx = textIndex(body), spots = spotsOf(normStr(idx.text), nq, fnd.loose, 300).filter((p) => {
+      const k = nodeAt(idx, p);
+      return k >= 0 && !idx.nodes[k].parentElement.closest(".katex, [hidden], .wbk");
+    });
+    spots.forEach((p) => wrapRange(body, p, p + nq.length, findMark));
+  }
+  function showFindBar() {
+    $("findBar").hidden = false;
+    $("findBar").querySelector(".fb-q").textContent = "🔍 " + fnd.q;
+    $("findBar").querySelector(".fb-n").textContent = `${fnd.cur + 1} / ${fnd.hits.length}`;
+  }
+  function endFind() { clearFind(); $("findBar").hidden = true; fnd.cur = -1; }
+  async function goHit(i) {
+    const h = fnd.hits[i];
+    if (!h) return;
+    fnd.cur = i;
+    addHist(fnd.q);
+    closeDrops();
+    $("findBar").hidden = false;                       // show の中で、新しい章にも印が付く
+    if (h.ch !== state.idx) await show(h.ch, state.lang, null);
+    else markFind();
+    showFindBar();
+    if (h.word) {                                      // 単語帳は、単語帳の検索に入れて見せる
+      const inp = body.querySelector(".wt-q");
+      if (inp) { inp.value = fnd.q; inp.dispatchEvent(new Event("input", { bubbles: true })); scrollToEl(inp.closest(".wbk") || inp, false); }
+      return;
+    }
+    const idx = textIndex(body), loc = locate(idx, h.anchor);
+    if (!loc) return toast(t("fLost"));
+    const k = nodeAt(idx, loc.start);
+    let el = k >= 0 ? idx.nodes[k].parentElement.closest("mark.find-hit") : null;
+    if (!el) el = wrapRange(body, loc.start, loc.end, findMark)[0];
+    if (!el) return;
+    body.querySelectorAll("mark.find-hit.cur").forEach((m) => m.classList.remove("cur"));
+    el.classList.add("cur");
+    const d = el.closest("details");
+    if (d) d.open = true;
+    const go = () => el.scrollIntoView({ block: "center", inline: "nearest" });   // 横に動く表の中でも見えるように
+    go();
+    flash([el]);
+    userMoved = false; keepUntil = Date.now() + 4000;   // 上の画像があとから出て、ずれたら合わせ直す
+    body.querySelectorAll("img").forEach((img) => { if (!img.complete) img.addEventListener("load", () => { if (!userMoved && Date.now() < keepUntil) go(); }, { once: true }); });
+  }
+  function openFind() {
+    closeDrops();
+    $("find").hidden = false; $("findBtn").classList.add("on"); $("findBtn").setAttribute("aria-expanded", "true");
+    findIndex(state.lang);                             // 先に読み込みを始める
+    if ($("fq").value.trim() !== fnd.q || fnd.lang !== state.lang || !fnd.hits.length) doFind(); else renderFind();
+    $("fq").focus();
+    $("fq").select();
+  }
+  $("findBtn").addEventListener("click", () => { if (!$("find").hidden) return closeDrops(); openFind(); });
+  $("fq").addEventListener("input", () => { $("fqX").hidden = !$("fq").value; clearTimeout(fnd.timer); fnd.timer = setTimeout(doFind, 180); });
+  $("fqX").addEventListener("click", (e) => { e.preventDefault(); $("fq").value = ""; doFind(); $("fq").focus(); });
+  $("fq").addEventListener("keydown", (e) => {
+    const first = $("fRes").querySelector(".fd-hit");
+    if (e.key === "Enter" && !e.isComposing) {         // 変換を決めた Enter では飛ばない
+      e.preventDefault();
+      clearTimeout(fnd.timer);
+      if ($("fq").value.trim() !== fnd.q) doFind().then(() => { const b = $("fRes").querySelector(".fd-hit"); if (b) b.click(); });
+      else if (first) first.click();
+    }
+    if (e.key === "ArrowDown" && first) { e.preventDefault(); first.focus(); }
+  });
+  $("fRes").addEventListener("keydown", (e) => {     // ↑↓ で結果を選び、Enter で飛ぶ
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const bs = [...$("fRes").querySelectorAll(".fd-hit")], i = bs.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    if (e.key === "ArrowUp" && i === 0) return $("fq").focus();
+    (bs[i + (e.key === "ArrowDown" ? 1 : -1)] || bs[i]).focus();
+  });
+  $("fRes").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.fq != null) { $("fq").value = b.dataset.fq; return doFind(); }
+    if (b.dataset.more != null) { fnd.open.add(+b.dataset.more); return renderFind(); }
+    if (b.dataset.hit != null) goHit(+b.dataset.hit);
+  });
+  $("findBar").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.fb === "x") return endFind();
+    const n = fnd.hits.length;
+    if (b.dataset.fb) { if (n) goHit((fnd.cur + +b.dataset.fb + n) % n); return; }
+    openFind();                                        // 言葉の所を押すと、結果の一覧に戻る
+  });
 
   async function openBook() {
     book = books.find((b) => b.id === bookId);
