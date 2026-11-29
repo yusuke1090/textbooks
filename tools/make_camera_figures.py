@@ -180,7 +180,8 @@ def bottle(x, y):
 
 def aim_layout():
     """首振りと水の配線の、部品と線。動画でも使う。
-    返すもの: parts（手順で増えない部品）, wires（[(手順の名前, 色, 点の並び)]）, extra（手順で現れる部品 {名前: [svg]}）"""
+    返すもの: parts（首振りの部品）, water（水の部品: MOSFET モジュール・ポンプ・ボトル）,
+    wires（[(手順の名前, 色, 点の並び)]。"in" は 5V に合わせるときにつなぐ線）, extra（手順で現れる部品 {名前: [svg]}）, dots"""
     parts = []
     # ピコ（左に GP6・GP7、右に GP22・GND・VSYS・GND）
     px0, px1 = 260, 430
@@ -204,10 +205,8 @@ def aim_layout():
               text(372, vy + 22, "＋ の列（5V）", 11, "start", 700, POWER)]
     # MOSFET モジュール（上が OUT、下が VIN）・ポンプ・ボトル
     m, mt = mosfet(480, 30, 140, 176, flip=True)
-    parts += m
     pp, pe = pump12(700, 50)
-    parts += pp
-    parts += bottle(808, 120)
+    water = m + pp + bottle(808, 120)
     # 降圧モジュールと DC ジャック（右下）
     lm, lt = lm2596(560, 364)
     parts += lm
@@ -232,8 +231,8 @@ def aim_layout():
         ("mosfet", GND, [pins["GND（28番）"], T["M:GND"]]),
         ("v12", V12, [T["J:+"], (T["J:+"][0], T["M:VIN+"][1]), T["M:VIN+"]]),
         ("v12", GND, [T["J:−"], (T["J:−"][0], T["M:VIN−"][1]), T["M:VIN−"]]),
-        ("v12", GND, [T["L:IN−"], (T["J:−"][0], T["L:IN−"][1])]),
-        ("v12", V12, [T["L:IN+"], (706, T["L:IN+"][1]), (706, 340), (T["J:+"][0], 340)]),
+        ("in", GND, [T["L:IN−"], (T["J:−"][0], T["L:IN−"][1]), T["J:−"]]),
+        ("in", V12, [T["L:IN+"], (706, T["L:IN+"][1]), (706, 340), (T["J:+"][0], 340), T["J:+"]]),
         ("pump", POWER, [T["M:OUT+"], T["P:+"]]),
         ("pump", GND, [T["M:OUT−"], T["P:−"]]),
     ]
@@ -250,12 +249,12 @@ def aim_layout():
                  text(830, 262, "水", 12, "middle", 700, "#2f6fae")],
     }
     dots = [((T["J:−"][0], T["L:IN−"][1]), GND), ((T["J:+"][0], 340), V12)]
-    return parts, wires, extra, dots
+    return parts, water, wires, extra, dots
 
 
 def aim_wiring():
-    parts, wires, extra, dots = aim_layout()
-    b = ['<g transform="translate(0 20)">'] + parts
+    parts, water, wires, extra, dots = aim_layout()
+    b = ['<g transform="translate(0 20)">'] + parts + water
     for _, color, pts in wires:
         b += halo(path_d(pts), color)
     for (x, y), color in dots:

@@ -67,6 +67,50 @@ The Pico alone cannot run an AI that recognises crows (it has only 264 KB of mem
 
 When something moves in front of the camera, the nozzle turns to that place and sprays water. It does not tell whether it is a crow, so people and cats get water too.
 
+### Making the project
+
+1. In VS Code, click the Pico icon on the left, then **New C/C++ Project** under Quick Access (Chapter 4)
+2. Set up the screen that opens as numbered in the photo
+
+![The New C/C++ Project screen (numbers match the table below; in this photo ④ and ⑤ are not ticked yet)](images/crow-new-project.png)
+
+| No. | Item | Setting |
+| --- | --- | --- |
+| ① | Name | Type `crow`. It becomes the name of `crow.cpp` and `crow.uf2` |
+| ② | Board type | Leave it at **Pico** |
+| ③ | Location | Press **Change** and pick the `dev` folder in your home folder. It should show `/home/username/dev` (this makes `~/dev/crow`) |
+| ④ | Console over USB | Tick it. `printf` reaches your PC (Serial Monitor), and you won't need the BOOT button next time you write |
+| ⑤ | Generate C++ code | Tick it. If left unticked you get `crow.c` (C language) |
+
+Leave everything without a number as it is (Pico SDK version, Features, the already-ticked Use project name as entry point file name, and Debugger at the bottom). The servos' PWM and the camera library aren't in Features, so you add them in step 5.
+
+3. Press **Create** at the very bottom. VS Code reopens in `~/dev/crow`; if `crow.cpp` and `CMakeLists.txt` appear on the left, it worked (the first time takes a few minutes to download the SDK)
+4. In the VS Code terminal, download the camera library [PicoCamera](https://github.com/umeiko/PicoCamera) into the project
+
+```bash
+cd ~/dev/crow
+git clone --depth 1 --branch 0.4.2 https://github.com/umeiko/PicoCamera.git
+```
+
+After `Cloning into 'PicoCamera'...` you will see `You are in 'detached HEAD' state.` That only means you downloaded the fixed version 0.4.2; it is not a problem. If `ls PicoCamera` shows `CMakeLists.txt` and `src`, it worked.
+
+5. Add two things to `CMakeLists.txt` (one line above `target_link_libraries`, and `hardware_pwm` and `pico_camera` inside it)
+
+```cmake
+add_subdirectory(PicoCamera)
+
+target_link_libraries(crow
+        pico_stdlib
+        hardware_pwm
+        pico_camera)
+```
+
+| Added line | Meaning |
+| --- | --- |
+| `add_subdirectory(PicoCamera)` | Also read the `CMakeLists.txt` in the `PicoCamera` folder and build the library |
+| `hardware_pwm` | PWM, which makes the pulses sent to the servos (Chapter 8) |
+| `pico_camera` | Use the camera library in the `crow` program |
+
 ### Connecting the camera
 
 ![The image sensor inside a camera (OV7670). It takes in light and turns the brightness of each dot into a number](images/image-sensor.jpg)
@@ -105,41 +149,12 @@ Use an **OV7670 camera module** from AliExpress (about 300 yen), the one with **
 2. Push the Pico into the breadboard (as in Appendix G, across the middle groove)
 3. Look at the names printed on the camera board (the "Printed on the board" column) and push the female ends of the wires onto those pins. Many boards use short names, such as "SCL" for SIOC and "VS" for VSYNC
 4. Push each male end into a free hole in **the same vertical column** as the Pico pin number in the table. For the top row (pins 1–20) holes a and b are free; for the bottom row (pins 21–40), holes i and j
-5. Put RESET in the column for pin 36 and PWDN in the column for pin 38. Two wires in the same vertical column is fine (they are joined inside)
+5. Put RET (RESET) in the column for pin 36 and PWDN in the column for pin 38. Two wires in the same vertical column is fine (they are joined inside)
 
 ![Video: wiring the camera to the Pico, then writing a program to check it](videos/en/camera-wiring.mp4)
 
 - D0–D7 must be **eight pins in a row** (GP14–GP21). The camera library needs it that way
 - If there is a protective film on the lens, peel it off
-
-### Making the project
-
-1. Press the Pico icon on the left of VS Code and open **New C/C++ Project** (Chapter 4). Set Name to `crow` and Location to `~/dev` (`~/dev/crow` is made), tick **Console over USB** and **Generate C++ code**, and press **Create**
-2. In the VS Code terminal, download the camera library [PicoCamera](https://github.com/umeiko/PicoCamera) into the project
-
-```bash
-cd ~/dev/crow
-git clone --depth 1 --branch 0.4.2 https://github.com/umeiko/PicoCamera.git
-```
-
-After `Cloning into 'PicoCamera'...` you will see `You are in 'detached HEAD' state.` That only means you downloaded the fixed version 0.4.2; it is not a problem. If `ls PicoCamera` shows `CMakeLists.txt` and `src`, it worked.
-
-3. Add two things to `CMakeLists.txt` (one line above `target_link_libraries`, and `hardware_pwm` and `pico_camera` inside it)
-
-```cmake
-add_subdirectory(PicoCamera)
-
-target_link_libraries(crow
-        pico_stdlib
-        hardware_pwm
-        pico_camera)
-```
-
-| Added line | Meaning |
-| --- | --- |
-| `add_subdirectory(PicoCamera)` | Also read the `CMakeLists.txt` in the `PicoCamera` folder and build the library |
-| `hardware_pwm` | PWM, which makes the pulses sent to the servos (Chapter 8) |
-| `pico_camera` | Use the camera library in the `crow` program |
 
 ### Checking the camera
 
@@ -300,7 +315,7 @@ RGB 320 240        ← first line: width and height of the picture
 
 #### The PC program
 
-Install OpenCV (a Python library for working with pictures). You installed pyserial in Chapter 3.
+Install OpenCV (a Python library for working with pictures). You installed pyserial in Chapter 2. Install it with apt into the PC's own Python, not into a virtual environment.
 
 ```bash
 sudo apt install python3-opencv
@@ -419,16 +434,16 @@ If you wave your hand in front of the camera and the hand in the window moves to
 | The picture is whitish or blurry | Peel the protective film off the lens. Turning the lens a little brings it into focus |
 | The picture is upside down | The camera is mounted upside down. The aim is lined up using positions in the picture, so it works as it is |
 
-### Connecting the pan-tilt and the water
+### Connecting the pan-tilt
 
-Once the camera's picture shows in the window on the PC, connect the pan-tilt and the water. A Pico pin gives only 3.3 V and a tiny current, so it cannot run the servos or the pump directly. The power comes from a 12 V AC adapter and is shared out like this.
+Once the camera's picture shows in the window on the PC, connect the two pan-tilt servos. The water (the pump) is connected later, in "Connecting the water", after you have checked that the servos turn.
+
+A Pico pin gives only 3.3 V and a tiny current, so it cannot run the servos or the pump directly. The power comes from a 12 V AC adapter and is shared out like this.
 
 | Power | How it is made | What uses it |
 | --- | --- | --- |
 | 12 V | The AC adapter | The pump (the MOSFET module switches it on and off) |
 | 5 V | The step-down module makes it from 12 V | The two servos and the Pico's VSYS |
-
-A **MOSFET** is a switch that turns a large current on and off with the Pico's small signal.
 
 First, set the step-down module's output to 5 V. If you connect the servos or the Pico before setting it, nearly 12 V reaches them and they break.
 
@@ -441,6 +456,8 @@ First, set the step-down module's output to 5 V. If you connect the servos or th
 
 ![Schematic of the pan-tilt and the water](images/en/aim-sch.svg)
 
+The figures also show the MOSFET module and the pump, which you connect later. Here, connect only the step-down module, the Pico and the servos.
+
 | What to connect | Where to |
 | --- | --- |
 | Step-down module OUT+ and OUT− | The breadboard's bottom + rail and − rail |
@@ -449,30 +466,20 @@ First, set the step-down module's output to 5 V. If you connect the servos or th
 | Schottky diode 1N5819 | Side without the band to the bottom + rail, banded side to the Pico pin 39 (VSYS) column |
 | Pan servo orange, tilt servo orange | Pico pin 9 (GP6) column, pin 10 (GP7) column |
 | Servo red and brown (both servos) | Bottom + rail and − rail |
-| MOSFET module signal and GND | Pico pin 29 (GP22) column and pin 28 (GND) column |
-| DC jack screw terminal + and − | MOSFET module VIN+ and VIN− (two wires in each terminal, together with the ones to the step-down module's IN+ and IN−) |
-| Pump + and − | MOSFET module OUT+ and OUT− |
-| Diode 1N4007 | Banded side to OUT+, other side to OUT− (in the same terminals as the pump) |
 
 1. Unplug USB and unplug the AC adapter from the wall. Leave the camera wiring as it is
 2. Connect the step-down module's OUT+ to the bottom + rail and OUT− to the bottom − rail (fix male–male wires in the screw terminals and push them in). Also push the capacitor in between the + and − rails
 3. Connect the bottom − rail to the pin 38 column (hole i). Push the 1N5819 diode in with the side without the band in the bottom + rail and the banded side in the pin 39 (VSYS) column
 4. Push three male–male wires into each servo connector (female) to extend it. Put the pan servo's orange in the pin 9 (GP6) column and the tilt servo's orange in the pin 10 (GP7) column (holes a or b), red in the bottom + rail and brown in the bottom − rail
-5. Put the MOSFET module's signal in the pin 29 (GP22) column and GND in the pin 28 (GND) column (holes i or j)
-6. Also fix the DC jack screw terminal's + to the MOSFET module's VIN+ and − to VIN− (two wires each, with the ones to the step-down module)
-7. Fix the pump's + to OUT+ and − to OUT−, and put the legs of the 1N4007 diode into the same terminals (banded side in OUT+)
-8. Put the pump's inlet tube down to the bottom of the plastic bottle, and run the outlet tube to the front of the pan-tilt. Push the nozzle into the end of the tube and fix it to the tilt servo's bracket with a cable tie
 
-![Video: wiring the pan-tilt and the water](videos/en/aim-wiring.mp4)
+![Video: wiring the pan-tilt, up to the servos turning](videos/en/servo-wiring.mp4)
 
 - Do not take the servos' 5 V from the Pico's 3V3 or VBUS. Servos draw a large current when they start moving, and the Pico stops
-- Join all the GNDs (Pico, servos, step-down module, MOSFET module). If they are not joined, the servos cannot read the signal
-- If the 1N4007 diode is the wrong way round, it shorts the adapter. If the pump does not run and the diode gets hot, unplug at once and turn the diode round
-- Which side of the pump is the inlet is shown by an arrow or IN/OUT on its body
+- Join the GNDs (Pico, servos, step-down module). If they are not joined, the servos cannot read the signal
 
-### Lining up the aim
+### Checking the pan-tilt
 
-Replace the contents of `crow.cpp` with the next program. It finds the place that moved, turns the nozzle and sprays. If a key arrives within 10 seconds of switching on, it starts in "aim" mode; if not, it starts in "guard" mode.
+Replace the contents of `crow.cpp` with the next program. It is this stage's real program: it finds the place that moved, turns the nozzle and sprays. Here you first check that the servos turn with the keys. If a key arrives within 10 seconds of switching on, it starts in "aim" mode; if not, it starts in "guard" mode.
 
 ```cpp
 #include <cstdio>
@@ -687,9 +694,70 @@ int main() {
 - `shoot()` points the head, runs the pump, and swings left and right by `SWEEP` (4 degrees) while spraying, so that a slightly wrong aim still hits somewhere
 - After spraying it rests for `REST_MS` (10 seconds) and does not compare the first picture after that, so that splashes and the moving head are not taken as "something moved"
 
+1. Plug the AC adapter into the wall, connect USB to the PC and write the program with **Compile → Run (USB)**
+2. Open Serial Monitor, and within 10 seconds type `a` in the input box at the bottom and send it with Enter (it starts in "aim" mode; every key is typed and sent with Enter). If `Guarding` appears first, press `g` to go back to "aim"
+3. Sending `A` (capital) turns the pan servo, and `W` turns the tilt servo, 5 degrees at a time
+
+```text
+Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard
+aim pan 91 tilt 90              ← sent a
+aim pan 96 tilt 90              ← sent A (the pan servo turns)
+aim pan 96 tilt 95              ← sent W (the tilt servo turns)
+```
+
+If the two servos turn a little each time you send a key, it worked. It does not matter if they turn the opposite way from what you expect (the aim is lined up by writing down the angles exactly as they hit).
+
+| What appears | Cause and fix |
+| --- | --- |
+| `aim …` appears but the servos do not move | Check the AC adapter, the step-down module's 5 V, the way round of the servos' red and brown, and the GND link (bottom − rail ↔ pin 38) |
+| The Pico restarts when a servo moves (`Aim: …` appears again) | The 5 V is dipping. Add the electrolytic capacitor. Measure with the multimeter that the step-down module's output is 5.0 V |
+| The head will not turn outside `PAN_MIN`–`PAN_MAX` | The program limits the allowed angles. Widen them while lining up the aim |
+
+### Connecting the water
+
+Once the servos turn, connect the pump. The 12 V pump is run through the MOSFET module. A **MOSFET** is a switch that turns a large current on and off with the Pico's small signal. The figures are the same as in "Connecting the pan-tilt".
+
+| What to connect | Where to |
+| --- | --- |
+| MOSFET module signal and GND | Pico pin 29 (GP22) column and pin 28 (GND) column |
+| DC jack screw terminal + and − | MOSFET module VIN+ and VIN− (two wires in each terminal, together with the ones to the step-down module's IN+ and IN−) |
+| Pump + and − | MOSFET module OUT+ and OUT− |
+| Diode 1N4007 | Banded side to OUT+, other side to OUT− (in the same terminals as the pump) |
+
+1. Unplug USB and unplug the AC adapter from the wall
+2. Put the MOSFET module's signal in the pin 29 (GP22) column and GND in the pin 28 (GND) column (holes i or j)
+3. Also fix the DC jack screw terminal's + to the MOSFET module's VIN+ and − to VIN− (two wires each, with the ones to the step-down module)
+4. Fix the pump's + to OUT+ and − to OUT−, and put the legs of the 1N4007 diode into the same terminals (banded side in OUT+)
+5. Put the pump's inlet tube down to the bottom of the plastic bottle, and run the outlet tube to the front of the pan-tilt. Push the nozzle into the end of the tube and fix it to the tilt servo's bracket with a cable tie
+
+![Video: wiring the water, up to water coming out](videos/en/pump-wiring.mp4)
+
+- If the 1N4007 diode is the wrong way round, it shorts the adapter. If the pump does not run and the diode gets hot, unplug at once and turn the diode round
+- Which side of the pump is the inlet is shown by an arrow or IN/OUT on its body
+
+Put a bucket or a bowl in front of the nozzle and check that water comes out. You do not need to write the program again.
+
+1. Plug the AC adapter into the wall and connect USB to the PC
+2. Open Serial Monitor and send `a` within 10 seconds. If `Guarding` appears first, send `g` straight away (while guarding, it sprays at anything that moves)
+3. Send `f`
+
+```text
+Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard
+aim pan 91 tilt 90              ← sent a
+aim pan 91 tilt 90              ← sent f (water for 0.3 seconds)
+```
+
+If water comes out of the nozzle for 0.3 seconds, it worked. At first, send `f` a few times until the water has climbed up the tube.
+
+| What appears | Cause and fix |
+| --- | --- |
+| No water comes out when you send `f` | The pump's inlet and outlet are swapped round, the tube does not reach the water in the bottle, or the 1N4007 diode is the wrong way round. Check the MOSFET module's signal (pin 29) and GND (pin 28) |
+
+### Lining up the aim
+
 On the balcony, put two targets (empty cans, for example) where crows come, and line up the aim. Seen from the camera, put target 1 and target 2 apart both sideways and up/down, such as top left and bottom right.
 
-1. Plug the AC adapter into the wall, connect USB to the PC and write the program. Open Serial Monitor, and within 10 seconds type `a` in the input box at the bottom and send it with Enter (it starts in "aim" mode; every key is typed and sent with Enter). If `Guarding` appears first, press `g` to go back to "aim"
+1. Plug the AC adapter into the wall and connect USB to the PC. Open Serial Monitor and send `a` within 10 seconds
 2. Wave your hand in front of target 1. When something like `moved at x 72 y 56` appears, note down that x and y
 3. Point the nozzle at target 1 with `a` `d` (left/right) and `w` `s` (up/down). `f` sprays water for 0.3 seconds, so adjust until it hits target 1. Note down the `aim pan 95 tilt 88` shown when it hits
 4. Do steps 2 and 3 for target 2 as well
@@ -700,24 +768,23 @@ const float X1 = 72, Y1 = 56, PAN1 = 95, TILT1 = 88;       // target 1 (example 
 const float X2 = 236, Y2 = 172, PAN2 = 74, TILT2 = 104;    // target 2
 ```
 
-It does not matter if the nozzle moves the opposite way from what you expect when you press `a` `d`. If you write down the angles exactly as they hit, the aim comes out right.
-
 #### Reading Serial Monitor
 
 ```text
 Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard
-aim pan 90 tilt 90
+aim pan 91 tilt 90                  ← sent a
 moved at x 72 y 56 (5 squares)      ← waved a hand in front of target 1
-aim pan 95 tilt 90
-aim pan 95 tilt 88
+aim pan 96 tilt 90                  ← sent A
+aim pan 95 tilt 90                  ← sent d
+aim pan 95 tilt 89                  ← sent s
+aim pan 95 tilt 88                  ← sent s
+aim pan 95 tilt 88                  ← sent f. The water hit target 1
 ```
 
 | What appears | Cause and fix |
 | --- | --- |
-| `aim …` appears but the servos do not move | Check the AC adapter, the step-down module's 5 V, the way round of the servos' red and brown, and the GND link (bottom − rail ↔ pin 38) |
-| The Pico restarts when a servo moves (`Aim: …` appears again) | The 5 V is dipping. Add the electrolytic capacitor. Measure with the multimeter that the step-down module's output is 5.0 V |
-| No water comes out when you press `f` | The pump's inlet and outlet are swapped round, the tube does not reach the water in the bottle, or the 1N4007 diode is the wrong way round |
-| The head will not turn outside `PAN_MIN`–`PAN_MAX` | The program limits the allowed angles. Widen them while lining up the aim |
+| `moved at` does not appear when you wave your hand | Your hand looks small in the picture. Wave it widely, close to the target. Check with "Showing the picture on the PC" that the target is in the camera's view |
+| The water does not reach the target | Point the nozzle a little higher. If it still does not reach, make the nozzle hole smaller, or move the camera and the pan-tilt closer to the target |
 
 ### Leaving it on guard
 
@@ -787,7 +854,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-import serial                       # pip install pyserial
+import serial                       # pyserial, installed with apt in Chapter 2
 
 PORT = "/dev/ttyACM0"               # the AI camera's USB. Check with ls /dev/ttyACM* /dev/ttyUSB*
 EVERY = 2                           # take a photo every this many seconds
@@ -832,7 +899,16 @@ Point it where crows come on the balcony and run it: photos pile up every 2 seco
 
 Seeed's steps (November 2026) use YOLOv8 from ultralytics 8.2.8. Run this version on Python 3.11.
 
-1. Draw boxes. Install [Label Studio](https://labelstud.io/) on your PC and open it (`pip install label-studio` → `label-studio start`), make an Object Detection project and set the labels to `crow` and `person`. Import the photos and draw a box round each crow and person
+The training tools are installed with exact versions, so they go into an environment separate from the PC's own Python (a virtual environment). First install uv, a tool that can choose the Python version (once only).
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.local/bin/env          # make uv usable in the terminal that is already open
+```
+
+If `uv --version` shows `uv` and a version number, it worked.
+
+1. Draw boxes. Open [Label Studio](https://labelstud.io/) with `uvx --python 3.11 label-studio start` (uv installs it in a separate environment and runs it; a page opens in the browser), make an Object Detection project and set the labels to `crow` and `person`. Import the photos and draw a box round each crow and person
 2. Choose **YOLO** under **Export**, download it and unpack it into `~/dev/crow-model/data`. You get `images`, `labels` and `classes.txt`. Check that the first line of `classes.txt` is `crow` and the second is `person`
 3. Make `data.yaml` in the same folder (`username` is your own name)
 
@@ -851,7 +927,6 @@ While you have few photos, use the same photos for training and checking (the ac
 
 ```bash
 cd ~/dev/crow-model
-curl -LsSf https://astral.sh/uv/install.sh | sh        # uv (a tool that can choose the Python version). Once only
 uv venv --python 3.11 .venv
 source .venv/bin/activate
 uv pip install ultralytics==8.2.8 "torch<2.6" "torchvision<0.21" ethos-u-vela
@@ -896,7 +971,7 @@ The AI camera takes its power from USB-C (the PC while you build it, a USB charg
 
 ### The Pico program
 
-1. Make a project with **New C/C++ Project**, Name `crow_ai` and Location `~/dev` (tick the same boxes as in stage 1)
+1. Make a project with **New C/C++ Project**, set up as in the photo in stage 1's "Making the project". Only ① Name is different: type `crow_ai` (this makes `~/dev/crow_ai`)
 2. Add `hardware_i2c` and `hardware_pwm` to `target_link_libraries` in `CMakeLists.txt`
 
 ```cmake
@@ -1142,6 +1217,8 @@ int main() {
 - With `ai_write("AT+INVOKE=-1,0,1\r\n")` the AI camera keeps recognising, and each time sends a message like `{"type": 1, "name": "INVOKE", … "boxes": [[95, 80, 30, 24, 87, 0]]}`. `-1` means "for ever", and the last `1` means "results only, no picture"
 - The six numbers of a box are the middle x and y, width, height, confidence (0–100) and class number (0 is crow, 1 is person)
 - When there is a person box, it does not spray even if there is a crow (`(person too)` appears)
+
+Once it is written, first check the connection. Open Serial Monitor, send `a` within 10 seconds and show the camera a printed crow photo. If something like `crow x 52 y 47 confidence 82` appears, everything from the AI camera to the Pico is connected.
 
 Lining up the aim works as in stage 1. Instead of waving your hand, **print a crow photo** and put it where the target goes. Note down the x and y of `crow x 52 y 47 confidence 82`, hit it with `f` and note down the angles. The AI camera's x and y are on a different scale from the dot positions in stage 1, so always line up the aim again.
 

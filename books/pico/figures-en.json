@@ -723,12 +723,16 @@
  "② 降圧モジュール: OUT− → − の列、OUT+ → ＋ の列。コンデンサも": "② Step-down module: OUT− → − rail, OUT+ → + rail. And the capacitor",
  "③ − の列 → 38番（GND）。1N5819 は帯を 39番（VSYS）の側に": "③ − rail → pin 38 (GND). 1N5819 with its band on the pin 39 (VSYS) side",
  "④ サーボ: オレンジ → 9番・10番、赤 → ＋ の列、茶 → − の列": "④ Servos: orange → pins 9 and 10, red → + rail, brown → − rail",
- "⑤ MOSFET モジュール: 信号 → 29番（GP22）、GND → 28番": "⑤ MOSFET module: signal → pin 29 (GP22), GND → pin 28",
- "⑥ DC ジャック: ＋ → VIN+ と IN+、− → VIN− と IN−": "⑥ DC jack: + → VIN+ and IN+, − → VIN− and IN−",
- "⑦ ポンプ: ＋ → OUT+、− → OUT−。1N4007 は帯を OUT+ に": "⑦ Pump: + → OUT+, − → OUT−. 1N4007 with its band on OUT+",
- "⑧ 吸う口のチューブをボトルの底へ、出す口をノズルへ": "⑧ Inlet tube to the bottom of the bottle, outlet tube to the nozzle",
  "ねらい 左右 90 上下 90": "aim pan 90 tilt 90",
- "アダプターを差して書き込み、f を押すと 0.3秒だけ水が出る": "Plug in the adapter and write the program: f sprays water for 0.3 seconds",
  "合わせる: a d・w s・f・g": "Aim: a d, w s, f, g",
- "首振り・水・電源をつなぐ。カメラの配線はそのまま": "Connect the pan-tilt, water and power. Leave the camera wiring as it is"
+ "首振りのサーボ2つをつなぐ。水（ポンプ）は、サーボが回るのを確かめてから": "Connect the two pan-tilt servos. The water (pump) comes after checking that they turn",
+ "アダプターを差して書き込み、A を送ると左右のサーボが 5度回る": "Plug in the adapter and write the program. Sending A turns the pan servo 5 degrees",
+ "ねらい 左右 91 上下 90": "aim pan 91 tilt 90",
+ "ねらい 左右 96 上下 90": "aim pan 96 tilt 90",
+ "サーボが回ったら、水（ポンプ）をつなぐ": "Once the servos turn, connect the water (pump)",
+ "② MOSFET モジュール: 信号 → 29番（GP22）、GND → 28番": "② MOSFET module: signal → pin 29 (GP22), GND → pin 28",
+ "③ DC ジャック: ＋ → VIN+、− → VIN−（降圧モジュールの線と2本ずつ）": "③ DC jack: + → VIN+, − → VIN− (two wires each, with the step-down module's)",
+ "④ ポンプ: ＋ → OUT+、− → OUT−。1N4007 は帯を OUT+ に": "④ Pump: + → OUT+, − → OUT−. 1N4007 with its band on OUT+",
+ "⑤ 吸う口のチューブをボトルの底へ、出す口をノズルへ": "⑤ Inlet tube to the bottom of the bottle, outlet tube to the nozzle",
+ "アダプターを差して a を送り、f を送ると 0.3秒だけ水が出る": "Plug in the adapter, send a, then send f: water comes out for 0.3 seconds"
 }
