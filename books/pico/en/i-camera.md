@@ -112,57 +112,6 @@ Use an **OV7670 camera module** from AliExpress (about 300 yen), the one with **
 - D0–D7 must be **eight pins in a row** (GP14–GP21). The camera library needs it that way
 - If there is a protective film on the lens, peel it off
 
-### Connecting the pan-tilt and the water
-
-A Pico pin gives only 3.3 V and a tiny current, so it cannot run the servos or the pump directly. The power comes from a 12 V AC adapter and is shared out like this.
-
-| Power | How it is made | What uses it |
-| --- | --- | --- |
-| 12 V | The AC adapter | The pump (the MOSFET module switches it on and off) |
-| 5 V | The step-down module makes it from 12 V | The two servos and the Pico's VSYS |
-
-A **MOSFET** is a switch that turns a large current on and off with the Pico's small signal.
-
-First, set the step-down module's output to 5 V. If you connect the servos or the Pico before setting it, nearly 12 V reaches them and they break.
-
-1. Push the AC adapter's plug into the DC jack screw terminal, and fix the terminal's + to the module's IN+ and − to IN−
-2. Plug the adapter into the wall, set the multimeter to DC voltage (V⎓) and touch the probes to OUT+ and OUT−
-3. Turn the small screw on top of the blue part with a screwdriver. Stop at **5.0 V** (on most modules, turning it left lowers the voltage)
-4. Unplug the adapter from the wall
-
-![Wiring the pan-tilt and the water](images/en/aim-wiring.svg)
-
-![Schematic of the pan-tilt and the water](images/en/aim-sch.svg)
-
-| What to connect | Where to |
-| --- | --- |
-| Step-down module OUT+ and OUT− | The breadboard's bottom + rail and − rail |
-| Electrolytic capacitor 470 µF | Between the bottom + and − rails (long leg to +, the short leg on the striped side to −) |
-| Bottom − rail | The Pico pin 38 (GND) column |
-| Schottky diode 1N5819 | Side without the band to the bottom + rail, banded side to the Pico pin 39 (VSYS) column |
-| Pan servo orange, tilt servo orange | Pico pin 9 (GP6) column, pin 10 (GP7) column |
-| Servo red and brown (both servos) | Bottom + rail and − rail |
-| MOSFET module signal and GND | Pico pin 29 (GP22) column and pin 28 (GND) column |
-| DC jack screw terminal + and − | MOSFET module VIN+ and VIN− (two wires in each terminal, together with the ones to the step-down module's IN+ and IN−) |
-| Pump + and − | MOSFET module OUT+ and OUT− |
-| Diode 1N4007 | Banded side to OUT+, other side to OUT− (in the same terminals as the pump) |
-
-1. Unplug USB and unplug the AC adapter from the wall. Leave the camera wiring as it is
-2. Connect the step-down module's OUT+ to the bottom + rail and OUT− to the bottom − rail (fix male–male wires in the screw terminals and push them in). Also push the capacitor in between the + and − rails
-3. Connect the bottom − rail to the pin 38 column (hole i). Push the 1N5819 diode in with the side without the band in the bottom + rail and the banded side in the pin 39 (VSYS) column
-4. Push three male–male wires into each servo connector (female) to extend it. Put the pan servo's orange in the pin 9 (GP6) column and the tilt servo's orange in the pin 10 (GP7) column (holes a or b), red in the bottom + rail and brown in the bottom − rail
-5. Put the MOSFET module's signal in the pin 29 (GP22) column and GND in the pin 28 (GND) column (holes i or j)
-6. Also fix the DC jack screw terminal's + to the MOSFET module's VIN+ and − to VIN− (two wires each, with the ones to the step-down module)
-7. Fix the pump's + to OUT+ and − to OUT−, and put the legs of the 1N4007 diode into the same terminals (banded side in OUT+)
-8. Put the pump's inlet tube down to the bottom of the plastic bottle, and run the outlet tube to the front of the pan-tilt. Push the nozzle into the end of the tube and fix it to the tilt servo's bracket with a cable tie
-
-![Video: wiring the pan-tilt and the water](videos/en/aim-wiring.mp4)
-
-- Do not take the servos' 5 V from the Pico's 3V3 or VBUS. Servos draw a large current when they start moving, and the Pico stops
-- Join all the GNDs (Pico, servos, step-down module, MOSFET module). If they are not joined, the servos cannot read the signal
-- If the 1N4007 diode is the wrong way round, it shorts the adapter. If the pump does not run and the diode gets hot, unplug at once and turn the diode round
-- Which side of the pump is the inlet is shown by an arrow or IN/OUT on its body
-
 ### Making the project
 
 1. Press the Pico icon on the left of VS Code and open **New C/C++ Project** (Chapter 4). Set Name to `crow` and Location to `~/dev` (`~/dev/crow` is made), tick **Console over USB** and **Generate C++ code**, and press **Create**
@@ -194,7 +143,7 @@ target_link_libraries(crow
 
 ### Checking the camera
 
-Connect the USB cable to your PC (leave the AC adapter unplugged). Replace the contents of `crow.cpp` with this program, then write it with **Compile → Run (USB)**. The first Compile takes a little longer because it builds the library too.
+Connect the USB cable to your PC. Replace the contents of `crow.cpp` with this program, then write it with **Compile → Run (USB)**. The first Compile takes a little longer because it builds the library too.
 
 ```cpp
 #include <cstdio>
@@ -468,7 +417,58 @@ If you wave your hand in front of the camera and the hand in the window moves to
 | `Pico: ERR no sensor detected …` | The Pico cannot talk to the camera. Check the wiring as in the "Checking the camera" table |
 | The colours are wrong or there are stripes | D0–D7 are in the wrong order. Check them against the wiring table |
 | The picture is whitish or blurry | Peel the protective film off the lens. Turning the lens a little brings it into focus |
-| The picture is upside down | The camera is mounted upside down. The aim is lined up using positions in the picture (next section), so it works as it is |
+| The picture is upside down | The camera is mounted upside down. The aim is lined up using positions in the picture, so it works as it is |
+
+### Connecting the pan-tilt and the water
+
+Once the camera's picture shows in the window on the PC, connect the pan-tilt and the water. A Pico pin gives only 3.3 V and a tiny current, so it cannot run the servos or the pump directly. The power comes from a 12 V AC adapter and is shared out like this.
+
+| Power | How it is made | What uses it |
+| --- | --- | --- |
+| 12 V | The AC adapter | The pump (the MOSFET module switches it on and off) |
+| 5 V | The step-down module makes it from 12 V | The two servos and the Pico's VSYS |
+
+A **MOSFET** is a switch that turns a large current on and off with the Pico's small signal.
+
+First, set the step-down module's output to 5 V. If you connect the servos or the Pico before setting it, nearly 12 V reaches them and they break.
+
+1. Push the AC adapter's plug into the DC jack screw terminal, and fix the terminal's + to the module's IN+ and − to IN−
+2. Plug the adapter into the wall, set the multimeter to DC voltage (V⎓) and touch the probes to OUT+ and OUT−
+3. Turn the small screw on top of the blue part with a screwdriver. Stop at **5.0 V** (on most modules, turning it left lowers the voltage)
+4. Unplug the adapter from the wall
+
+![Wiring the pan-tilt and the water](images/en/aim-wiring.svg)
+
+![Schematic of the pan-tilt and the water](images/en/aim-sch.svg)
+
+| What to connect | Where to |
+| --- | --- |
+| Step-down module OUT+ and OUT− | The breadboard's bottom + rail and − rail |
+| Electrolytic capacitor 470 µF | Between the bottom + and − rails (long leg to +, the short leg on the striped side to −) |
+| Bottom − rail | The Pico pin 38 (GND) column |
+| Schottky diode 1N5819 | Side without the band to the bottom + rail, banded side to the Pico pin 39 (VSYS) column |
+| Pan servo orange, tilt servo orange | Pico pin 9 (GP6) column, pin 10 (GP7) column |
+| Servo red and brown (both servos) | Bottom + rail and − rail |
+| MOSFET module signal and GND | Pico pin 29 (GP22) column and pin 28 (GND) column |
+| DC jack screw terminal + and − | MOSFET module VIN+ and VIN− (two wires in each terminal, together with the ones to the step-down module's IN+ and IN−) |
+| Pump + and − | MOSFET module OUT+ and OUT− |
+| Diode 1N4007 | Banded side to OUT+, other side to OUT− (in the same terminals as the pump) |
+
+1. Unplug USB and unplug the AC adapter from the wall. Leave the camera wiring as it is
+2. Connect the step-down module's OUT+ to the bottom + rail and OUT− to the bottom − rail (fix male–male wires in the screw terminals and push them in). Also push the capacitor in between the + and − rails
+3. Connect the bottom − rail to the pin 38 column (hole i). Push the 1N5819 diode in with the side without the band in the bottom + rail and the banded side in the pin 39 (VSYS) column
+4. Push three male–male wires into each servo connector (female) to extend it. Put the pan servo's orange in the pin 9 (GP6) column and the tilt servo's orange in the pin 10 (GP7) column (holes a or b), red in the bottom + rail and brown in the bottom − rail
+5. Put the MOSFET module's signal in the pin 29 (GP22) column and GND in the pin 28 (GND) column (holes i or j)
+6. Also fix the DC jack screw terminal's + to the MOSFET module's VIN+ and − to VIN− (two wires each, with the ones to the step-down module)
+7. Fix the pump's + to OUT+ and − to OUT−, and put the legs of the 1N4007 diode into the same terminals (banded side in OUT+)
+8. Put the pump's inlet tube down to the bottom of the plastic bottle, and run the outlet tube to the front of the pan-tilt. Push the nozzle into the end of the tube and fix it to the tilt servo's bracket with a cable tie
+
+![Video: wiring the pan-tilt and the water](videos/en/aim-wiring.mp4)
+
+- Do not take the servos' 5 V from the Pico's 3V3 or VBUS. Servos draw a large current when they start moving, and the Pico stops
+- Join all the GNDs (Pico, servos, step-down module, MOSFET module). If they are not joined, the servos cannot read the signal
+- If the 1N4007 diode is the wrong way round, it shorts the adapter. If the pump does not run and the diode gets hot, unplug at once and turn the diode round
+- Which side of the pump is the inlet is shown by an arrow or IN/OUT on its body
 
 ### Lining up the aim
 
