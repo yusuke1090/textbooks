@@ -639,5 +639,20 @@
   "INTER_NEAREST": "When enlarging an image, uses the colour of the nearest dot as it is (OpenCV). Nothing gets blurred.",
   "imwrite": "Saves an image to a file (OpenCV). If the name ends in .jpg, it is saved as a JPEG.",
   "abs": "Returns the absolute value (the size without the minus sign) (C++). abs(-5) is 5. Used to count a change whether brightness went up or down.",
-  "#include <cstdlib>": "Makes functions for numbers, such as abs, available (C++)."
+  "#include <cstdlib>": "Makes functions for numbers, such as abs, available (C++).",
+  "read_until": "Read until a given string arrives (pyserial). s.read_until(b\"}\\n\") reads until } and a newline (or until the timeout) and returns it.",
+  "base64": "A way of writing bytes such as a photo using only text characters (a Python module).",
+  "b64decode": "Turn base64 text back into the original bytes (a JPEG, for example) (Python).",
+  "write_bytes": "Write bytes to a file exactly as they are (Python's Path).",
+  "loads": "Turn JSON text into Python dicts and lists (json.loads). Text that is not JSON raises ValueError.",
+  "isinstance": "Check whether a value is of a given type (Python). isinstance(data, dict) is True if data is a dict.",
+  "ValueError": "The error for a value in the wrong form (Python), such as passing text that is not JSON to json.loads.",
+  "strstr": "Find where one string first appears inside another (C / C++). nullptr if not found.",
+  "strchr": "Find where a given character first appears in a string (C / C++). nullptr if not found.",
+  "strlen": "The length of a string in bytes, not counting the final \\0 (C / C++).",
+  "memmove": "Copy memory to another place (C / C++). Unlike memcpy, the source and destination may overlap.",
+  "$ yolo": "The command for Ultralytics YOLO. yolo train trains, yolo export writes the model out in another form (tflite and so on).",
+  "$ vela": "A command that converts a tflite model to run on Arm's Ethos-U AI chip (ethos-u-vela).",
+  "$ uv": "A tool for installing Python and libraries. uv venv --python 3.11 makes an environment with a chosen version.",
+  "$ curl": "A command that fetches a file from a URL. -O (-LO) saves it under the same name."
 }

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="system-ui, 'Noto Sans JP', sans-serif" font-size="13">
+<rect width="760" height="360" rx="10" fill="#ffffff"/>
+<text x="380.0" y="26.0" font-size="16" text-anchor="middle" font-weight="700" fill="#2b2f36">Wiring the AI camera to the Pico</text>
+<rect x="30" y="60" width="170" height="210" rx="8" fill="#1f7a3d"/>
+<text x="80.0" y="172.0" font-size="18" text-anchor="middle" font-weight="700" fill="#ffffff">Pico</text>
+<rect x="460" y="50" width="240" height="250" rx="10" fill="#1f2a36"/>
+<text x="580.0" y="80.0" font-size="13" text-anchor="middle" font-weight="700" fill="#ffffff">AI camera (back)</text>
+<text x="580.0" y="98.0" font-size="11" text-anchor="middle" font-weight="400" fill="#c9ced6">Grove Vision AI V2</text>
+<rect x="476" y="96" width="28" height="140" rx="4" fill="#3d4b5c"/>
+<text x="490.0" y="254.0" font-size="11" text-anchor="middle" font-weight="700" fill="#c9ced6">XIAO holes</text>
+<text x="190.0" y="114.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GP12 (pin 16)</text>
+<circle cx="200" cy="110" r="5" fill="#e0a800"/>
+<line x1="206.0" y1="110.0" x2="490.0" y2="110.0" stroke="#2e7d32" stroke-width="3" stroke-linecap="round"/>
+<circle cx="490" cy="110" r="6" fill="#e0a800"/>
+<text x="504.0" y="114.0" font-size="12" text-anchor="start" font-weight="700" fill="#ffffff">D4 (SDA)</text>
+<text x="190.0" y="164.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GP13 (pin 17)</text>
+<circle cx="200" cy="160" r="5" fill="#e0a800"/>
+<line x1="206.0" y1="160.0" x2="490.0" y2="160.0" stroke="#7b4fd6" stroke-width="3" stroke-linecap="round"/>
+<circle cx="490" cy="160" r="6" fill="#e0a800"/>
+<text x="504.0" y="164.0" font-size="12" text-anchor="start" font-weight="700" fill="#ffffff">D5 (SCL)</text>
+<text x="190.0" y="224.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GND (pin 38)</text>
+<circle cx="200" cy="220" r="5" fill="#e0a800"/>
+<line x1="206.0" y1="220.0" x2="490.0" y2="220.0" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>
+<circle cx="490" cy="220" r="6" fill="#e0a800"/>
+<text x="504.0" y="224.0" font-size="12" text-anchor="start" font-weight="700" fill="#ffffff">GND</text>
+<rect x="630" y="130" width="54" height="40" rx="4" fill="#ffffff" stroke="#8a8f98" stroke-width="2"/>
+<text x="657.0" y="155.0" font-size="11" text-anchor="middle" font-weight="700" fill="#2b2f36">Grove</text>
+<text x="657.0" y="188.0" font-size="11" text-anchor="middle" font-weight="700" fill="#ff8a80">Not used (5 V)</text>
+<rect x="560" y="292" width="40" height="16" rx="6" fill="#8a8f98"/>
+<path d="M580 308 L580 340" stroke="#3a3f47" stroke-width="6"/>
+<text x="592.0" y="336.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">USB-C (power)</text>
+</svg>

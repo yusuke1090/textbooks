@@ -28,5 +28,5 @@
   {"part": {"ja": "付録", "en": "Appendix"}, "file": "f-photos.md", "title": {"ja": "付録F. 写真の出典", "en": "Appendix F. Photo credits"}},
   {"part": {"ja": "付録", "en": "Appendix"}, "file": "g-xmas.md", "title": {"ja": "付録G. クリスマスのイルミネーションを作る", "en": "Appendix G. Making Christmas lights"}},
   {"part": {"ja": "付録", "en": "Appendix"}, "file": "h-board.md", "title": {"ja": "付録H. 伝言板のアイデアをピコで作る", "en": "Appendix H. Building the message-board ideas with the Pico"}},
-  {"part": {"ja": "付録", "en": "Appendix"}, "file": "i-camera.md", "title": {"ja": "付録I. 安いカメラの写真を PC に映す", "en": "Appendix I. Showing a cheap camera's pictures on a PC"}}
+  {"part": {"ja": "付録", "en": "Appendix"}, "file": "i-camera.md", "title": {"ja": "付録I. カラス撃退のシステムを作る", "en": "Appendix I. Building a crow-chasing system"}}
 ]

@@ -9,11 +9,12 @@
 - books/pico/images/pot-sch.svg         9章 ボリューム（pot-breadboard.svg の下）
 - books/pico/images/xmas-sch.svg        付録G イルミネーション（xmas-breadboard.svg の下）
 - books/pico/images/camera-sch.svg      付録I カメラとピコ（camera-wiring.svg の下）
-- books/pico/images/pump-sch.svg        付録I 水鉄砲のテスト（pump-wiring.svg の下）
+- books/pico/images/aim-sch.svg         付録I 首振りと水（aim-wiring.svg の下）
+- books/pico/images/ai-sch.svg          付録I AI カメラとピコ（ai-wiring.svg の下）
 作り直したら python3 tools/translate_figures.py pico で英語の図も作り直す。
 """
 from make_xmas_figures import OUT, INK, SUB, text, line, svg
-from make_schematic_figures import W, BOX, wire, dot, ic, res, led_h
+from make_schematic_figures import W, BOX, wire, dot, ic, res, led_h, cap, gnd, pwr, diode_h
 
 BW = 80                     # ピコの箱の幅
 L = 26                      # IC の足の長さ（make_schematic_figures と同じ）
@@ -189,33 +190,85 @@ def motor_v(x, y1, y2):
             f'<circle cx="{x}" cy="{cy}" r="14" fill="none" stroke="{INK}" stroke-width="{W}"/>', text(x, cy + 5, "M", 14, "middle", 700)]
 
 
-def pump():
-    pitch = 54
-    b, x0, ys = pico(70, 70, [("29", "GP22"), ("28", "GND")], pitch)
-    m, mp, h = ic(300, 70, 110, [("", "信号"), ("", "GND")], [("", "VIN+"), ("", "VIN−"), ("", "OUT+"), ("", "OUT−")],
-                  "MOSFET モジュール", "D4184 など", pitch=pitch)
-    b += m
-    b += [wire((x0, ys["GP22"]), mp["信号"]), wire((x0, ys["GND"]), mp["GND"])]
-    xr = mp["VIN+"][0]
-    (_, y0), (_, y1), (_, y2), (_, y3) = mp["VIN+"], mp["VIN−"], mp["OUT+"], mp["OUT−"]
-    # 電池: VIN+ と VIN−
-    xb = xr + 70
-    b += [wire((xr, y0), (xb, y0)), wire((xr, y1), (xb, y1))] + battery_v(xb, y0, y1)
-    b += [text(xb + 22, (y0 + y1) / 2 - 2, "BT1", 12, "start", 700), text(xb + 22, (y0 + y1) / 2 + 13, "4.5V（単3×3本）", 12, "start", 400, SUB)]
-    # ダイオードとポンプ: OUT+ と OUT−
-    xd, xm = xr + 50, xr + 140
-    b += [wire((xr, y2), (xm, y2)), wire((xr, y3), (xm, y3)), dot(xd, y2), dot(xd, y3)]
-    b += diode_v(xd, y2, y3) + [text(xd + 16, (y2 + y3) / 2 - 2, "D1", 12, "start", 700),
-                                text(xd + 16, (y2 + y3) / 2 + 13, "1N4007", 12, "start", 400, SUB)]
-    b += motor_v(xm, y2, y3) + [text(xm + 22, (y2 + y3) / 2 - 2, "M1", 12, "start", 700),
-                                text(xm + 22, (y2 + y3) / 2 + 13, "ポンプ", 12, "start", 400, SUB)]
-    b.append(note(70 + h + 50, "ダイオードは、棒（帯）の側を OUT+ に"))
-    return svg(760, 70 + h + 68, "水鉄砲のテストの回路図", b)
+def aim():
+    """首振り（サーボ2つ）・水（ポンプ）・電源。5V・12V・GND は記号でつなぐ"""
+    b = []
+    V5, V12 = "#d93a3a", "#e07b00"
+    # ピコ（左に GP6・GP7、右に GP22・GND・VSYS・GND）
+    lp, lpin, _ = box(300, 70, 110, -1, [(0, "9", "GP6"), (1, "10", "GP7")], 7, 40, "ピコ")
+    rp, pin, _ = box(300, 70, 110, 1, [(0, "29", "GP22"), (1, "28", "GND"), (4, "39", "VSYS"), (5, "38", "GND ")], 7, 40, "ピコ")
+    b += rp + [x for x in lp if not x.startswith('<rect')]       # 箱は1回だけ（2回描くと左の字が隠れる）
+    pin |= lpin
+    # サーボ2つ（右に 信号・＋・−）
+    for k, (gp, ref, name) in enumerate((("GP6", "M1", "左右のサーボ"), ("GP7", "M2", "上下のサーボ"))):
+        y = 60 + k * 150
+        sp, spin, _ = ic(60, y, 80, [], [("", "信号"), ("", "＋"), ("", "−")], ref, name, pitch=30)
+        b += sp
+        (x1, y1), (x2, y2) = spin["信号"], pin[gp]
+        xj = 210 + 30 * k
+        b.append(wire((x1, y1), (xj, y1), (xj, y2), (x2, y2)))
+        xv, yv = spin["＋"]
+        b += [wire((xv, yv), (xv + 16, yv))] + pwr(xv + 16, yv, "5V", V5)
+        xg, yg = spin["−"]
+        b += [wire((xg, yg), (xg + 16, yg))] + gnd(xg + 16, yg)
+    # VSYS ← D2 ← 5V、GND
+    xs, ys = pin["VSYS"]
+    cx = xs + 35                       # 帯（棒）を VSYS の側にするため、左右を反対にして描く
+    b += [f'<g transform="translate({2 * cx} 0) scale(-1 1)">', *diode_h(xs, xs + 70, ys), "</g>"]
+    b += [wire((xs + 70, ys), (xs + 86, ys))] + pwr(xs + 86, ys, "5V", V5)
+    b += [text(xs + 35, ys - 16, "D2", 12, "middle", 700), text(xs + 35, ys + 26, "1N5819", 11, "middle", 400, SUB)]
+    xg, yg = pin["GND "]
+    b += [wire((xg, yg), (xg + 20, yg))] + gnd(xg + 20, yg)
+    # MOSFET モジュール
+    mp, mpin, mh = ic(540, 70, 110, [("", "信号"), ("", "GND")], [("", "VIN+"), ("", "VIN−"), ("", "OUT+"), ("", "OUT−")],
+                      "MOSFET モジュール", "D4184 など", pitch=40)
+    b += mp
+    b.append(wire(pin["GP22"], (pin["GP22"][0] + 40, pin["GP22"][1]), (pin["GP22"][0] + 40, mpin["信号"][1]), mpin["信号"]))
+    xg, yg = pin["GND"]
+    b += [wire((xg, yg), mpin["GND"]), dot(xg + 40, yg)] + gnd(xg + 40, yg)
+    xr = mpin["VIN+"][0]
+    b += [wire(mpin["VIN+"], (xr + 20, mpin["VIN+"][1]))] + pwr(xr + 20, mpin["VIN+"][1], "12V", V12)
+    b += [wire(mpin["VIN−"], (xr + 46, mpin["VIN−"][1]))] + gnd(xr + 46, mpin["VIN−"][1])
+    (_, y2), (_, y3) = mpin["OUT+"], mpin["OUT−"]
+    xd, xm2 = xr + 26, xr + 76
+    b += [wire((xr, y2), (xm2, y2)), wire((xr, y3), (xm2, y3)), dot(xd, y2), dot(xd, y3)]
+    b += diode_v(xd, y2, y3) + [text(xd, y3 + 22, "D1", 12, "middle", 700), text(xd, y3 + 37, "1N4007", 11, "middle", 400, SUB)]
+    b += motor_v(xm2, y2, y3) + [text(xm2, y3 + 22, "M3", 12, "middle", 700), text(xm2, y3 + 37, "ポンプ", 11, "middle", 400, SUB)]
+    # 電源: J1（AC アダプター 12V）→ U1（降圧）→ 5V、C1
+    y0 = 400
+    jp, jpin, _ = ic(60, y0, 70, [], [("", "＋"), ("", "−")], "J1", "DC ジャック（12V）", pitch=40)
+    b += jp
+    b += [wire(jpin["＋"], (jpin["＋"][0] + 30, jpin["＋"][1]))] + pwr(jpin["＋"][0] + 30, jpin["＋"][1], "12V", V12)
+    b += [wire(jpin["−"], (jpin["−"][0] + 30, jpin["−"][1]))] + gnd(jpin["−"][0] + 30, jpin["−"][1])
+    up, upin, _ = ic(320, y0, 110, [("", "IN+"), ("", "IN−")], [("", "OUT+"), ("", "OUT−")], "U1", "降圧モジュール（LM2596）", pitch=40)
+    b += up
+    b += [wire(upin["IN+"], (upin["IN+"][0] - 30, upin["IN+"][1]))] + pwr(upin["IN+"][0] - 30, upin["IN+"][1], "12V", V12)
+    b += [wire(upin["IN−"], (upin["IN−"][0] - 30, upin["IN−"][1]))] + gnd(upin["IN−"][0] - 30, upin["IN−"][1])
+    xo, yo = upin["OUT+"]
+    xc = xo + 60
+    b += [wire((xo, yo), (xc + 40, yo))] + pwr(xc + 40, yo, "5V", V5)
+    b += [dot(xc, yo)] + cap(xc, yo, upin["OUT−"][1] + 24, "C1", "470µF")
+    b += [wire(upin["OUT−"], (upin["OUT−"][0] + 20, upin["OUT−"][1]))] + gnd(upin["OUT−"][0] + 20, upin["OUT−"][1])
+    b += gnd(xc, upin["OUT−"][1] + 24)
+    b.append(note(y0 + 120, "同じ名前の記号（5V・12V・GND）どうしは、つながっている"))
+    return svg(800, y0 + 140, "首振りと水の回路図", b)
+
+
+def ai():
+    pitch = 50
+    b, pp, h = box(150, 70, 100, 1, [(0, "16", "GP12"), (1, "17", "GP13"), (2, "38", "GND")], 3, pitch, "ピコ")
+    c, cp, _ = box(480, 70, 140, -1, [(0, "", "D4（SDA）"), (1, "", "D5（SCL）"), (2, "", "GND")], 3, pitch,
+                   "AI カメラ", "Grove Vision AI V2（XIAO 用の穴）")
+    b += c
+    for a, z in (("GP12", "D4（SDA）"), ("GP13", "D5（SCL）"), ("GND", "GND")):
+        b.append(wire(pp[a], cp[z]))
+    b.append(note(70 + h + 54, "SDA・SCL は 3.3V。ピコの中のプルアップ抵抗（gpio_pull_up）を使う。AI カメラの電気は USB-C から"))
+    return svg(760, 70 + h + 74, "AI カメラとピコの回路図", b)
 
 
 def main():
     figs = {"led-sch": led, "led-nowire-sch": led_nowire, "button-sch": button, "pot-sch": pot, "xmas-sch": xmas,
-            "camera-sch": camera, "pump-sch": pump}
+            "camera-sch": camera, "aim-sch": aim, "ai-sch": ai}
     for name, make in figs.items():
         (OUT / f"{name}.svg").write_text(make())
     print("・".join(f"{n}.svg" for n in figs), "を作りました")

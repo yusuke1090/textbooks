@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 272" font-family="system-ui, 'Noto Sans JP', sans-serif" font-size="13">
+<rect width="760" height="272" rx="10" fill="#ffffff"/>
+<text x="380.0" y="26.0" font-size="16" text-anchor="middle" font-weight="700" fill="#2b2f36">AI カメラとピコの回路図</text>
+<rect x="150" y="70" width="100" height="128" fill="#fff8d6" stroke="#2b2f36" stroke-width="2"/>
+<text x="150.0" y="63.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">ピコ</text>
+<text x="150.0" y="214.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<path d="M250.0 84.0 L276.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="255.0" y="80.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">16</text>
+<text x="244.0" y="88.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GP12</text>
+<path d="M250.0 134.0 L276.0 134.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="255.0" y="130.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">17</text>
+<text x="244.0" y="138.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GP13</text>
+<path d="M250.0 184.0 L276.0 184.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="255.0" y="180.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">38</text>
+<text x="244.0" y="188.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GND</text>
+<rect x="480" y="70" width="140" height="128" fill="#fff8d6" stroke="#2b2f36" stroke-width="2"/>
+<text x="480.0" y="63.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">AI カメラ</text>
+<text x="480.0" y="214.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">Grove Vision AI V2（XIAO 用の穴）</text>
+<path d="M480.0 84.0 L454.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="475.0" y="80.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66"></text>
+<text x="486.0" y="88.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">D4（SDA）</text>
+<path d="M480.0 134.0 L454.0 134.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="475.0" y="130.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66"></text>
+<text x="486.0" y="138.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">D5（SCL）</text>
+<path d="M480.0 184.0 L454.0 184.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="475.0" y="180.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66"></text>
+<text x="486.0" y="188.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">GND</text>
+<path d="M276.0 84.0 L454.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M276.0 134.0 L454.0 134.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M276.0 184.0 L454.0 184.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="380.0" y="252.0" font-size="12" text-anchor="middle" font-weight="400" fill="#555c66">SDA・SCL は 3.3V。ピコの中のプルアップ抵抗（gpio_pull_up）を使う。AI カメラの電気は USB-C から</text>
+</svg>

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""ピコの教科書の付録I（安いカメラの画像を PC に映す）の図を作る。
+"""ピコの教科書の付録I（カラス撃退のシステムを作る）の図を作る。
 
     python3 tools/make_camera_figures.py
 
 - books/pico/images/camera-wiring.svg  OV7670（18ピン）とピコの配線
-- books/pico/images/pump-wiring.svg    水鉄砲のテスト（MOSFET モジュール・電池・ポンプ）の配線
+- books/pico/images/aim-wiring.svg     首振り（サーボ2つ）と水（12V のポンプ）と電源の配線
+- books/pico/images/ai-wiring.svg      AI カメラ（Grove Vision AI V2）とピコの配線
+- books/pico/images/mount.svg          ベランダの手すりへの付け方（横から見た図）
 作り直したら python3 tools/translate_figures.py pico で英語の図も作り直す。
 """
-from make_xmas_figures import OUT, PICO, PIN, line, svg, text, battery
+from make_xmas_figures import OUT, PICO, PIN, SUB, line, svg, text
 
 POWER, GND, SCCB, SYNC, CLK, DATA = "#d93a3a", "#2b2f36", "#2e7d32", "#7b4fd6", "#e07b00", "#2f6fde"
 
@@ -49,15 +51,32 @@ def wiring():
     return svg(760, ys[17] + 40, "カメラ（OV7670・18ピン）とピコの配線", b)
 
 
-# ---------------------------------------------------------------- 水鉄砲のテスト
+# ---------------------------------------------------------------- 首振りと水
 BOARD, TERM, WATER = "#2f5fa8", "#2e9e5b", "#bfe3f7"
+V12, ORANGE, BROWN = "#e07b00", "#f08c00", "#8b5a2b"
 
 
-def mosfet(x, y, w=160, h=190):
-    """MOSFET モジュール（D4184 など）。左が信号と GND、右上が VIN、右下が OUT のネジの端子。
+def halo(d, color, w=3):
+    """線の下に白いふちを描く（ほかの線の上を通るとき、どちらが上かわかるように）"""
+    return [f'<path d="{d}" stroke="#ffffff" stroke-width="{w + 5}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>',
+            f'<path d="{d}" stroke="{color}" stroke-width="{w}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>']
+
+
+def path_d(pts):
+    return " ".join(f"{'M' if i == 0 else 'L'}{x:.1f} {y:.1f}" for i, (x, y) in enumerate(pts))
+
+
+def polyline(pts, color, w=3):
+    return f'<path d="{path_d(pts)}" stroke="{color}" stroke-width="{w}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
+
+
+def mosfet(x, y, w=160, h=190, flip=False):
+    """MOSFET モジュール（D4184 など）。左が信号と GND、右がネジの端子（flip なら上が OUT、下が VIN）。
     （部品, 端子の場所 {名前: (x, y)}）を返す"""
-    t = {"信号": (x, y + 60), "GND": (x, y + 110), "VIN+": (x + w, y + 35), "VIN−": (x + w, y + 65),
-         "OUT+": (x + w, y + 120), "OUT−": (x + w, y + 150)}
+    right = {"VIN+": 35, "VIN−": 65, "OUT+": 120, "OUT−": 150}
+    if flip:
+        right = {"OUT+": 35, "OUT−": 65, "VIN+": 120, "VIN−": 150}
+    t = {"信号": (x, y + 60), "GND": (x, y + 110)} | {k: (x + w, y + v) for k, v in right.items()}
     b = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{BOARD}"/>']
     for k in range(2):                                    # MOSFET のチップ
         b.append(f'<rect x="{x + w / 2 - 26 + k * 30}" y="{y + 70}" width="22" height="30" rx="2" fill="#15181d"/>')
@@ -67,17 +86,11 @@ def mosfet(x, y, w=160, h=190):
         b.append(f'<rect x="{bx}" y="{ty - 12}" width="22" height="24" fill="{TERM}"/>')
         b.append(f'<circle cx="{bx + 11}" cy="{ty}" r="6" fill="#c9ced6" stroke="#8a8f98" stroke-width="1.5"/>')
         b.append(text(tx + 28 if left else tx - 28, ty + 4, name, 12, "start" if left else "end", 700, "#ffffff"))
-    b.append(text(x + w / 2, y + h - 14, "MOSFET モジュール", 12, "middle", 700, "#ffffff"))
+    if flip:      # 右下に端子があるので、名前は左下に2行で
+        b += [text(x + 10, y + h - 30, "MOSFET", 12, "start", 700, "#ffffff"), text(x + 10, y + h - 14, "モジュール", 12, "start", 700, "#ffffff")]
+    else:
+        b.append(text(x + w / 2, y + h - 14, "MOSFET モジュール", 12, "middle", 700, "#ffffff"))
     return b, t
-
-
-def cup_pump(x, y):
-    """水を入れたコップと、沈めたポンプ。（部品, {"red": 赤の線の出口, "black": 黒の線の出口, "hose": ホースの出口}）"""
-    b = [f'<path d="M{x} {y} L{x + 10} {y + 120} L{x + 90} {y + 120} L{x + 100} {y} Z" fill="#ffffff" stroke="#8a8f98" stroke-width="2"/>',
-         f'<path d="M{x + 2} {y + 22} L{x + 10} {y + 118} L{x + 90} {y + 118} L{x + 98} {y + 22} Z" fill="{WATER}"/>',
-         f'<rect x="{x + 22}" y="{y + 82}" width="50" height="32" rx="6" fill="#3a3f47"/>',
-         f'<rect x="{x + 64}" y="{y + 70}" width="10" height="16" fill="#3a3f47"/>']
-    return b, {"red": (x + 52, y + 82), "black": (x + 32, y + 82), "hose": (x + 69, y + 70)}
 
 
 def diode(x, y1, y2, color="#15181d"):
@@ -88,48 +101,257 @@ def diode(x, y1, y2, color="#15181d"):
             f'<rect x="{x - 6}" y="{my - 11}" width="12" height="5" fill="#c9ced6"/>']
 
 
-def polyline(pts, color, w=3):
-    d = " ".join(f"{'M' if i == 0 else 'L'}{x:.1f} {y:.1f}" for i, (x, y) in enumerate(pts))
-    return f'<path d="{d}" stroke="{color}" stroke-width="{w}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
+def diode_h(x1, x2, y, color="#15181d"):
+    """横に置いたダイオード。帯は x1 の側"""
+    mx = (x1 + x2) / 2
+    return [line(x1, y, x2, y, "#8a8f98", 2),
+            f'<rect x="{mx - 11}" y="{y - 6}" width="22" height="12" rx="3" fill="{color}"/>',
+            f'<rect x="{mx - 11}" y="{y - 6}" width="5" height="12" fill="#c9ced6"/>']
 
 
-def pump_wiring():
+def servo(x, y, name):
+    """サーボ（MG90S）。上から信号（オレンジ）、下から赤と茶が出る。（部品, {色: 線の出口}）"""
+    b = [f'<rect x="{x}" y="{y}" width="96" height="44" rx="5" fill="#1d3557"/>',
+         f'<rect x="{x + 14}" y="{y - 8}" width="30" height="10" rx="3" fill="#1d3557"/>',
+         f'<circle cx="{x + 29}" cy="{y - 10}" r="7" fill="#ffffff" stroke="#8a8f98" stroke-width="1.5"/>',
+         text(x + 48, y + 27, name, 12, "middle", 700, "#ffffff")]
+    return b, {"orange": (x + 70, y), "red": (x + 40, y + 44), "brown": (x + 56, y + 44)}
+
+
+def lm2596(x, y, w=130, h=80):
+    """降圧モジュール（LM2596）。左に OUT、右に IN（どちらも上が −、下が ＋）。（部品, 端子）"""
+    t = {"OUT−": (x, y + 20), "OUT+": (x, y + 60), "IN−": (x + w, y + 20), "IN+": (x + w, y + 60)}
+    b = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{BOARD}"/>',
+         f'<circle cx="{x + 48}" cy="{y + 38}" r="17" fill="#2b2f36"/>',
+         f'<rect x="{x + 76}" y="{y + 24}" width="18" height="24" rx="2" fill="#4a8fe0"/>',
+         f'<circle cx="{x + 85}" cy="{y + 30}" r="4" fill="#e0c060"/>']
+    for name, (tx, ty) in t.items():
+        left = tx == x
+        b.append(f'<circle cx="{tx}" cy="{ty}" r="5" fill="#c9ced6" stroke="#8a8f98" stroke-width="1.5"/>')
+        b.append(text(tx + 10 if left else tx - 10, ty + 4, name, 11, "start" if left else "end", 700, "#ffffff"))
+    b.append(text(x + w / 2, y + h + 16, "降圧モジュール（LM2596）", 12, "middle", 700))
+    return b, t
+
+
+def dcjack(x, y):
+    """DC ジャックのねじ端子。左のねじが −、右が ＋（上から線をつなぐ）。下から AC アダプターのプラグ"""
+    t = {"−": (x + 14, y), "+": (x + 46, y)}
+    b = [f'<rect x="{x}" y="{y}" width="60" height="34" rx="4" fill="#2b2f36"/>',
+         f'<rect x="{x + 22}" y="{y + 34}" width="16" height="14" fill="#3a3f47"/>',
+         f'<path d="M{x + 30} {y + 48} Q{x + 30} {y + 62} {x + 50} {y + 62} L{x + 80} {y + 62}" stroke="#3a3f47" stroke-width="5" fill="none"/>',
+         text(x + 84, y + 66, "AC アダプター 12V", 12, "start", 700)]
+    for name, (tx, ty) in t.items():
+        b.append(f'<circle cx="{tx}" cy="{ty + 12}" r="6" fill="#c9ced6" stroke="#8a8f98" stroke-width="1.5"/>')
+        b.append(text(tx, ty + 30, name, 13, "middle", 700, "#ffffff"))
+    b.append(text(x + 64, y + 22, "DC ジャック", 11, "start", 700))
+    return b, {k: (tx, ty + 12) for k, (tx, ty) in t.items()}
+
+
+def capacitor(x, y1, y2):
+    """電解コンデンサ（縦）。上の足が ＋"""
+    my = (y1 + y2) / 2
+    return [line(x - 5, y1, x - 5, my - 10, "#8a8f98", 2), line(x + 5, my + 10, x + 5, y2, "#8a8f98", 2),
+            f'<rect x="{x - 12}" y="{my - 12}" width="24" height="24" rx="5" fill="#26427a"/>',
+            f'<rect x="{x + 4}" y="{my - 12}" width="6" height="24" fill="#c9ced6"/>']
+
+
+def pump12(x, y):
+    """12V のダイヤフラムポンプ。左に ＋ と − の線、右に2本の口"""
+    b = [f'<rect x="{x}" y="{y}" width="70" height="54" rx="8" fill="#3a3f47"/>',
+         f'<rect x="{x + 70}" y="{y + 10}" width="14" height="8" fill="#c9ced6"/>',
+         f'<rect x="{x + 70}" y="{y + 36}" width="14" height="8" fill="#c9ced6"/>',
+         text(x + 35, y + 31, "ポンプ", 12, "middle", 700, "#ffffff")]
+    return b, {"+": (x, y + 15), "−": (x, y + 45), "out": (x + 84, y + 14), "in": (x + 84, y + 40)}
+
+
+def bottle(x, y):
+    """2L のペットボトル（水入り）"""
+    return [f'<path d="M{x + 14} {y} L{x + 30} {y} L{x + 30} {y + 12} Q{x + 44} {y + 22} {x + 44} {y + 40} L{x + 44} {y + 118} '
+            f'Q{x + 44} {y + 124} {x + 38} {y + 124} L{x + 6} {y + 124} Q{x} {y + 124} {x} {y + 118} L{x} {y + 40} '
+            f'Q{x} {y + 22} {x + 14} {y + 12} Z" fill="#ffffff" stroke="#8a8f98" stroke-width="2"/>',
+            f'<path d="M{x + 2} {y + 50} L{x + 42} {y + 50} L{x + 42} {y + 118} Q{x + 42} {y + 122} {x + 38} {y + 122} '
+            f'L{x + 6} {y + 122} Q{x + 2} {y + 122} {x + 2} {y + 118} Z" fill="{WATER}"/>']
+
+
+def aim_layout():
+    """首振りと水の配線の、部品と線。動画でも使う。
+    返すもの: parts（手順で増えない部品）, wires（[(手順の名前, 色, 点の並び)]）, extra（手順で現れる部品 {名前: [svg]}）"""
+    parts = []
+    # ピコ（左に GP6・GP7、右に GP22・GND・VSYS・GND）
+    px0, px1 = 260, 430
+    parts += [f'<rect x="{px0}" y="52" width="{px1 - px0}" height="236" rx="8" fill="{PICO}"/>',
+              text((px0 + px1) / 2, 196, "ピコ", 18, "middle", 700, "#ffffff")]
+    pins = {"GP6（9番）": (px0, 100), "GP7（10番）": (px0, 140), "GP22（29番）": (px1, 90), "GND（28番）": (px1, 140),
+            "VSYS（39番）": (px1, 236), "GND（38番）": (px1, 268)}
+    for name, (x, y) in pins.items():
+        left = x == px0
+        parts.append(f'<circle cx="{x}" cy="{y}" r="5" fill="{PIN}"/>')
+        parts.append(text(x + 9 if left else x - 9, y + 4, name, 11, "start" if left else "end", 700, "#ffffff"))
+    # サーボ2つ（左下）
+    s1, e1 = servo(40, 286, "左右のサーボ")
+    s2, e2 = servo(170, 286, "上下のサーボ")
+    parts += s1 + s2
+    # ブレッドボードの下の − の列（GND）と ＋ の列（5V）
+    gy, vy, rx0, rx1 = 384, 414, 24, 540
+    parts += [f'<rect x="{rx0}" y="{gy - 7}" width="{rx1 - rx0}" height="14" rx="4" fill="#e6ebf5"/>',
+              f'<rect x="{rx0}" y="{vy - 7}" width="{rx1 - rx0}" height="14" rx="4" fill="#fbe3e3"/>',
+              text(372, gy - 11, "− の列（GND）", 11, "start", 700, GND),
+              text(372, vy + 22, "＋ の列（5V）", 11, "start", 700, POWER)]
+    # MOSFET モジュール（上が OUT、下が VIN）・ポンプ・ボトル
+    m, mt = mosfet(480, 30, 140, 176, flip=True)
+    parts += m
+    pp, pe = pump12(700, 50)
+    parts += pp
+    parts += bottle(808, 120)
+    # 降圧モジュールと DC ジャック（右下）
+    lm, lt = lm2596(560, 364)
+    parts += lm
+    dj, dt = dcjack(726, 400)
+    parts += dj
+    T = {**{k: v for k, v in pins.items()}, **{f"M:{k}": v for k, v in mt.items()}, **{f"L:{k}": v for k, v in lt.items()},
+         **{f"J:{k}": v for k, v in dt.items()}, **{f"P:{k}": v for k, v in pe.items()}}
+
+    def drop(p, y):
+        return [p, (p[0], y)]
+
+    wires = [  # (手順, 色, 点の並び)
+        ("out", GND, [T["L:OUT−"], (rx1, gy)]),
+        ("out", POWER, [T["L:OUT+"], (rx1, T["L:OUT+"][1]), (rx1, vy)]),
+        ("pico", GND, [pins["GND（38番）"], (470, 268), (470, gy)]),
+        ("pico", POWER, [(496, 236), (510, 236), (510, vy)]),
+        ("servo", ORANGE, [pins["GP6（9番）"], (e1["orange"][0], 100), e1["orange"]]),
+        ("servo", ORANGE, [pins["GP7（10番）"], (e2["orange"][0], 140), e2["orange"]]),
+        ("servo", POWER, drop(e1["red"], vy)), ("servo", BROWN, drop(e1["brown"], gy)),
+        ("servo", POWER, drop(e2["red"], vy)), ("servo", BROWN, drop(e2["brown"], gy)),
+        ("mosfet", DATA, [pins["GP22（29番）"], T["M:信号"]]),
+        ("mosfet", GND, [pins["GND（28番）"], T["M:GND"]]),
+        ("v12", V12, [T["J:+"], (T["J:+"][0], T["M:VIN+"][1]), T["M:VIN+"]]),
+        ("v12", GND, [T["J:−"], (T["J:−"][0], T["M:VIN−"][1]), T["M:VIN−"]]),
+        ("v12", GND, [T["L:IN−"], (T["J:−"][0], T["L:IN−"][1])]),
+        ("v12", V12, [T["L:IN+"], (706, T["L:IN+"][1]), (706, 340), (T["J:+"][0], 340)]),
+        ("pump", POWER, [T["M:OUT+"], T["P:+"]]),
+        ("pump", GND, [T["M:OUT−"], T["P:−"]]),
+    ]
+    extra = {
+        "cap": capacitor(300, gy, vy) + [text(316, gy + 19, "470µF", 11, "start", 700, SUB)],
+        "diode": [line(px1 + 6, 236, 450, 236, POWER, 3)] + diode_h(450, 496, 236) +
+                 [text(473, 226, "1N5819", 11, "middle", 700, SUB)],
+        "pdiode": diode(660, T["M:OUT+"][1], T["M:OUT−"][1]) + [text(660, T["M:OUT−"][1] + 26, "1N4007", 11, "middle", 700, SUB)],
+        "tube": [f'<path d="M{pe["in"][0]} {pe["in"][1]} C{pe["in"][0] + 30} {pe["in"][1]} {836} {150} {836} {226}" '
+                 'stroke="#8fb8d8" stroke-width="7" fill="none" stroke-linecap="round"/>',
+                 f'<path d="M{pe["out"][0]} {pe["out"][1]} C{pe["out"][0] + 30} {pe["out"][1]} {800} {20} {770} {20}" '
+                 'stroke="#8fb8d8" stroke-width="7" fill="none" stroke-linecap="round"/>',
+                 text(760, 24, "ノズル（首振りの台）へ", 12, "end", 700),
+                 text(830, 262, "水", 12, "middle", 700, "#2f6fae")],
+    }
+    dots = [((T["J:−"][0], T["L:IN−"][1]), GND), ((T["J:+"][0], 340), V12)]
+    return parts, wires, extra, dots
+
+
+def aim_wiring():
+    parts, wires, extra, dots = aim_layout()
+    b = ['<g transform="translate(0 20)">'] + parts
+    for _, color, pts in wires:
+        b += halo(path_d(pts), color)
+    for (x, y), color in dots:
+        b.append(f'<circle cx="{x}" cy="{y}" r="5" fill="{color}"/>')
+    for v in extra.values():
+        b += v
+    b.append("</g>")
+    return svg(900, 500, "首振りと水の配線", b)
+
+
+# ---------------------------------------------------------------- AI カメラ
+def ai_wiring():
     b = []
     # ピコ
-    b.append(f'<rect x="30" y="60" width="160" height="190" rx="8" fill="{PICO}"/>')
-    b.append(text(70, 160, "ピコ", 18, "middle", 700, "#ffffff"))
-    for y, s in ((120, "GP22（29番）"), (170, "GND（28番）")):
-        b.append(text(180, y + 4, s, 12, "end", 700, "#ffffff"))
-        b.append(f'<circle cx="190" cy="{y}" r="5" fill="{PIN}"/>')
-    m, t = mosfet(300, 60)
-    b += m
-    b.append(line(196, 120, t["信号"][0], 120, DATA))
-    b.append(line(196, 170, t["GND"][0], 170, GND))
-    # 電池ボックス（左から赤と黒の線）
-    b.append(text(635, 62, "電池ボックス（単3×3本）", 12, "middle", 700))
-    b += battery(560, 72)
-    b.append(polyline([(560, 82), (510, 82), (510, t["VIN+"][1]), t["VIN+"]], POWER))
-    b.append(polyline([(560, 104), (520, 104), (520, t["VIN−"][1]), t["VIN−"]], GND))
-    # コップとポンプ。線は上から入れる
-    c, e = cup_pump(560, 228)
-    b += c
-    rx, ry = e["red"]
-    kx, ky = e["black"]
-    b.append(polyline([t["OUT+"], (rx, t["OUT+"][1]), (rx, ry)], POWER))
-    b.append(polyline([t["OUT−"], (kx, t["OUT−"][1]), (kx, ky)], GND))
-    b += diode(530, t["OUT+"][1], t["OUT−"][1])
-    b.append(text(522, t["OUT−"][1] + 26, "ダイオード（帯を ＋ に）", 11, "middle", 700))
-    hx, hy = e["hose"]
-    b.append(f'<path d="M{hx} {hy} C{hx} {hy - 60} {hx + 40} {hy - 80} {hx + 90} {hy - 110}" stroke="#8fb8d8" stroke-width="7" fill="none" stroke-linecap="round"/>')
-    b.append(text(hx + 96, hy - 120, "ホース", 12, "end", 700))
-    b.append(text(610, 372, "ポンプ（水に沈める）", 12, "middle", 700))
-    return svg(760, 388, "水鉄砲のテストの配線", b)
+    b += [f'<rect x="30" y="60" width="170" height="210" rx="8" fill="{PICO}"/>', text(80, 172, "ピコ", 18, "middle", 700, "#ffffff")]
+    rows = [("GP12（16番）", "D4（SDA）", SCCB, 110), ("GP13（17番）", "D5（SCL）", SYNC, 160), ("GND（38番）", "GND", GND, 220)]
+    # AI カメラ（裏から見た図。XIAO 用の穴）
+    ax = 460
+    b += [f'<rect x="{ax}" y="50" width="240" height="250" rx="10" fill="#1f2a36"/>',
+          text(ax + 120, 80, "AI カメラ（裏）", 13, "middle", 700, "#ffffff"),
+          text(ax + 120, 98, "Grove Vision AI V2", 11, "middle", 400, "#c9ced6"),
+          f'<rect x="{ax + 16}" y="96" width="28" height="140" rx="4" fill="#3d4b5c"/>',
+          text(ax + 30, 254, "XIAO 用の穴", 11, "middle", 700, "#c9ced6")]
+    for name, ai, color, y in rows:
+        b.append(text(190, y + 4, name, 12, "end", 700, "#ffffff"))
+        b.append(f'<circle cx="200" cy="{y}" r="5" fill="{PIN}"/>')
+        b.append(line(206, y, ax + 30, y, color))
+        b.append(f'<circle cx="{ax + 30}" cy="{y}" r="6" fill="{PIN}"/>')
+        b.append(text(ax + 44, y + 4, ai, 12, "start", 700, "#ffffff"))
+    # Grove の口（使わない）と USB-C
+    b += [f'<rect x="{ax + 170}" y="130" width="54" height="40" rx="4" fill="#ffffff" stroke="#8a8f98" stroke-width="2"/>',
+          text(ax + 197, 155, "Grove", 11, "middle", 700),
+          text(ax + 197, 188, "使わない（5V）", 11, "middle", 700, "#ff8a80"),
+          f'<rect x="{ax + 100}" y="292" width="40" height="16" rx="6" fill="#8a8f98"/>',
+          f'<path d="M{ax + 120} 308 L{ax + 120} 340" stroke="#3a3f47" stroke-width="6"/>',
+          text(ax + 132, 336, "USB-C（電源）", 12, "start", 700)]
+    return svg(760, 360, "AI カメラとピコの配線", b)
+
+
+# ---------------------------------------------------------------- 手すりへの付け方
+def mount():
+    b = ['<g transform="translate(40 80)">']
+    # 手すり（断面）とその柱、ベランダの床
+    b += ['<circle cx="69" cy="120" r="20" fill="#c9ced6" stroke="#8a8f98" stroke-width="2"/>',
+          '<rect x="62" y="140" width="14" height="300" fill="#c9ced6"/>',
+          text(69, 80, "手すり", 13, "middle", 700),
+          '<rect x="-20" y="440" width="760" height="14" fill="#d6cfbd"/>',
+          text(690, 434, "ベランダの床", 12, "end", 700, SUB),
+          text(-20, 474, "← 外（下の階・道）", 12, "start", 700, "#c62828"),
+          text(420, 474, "自分のベランダの中 →", 12, "middle", 700, "#2e7d32")]
+    # スーパークランプ
+    b += ['<rect x="40" y="96" width="58" height="12" rx="3" fill="#3a3f47"/>',
+          '<rect x="40" y="132" width="58" height="12" rx="3" fill="#3a3f47"/>',
+          '<rect x="92" y="96" width="12" height="48" rx="3" fill="#3a3f47"/>',
+          '<rect x="104" y="114" width="26" height="12" rx="3" fill="#3a3f47"/>',
+          text(90, 166, "スーパークランプ", 12, "start", 700)]
+    # 自由雲台
+    b += ['<rect x="130" y="110" width="22" height="20" rx="3" fill="#5a606a"/>',
+          '<circle cx="164" cy="120" r="13" fill="#5a606a"/>',
+          '<rect x="174" y="114" width="16" height="12" fill="#5a606a"/>',
+          text(160, 96, "自由雲台", 12, "middle", 700)]
+    # 箱（中にブレッドボードなど。前にカメラの窓）
+    bx, by, bw, bh = 190, 70, 170, 100
+    b += [f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="6" fill="#eef1f5" stroke="#8a8f98" stroke-width="2"/>',
+          f'<rect x="{bx + 14}" y="{by + 40}" width="90" height="44" rx="3" fill="#f2efe6" stroke="#d6cfbd" stroke-width="1.5"/>',
+          f'<rect x="{bx + 30}" y="{by + 50}" width="58" height="22" rx="3" fill="{PICO}"/>',
+          f'<rect x="{bx + bw - 6}" y="{by + 30}" width="8" height="30" fill="#bfe3f7"/>',
+          f'<rect x="{bx + bw - 26}" y="{by + 33}" width="18" height="24" rx="3" fill="#1d3557"/>',
+          text(bx + bw / 2, by + bh + 18, "箱（ふたが上）", 12, "middle", 700),
+          text(bx + bw + 12, by + 50, "カメラの窓", 11, "start", 700, "#2f6fae")]
+    # 首振りの台とノズル（ふたの上）
+    b += [f'<rect x="{bx + 60}" y="{by - 34}" width="40" height="34" rx="4" fill="#1d3557"/>',
+          f'<rect x="{bx + 64}" y="{by - 62}" width="32" height="28" rx="4" fill="#26427a"/>',
+          f'<path d="M{bx + 96} {by - 50} L{bx + 150} {by - 58}" stroke="#8a8f98" stroke-width="6" stroke-linecap="round"/>',
+          text(bx + 106, by - 12, "首振りの台", 12, "start", 700),
+          text(bx + 156, by - 66, "ノズル", 12, "start", 700)]
+    # 水の出る向き（ベランダの中へ）
+    for i in range(10):
+        s = i / 10
+        x = bx + 156 + 260 * s
+        y = by - 58 - 50 * s + 200 * s * s
+        b.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{3.5 - 1.2 * s:.1f}" fill="#4aa3df"/>')
+    # 落下防止ワイヤー（手すりの柱と箱）
+    b.append(f'<path d="M76 210 C 120 250 {bx + 10} 240 {bx + 20} {by + bh}" stroke="#c62828" stroke-width="2" stroke-dasharray="5 4" fill="none"/>')
+    b.append(text(150, 262, "落下防止ワイヤー", 11, "middle", 700, "#c62828"))
+    # ポンプとボトル（床）とチューブ
+    b += bottle(560, 316)
+    b += ['<rect x="470" y="396" width="60" height="44" rx="6" fill="#3a3f47"/>', text(500, 422, "ポンプ", 11, "middle", 700, "#ffffff"),
+          '<path d="M530 426 C 560 426 560 430 582 430" stroke="#8fb8d8" stroke-width="5" fill="none"/>',
+          '<path d="M470 406 C 420 396 420 300 84 300 L84 150" stroke="#8fb8d8" stroke-width="5" fill="none"/>',
+          f'<path d="M84 150 C 84 40 {bx + 100} 0 {bx + 100} {by - 50}" stroke="#8fb8d8" stroke-width="5" fill="none"/>',
+          text(300, 292, "チューブ（手すりに結束バンドで止める）", 11, "middle", 700, "#2f6fae")]
+    b.append("</g>")
+    return svg(800, 580, "手すりへの付け方（横から見た図）", b)
 
 
 def main():
-    (OUT / "camera-wiring.svg").write_text(wiring())
-    (OUT / "pump-wiring.svg").write_text(pump_wiring())
-    print("camera-wiring.svg・pump-wiring.svg を作りました")
+    figs = {"camera-wiring": wiring, "aim-wiring": aim_wiring, "ai-wiring": ai_wiring, "mount": mount}
+    for name, make in figs.items():
+        (OUT / f"{name}.svg").write_text(make())
+    print("・".join(f"{n}.svg" for n in figs), "を作りました")
 
 
 if __name__ == "__main__":

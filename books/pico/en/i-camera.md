@@ -1,58 +1,77 @@
-# Appendix I. Showing a cheap camera's pictures on a PC
+# Appendix I. Building a crow-chasing system
 
-Connect an OV7670 camera from AliExpress (about 300 yen) to the Pico, send the pictures it takes to your PC over USB, and show them in a window.
-You can also save the pictures, so they become material for teaching a machine learning model to spot crows later (idea #6 in Appendix H).
+![Large-billed crow (Osaka)](images/h-crow.jpg)
+
+Build a device that spots crows with a camera, points a nozzle at them and sprays water to chase them away. No PC is needed: it runs on microcontrollers alone. First, try it fixed to the handrail of your own balcony. It is only water, so it does not hurt the crows, or any cows or people nearby.
+
+We build it in two stages. The pan-tilt and water parts are the same in both stages.
+
+| Stage | What finds the target | Does it tell crows apart? |
+| --- | --- | --- |
+| Stage 1 | The OV7670 camera and the Pico. Places that changed since the last picture | No. Anything that moves, people or cats, gets water too |
+| Stage 2 | An AI camera (Grove Vision AI V2). Boxes around crows it has learned | Yes. It does not spray while a person is in view |
 
 ## The overall shape
 
 ```text
-Camera (OV7670)  takes a picture as a number for each dot's colour
-   │ 18 wires
+Camera             finds a crow (in stage 1, anything that moves) and gives its place in the picture
+   │
    ▼
-Pico             sends one when the PC asks
-   │ USB
-   ▼
-PC               shows it and saves it
+Pico               turns the place in the picture into pan-tilt angles
+   ├─ 2 servos           point the nozzle left/right and up/down
+   └─ MOSFET module      runs the 12 V pump to spray water
 ```
 
-The Pico has only 264 KB of memory, so it just receives pictures and passes them on. One 320×240 picture uses 150 KB of it. Recognising things (machine learning) is the PC's job.
-
-## Choosing a camera
-
-| Camera | Rough price | Differences |
-| --- | --- | --- |
-| **OV7670 (18-pin)** | 200–500 yen | Used in this appendix. The cheapest. 0.3 megapixels. It cannot make JPEGs, so it sends the colour numbers as they are |
-| OV2640 (18-pin) | 500–1,500 yen | 2 megapixels. It makes the JPEG inside the camera, so even big pictures travel quickly |
-| ESP32-CAM | 1,000–2,000 yen | A camera and a Wi-Fi microcontroller on one board. Shows pictures in a browser without a Pico, but many have no Japanese radio certification (giteki) |
-
-Prices are rough AliExpress figures from November 2026. To tell whether a crow is there, 0.3 megapixels is enough (machine learning shrinks pictures to about 96×96 anyway). So we use the cheapest, the OV7670.
-
-![ESP32-CAM (the OV2640 is joined by a thin ribbon cable)](images/esp32-cam.jpg)
-
-### What to check when buying
-
-Search AliExpress for **OV7670 camera module**.
-
-- The photo should show **18 pins standing in 2 rows of 9**. The **FIFO** version (with a big "AL422B" chip on the back and 22 pins) is a different thing, and the programs in this appendix do not work with it
-- It should run on **3.3 V**
+The Pico alone cannot run an AI that recognises crows (it has only 264 KB of memory). In stage 2 an AI camera, whose microcontroller has a chip for AI (an NPU), does the recognising, and the Pico just aims and sprays.
 
 ## What you need
 
+### Pan-tilt and water (used in both stages)
+
 | Item | How many | Notes |
 | --- | --- | --- |
-| OV7670 camera (18-pin, no FIFO) | 1 | AliExpress |
 | Pico | 1 | Your current RP2040 one. No wireless needed |
 | Breadboard | 1 | The one from Appendix G |
-| Jumper wires (male–female) | 18 | Female end on the camera pins, male end in the breadboard. 10 cm is best (long wires tend to spoil the picture) |
-| USB cable | 1 | The one from Appendix G |
+| MG90S servo | 2 | For the pan-tilt. Metal gears, so moving the tube does not break them easily. About 300 yen each on AliExpress (**MG90S servo**) |
+| Pan-tilt bracket (for SG90/MG90S) | 1 set | A stand that two servos turn left/right and up/down. About 200 yen (**pan tilt bracket SG90**) |
+| 12 V diaphragm pump (RS-385 or similar) | 1 | Sucks water up and pushes it out. It does not need to sit in the water (self-priming). About 700 yen (**385 diaphragm pump 12V**) |
+| Silicone tube (8 mm inner diameter) | 2 m | For the pump's inlet and outlet. Choose a soft one (easier for the servos to move) |
+| Nozzle | 1 | Push it into the end of the tube. A metal nozzle with a 1–2 mm hole, or a ballpoint pen barrel |
+| 2 L plastic bottle | 1 | Holds the water |
+| 12 V 2 A AC adapter and a DC jack screw terminal | 1 set | Power for the pump and servos. Choose one with the PSE mark |
+| DC-DC step-down module (LM2596) | 1 | Makes the 5 V for the servos and the Pico from 12 V. About 200 yen |
+| MOSFET module (D4184 or similar) | 1 | The same as Appendix H. One that works with a **3.3 V** signal |
+| Diode 1N4007 | 1 | Goes beside the pump. Protects the Pico from the reverse voltage when the pump stops |
+| Schottky diode 1N5819 | 1 | From 5 V into the Pico's VSYS. Even with the PC's USB still connected, the two supplies do not fight |
+| Electrolytic capacitor 470 µF 16 V | 1 | Between the 5 V + and − rails. Smooths the voltage dip when the servos start moving |
+| Jumper wires | About 15 male–male | For the servo connectors (female) and the screw terminals |
+| Multimeter | 1 | To set the step-down module's voltage (Chapter 7) |
 
-Male–female wires are also on AliExpress (**dupont wire male female 10cm**, about 200 yen for 40).
+![Servo motor (SG90; the MG90S has the same shape)](images/h-servo.jpg)
 
-## Wiring
+- A servo has three wires: **orange is the signal, red is + (5 V), brown is − (GND)**
+- Do not choose a MOSFET module with an **IRF520**. With a 3.3 V signal it barely lets current through, and the pump does not run
 
-### What each wire does
+### For fixing it to the handrail
+
+| Item | How many | Notes |
+| --- | --- | --- |
+| Super clamp (for cameras, with a 1/4-inch screw) | 1 | Grips the handrail. Measure the handrail and choose one that opens wide enough (15–50 mm, for example). About 1,000 yen |
+| Mini ball head (1/4 inch) | 1 | Lets you turn the box and lock it. About 500 yen |
+| Plastic box with a lid (about 15×10×7 cm) | 1 | Holds the breadboard, step-down module and MOSFET module. From a 100-yen shop |
+| 1/4-inch nut (for cameras) and washer | 1 set | Fixes the bottom of the box to the ball head |
+| Safety wire (for cameras) | 1 | Ties the box to the handrail, so it does not fall even if the clamp comes off |
+| Cable ties | A few | Fix the tube and wires to the handrail |
+
+## Stage 1: aiming at things that move
+
+When something moves in front of the camera, the nozzle turns to that place and sprays water. It does not tell whether it is a crow, so people and cats get water too.
+
+### Connecting the camera
 
 ![The image sensor inside a camera (OV7670). It takes in light and turns the brightness of each dot into a number](images/image-sensor.jpg)
+
+Use an **OV7670 camera module** from AliExpress (about 300 yen), the one with **18 pins in 2 rows of 9**. The **FIFO** version (with a big "AL422B" chip on the back and 22 pins) is a different thing, and the programs in this appendix do not work with it. You need 18 male–female jumper wires: the female end goes on the camera pins and the male end in the breadboard (10 cm is best; long wires tend to spoil the picture).
 
 | Wire | Job |
 | --- | --- |
@@ -62,10 +81,6 @@ Male–female wires are also on AliExpress (**dupont wire male female 10cm**, ab
 | VSYNC, HREF, PCLK | Signals for "a picture starts", "a line starts" and "next byte" |
 | D0–D7 | The picture data. Eight wires send one byte at a time |
 | RESET, PWDN | Restart and power-off. We don't use them, so RESET goes to 3.3 V and PWDN to GND |
-
-The Pico reads D0–D7 at every PCLK signal using PIO (a small circuit for reading pins quickly). The library you add later drives the PIO.
-
-### Connecting
 
 ![Wiring the camera to the Pico](images/en/camera-wiring.svg)
 
@@ -94,39 +109,92 @@ The Pico reads D0–D7 at every PCLK signal using PIO (a small circuit for readi
 
 ![Video: wiring the camera to the Pico, then writing a program to check it](videos/en/camera-wiring.mp4)
 
-- D0–D7 must be **eight pins in a row** (GP14–GP21). The library needs it that way
+- D0–D7 must be **eight pins in a row** (GP14–GP21). The camera library needs it that way
 - If there is a protective film on the lens, peel it off
 
-## Making the project
+### Connecting the pan-tilt and the water
 
-1. Open **New C/C++ Project** in the "Raspberry Pi Pico" VS Code extension (Chapter 4). Name it `camera`, put it in `~/apps`, tick **Console over USB** and **Generate C++ code**, and create it
+A Pico pin gives only 3.3 V and a tiny current, so it cannot run the servos or the pump directly. The power comes from a 12 V AC adapter and is shared out like this.
+
+| Power | How it is made | What uses it |
+| --- | --- | --- |
+| 12 V | The AC adapter | The pump (the MOSFET module switches it on and off) |
+| 5 V | The step-down module makes it from 12 V | The two servos and the Pico's VSYS |
+
+A **MOSFET** is a switch that turns a large current on and off with the Pico's small signal.
+
+First, set the step-down module's output to 5 V. If you connect the servos or the Pico before setting it, nearly 12 V reaches them and they break.
+
+1. Push the AC adapter's plug into the DC jack screw terminal, and fix the terminal's + to the module's IN+ and − to IN−
+2. Plug the adapter into the wall, set the multimeter to DC voltage (V⎓) and touch the probes to OUT+ and OUT−
+3. Turn the small screw on top of the blue part with a screwdriver. Stop at **5.0 V** (on most modules, turning it left lowers the voltage)
+4. Unplug the adapter from the wall
+
+![Wiring the pan-tilt and the water](images/en/aim-wiring.svg)
+
+![Schematic of the pan-tilt and the water](images/en/aim-sch.svg)
+
+| What to connect | Where to |
+| --- | --- |
+| Step-down module OUT+ and OUT− | The breadboard's bottom + rail and − rail |
+| Electrolytic capacitor 470 µF | Between the bottom + and − rails (long leg to +, the short leg on the striped side to −) |
+| Bottom − rail | The Pico pin 38 (GND) column |
+| Schottky diode 1N5819 | Side without the band to the bottom + rail, banded side to the Pico pin 39 (VSYS) column |
+| Pan servo orange, tilt servo orange | Pico pin 9 (GP6) column, pin 10 (GP7) column |
+| Servo red and brown (both servos) | Bottom + rail and − rail |
+| MOSFET module signal and GND | Pico pin 29 (GP22) column and pin 28 (GND) column |
+| DC jack screw terminal + and − | MOSFET module VIN+ and VIN− (two wires in each terminal, together with the ones to the step-down module's IN+ and IN−) |
+| Pump + and − | MOSFET module OUT+ and OUT− |
+| Diode 1N4007 | Banded side to OUT+, other side to OUT− (in the same terminals as the pump) |
+
+1. Unplug USB and unplug the AC adapter from the wall. Leave the camera wiring as it is
+2. Connect the step-down module's OUT+ to the bottom + rail and OUT− to the bottom − rail (fix male–male wires in the screw terminals and push them in). Also push the capacitor in between the + and − rails
+3. Connect the bottom − rail to the pin 38 column (hole i). Push the 1N5819 diode in with the side without the band in the bottom + rail and the banded side in the pin 39 (VSYS) column
+4. Push three male–male wires into each servo connector (female) to extend it. Put the pan servo's orange in the pin 9 (GP6) column and the tilt servo's orange in the pin 10 (GP7) column (holes a or b), red in the bottom + rail and brown in the bottom − rail
+5. Put the MOSFET module's signal in the pin 29 (GP22) column and GND in the pin 28 (GND) column (holes i or j)
+6. Also fix the DC jack screw terminal's + to the MOSFET module's VIN+ and − to VIN− (two wires each, with the ones to the step-down module)
+7. Fix the pump's + to OUT+ and − to OUT−, and put the legs of the 1N4007 diode into the same terminals (banded side in OUT+)
+8. Put the pump's inlet tube down to the bottom of the plastic bottle, and run the outlet tube to the front of the pan-tilt. Push the nozzle into the end of the tube and fix it to the tilt servo's bracket with a cable tie
+
+![Video: wiring the pan-tilt and the water](videos/en/aim-wiring.mp4)
+
+- Do not take the servos' 5 V from the Pico's 3V3 or VBUS. Servos draw a large current when they start moving, and the Pico stops
+- Join all the GNDs (Pico, servos, step-down module, MOSFET module). If they are not joined, the servos cannot read the signal
+- If the 1N4007 diode is the wrong way round, it shorts the adapter. If the pump does not run and the diode gets hot, unplug at once and turn the diode round
+- Which side of the pump is the inlet is shown by an arrow or IN/OUT on its body
+
+### Making the project
+
+1. Press the Pico icon on the left of VS Code and open **New C/C++ Project** (Chapter 4). Set Name to `crow` and Location to `~/dev` (`~/dev/crow` is made), tick **Console over USB** and **Generate C++ code**, and press **Create**
 2. In the VS Code terminal, download the camera library [PicoCamera](https://github.com/umeiko/PicoCamera) into the project
 
 ```bash
-cd ~/apps/camera
+cd ~/dev/crow
 git clone --depth 1 --branch 0.4.2 https://github.com/umeiko/PicoCamera.git
 ```
 
 After `Cloning into 'PicoCamera'...` you will see `You are in 'detached HEAD' state.` That only means you downloaded the fixed version 0.4.2; it is not a problem. If `ls PicoCamera` shows `CMakeLists.txt` and `src`, it worked.
 
-3. Add two things to `CMakeLists.txt` (one line above `target_link_libraries`, and `pico_camera` inside it)
+3. Add two things to `CMakeLists.txt` (one line above `target_link_libraries`, and `hardware_pwm` and `pico_camera` inside it)
 
 ```cmake
 add_subdirectory(PicoCamera)
 
-target_link_libraries(camera
+target_link_libraries(crow
         pico_stdlib
+        hardware_pwm
         pico_camera)
 ```
 
 | Added line | Meaning |
 | --- | --- |
 | `add_subdirectory(PicoCamera)` | Also read the `CMakeLists.txt` in the `PicoCamera` folder and build the library |
-| `pico_camera` | Use that library in the `camera` program |
+| `hardware_pwm` | PWM, which makes the pulses sent to the servos (Chapter 8) |
+| `pico_camera` | Use the camera library in the `crow` program |
 
-## Checking the wiring
+### Checking the camera
 
-Connect the USB cable to your PC. Replace the contents of `camera.cpp` with this program, then write it with **Compile → Run (USB)**. The first Compile takes a little longer because it builds the library too.
+Connect the USB cable to your PC (leave the AC adapter unplugged). Replace the contents of `crow.cpp` with this program, then write it with **Compile → Run (USB)**. The first Compile takes a little longer because it builds the library too.
 
 ```cpp
 #include <cstdio>
@@ -191,10 +259,10 @@ int main() {
 
 - `pico_camera_init()` finds the camera, sets it up and reserves space in memory for a picture (153,600 bytes)
 - `pico_camera_fb_get()` takes one picture; when you have finished with it, give the space back with `pico_camera_fb_return()`. If you don't, the next picture cannot be taken
-- `PIXFORMAT_RGB565` stores the colour of one dot in 2 bytes (16 bits): 5 bits of red, 6 of green and 5 of blue, with the high byte first. At 320×240 that is 320×240×2 = 153,600 bytes
+- `PIXFORMAT_RGB565` stores the colour of one dot in 2 bytes (5 bits of red, 6 of green, 5 of blue). At 320×240 that is 320×240×2 = 153,600 bytes
 - `brightness()` turns the average green (0–63) of all the dots into 0–255. Green is the colour the human eye feels most strongly as brightness
 
-### Reading Serial Monitor
+#### Reading Serial Monitor
 
 If it works, the picture size and brightness appear every second (the brightness numbers are just examples).
 
@@ -205,320 +273,51 @@ Camera: OV7670
 320×240 picture, 153600 bytes  brightness 6      ← lens covered with a hand
 ```
 
-The number of bytes is always 153600, whatever the camera sees (nothing is shrunk as in a JPEG). Use the **brightness** to check the wiring: if the number drops when you cover the lens with your hand and comes back when you take it away, it worked.
+If the number drops when you cover the lens with your hand and comes back when you take it away, it worked.
 
 | What appears | Cause and fix |
 | --- | --- |
 | `Camera setup failed: no sensor detected on the SCCB bus (check wiring/power)` | The Pico cannot talk to the camera. Check 3.3V, GND, SIOC (GP13), SIOD (GP12) and XCLK (GP5). SIOC and SIOD swapped round is common. If the wiring is right and this still appears, connect SIOC and SIOD each to the 3.3 V column through a 4.7 kΩ–10 kΩ resistor |
-| `Camera setup failed: not supported (e.g. JPEG on a sensor without a JPEG encoder)` | `c.pixel_format` is `PIXFORMAT_JPEG`. The OV7670 cannot make JPEGs, so use `PIXFORMAT_RGB565` |
 | `Camera setup failed: invalid argument (check pins, pixel_format, frame_size)` | The pin numbers in the program are wrong. D0–D7 must be eight in a row, and SIOD must be an even GP |
 | `Could not take a picture` again and again | One of VSYNC, HREF or PCLK is not connected |
 | The brightness does not change when you cover the lens | One of D0–D7 is not connected, or they are in the wrong order |
-| Nothing appears after `Camera: OV7670` | The picture is too big: the Pico ran out of memory and stopped. Set `c.frame_size` to `FRAMESIZE_QVGA` |
+| Nothing after `Camera: OV7670` | The picture is too big, the memory ran out and the Pico stopped. Set `c.frame_size` to `FRAMESIZE_QVGA` |
 
-## Showing it on the PC
+### Lining up the aim
 
-### The Pico program
-
-Replace the contents of `camera.cpp` with this program, then write it with **Compile → Run (USB)**. `camera_config()` is the same as above.
-
-```cpp
-#include <cstdio>
-#include "pico/stdlib.h"
-#include "PicoCamera.h"
-
-// How the camera is connected (same GP numbers as the wiring table)
-camera_config_t camera_config() {
-    camera_config_t c = {};
-    c.pin_sccb_sda = 12;               // SIOD
-    c.pin_sccb_scl = 13;               // SIOC
-    c.pin_vsync = 2;
-    c.pin_href = 3;
-    c.pin_pclk = 4;
-    c.pin_xclk = 5;
-    c.pin_d0 = 14; c.pin_d1 = 15; c.pin_d2 = 16; c.pin_d3 = 17;   // D0–D7 are GP14–GP21 (eight in a row)
-    c.pin_d4 = 18; c.pin_d5 = 19; c.pin_d6 = 20; c.pin_d7 = 21;
-    c.pin_reset = -1;                  // RESET is tied to 3.3 V and PWDN to GND,
-    c.pin_pwdn = -1;                   // so the Pico does not drive them
-    c.xclk_freq_hz = 10000000;         // clock sent to the camera (10 MHz)
-    c.sccb_i2c_port = 0;               // GP12 and GP13 are I2C0
-    c.pixel_format = PIXFORMAT_RGB565; // send each dot's colour in 2 bytes
-    c.frame_size = FRAMESIZE_QVGA;     // 320×240
-    c.fb_count = 1;
-    return c;
-}
-
-int main() {
-    stdio_init_all();
-    camera_config_t config = camera_config();
-    pico_camera_err_t err = pico_camera_init(&config);
-    while (true) {
-        int ch = getchar_timeout_us(100000);           // wait for one character from the PC (every 0.1 s)
-        if (ch != 'c') continue;                       // take a picture when "c" arrives
-        if (err != PICO_CAMERA_OK) {
-            printf("ERR %s\n", pico_camera_err_str(err));
-            continue;
-        }
-        camera_fb_t *fb = pico_camera_fb_get();
-        if (fb == nullptr) {
-            printf("ERR could not take a picture\n");
-            continue;
-        }
-        printf("RGB %u %u\n", (unsigned)fb->width, (unsigned)fb->height);   // first line: width and height of the picture
-        stdio_put_string((const char *)fb->buf, (int)fb->len, false, false);   // send the picture unchanged
-        stdio_flush();
-        pico_camera_fb_return(fb);
-    }
-}
-```
-
-When the PC sends the single character `c`, the Pico sends back one picture in this form.
-
-```text
-RGB 320 240        ← first line: width and height of the picture
-(colour data, 320×240×2 = 153600 bytes)
-```
-
-- Because the width and height come first, the PC knows the picture is complete once it has read width × height × 2 bytes
-- `printf()` changes `\n` into `\r\n` as it sends. The picture data also contains the same value as `\n`, so the picture goes out with `stdio_put_string()`, which sends it unchanged (the last `false` means "don't change")
-- The Pico only takes a picture when the PC asks, so even if the PC is slow (with machine learning later), pictures do not pile up
-
-### The PC program
-
-Install OpenCV (a Python library for working with pictures). You installed pyserial in Chapter 3.
-
-```bash
-sudo apt install python3-opencv
-```
-
-Save the following program as `~/apps/camera/camera_view.py`.
-
-```python
-# camera_view.py  - usage: python3 camera_view.py
-import os, time
-import cv2
-import numpy as np
-import serial
-
-PORT = "/dev/ttyACM0"
-SAVE_DIR = "photos"     # folder for pictures saved with s
-AUTO_SAVE = 0           # save automatically every this many seconds (0 = never)
-SCALE = 2               # how much to enlarge the window (320×240 is small, so ×2)
-
-
-def to_image(data, w, h):
-    """Turn RGB565 (2 bytes per dot) into an OpenCV image (blue, green, red 0-255 for each dot)"""
-    px = np.frombuffer(data, ">u2").reshape(h, w)     # 2 bytes at a time, high byte first
-    r = ((px >> 11) & 0x1F) << 3                       # red, 5 bits
-    g = ((px >> 5) & 0x3F) << 2                        # green, 6 bits
-    b = (px & 0x1F) << 3                               # blue, 5 bits
-    return np.dstack([b, g, r]).astype(np.uint8)
-
-
-def get_photo(ser):
-    """Send c to the Pico and receive one picture. None if it fails"""
-    ser.write(b"c")
-    while True:
-        line = ser.readline().decode(errors="replace").strip()
-        if line == "":
-            print("No reply from the Pico. Check that camera.cpp has been written to it")
-            return None
-        if line.startswith("RGB "):
-            w, h = map(int, line.split()[1:])
-            data = ser.read(w * h * 2)
-            if len(data) < w * h * 2:
-                print("The picture was cut short")
-                return None
-            return to_image(data, w, h)
-        print("Pico:", line)            # messages such as ERR ...
-        if line.startswith("ERR"):
-            return None
-
-
-def save(img):
-    name = time.strftime(f"{SAVE_DIR}/%Y%m%d_%H%M%S.jpg")
-    cv2.imwrite(name, img)
-    print("Saved:", name)
-
-
-ser = serial.Serial(PORT, 115200, timeout=3)
-ser.reset_input_buffer()
-os.makedirs(SAVE_DIR, exist_ok=True)
-print("s to save, q to quit")
-count, start, last_save = 0, time.time(), time.time()
-while True:
-    img = get_photo(ser)
-    if img is None:
-        time.sleep(1)
-        continue
-    cv2.imshow("camera", cv2.resize(img, None, fx=SCALE, fy=SCALE, interpolation=cv2.INTER_NEAREST))
-    count += 1
-    if time.time() - start >= 5:                # show the speed every 5 seconds
-        print(f"{img.shape[1]}×{img.shape[0]}  {count / (time.time() - start):.1f} pictures a second")
-        count, start = 0, time.time()
-    key = cv2.waitKey(1) & 0xFF
-    if key == ord("s") or (AUTO_SAVE and time.time() - last_save >= AUTO_SAVE):
-        save(img)
-        last_save = time.time()
-    elif key == ord("q"):
-        break
-ser.close()
-cv2.destroyAllWindows()
-```
-
-| Part | What it does |
-| --- | --- |
-| `get_photo()` | Sends `c`, waits for the `RGB 320 240` line, then reads width × height × 2 bytes. If an `ERR` line comes, it prints it |
-| `to_image()` | Takes red, green and blue out of each 2-byte colour (RGB565), stretches each to 0–255 and makes an OpenCV image (a table of colours, one per dot) |
-| `cv2.resize()` | 320×240 is small on a PC screen, so it enlarges the picture `SCALE` times |
-| `cv2.imshow()` | Shows it in a window called `camera` |
-| `cv2.waitKey(1)` | Redraws the window and picks up any key pressed. Without it the window freezes |
-| `cv2.imwrite()` | Saves the picture as a JPEG file (the name ends in `.jpg`, so it becomes a JPEG) |
-
-### Running it
-
-1. Stop VS Code's Serial Monitor (and if you were using Pico Studio, press "Disconnect"). Only one program can use a port at a time
-2. Run it in a terminal
-
-```bash
-cd ~/apps/camera
-python3 camera_view.py
-```
-
-3. A window called `camera` opens and pictures appear one after another. With the window selected, press **s** to save and **q** to finish
-
-If it works, the terminal shows something like this (the pictures per second is just an example).
-
-```text
-s to save, q to quit
-320×240  2.0 pictures a second
-Saved: photos/20261124_093015.jpg
-```
-
-Each picture is 150 KB going over USB, so you get about 2 a second. To go faster, make the picture smaller (see "Changing things" below).
-
-| What appears | Cause and fix |
-| --- | --- |
-| `could not open port /dev/ttyACM0: [Errno 16] Device or resource busy` | Serial Monitor or Pico Studio is using the port. Stop it |
-| `could not open port /dev/ttyACM0: [Errno 2] No such file or directory` | The Pico is not connected. Check the USB cable |
-| `ModuleNotFoundError: No module named 'cv2'` | OpenCV is missing. `sudo apt install python3-opencv` |
-| `No reply from the Pico` | The Pico does not have `camera.cpp` (the one that shows pictures on the PC). Write it again |
-| `Pico: 320×240 picture, 153600 bytes  brightness 118` keeps scrolling | The Pico still has the wiring-check program. Write the PC one |
-| `Pico: ERR no sensor detected …` | The Pico cannot talk to the camera. Check the wiring as in the Serial Monitor table |
-| The colours are wrong or there are stripes | D0–D7 are in the wrong order. Check them against the wiring table |
-| The picture is whitish or blurry | Peel the protective film off the lens. Turning the lens a little brings it into focus |
-
-### Files that appear
-
-| File | When it appears and what it is |
-| --- | --- |
-| `PicoCamera/` | When you `git clone`. The library that drives the camera (C++ source) |
-| `build/camera.uf2` | When you Compile. The program written to the Pico (Chapter 4) |
-| `camera_view.py` | When you save it yourself. The program that runs on the PC |
-| `photos/20261124_093015.jpg` | When you press **s** (or every so many seconds if you set `AUTO_SAVE`). A picture you took, named by date and time |
-
-### Changing things
-
-| What to change | Where |
-| --- | --- |
-| Picture size | `c.frame_size` in `camera.cpp`. `FRAMESIZE_QQVGA` (160×120; a quarter of the data, so more pictures a second) or `FRAMESIZE_QVGA` (320×240). `FRAMESIZE_VGA` (640×480) runs out of memory and the Pico stops |
-| Saving automatically | `AUTO_SAVE = 10` in `camera_view.py` (every 10 seconds) |
-| Window size | `SCALE` in `camera_view.py` (3 makes it three times bigger) |
-| Upside down | Add the code below on the line after `pico_camera_init()` in `camera.cpp` |
-
-```cpp
-    if (err == PICO_CAMERA_OK) {
-        sensor_t *s = pico_camera_sensor_get();
-        s->set_vflip(s, 1);                        // flip upside down (set_hmirror flips left to right)
-    }
-```
-
-## Using it to collect crow pictures
-
-![A crow](images/h-crow.jpg)
-
-- Point the camera where crows come, by a window for example, and run it with `AUTO_SAVE = 10` to collect pictures. Sorting them into folders of pictures with and without crows gives you the labels for training (Chapter 17)
-- A program that spots crows will pass the `img` returned by `get_photo()` to a trained model. The Pico side stays exactly as it is
-- To use it in the barn, plug it into the Raspberry Pi from Appendix H over USB instead of the PC. `camera_view.py` runs unchanged on the Raspberry Pi
-
-## A water-gun test to chase crows away
-
-When something moves in front of the camera, a small pump squirts water. No PC is needed: the Pico alone notices that "something moved". It does not tell whether it is a crow, so people and cats get water too. Aiming only at crows comes after machine learning with the pictures collected in the previous section (Chapter 17).
-
-```text
-Camera (OV7670)     keeps taking pictures
-   │
-   ▼
-Pico                compares brightness with the last picture; if many places changed, "something moved"
-   │ GP22
-   ▼
-MOSFET module       on the Pico's signal, lets current flow from the batteries to the pump
-   │
-   ▼
-Pump                squirts water for 1 second
-```
-
-A Pico pin gives only 3.3 V and a tiny current, so it cannot run a pump directly. A **MOSFET** is a switch that turns a large current on and off with the Pico's small signal.
-
-### What to buy
-
-| Item | How many | Notes |
-| --- | --- | --- |
-| Small submersible pump (3–5 V, with hose) | 1 | 200–400 yen on AliExpress. Search for **mini submersible water pump 5V** |
-| MOSFET module (D4184 or similar) | 1 | 100–300 yen on AliExpress. One that says it works with a **3.3 V** signal (the same as Appendix H) |
-| Diode 1N4007 | 1 | About 100 yen for 10. Protects the Pico from the reverse voltage when the pump stops |
-| Battery box (3 × AA, with switch) and AA batteries | 1 set | The one from Appendix G. Powers the pump (4.5 V) |
-| Jumper wires (male–male) | 2 | From the breadboard to the MOSFET module's screw terminals |
-| A cup or plastic bottle | 1 | Fill it with water and sink the pump in it |
-
-- This pump can only push water 40–110 cm high. The water reaches about 1 m, which is fine for a test
-- Do not choose a MOSFET module with an **IRF520**. With a 3.3 V signal it barely lets current through, and the pump does not run
-
-### Wiring
-
-![Wiring for the water-gun test](images/en/pump-wiring.svg)
-
-![Schematic of the water gun test](images/en/pump-sch.svg)
-
-| What to connect | MOSFET module terminal |
-| --- | --- |
-| Pico pin 29 (GP22) column | Signal (labelled PWM, TRIG, SIG or similar) |
-| Pico pin 28 (GND) column | GND (next to the signal) |
-| Battery box red (+) and black (−) | VIN+ and VIN− (sometimes DC+ and DC−) |
-| Pump red (+) and black (−) | OUT+ and OUT− |
-| Diode 1N4007 | Band side to OUT+, other side to OUT− |
-
-1. Unplug USB and switch the battery box off. Leave the camera wiring as it is
-2. Push one end of each of the two male–male wires into the MOSFET module's signal and GND screw terminals and tighten the screws with a screwdriver. Push the other ends into free holes (i or j) in the pin 29 (GP22) and pin 28 (GND) columns
-3. Fix the battery box red wire in VIN+ and black in VIN−
-4. Fix the pump red wire in OUT+ and black in OUT−. Put the diode legs into the same two terminals (band side in OUT+)
-5. Sink the pump in a cup of water and point the end of the hose where the camera is looking. A narrow tube such as a ballpoint pen barrel in the end of the hose makes the water go further
-
-![Video: wiring the water gun, then spraying at something that moves](videos/en/water-gun.mp4)
-
-- Only run the pump under water. Running it dry soon breaks it
-- If the diode is the wrong way round, it shorts the batteries. If the pump does not run and the diode gets hot, switch the batteries off at once and turn the diode round
-- Do not point it at people, roads or the neighbours. The aim is not to hit crows but to startle them and keep them away
-
-### The Pico program
-
-Replace the contents of `camera.cpp` with this program. Sink the pump in water, switch the batteries on, connect USB to the PC and write it with **Compile → Run (USB)** (unlike Appendix G, the batteries only feed the pump, so having USB connected at the same time is fine).
+Replace the contents of `crow.cpp` with the next program. It finds the place that moved, turns the nozzle and sprays. If a key arrives within 10 seconds of switching on, it starts in "aim" mode; if not, it starts in "guard" mode.
 
 ```cpp
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include "pico/stdlib.h"
+#include "hardware/clocks.h"
+#include "hardware/pwm.h"
 #include "PicoCamera.h"
 
-const uint PUMP = 22;               // GP connected to the MOSFET module's signal
+// GPs used
+const uint PAN = 6;                 // left/right servo (orange wire)
+const uint TILT = 7;                // up/down servo
+const uint PUMP = 22;               // MOSFET module signal
+
+// Numbers to rewrite after lining up the aim (place in the picture, and the angles that hit it with water)
+const float X1 = 80, Y1 = 60, PAN1 = 100, TILT1 = 80;      // target 1
+const float X2 = 240, Y2 = 180, PAN2 = 80, TILT2 = 100;    // target 2 (away from target 1 both sideways and up/down)
+const int PAN_MIN = 45, PAN_MAX = 135;      // allowed angles. Narrow them so water stays on your own balcony
+const int TILT_MIN = 60, TILT_MAX = 120;
+
+// How to find things and how to spray
 const int BLOCK = 16;               // compare brightness in squares of 16×16 dots
 const int NX = 320 / BLOCK;         // number of squares across (20)
 const int NY = 240 / BLOCK;         // number of squares down (15)
-const int DIFF = 30;                // a square "moved" if its brightness (0–255) changes this much
-const int COUNT = 6;                // spray if at least this many squares moved
-const int SHOT_MS = 1000;           // how long to spray (ms)
-const int REST_MS = 10000;          // how long to rest after spraying (ms)
+const int DIFF = 30;                // a square "moved" if its brightness (0–255) changed this much
+const int COUNT = 2;                // aim if at least this many squares moved
+const int TOO_MANY = 60;            // more than this means the sun went in or a light came on. Don't aim
+const int SHOT_MS = 1500;           // how long to spray (milliseconds)
+const int SWEEP = 4;                // swing left and right this many degrees while spraying (covers small aiming errors)
+const int REST_MS = 10000;          // rest after spraying (milliseconds)
+const int WAIT_MS = 10000;          // how long to wait for a key after switching on. If none comes, guard
 
 // How the camera is connected (same GP numbers as the wiring table)
 camera_config_t camera_config() {
@@ -531,14 +330,54 @@ camera_config_t camera_config() {
     c.pin_xclk = 5;
     c.pin_d0 = 14; c.pin_d1 = 15; c.pin_d2 = 16; c.pin_d3 = 17;   // D0–D7 are GP14–GP21 (eight in a row)
     c.pin_d4 = 18; c.pin_d5 = 19; c.pin_d6 = 20; c.pin_d7 = 21;
-    c.pin_reset = -1;                  // RESET is tied to 3.3 V and PWDN to GND,
-    c.pin_pwdn = -1;                   // so the Pico does not drive them
-    c.xclk_freq_hz = 10000000;         // clock sent to the camera (10 MHz)
-    c.sccb_i2c_port = 0;               // GP12 and GP13 are I2C0
-    c.pixel_format = PIXFORMAT_RGB565; // send each dot's colour in 2 bytes
+    c.pin_reset = -1;
+    c.pin_pwdn = -1;
+    c.xclk_freq_hz = 10000000;
+    c.sccb_i2c_port = 0;
+    c.pixel_format = PIXFORMAT_RGB565;
     c.frame_size = FRAMESIZE_QVGA;     // 320×240
     c.fb_count = 1;
     return c;
+}
+
+// Servo: send a 0.5–2.5 ms pulse every 20 ms; its length sets the angle (0–180 degrees)
+void servo_init(uint pin) {
+    gpio_set_function(pin, GPIO_FUNC_PWM);
+    uint slice = pwm_gpio_to_slice_num(pin);
+    pwm_set_clkdiv(slice, clock_get_hz(clk_sys) / 1000000.0f);   // 1 count = 1 microsecond
+    pwm_set_wrap(slice, 19999);                                   // every 20 ms
+    pwm_set_enabled(slice, true);
+}
+
+void servo_set(uint pin, int deg) {
+    pwm_set_gpio_level(pin, 500 + deg * 2000 / 180);              // 0° → 0.5 ms, 180° → 2.5 ms
+}
+
+int limit(int v, int lo, int hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+}
+
+// Place in the picture → angle. A straight line through the two points, target 1 and target 2
+int pan_for(float x) {
+    return limit((int)(PAN1 + (x - X1) * (PAN2 - PAN1) / (X2 - X1)), PAN_MIN, PAN_MAX);
+}
+
+int tilt_for(float y) {
+    return limit((int)(TILT1 + (y - Y1) * (TILT2 - TILT1) / (Y2 - Y1)), TILT_MIN, TILT_MAX);
+}
+
+// Point at angles (p, t) and spray for ms milliseconds, swinging sweep degrees left and right meanwhile
+void shoot(int p, int t, int ms, int sweep) {
+    servo_set(PAN, p);
+    servo_set(TILT, t);
+    sleep_ms(300);                     // wait for the head to turn
+    gpio_put(PUMP, 1);                 // the MOSFET lets current through and the pump runs
+    for (int k = 0; k < ms / 100; k++) {
+        servo_set(PAN, limit(p + (k % 2 ? sweep : -sweep), PAN_MIN, PAN_MAX));
+        sleep_ms(100);
+    }
+    gpio_put(PUMP, 0);
+    servo_set(PAN, p);
 }
 
 // Put the brightness of each square (0–255, average green) into grid
@@ -547,7 +386,7 @@ void block_brightness(const camera_fb_t *fb, uint8_t grid[NY][NX]) {
     memset(sum, 0, sizeof(sum));
     for (int y = 0; y < NY * BLOCK; y++) {
         for (int x = 0; x < NX * BLOCK; x++) {
-            size_t i = 2 * (y * 320 + x);                           // where dot (x, y) starts
+            size_t i = 2 * (y * 320 + x);                           // where the bytes of dot (x, y) are
             uint16_t px = (fb->buf[i] << 8) | fb->buf[i + 1];       // the high byte comes first
             sum[y / BLOCK][x / BLOCK] += (px >> 5) & 0x3F;           // green (0–63)
         }
@@ -557,11 +396,23 @@ void block_brightness(const camera_fb_t *fb, uint8_t grid[NY][NX]) {
             grid[by][bx] = sum[by][bx] * 255 / (63 * BLOCK * BLOCK);
 }
 
-// Run the pump for ms milliseconds
-void spray(int ms) {
-    gpio_put(PUMP, 1);                 // the MOSFET lets current through and the pump runs
-    sleep_ms(ms);
-    gpio_put(PUMP, 0);
+// Compared with the last picture, return how many squares changed by DIFF or more.
+// (x, y) gets the middle of the changed squares (as a dot position in the picture)
+int find_motion(const uint8_t now[NY][NX], const uint8_t before[NY][NX], float &x, float &y) {
+    int n = 0;
+    float sx = 0, sy = 0;
+    for (int by = 0; by < NY; by++)
+        for (int bx = 0; bx < NX; bx++)
+            if (abs(now[by][bx] - before[by][bx]) >= DIFF) {
+                n++;
+                sx += bx;
+                sy += by;
+            }
+    if (n > 0) {
+        x = (sx / n + 0.5f) * BLOCK;
+        y = (sy / n + 0.5f) * BLOCK;
+    }
+    return n;
 }
 
 int main() {
@@ -576,12 +427,47 @@ int main() {
         printf("Camera setup failed: %s\n", pico_camera_err_str(err));
         sleep_ms(1000);
     }
-    printf("Testing the pump\n");
-    spray(300);                        // wiring check: one short squirt at the start
+    servo_init(PAN);
+    servo_init(TILT);
+    int pan = (PAN_MIN + PAN_MAX) / 2, tilt = (TILT_MIN + TILT_MAX) / 2;   // start by facing the middle
+    servo_set(PAN, pan);
+    servo_set(TILT, tilt);
+    printf("Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard\n");
 
     static uint8_t now[NY][NX], before[NY][NX];
-    bool first = true;
+    bool first = true;                 // the first picture has nothing to compare with
+    bool guard = false;                // true: guard (spray when something is found)
+    bool touched = false;              // whether a key has been pressed
+    absolute_time_t start = get_absolute_time();
     while (true) {
+        int c = getchar_timeout_us(0);                 // key from Serial Monitor (ignore Enter's newline)
+        if (c != PICO_ERROR_TIMEOUT && c != '\r' && c != '\n') {
+            touched = true;
+            int step = (c >= 'A' && c <= 'Z') ? 5 : 1;
+            if (c == 'a' || c == 'A') pan += step;
+            if (c == 'd' || c == 'D') pan -= step;
+            if (c == 'w' || c == 'W') tilt += step;
+            if (c == 's' || c == 'S') tilt -= step;
+            pan = limit(pan, PAN_MIN, PAN_MAX);
+            tilt = limit(tilt, TILT_MIN, TILT_MAX);
+            servo_set(PAN, pan);
+            servo_set(TILT, tilt);
+            if (c == 'f') {
+                shoot(pan, tilt, 300, 0);              // 0.3 seconds, without swinging
+                first = true;
+            }
+            if (c == 'g') {
+                guard = !guard;
+                printf(guard ? "Guarding\n" : "Aim\n");
+            } else {
+                printf("aim pan %d tilt %d\n", pan, tilt);
+            }
+        }
+        if (!guard && !touched && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
+            guard = true;
+            printf("Guarding\n");
+        }
+
         camera_fb_t *fb = pico_camera_fb_get();
         if (fb == nullptr) {
             printf("Could not take a picture\n");
@@ -589,19 +475,19 @@ int main() {
         }
         block_brightness(fb, now);
         pico_camera_fb_return(fb);
-        int moved = 0;                                               // number of squares whose brightness changed
-        for (int by = 0; by < NY; by++)
-            for (int bx = 0; bx < NX; bx++)
-                if (abs(now[by][bx] - before[by][bx]) >= DIFF) moved++;
+        float x = 0, y = 0;
+        int moved = find_motion(now, before, x, y);
         memcpy(before, now, sizeof(now));
-        if (first) {                   // nothing to compare the first picture with
+        if (first) {
             first = false;
             continue;
         }
-        if (moved > 0) printf("Squares that moved: %d\n", moved);
-        if (moved >= COUNT) {
-            printf("Spraying water\n");
-            spray(SHOT_MS);
+        if (moved < COUNT || moved > TOO_MANY) continue;
+        printf("moved at x %.0f y %.0f (%d squares)\n", x, y, moved);
+        if (guard) {
+            int p = pan_for(x), t = tilt_for(y);
+            printf("spray pan %d tilt %d\n", p, t);
+            shoot(p, t, SHOT_MS, SWEEP);
             sleep_ms(REST_MS);
             first = true;              // the view changes while resting, so start comparing again
         }
@@ -609,72 +495,544 @@ int main() {
 }
 ```
 
-- `block_brightness()` divides the picture into "squares" of 16×16 dots (20 across, 15 down) and works out the brightness of each square. Comparing single dots would always say "moved" because of small flickers
-- It counts the squares whose brightness changed by `DIFF` (30) or more since the last picture, and sprays if there are `COUNT` (6) or more
-- After spraying it rests for `REST_MS` (10 seconds) and does not compare the first picture after that. This stops splashes, or the camera adjusting its brightness, from setting it off again
+- `find_motion()` splits the picture into "squares" of 16×16 dots (20 across, 15 down) and counts the squares whose brightness changed since the last picture. The middle of those squares is where the moving thing is (x is 0–320, y is 0–240)
+- `pan_for()` and `tilt_for()` turn that place into angles. You measure "a place here in the picture is hit at these angles" for two targets, target 1 and target 2, and the angles in between follow a straight line
+- `shoot()` points the head, runs the pump, and swings left and right by `SWEEP` (4 degrees) while spraying, so that a slightly wrong aim still hits somewhere
+- After spraying it rests for `REST_MS` (10 seconds) and does not compare the first picture after that, so that splashes and the moving head are not taken as "something moved"
 
-### Reading Serial Monitor
+On the balcony, put two targets (empty cans, for example) where crows come, and line up the aim. Seen from the camera, put target 1 and target 2 apart both sideways and up/down, such as top left and bottom right.
 
-About 3 seconds after writing, `Testing the pump` appears and water comes out for 0.3 seconds. After that, move your hand in front of the camera and you will see something like this (the numbers are examples).
+1. Plug the AC adapter into the wall, connect USB to the PC and write the program. Open Serial Monitor, and within 10 seconds type `a` in the input box at the bottom and send it with Enter (it starts in "aim" mode; every key is typed and sent with Enter). If `Guarding` appears first, press `g` to go back to "aim"
+2. Wave your hand in front of target 1. When something like `moved at x 72 y 56` appears, note down that x and y
+3. Point the nozzle at target 1 with `a` `d` (left/right) and `w` `s` (up/down). `f` sprays water for 0.3 seconds, so adjust until it hits target 1. Note down the `aim pan 95 tilt 88` shown when it hits
+4. Do steps 2 and 3 for target 2 as well
+5. Write the numbers into `X1` `Y1` `PAN1` `TILT1` (target 1) and `X2` `Y2` `PAN2` `TILT2` (target 2) in the program and write it again
+
+```cpp
+const float X1 = 72, Y1 = 56, PAN1 = 95, TILT1 = 88;       // target 1 (example of numbers noted down)
+const float X2 = 236, Y2 = 172, PAN2 = 74, TILT2 = 104;    // target 2
+```
+
+It does not matter if the nozzle moves the opposite way from what you expect when you press `a` `d`. If you write down the angles exactly as they hit, the aim comes out right.
+
+#### Reading Serial Monitor
 
 ```text
-Testing the pump
-Squares that moved: 2
-Squares that moved: 14
-Spraying water
+Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard
+aim pan 90 tilt 90
+moved at x 72 y 56 (5 squares)      ← waved a hand in front of target 1
+aim pan 95 tilt 90
+aim pan 95 tilt 88
 ```
 
 | What appears | Cause and fix |
 | --- | --- |
-| `Testing the pump` and `Spraying water` appear but no water comes out | Check the battery switch, which way round + and − go on VIN and OUT, and the signal and GND wires (pin 29 and 28 columns). An IRF520 MOSFET module will not run it |
-| `Camera setup failed: …` | Camera wiring. See the table in "Checking the wiring" |
-| `Squares that moved` does not appear when you move your hand | Try somewhere brighter. Make `DIFF` smaller (15, for example) |
-| `Spraying water` appears when nothing is happening | The overall brightness changed because of clouds or lights. Make `COUNT` bigger (30, for example). Turn the camera so the sun does not shine straight into it |
-| The Pico restarts when it sprays (`Testing the pump` appears again) | The diode is missing. The voltage when the pump stops is getting into the Pico |
+| `aim …` appears but the servos do not move | Check the AC adapter, the step-down module's 5 V, the way round of the servos' red and brown, and the GND link (bottom − rail ↔ pin 38) |
+| The Pico restarts when a servo moves (`Aim: …` appears again) | The 5 V is dipping. Add the electrolytic capacitor. Measure with the multimeter that the step-down module's output is 5.0 V |
+| No water comes out when you press `f` | The pump's inlet and outlet are swapped round, the tube does not reach the water in the bottle, or the 1N4007 diode is the wrong way round |
+| The head will not turn outside `PAN_MIN`–`PAN_MAX` | The program limits the allowed angles. Widen them while lining up the aim |
 
-### Changing things
+### Leaving it on guard
 
-| What to change | Where |
+When you have lined up the aim, press `g` to start guarding. When it runs on the AC adapter alone without the PC, it starts guarding by itself 10 seconds after switching on (the Pico's power comes from the step-down module through the 1N5819 diode into VSYS).
+
+```text
+Guarding
+moved at x 168 y 104 (4 squares)
+spray pan 91 tilt 89
+```
+
+| What appears | Cause and fix |
 | --- | --- |
-| Spray at smaller movements | Make `DIFF` smaller (20, for example) and `COUNT` smaller (3, for example). Too small and it sprays when leaves move |
-| How long to spray and rest | `SHOT_MS` and `REST_MS` (milliseconds) |
-| Run it outside without a PC | Plug the Pico's USB into a power bank |
-| Make the water go further | Use a 12 V diaphragm pump (RS-385 or similar) and a 12 V supply. The MOSFET module and the program stay the same |
+| `spray` appears when nothing is there | Leaves or washing moved. Make `COUNT` bigger (4, for example). Turn the camera so the sun does not shine straight into it |
+| No `moved at` appears when a crow comes | It is far away and small. Set `COUNT` to 1 and `DIFF` to 20. Move the camera closer to where crows come |
+| The water misses where the crow was | Put the targets where crows often perch (the handrail, the washing pole) and line up the aim again |
+
+### When you want to change things
+
+| What you want to change | What to edit |
+| --- | --- |
+| How long it sprays and rests | `SHOT_MS` and `REST_MS` (milliseconds) |
+| How far the head may turn | `PAN_MIN`, `PAN_MAX`, `TILT_MIN`, `TILT_MAX` (degrees). Narrow them so water does not go to the flat below or next door |
+| How wide it hits | Make `SWEEP` bigger (8, for example) |
+| Spraying further | Use a nozzle with a smaller hole. Change to a stronger diaphragm pump for sprayers (0.5 MPa or more) and an AC adapter that can give its current |
+
+## Stage 2: aiming only at crows with AI
+
+Change the camera to the **Grove Vision AI V2**, which has a chip for AI. The AI camera finds "crow boxes" and "person boxes" and sends them to the Pico over I2C. The Pico sprays only when there is a crow and no person. The pan-tilt and water wiring stays as in stage 1.
+
+```text
+AI camera (Grove Vision AI V2)   takes pictures and gives boxes for the crows and people it has learned
+   │ I2C (2 wires)
+   ▼
+Pico                             turns the middle of the crow box into pan-tilt angles
+```
+
+### What to buy
+
+| Item | How many | Notes |
+| --- | --- | --- |
+| Grove Vision AI Module V2 | 1 | Seeed's AI camera board (camera sold separately). About 2,500–3,500 yen (Switch Science and others) |
+| OV5647-62 FOV camera (for Raspberry Pi) | 1 | A camera joined by a ribbon cable. About 8 dollars from Seeed |
+| Pin headers (1 row, 7 pins) | 2 | Solder them into the AI camera's XIAO holes |
+| USB-C cable and USB charger (5 V, 1 A or more) | 1 set | Power for the AI camera. Use the PC while you build it |
+| Male–female jumper wires | 3 | Join the AI camera to the Pico |
+
+### Getting the AI camera ready
+
+1. Lift the black latch of the AI camera's ribbon socket, push the camera's ribbon cable all the way in with the gold side facing the board, and close the latch
+2. Solder the pin headers into the XIAO holes on the back of the board (2 rows of 7) (Chapter 7). Use the printing beside the holes to find **D4 (SDA), D5 (SCL) and GND**
+3. Connect it to the PC with USB-C and open [SenseCraft AI](https://sensecraft.seeed.cc/ai/) in Chrome. Choose **Grove Vision AI V2**, press **Connect** and choose the port that appears
+4. Choose a ready-made model (such as **Person Detection**, which finds people) and send it. Wait 1–2 minutes without closing the page
+5. If the camera's picture appears on the right and a box appears around you, it worked
+
+Do not use the Grove 4-wire socket. Its SDA and SCL work at 5 V, and connecting them to Pico pins can damage the Pico. The SDA and SCL on the XIAO holes are 3.3 V.
+
+### Collecting crow photos
+
+You make a model that finds only crows by training it yourself. First, collect photos with the AI camera. Connect the AI camera to the PC with USB-C and close the SenseCraft AI page (only one program can use a port at a time).
+
+```python
+# ai_photos.py  ― usage: python3 ai_photos.py (stop with Ctrl+C)
+import base64
+import json
+import time
+from datetime import datetime
+from pathlib import Path
+
+import serial                       # pip install pyserial
+
+PORT = "/dev/ttyACM0"               # the AI camera's USB. Check with ls /dev/ttyACM* /dev/ttyUSB*
+EVERY = 2                           # take a photo every this many seconds
+OUT = Path("photos")
+
+OUT.mkdir(exist_ok=True)
+with serial.Serial(PORT, 921600, timeout=5) as s:
+    s.write(b"AT+BREAK\r\n")        # stop recognising, if it is
+    time.sleep(0.5)
+    s.reset_input_buffer()
+    while True:
+        s.write(b"AT+SAMPLE=1\r\n")  # take one photo and send it as a JPEG
+        image = None
+        t0 = time.time()
+        while image is None and time.time() - t0 < 5:
+            line = s.read_until(b"}\n").strip()          # messages look like \r{…}\n
+            try:
+                msg = json.loads(line)
+            except ValueError:
+                continue
+            data = msg.get("data")
+            if isinstance(data, dict):
+                image = data.get("image")
+        if image:
+            name = OUT / (datetime.now().strftime("%Y%m%d-%H%M%S") + ".jpg")
+            name.write_bytes(base64.b64decode(image))
+            print(name)
+        else:
+            print("No photo arrived")
+        time.sleep(EVERY)
+```
+
+Point it where crows come on the balcony and run it: photos pile up every 2 seconds with names like `photos/20261201-071502.jpg`. Collect 200 or more photos with crows in them. If crows rarely come, add crow photos taken with your phone. Mixing in photos of yourself lets it learn "person" too.
+
+| What appears | Cause and fix |
+| --- | --- |
+| `could not open port /dev/ttyACM0` | The port name is different. Write the name shown by `ls /dev/ttyACM* /dev/ttyUSB*` into `PORT` |
+| `Device or resource busy` | The SenseCraft AI page is open. Close it |
+| `No photo arrived` again and again | The AI camera's ribbon cable is loose. Push it back in and plug the USB-C in again |
+
+### Training and putting it in the AI camera
+
+Seeed's steps (November 2026) use YOLOv8 from ultralytics 8.2.8. Run this version on Python 3.11.
+
+1. Draw boxes. Install [Label Studio](https://labelstud.io/) on your PC and open it (`pip install label-studio` → `label-studio start`), make an Object Detection project and set the labels to `crow` and `person`. Import the photos and draw a box round each crow and person
+2. Choose **YOLO** under **Export**, download it and unpack it into `~/dev/crow-model/data`. You get `images`, `labels` and `classes.txt`. Check that the first line of `classes.txt` is `crow` and the second is `person`
+3. Make `data.yaml` in the same folder (`username` is your own name)
+
+```yaml
+path: /home/username/dev/crow-model/data
+train: images
+val: images
+names:
+  0: crow
+  1: person
+```
+
+While you have few photos, use the same photos for training and checking (the accuracy comes out higher than it really is).
+
+4. Make a Python 3.11 environment and train
+
+```bash
+cd ~/dev/crow-model
+curl -LsSf https://astral.sh/uv/install.sh | sh        # uv (a tool that can choose the Python version). Once only
+uv venv --python 3.11 .venv
+source .venv/bin/activate
+uv pip install ultralytics==8.2.8 "torch<2.6" "torchvision<0.21" ethos-u-vela
+yolo train detect model=yolov8n.pt data=data/data.yaml imgsz=192 epochs=100 device=cpu
+```
+
+`imgsz=192` is the size of the picture the AI camera looks at (192×192). Do not go above 240×240 on the AI camera. When it finishes, `runs/detect/train/weights/best.pt` appears.
+
+5. Turn it into a form that runs on the AI camera
+
+```bash
+yolo export model=runs/detect/train/weights/best.pt format=tflite imgsz=192 int8
+curl -LO https://files.seeedstudio.com/sscma/configs/vela_config.ini
+vela --accelerator-config ethos-u55-64 --config vela_config.ini --system-config My_Sys_Cfg \
+     --memory-mode My_Mem_Mode_Parent --output-dir vela \
+     runs/detect/train/weights/best_saved_model/best_full_integer_quant.tflite
+```
+
+| File made | When, and what it is |
+| --- | --- |
+| `runs/detect/train/weights/best.pt` | After training. The model from the point where it scored best |
+| `runs/detect/train/weights/best_saved_model/best_full_integer_quant.tflite` | After `yolo export`. The model made smaller by turning its numbers into integers (int8) |
+| `vela/best_full_integer_quant_vela.tflite` | After `vela`. The form that runs on the AI camera's NPU (Ethos-U55). This is what you send to the AI camera |
+
+6. Connect to the AI camera on the SenseCraft AI page and press **Upload Custom AI Model**. Enter a name, the file (`…_vela.tflite`) and the classes (`0: crow`, `1: person`) and send it. Show the camera a crow photo: if a `crow` box appears, it worked
+
+### Connecting it to the Pico
+
+Remove the OV7670's 18 wires and connect the AI camera's 3. GP12 and GP13 are the pins the camera's SIOD and SIOC used in stage 1.
+
+![Wiring the AI camera to the Pico](images/en/ai-wiring.svg)
+
+![Schematic of the AI camera and the Pico](images/en/ai-sch.svg)
+
+| AI camera (XIAO holes) | Pico | Pin number |
+| --- | --- | --- |
+| D4 (SDA) | GP12 | 16 |
+| D5 (SCL) | GP13 | 17 |
+| GND | GND | 38 |
+
+The AI camera takes its power from USB-C (the PC while you build it, a USB charger on the balcony).
+
+### The Pico program
+
+1. Make a project with **New C/C++ Project**, Name `crow_ai` and Location `~/dev` (tick the same boxes as in stage 1)
+2. Add `hardware_i2c` and `hardware_pwm` to `target_link_libraries` in `CMakeLists.txt`
+
+```cmake
+target_link_libraries(crow_ai
+        pico_stdlib
+        hardware_i2c
+        hardware_pwm)
+```
+
+3. Replace the contents of `crow_ai.cpp` with this program and write it with **Compile → Run (USB)**
+
+```cpp run
+#include <cstdio>
+#include <cstring>
+#include "pico/stdlib.h"
+#include "hardware/clocks.h"
+#include "hardware/i2c.h"
+#include "hardware/pwm.h"
+
+// GPs used
+const uint PAN = 6, TILT = 7;       // servos (same as stage 1)
+const uint PUMP = 22;               // MOSFET module signal
+const uint SDA = 12, SCL = 13;      // AI camera D4 (SDA) and D5 (SCL)
+const uint8_t AI = 0x62;            // the AI camera's I2C address
+
+// Class numbers from training (the order of names in data.yaml)
+const int CROW = 0, PERSON = 1;
+const int SCORE = 60;               // only use boxes with at least this confidence (0–100)
+
+// Numbers to rewrite after lining up the aim (middle of the AI camera's box, and the angles that hit it)
+const float X1 = 50, Y1 = 50, PAN1 = 100, TILT1 = 80;      // target 1
+const float X2 = 140, Y2 = 140, PAN2 = 80, TILT2 = 100;    // target 2
+const int PAN_MIN = 45, PAN_MAX = 135;
+const int TILT_MIN = 60, TILT_MAX = 120;
+const int SHOT_MS = 1500, SWEEP = 4, REST_MS = 10000, WAIT_MS = 10000;
+
+// ---- Pan-tilt and water (same as stage 1)
+void servo_init(uint pin) {
+    gpio_set_function(pin, GPIO_FUNC_PWM);
+    uint slice = pwm_gpio_to_slice_num(pin);
+    pwm_set_clkdiv(slice, clock_get_hz(clk_sys) / 1000000.0f);   // 1 count = 1 microsecond
+    pwm_set_wrap(slice, 19999);                                   // every 20 ms
+    pwm_set_enabled(slice, true);
+}
+
+void servo_set(uint pin, int deg) {
+    pwm_set_gpio_level(pin, 500 + deg * 2000 / 180);              // 0° → 0.5 ms, 180° → 2.5 ms
+}
+
+int limit(int v, int lo, int hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+}
+
+int pan_for(float x) {
+    return limit((int)(PAN1 + (x - X1) * (PAN2 - PAN1) / (X2 - X1)), PAN_MIN, PAN_MAX);
+}
+
+int tilt_for(float y) {
+    return limit((int)(TILT1 + (y - Y1) * (TILT2 - TILT1) / (Y2 - Y1)), TILT_MIN, TILT_MAX);
+}
+
+void shoot(int p, int t, int ms, int sweep) {
+    servo_set(PAN, p);
+    servo_set(TILT, t);
+    sleep_ms(300);
+    gpio_put(PUMP, 1);
+    for (int k = 0; k < ms / 100; k++) {
+        servo_set(PAN, limit(p + (k % 2 ? sweep : -sweep), PAN_MIN, PAN_MAX));
+        sleep_ms(100);
+    }
+    gpio_put(PUMP, 0);
+    servo_set(PAN, p);
+}
+
+// ---- Talking to the AI camera (the same framing as Seeed's library Seeed_Arduino_SSCMA)
+// Each time, first send 0x10, a command (1: receive, 2: send, 3: how many characters) and a length (2 bytes)
+
+// Send a command string to the AI camera (starts with AT+… and ends with \r\n)
+void ai_write(const char *s) {
+    uint8_t buf[4 + 64];
+    size_t n = strlen(s);
+    if (n > 64) return;
+    buf[0] = 0x10; buf[1] = 2; buf[2] = n >> 8; buf[3] = n & 0xFF;
+    memcpy(buf + 4, s, n);
+    sleep_ms(2);                                  // give the AI camera a moment to be ready
+    i2c_write_blocking(i2c0, AI, buf, 4 + n, false);
+}
+
+// How many characters the AI camera wants to send. -1 if it does not answer
+int ai_available() {
+    const uint8_t cmd[6] = {0x10, 3, 0, 0, 0, 0};
+    sleep_ms(2);
+    if (i2c_write_blocking(i2c0, AI, cmd, 6, false) != 6) return -1;
+    uint8_t n[2] = {0, 0};
+    sleep_ms(2);
+    i2c_read_blocking(i2c0, AI, n, 2, false);
+    return (n[0] << 8) | n[1];
+}
+
+// Receive len characters (up to 250) from the AI camera
+void ai_read(char *out, int len) {
+    const uint8_t cmd[6] = {0x10, 1, (uint8_t)(len >> 8), (uint8_t)(len & 0xFF), 0, 0};
+    sleep_ms(2);
+    i2c_write_blocking(i2c0, AI, cmd, 6, false);
+    sleep_ms(2);
+    i2c_read_blocking(i2c0, AI, (uint8_t *)out, len, false);
+}
+
+// Put one message from the AI camera (shaped \r{…}\n) into msg. false if it is not complete yet
+char rx[2048];
+int rx_len = 0;
+
+bool ai_message(char *msg, int size) {
+    int n = ai_available();
+    while (n > 0) {
+        int k = n < 250 ? n : 250;
+        if (rx_len + k >= (int)sizeof(rx)) rx_len = 0;    // throw it away if it overflows
+        ai_read(rx + rx_len, k);
+        rx_len += k;
+        n -= k;
+    }
+    rx[rx_len] = '\0';
+    char *end = strstr(rx, "}\n");
+    if (end == nullptr) return false;
+    int len = end + 2 - rx;
+    int m = len < size - 1 ? len : size - 1;
+    memcpy(msg, rx, m);
+    msg[m] = '\0';
+    memmove(rx, rx + len, rx_len - len + 1);          // move the rest to the front
+    rx_len -= len;
+    return true;
+}
+
+// A box: middle (x, y), width and height, confidence (0–100), class number
+struct Box {
+    int x, y, w, h, score, target;
+};
+
+// Read "boxes": [[x, y, w, h, score, target], …] in a message. Returns how many boxes were read
+int read_boxes(const char *s, Box *out, int max) {
+    const char *p = strstr(s, "\"boxes\"");
+    if (p == nullptr || (p = strchr(p, '[')) == nullptr) return 0;
+    int n = 0;
+    while (n < max) {
+        p++;
+        while (*p == ' ') p++;
+        if (*p != '[') break;                         // ] means no more boxes
+        Box b;
+        if (sscanf(p + 1, "%d ,%d ,%d ,%d ,%d ,%d", &b.x, &b.y, &b.w, &b.h, &b.score, &b.target) != 6) break;
+        out[n++] = b;
+        if ((p = strchr(p, ']')) == nullptr) break;   // end of this box
+        p++;
+        while (*p == ' ') p++;
+        if (*p != ',') break;                         // , means another box follows
+    }
+    return n;
+}
+
+int main() {
+    stdio_init_all();
+    gpio_init(PUMP);
+    gpio_set_dir(PUMP, GPIO_OUT);
+    gpio_put(PUMP, 0);
+    servo_init(PAN);
+    servo_init(TILT);
+    int pan = (PAN_MIN + PAN_MAX) / 2, tilt = (TILT_MIN + TILT_MAX) / 2;
+    servo_set(PAN, pan);
+    servo_set(TILT, tilt);
+    i2c_init(i2c0, 100 * 1000);                   // 100 kHz
+    gpio_set_function(SDA, GPIO_FUNC_I2C);
+    gpio_set_function(SCL, GPIO_FUNC_I2C);
+    gpio_pull_up(SDA);
+    gpio_pull_up(SCL);
+    sleep_ms(3000);                               // wait for Serial Monitor to connect
+    while (ai_available() < 0) {
+        printf("AI camera not found\n");
+        sleep_ms(1000);
+    }
+    ai_write("AT+INVOKE=-1,0,1\r\n");             // keep recognising and send only the results (boxes)
+    printf("Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard\n");
+
+    static char msg[2048];
+    Box boxes[10];
+    bool guard = false, touched = false;
+    absolute_time_t start = get_absolute_time();
+    absolute_time_t shown = start;                // when a box was last shown while aiming
+    while (true) {
+        int c = getchar_timeout_us(0);
+        if (c != PICO_ERROR_TIMEOUT && c != '\r' && c != '\n') {
+            touched = true;
+            int step = (c >= 'A' && c <= 'Z') ? 5 : 1;
+            if (c == 'a' || c == 'A') pan += step;
+            if (c == 'd' || c == 'D') pan -= step;
+            if (c == 'w' || c == 'W') tilt += step;
+            if (c == 's' || c == 'S') tilt -= step;
+            pan = limit(pan, PAN_MIN, PAN_MAX);
+            tilt = limit(tilt, TILT_MIN, TILT_MAX);
+            servo_set(PAN, pan);
+            servo_set(TILT, tilt);
+            if (c == 'f') shoot(pan, tilt, 300, 0);
+            if (c == 'g') {
+                guard = !guard;
+                printf(guard ? "Guarding\n" : "Aim\n");
+            } else {
+                printf("aim pan %d tilt %d\n", pan, tilt);
+            }
+        }
+        if (!guard && !touched && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
+            guard = true;
+            printf("Guarding\n");
+        }
+
+        if (!ai_message(msg, sizeof(msg))) {
+            sleep_ms(20);
+            continue;
+        }
+        int n = read_boxes(msg, boxes, 10);
+        const Box *crow = nullptr;
+        bool person = false;
+        for (int i = 0; i < n; i++) {
+            if (boxes[i].score < SCORE) continue;
+            if (boxes[i].target == PERSON) person = true;
+            if (boxes[i].target == CROW && (crow == nullptr || boxes[i].score > crow->score)) crow = &boxes[i];
+        }
+        if (crow == nullptr) continue;
+        if (!guard) {                                 // while aiming, show it only once a second
+            if (absolute_time_diff_us(shown, get_absolute_time()) < 1000 * 1000) continue;
+            shown = get_absolute_time();
+        }
+        printf("crow x %d y %d confidence %d%s\n", crow->x, crow->y, crow->score, person ? " (person too)" : "");
+        if (guard && !person) {
+            int p = pan_for(crow->x), t = tilt_for(crow->y);
+            printf("spray pan %d tilt %d\n", p, t);
+            shoot(p, t, SHOT_MS, SWEEP);
+            sleep_ms(REST_MS);
+            while (ai_message(msg, sizeof(msg))) {
+            }                                         // throw away messages that piled up while resting
+        }
+    }
+}
+```
+
+- With `ai_write("AT+INVOKE=-1,0,1\r\n")` the AI camera keeps recognising, and each time sends a message like `{"type": 1, "name": "INVOKE", … "boxes": [[95, 80, 30, 24, 87, 0]]}`. `-1` means "for ever", and the last `1` means "results only, no picture"
+- The six numbers of a box are the middle x and y, width, height, confidence (0–100) and class number (0 is crow, 1 is person)
+- When there is a person box, it does not spray even if there is a crow (`(person too)` appears)
+
+Lining up the aim works as in stage 1. Instead of waving your hand, **print a crow photo** and put it where the target goes. Note down the x and y of `crow x 52 y 47 confidence 82`, hit it with `f` and note down the angles. The AI camera's x and y are on a different scale from the dot positions in stage 1, so always line up the aim again.
+
+#### Reading Serial Monitor
+
+```text
+Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard
+crow x 52 y 47 confidence 82        ← printed crow placed at target 1
+aim pan 96 tilt 84
+Guarding
+crow x 98 y 66 confidence 74
+spray pan 89 tilt 91
+crow x 101 y 70 confidence 71 (person too)
+```
+
+| What appears | Cause and fix |
+| --- | --- |
+| `AI camera not found` again and again | Check whether SDA (pin 16) and SCL (pin 17) are swapped, the GND, and the AI camera's USB-C power. Make sure you are using the XIAO holes, not the Grove socket |
+| Nothing appears (even when you show it a crow) | There is no model in the AI camera. Check on the SenseCraft AI page that a box appears round a crow |
+| `crow …` appears but the confidence is always low | Not enough training photos. Add photos taken on the balcony and train again |
+| People are shown as `crow` too | The class numbers of `crow` and `person` are swapped. Look at the order in `classes.txt` and fix `CROW` and `PERSON` |
+
+## Fixing it to the balcony handrail
+
+![How to fix it to the handrail (seen from the side)](images/en/mount.svg)
+
+1. Drill a 6.5 mm hole in the middle of the bottom of the box
+2. Pass the ball head's screw up through the hole and tighten it from inside the box with the washer and nut
+3. Fix the pan-tilt to the top of the box lid with screws or double-sided tape. Pass the servo wires into the box through a small hole in the lid
+4. Cut a window in the front of the box so the camera can see out, and fix the camera from inside with double-sided tape
+5. Clamp the super clamp onto the handrail, tighten it and attach the ball head. Turn the box so the camera and nozzle face **into your own balcony** (where crows come), and tighten the ball head's knob
+6. Pass the safety wire through the handrail and a hole in the box and fasten it
+7. Put the pump and the plastic bottle on the floor. Fix the outlet tube along the handrail with cable ties and run it to the nozzle
+8. Plug the AC adapter into a socket indoors, and run the wire where rain does not reach it
+
+- Spray water only inside your own balcony. Narrow the head's range with `PAN_MIN` and the others so water does not go to the flat below, next door or the street
+- On rainy days, at night and while you are out, unplug it to stop it. Face the box's window and holes down or sideways so rain does not get in
+- In blocks of flats, check the building rules on whether you may attach things to the handrail
+- You must not hurt or catch crows (Japan's Wildlife Protection and Hunting Management Act). This device is for startling them with water and keeping them away
 
 ## Summary
 
-- The camera is an 18-pin OV7670 board (no FIFO). It is the cheapest, with 0.3 megapixels. It cannot make JPEGs, so the colour numbers of a 320×240 picture (153,600 bytes) are sent as they are
-- There are 18 wires. D0–D7 go to eight pins in a row (GP14–GP21), SIOC and SIOD to I2C0 (GP13 and GP12), and XCLK is a 10 MHz clock from GP5
-- `git clone` the PicoCamera library and add `add_subdirectory(PicoCamera)` and `pico_camera` to `CMakeLists.txt`
-- With the wiring-check program, if the brightness number drops when you cover the lens with your hand, the wiring is right
-- When the PC sends `c`, the Pico replies with an `RGB <width> <height>` line and the colour data. The data goes out unchanged with `stdio_put_string()`
-- `camera_view.py` on the PC turns the colour numbers back into a picture, shows it in a window and saves it to `photos/` with **s**. The pictures you collect are the material for teaching crow spotting
-- The water-gun test compares the brightness of 16×16 squares with the last picture to notice movement, and runs the pump for 1 second through a MOSFET module. The pump's power comes from batteries, and the pump gets a diode
+- Stage 1 uses only the OV7670 and the Pico. It compares the brightness of 16×16 squares with the last picture and takes the middle of the changed squares as "where it moved"
+- In stage 2, the Grove Vision AI V2 sends the Pico the boxes of the crows and people it has learned, over I2C. It sprays only when there is a crow and no person
+- The pan-tilt is two servos (GP6, GP7). A 0.5–2.5 ms pulse every 20 ms sets the angle
+- To turn a place in the picture into angles, measure "this place is hit at these angles" for two targets, and use a straight line between them
+- The pump is 12 V. The MOSFET module (GP22) switches it on and off, with a 1N4007 diode across it. The 5 V for the servos and Pico is made from 12 V with a step-down module
+- Connect the AI camera to the Pico with the SDA and SCL on the XIAO holes (3.3 V), not the Grove socket (5 V)
+- Spray only inside your own balcony, and limit the head's range in the program
 
 ## Exercises
 
 ```quiz
-Q: With the wiring in this appendix, which GP number on the Pico does the camera's D0 connect to?
+Q: In stage 1, which GP number on the Pico does the camera's D0 connect to?
 A: 14 | GP14
-E: D0–D7 connect to GP14–GP21, eight pins in a row. If they are not in a row, the library cannot read them.
+E: D0–D7 go to GP14–GP21, eight in a row. If they are not in a row, the library cannot read them.
 
-Q: The clock wire from the Pico goes to which pin on the camera?
-A: XCLK
-E: GP5 sends 10 MHz. Without it the camera does not work and you get `no sensor detected`.
+Q: Of a servo's three wires, which colour goes to a Pico GP?
+A: orange | Orange
+E: Orange is the signal. Red is 5 V (+) and brown is GND (−); the 5 V comes from the step-down module.
 
-Q: How many bytes is a 320×240 picture sent as RGB565 (2 bytes per dot)?
-A: 153600 | 153,600 | 153600 bytes | 153,600 bytes
-E: 320×240×2 = 153,600 bytes. The OV7670 cannot make JPEGs, so the size stays the same whatever the camera sees.
+Q: Every how many milliseconds is the pulse that sets a servo's angle sent?
+A: 20 | 20ms | 20 ms
+E: A 0.5–2.5 ms pulse every 20 ms sets 0–180 degrees by its length. `pwm_set_wrap(slice, 19999)` gives the 20 ms.
 
-Q: In `camera_view.py`, which key saves a picture?
-A: s
-E: It saves into the `photos/` folder with the date and time as the name. q quits.
+Q: In stage 1, into squares of how many dots is the picture divided to compare brightness?
+A: 16×16 | 16x16 | 16
+E: Comparing dot by dot, small flickers would always count as "moved". A 320×240 picture becomes 20 across × 15 down squares.
 
-Q: `camera_view.py` says `Device or resource busy`. Which part of VS Code should you stop first?
-A: Serial Monitor | the Serial Monitor
-E: Only one program can use a port at a time. Disconnect Pico Studio too.
+Q: To how many volts do you set the step-down module's output before connecting the servos?
+A: 5 | 5V | 5.0V | 5.0
+E: Before setting, it may give nearly 12 V, which breaks the servos and the Pico. Turn the small screw while measuring with the multimeter.
 
-Q: Which part turns the pump's large current on and off with the Pico's small signal?
-A: MOSFET | a MOSFET | MOSFET module | a MOSFET module
-E: A Pico pin gives 3.3 V and only a little current. The MOSFET module turns the current from the batteries to the pump on and off.
+Q: What is the AI camera's (Grove Vision AI V2) I2C address in hexadecimal?
+A: 0x62 | 62
+E: The Pico sends AT+… commands to 0x62 and receives the box messages.
+
+Q: At how many volts do the SDA and SCL of the AI camera's Grove 4-wire socket work?
+A: 5V | 5 | 5 V
+E: The Grove socket's SDA and SCL work at 5 V. Pico pins take only up to 3.3 V, so connect to the SDA and SCL on the XIAO holes (3.3 V).
 ```

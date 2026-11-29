@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" font-family="system-ui, 'Noto Sans JP', sans-serif" font-size="13">
+<rect width="800" height="540" rx="10" fill="#ffffff"/>
+<text x="400.0" y="26.0" font-size="16" text-anchor="middle" font-weight="700" fill="#2b2f36">首振りと水の回路図</text>
+<rect x="300" y="70" width="110" height="268" fill="#fff8d6" stroke="#2b2f36" stroke-width="2"/>
+<text x="300.0" y="63.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">ピコ</text>
+<text x="300.0" y="354.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<path d="M410.0 84.0 L436.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="415.0" y="80.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">29</text>
+<text x="404.0" y="88.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GP22</text>
+<path d="M410.0 124.0 L436.0 124.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="415.0" y="120.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">28</text>
+<text x="404.0" y="128.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GND</text>
+<path d="M410.0 244.0 L436.0 244.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="415.0" y="240.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">39</text>
+<text x="404.0" y="248.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">VSYS</text>
+<path d="M410.0 284.0 L436.0 284.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="415.0" y="280.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">38</text>
+<text x="404.0" y="288.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GND </text>
+<text x="300.0" y="63.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">ピコ</text>
+<text x="300.0" y="354.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<path d="M300.0 84.0 L274.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="295.0" y="80.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66">9</text>
+<text x="306.0" y="88.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">GP6</text>
+<path d="M300.0 124.0 L274.0 124.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="295.0" y="120.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66">10</text>
+<text x="306.0" y="128.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">GP7</text>
+<rect x="60" y="60" width="80" height="88" fill="#fff8d6" stroke="#2b2f36" stroke-width="2"/>
+<text x="60.0" y="53.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">M1</text>
+<text x="60.0" y="164.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">左右のサーボ</text>
+<path d="M140.0 74.0 L166.0 74.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="145.0" y="70.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="134.0" y="78.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">信号</text>
+<path d="M140.0 104.0 L166.0 104.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="145.0" y="100.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="134.0" y="108.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">＋</text>
+<path d="M140.0 134.0 L166.0 134.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="145.0" y="130.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="134.0" y="138.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">−</text>
+<path d="M166.0 74.0 L210.0 74.0 L210.0 84.0 L274.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M166.0 104.0 L182.0 104.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M182.0 104.0 L182.0 92.0" fill="none" stroke="#d93a3a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="172.0" y1="92.0" x2="192.0" y2="92.0" stroke="#d93a3a" stroke-width="2" stroke-linecap="round"/>
+<text x="182.0" y="86.0" font-size="12" text-anchor="middle" font-weight="700" fill="#d93a3a">5V</text>
+<path d="M166.0 134.0 L182.0 134.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M182.0 134.0 L182.0 142.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M172.0 142.0 L192.0 142.0 L182.0 153.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<rect x="60" y="210" width="80" height="88" fill="#fff8d6" stroke="#2b2f36" stroke-width="2"/>
+<text x="60.0" y="203.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">M2</text>
+<text x="60.0" y="314.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">上下のサーボ</text>
+<path d="M140.0 224.0 L166.0 224.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="145.0" y="220.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="134.0" y="228.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">信号</text>
+<path d="M140.0 254.0 L166.0 254.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="145.0" y="250.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="134.0" y="258.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">＋</text>
+<path d="M140.0 284.0 L166.0 284.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="145.0" y="280.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="134.0" y="288.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">−</text>
+<path d="M166.0 224.0 L240.0 224.0 L240.0 124.0 L274.0 124.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M166.0 254.0 L182.0 254.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M182.0 254.0 L182.0 242.0" fill="none" stroke="#d93a3a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="172.0" y1="242.0" x2="192.0" y2="242.0" stroke="#d93a3a" stroke-width="2" stroke-linecap="round"/>
+<text x="182.0" y="236.0" font-size="12" text-anchor="middle" font-weight="700" fill="#d93a3a">5V</text>
+<path d="M166.0 284.0 L182.0 284.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M182.0 284.0 L182.0 292.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M172.0 292.0 L192.0 292.0 L182.0 303.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<g transform="translate(942 0) scale(-1 1)">
+<path d="M436.0 244.0 L462.0 244.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M480.0 244.0 L506.0 244.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M462.0 234.0 L462.0 254.0 L480.0 244.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<line x1="480.0" y1="234.0" x2="480.0" y2="254.0" stroke="#2b2f36" stroke-width="2" stroke-linecap="round"/>
+</g>
+<path d="M506.0 244.0 L522.0 244.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M522.0 244.0 L522.0 232.0" fill="none" stroke="#d93a3a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="512.0" y1="232.0" x2="532.0" y2="232.0" stroke="#d93a3a" stroke-width="2" stroke-linecap="round"/>
+<text x="522.0" y="226.0" font-size="12" text-anchor="middle" font-weight="700" fill="#d93a3a">5V</text>
+<text x="471.0" y="228.0" font-size="12" text-anchor="middle" font-weight="700" fill="#2b2f36">D2</text>
+<text x="471.0" y="270.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">1N5819</text>
+<path d="M436.0 284.0 L456.0 284.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M456.0 284.0 L456.0 292.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M446.0 292.0 L466.0 292.0 L456.0 303.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<rect x="540" y="70" width="110" height="148" fill="#fff8d6" stroke="#2b2f36" stroke-width="2"/>
+<text x="540.0" y="63.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">MOSFET モジュール</text>
+<text x="540.0" y="234.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">D4184 など</text>
+<path d="M540.0 84.0 L514.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="535.0" y="80.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66"></text>
+<text x="546.0" y="88.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">信号</text>
+<path d="M540.0 124.0 L514.0 124.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="535.0" y="120.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66"></text>
+<text x="546.0" y="128.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">GND</text>
+<path d="M650.0 84.0 L676.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="655.0" y="80.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="644.0" y="88.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">VIN+</text>
+<path d="M650.0 124.0 L676.0 124.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="655.0" y="120.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="644.0" y="128.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">VIN−</text>
+<path d="M650.0 164.0 L676.0 164.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="655.0" y="160.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="644.0" y="168.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">OUT+</text>
+<path d="M650.0 204.0 L676.0 204.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="655.0" y="200.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="644.0" y="208.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">OUT−</text>
+<path d="M436.0 84.0 L476.0 84.0 L476.0 84.0 L514.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M436.0 124.0 L514.0 124.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="476.0" cy="124.0" r="3.8" fill="#2b2f36"/>
+<path d="M476.0 124.0 L476.0 132.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M466.0 132.0 L486.0 132.0 L476.0 143.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<path d="M676.0 84.0 L696.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M696.0 84.0 L696.0 72.0" fill="none" stroke="#e07b00" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="686.0" y1="72.0" x2="706.0" y2="72.0" stroke="#e07b00" stroke-width="2" stroke-linecap="round"/>
+<text x="696.0" y="66.0" font-size="12" text-anchor="middle" font-weight="700" fill="#e07b00">12V</text>
+<path d="M676.0 124.0 L722.0 124.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M722.0 124.0 L722.0 132.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M712.0 132.0 L732.0 132.0 L722.0 143.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<path d="M676.0 164.0 L752.0 164.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M676.0 204.0 L752.0 204.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="702.0" cy="164.0" r="3.8" fill="#2b2f36"/>
+<circle cx="702.0" cy="204.0" r="3.8" fill="#2b2f36"/>
+<path d="M702.0 164.0 L702.0 175.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M702.0 193.0 L702.0 204.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M692 193.0 L712 193.0 L702 175.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<line x1="692.0" y1="175.0" x2="712.0" y2="175.0" stroke="#2b2f36" stroke-width="2" stroke-linecap="round"/>
+<text x="702.0" y="226.0" font-size="12" text-anchor="middle" font-weight="700" fill="#2b2f36">D1</text>
+<text x="702.0" y="241.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">1N4007</text>
+<path d="M752.0 164.0 L752.0 170.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M752.0 198.0 L752.0 204.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="752" cy="184.0" r="14" fill="none" stroke="#2b2f36" stroke-width="2"/>
+<text x="752.0" y="189.0" font-size="14" text-anchor="middle" font-weight="700" fill="#2b2f36">M</text>
+<text x="752.0" y="226.0" font-size="12" text-anchor="middle" font-weight="700" fill="#2b2f36">M3</text>
+<text x="752.0" y="241.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">ポンプ</text>
+<rect x="60" y="400" width="70" height="68" fill="#fff8d6" stroke="#2b2f36" stroke-width="2"/>
+<text x="60.0" y="393.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">J1</text>
+<text x="60.0" y="484.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">DC ジャック（12V）</text>
+<path d="M130.0 414.0 L156.0 414.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="135.0" y="410.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="124.0" y="418.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">＋</text>
+<path d="M130.0 454.0 L156.0 454.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="135.0" y="450.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="124.0" y="458.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">−</text>
+<path d="M156.0 414.0 L186.0 414.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M186.0 414.0 L186.0 402.0" fill="none" stroke="#e07b00" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="176.0" y1="402.0" x2="196.0" y2="402.0" stroke="#e07b00" stroke-width="2" stroke-linecap="round"/>
+<text x="186.0" y="396.0" font-size="12" text-anchor="middle" font-weight="700" fill="#e07b00">12V</text>
+<path d="M156.0 454.0 L186.0 454.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M186.0 454.0 L186.0 462.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M176.0 462.0 L196.0 462.0 L186.0 473.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<rect x="320" y="400" width="110" height="68" fill="#fff8d6" stroke="#2b2f36" stroke-width="2"/>
+<text x="320.0" y="393.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">U1</text>
+<text x="320.0" y="484.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">降圧モジュール（LM2596）</text>
+<path d="M320.0 414.0 L294.0 414.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="315.0" y="410.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66"></text>
+<text x="326.0" y="418.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">IN+</text>
+<path d="M320.0 454.0 L294.0 454.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="315.0" y="450.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66"></text>
+<text x="326.0" y="458.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">IN−</text>
+<path d="M430.0 414.0 L456.0 414.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="435.0" y="410.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="424.0" y="418.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">OUT+</text>
+<path d="M430.0 454.0 L456.0 454.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="435.0" y="450.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="424.0" y="458.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">OUT−</text>
+<path d="M294.0 414.0 L264.0 414.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M264.0 414.0 L264.0 402.0" fill="none" stroke="#e07b00" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="254.0" y1="402.0" x2="274.0" y2="402.0" stroke="#e07b00" stroke-width="2" stroke-linecap="round"/>
+<text x="264.0" y="396.0" font-size="12" text-anchor="middle" font-weight="700" fill="#e07b00">12V</text>
+<path d="M294.0 454.0 L264.0 454.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M264.0 454.0 L264.0 462.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M254.0 462.0 L274.0 462.0 L264.0 473.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<path d="M456.0 414.0 L556.0 414.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M556.0 414.0 L556.0 402.0" fill="none" stroke="#d93a3a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="546.0" y1="402.0" x2="566.0" y2="402.0" stroke="#d93a3a" stroke-width="2" stroke-linecap="round"/>
+<text x="556.0" y="396.0" font-size="12" text-anchor="middle" font-weight="700" fill="#d93a3a">5V</text>
+<circle cx="516.0" cy="414.0" r="3.8" fill="#2b2f36"/>
+<path d="M516.0 414.0 L516.0 442.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M516.0 450.0 L516.0 478.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="504.0" y1="442.0" x2="528.0" y2="442.0" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>
+<line x1="504.0" y1="450.0" x2="528.0" y2="450.0" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>
+<text x="533.0" y="443.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">C1</text>
+<text x="533.0" y="458.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">470µF</text>
+<path d="M456.0 454.0 L476.0 454.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M476.0 454.0 L476.0 462.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M466.0 462.0 L486.0 462.0 L476.0 473.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<path d="M516.0 478.0 L516.0 486.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M506.0 486.0 L526.0 486.0 L516.0 497.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<text x="380.0" y="520.0" font-size="12" text-anchor="middle" font-weight="400" fill="#555c66">同じ名前の記号（5V・12V・GND）どうしは、つながっている</text>
+</svg>

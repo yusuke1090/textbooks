@@ -657,5 +657,21 @@
   "INTER_NEAREST": "画像を大きくするとき、いちばん近い点の色をそのまま使う（OpenCV）。ぼやけない。",
   "imwrite": "画像をファイルに保存する（OpenCV）。名前が .jpg なら JPEG で保存する。",
   "abs": "数の絶対値（マイナスを取った大きさ）を返す（C++）。abs(-5) は 5。明るさが上がっても下がっても「変わった」と数えるのに使う。",
-  "#include <cstdlib>": "abs などの、数を扱う関数を使えるようにする（C++）。"
+  "#include <cstdlib>": "abs などの、数を扱う関数を使えるようにする（C++）。",
+
+  "read_until": "決めた文字が来るまで読む（pyserial）。s.read_until(b\"}\\n\") は、} と改行が来るまで（または timeout まで）読んで返す。",
+  "base64": "文字だけで、写真などのバイトの並びを送るための書き方（Python のモジュール）。",
+  "b64decode": "base64 の文字を、元のバイトの並び（JPEG など）に戻す（Python）。",
+  "write_bytes": "バイトの並びを、そのままファイルに書く（Python の Path）。",
+  "loads": "JSON の文字を、Python の辞書やリストに戻す（json.loads）。JSON でないと ValueError になる。",
+  "isinstance": "値が決めた型か調べる（Python）。isinstance(data, dict) は、data が辞書なら True。",
+  "ValueError": "値の形がおかしいときのエラー（Python）。json.loads に JSON でない文字を渡したときなど。",
+  "strstr": "文字の中から、別の文字が最初に出る場所を探す（C / C++）。見つからなければ nullptr。",
+  "strchr": "文字の中から、決めた1文字が最初に出る場所を探す（C / C++）。見つからなければ nullptr。",
+  "strlen": "文字の長さ（バイト数）。最後の \\0 は数えない（C / C++）。",
+  "memmove": "メモリの中身を別の場所へ写す（C / C++）。memcpy とちがい、写す元と先が重なっていてもよい。",
+  "$ yolo": "Ultralytics の YOLO を動かすコマンド。yolo train で学習、yolo export で別の形（tflite など）に書き出す。",
+  "$ vela": "Arm の Ethos-U（AI 用のチップ）で動く形に、tflite のモデルを直すコマンド（ethos-u-vela）。",
+  "$ uv": "Python とライブラリを入れる道具。uv venv --python 3.11 で、版を決めた環境を作れる。",
+  "$ curl": "URL からファイルを取ってくるコマンド。-O（-LO）で、同じ名前のファイルに保存する。"
 }
