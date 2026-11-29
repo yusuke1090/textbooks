@@ -283,6 +283,193 @@ If the number drops when you cover the lens with your hand and comes back when y
 | The brightness does not change when you cover the lens | One of D0–D7 is not connected, or they are in the wrong order |
 | Nothing after `Camera: OV7670` | The picture is too big, the memory ran out and the Pico stopped. Set `c.frame_size` to `FRAMESIZE_QVGA` |
 
+### Showing the picture on the PC
+
+The brightness number alone does not tell you whether the camera really sees properly (which way it faces, focus, colour). Send the picture to the PC over USB and show it in a window. After fixing the box to the handrail, you can also use this to check which part of the balcony the camera is looking at.
+
+Replace the contents of `crow.cpp` with this program, then write it with **Compile → Run (USB)**. `camera_config()` is the same as above.
+
+```cpp
+#include <cstdio>
+#include "pico/stdlib.h"
+#include "PicoCamera.h"
+
+// How the camera is connected (same GP numbers as the wiring table)
+camera_config_t camera_config() {
+    camera_config_t c = {};
+    c.pin_sccb_sda = 12;               // SIOD
+    c.pin_sccb_scl = 13;               // SIOC
+    c.pin_vsync = 2;
+    c.pin_href = 3;
+    c.pin_pclk = 4;
+    c.pin_xclk = 5;
+    c.pin_d0 = 14; c.pin_d1 = 15; c.pin_d2 = 16; c.pin_d3 = 17;   // D0–D7 are GP14–GP21 (eight in a row)
+    c.pin_d4 = 18; c.pin_d5 = 19; c.pin_d6 = 20; c.pin_d7 = 21;
+    c.pin_reset = -1;                  // RESET is tied to 3.3 V and PWDN to GND,
+    c.pin_pwdn = -1;                   // so the Pico does not drive them
+    c.xclk_freq_hz = 10000000;         // clock sent to the camera (10 MHz)
+    c.sccb_i2c_port = 0;               // GP12 and GP13 are I2C0
+    c.pixel_format = PIXFORMAT_RGB565; // send each dot's colour in 2 bytes
+    c.frame_size = FRAMESIZE_QVGA;     // 320×240
+    c.fb_count = 1;
+    return c;
+}
+
+int main() {
+    stdio_init_all();
+    camera_config_t config = camera_config();
+    pico_camera_err_t err = pico_camera_init(&config);
+    while (true) {
+        int ch = getchar_timeout_us(100000);           // wait for one character from the PC (every 0.1 s)
+        if (ch != 'c') continue;                       // take a picture when "c" arrives
+        if (err != PICO_CAMERA_OK) {
+            printf("ERR %s\n", pico_camera_err_str(err));
+            continue;
+        }
+        camera_fb_t *fb = pico_camera_fb_get();
+        if (fb == nullptr) {
+            printf("ERR could not take a picture\n");
+            continue;
+        }
+        printf("RGB %u %u\n", (unsigned)fb->width, (unsigned)fb->height);   // first line: width and height of the picture
+        stdio_put_string((const char *)fb->buf, (int)fb->len, false, false);   // send the picture unchanged
+        stdio_flush();
+        pico_camera_fb_return(fb);
+    }
+}
+```
+
+When the PC sends the single character `c`, the Pico sends back one picture in this form.
+
+```text
+RGB 320 240        ← first line: width and height of the picture
+(colour data, 320×240×2 = 153600 bytes)
+```
+
+- Because the width and height come first, the PC knows the picture is complete once it has read width × height × 2 bytes
+- `printf()` changes `\n` into `\r\n` as it sends. The picture data also contains the same value as `\n`, so the picture goes out with `stdio_put_string()`, which sends it unchanged (the last `false` means "don't change")
+
+#### The PC program
+
+Install OpenCV (a Python library for working with pictures). You installed pyserial in Chapter 3.
+
+```bash
+sudo apt install python3-opencv
+```
+
+Save the following program as `~/dev/crow/camera_view.py`.
+
+```python
+# camera_view.py  - usage: python3 camera_view.py
+import os, time
+import cv2
+import numpy as np
+import serial
+
+PORT = "/dev/ttyACM0"   # the Pico's USB. Check with ls /dev/ttyACM*
+SAVE_DIR = "photos"     # folder for pictures saved with s
+SCALE = 2               # how much to enlarge the window (320×240 is small, so ×2)
+
+
+def to_image(data, w, h):
+    """Turn RGB565 (2 bytes per dot) into an OpenCV image (blue, green, red 0-255 for each dot)"""
+    px = np.frombuffer(data, ">u2").reshape(h, w)     # 2 bytes at a time, high byte first
+    r = ((px >> 11) & 0x1F) << 3                       # red, 5 bits
+    g = ((px >> 5) & 0x3F) << 2                        # green, 6 bits
+    b = (px & 0x1F) << 3                               # blue, 5 bits
+    return np.dstack([b, g, r]).astype(np.uint8)
+
+
+def get_photo(ser):
+    """Send c to the Pico and receive one picture. None if it fails"""
+    ser.write(b"c")
+    while True:
+        line = ser.readline().decode(errors="replace").strip()
+        if line == "":
+            print("No reply from the Pico. Check that the PC version of crow.cpp has been written to it")
+            return None
+        if line.startswith("RGB "):
+            w, h = map(int, line.split()[1:])
+            data = ser.read(w * h * 2)
+            if len(data) < w * h * 2:
+                print("The picture was cut short")
+                return None
+            return to_image(data, w, h)
+        print("Pico:", line)            # messages such as ERR ...
+        if line.startswith("ERR"):
+            return None
+
+
+def save(img):
+    name = time.strftime(f"{SAVE_DIR}/%Y%m%d_%H%M%S.jpg")
+    cv2.imwrite(name, img)
+    print("Saved:", name)
+
+
+ser = serial.Serial(PORT, 115200, timeout=3)
+ser.reset_input_buffer()
+os.makedirs(SAVE_DIR, exist_ok=True)
+print("s to save, q to quit")
+count, start = 0, time.time()
+while True:
+    img = get_photo(ser)
+    if img is None:
+        time.sleep(1)
+        continue
+    cv2.imshow("camera", cv2.resize(img, None, fx=SCALE, fy=SCALE, interpolation=cv2.INTER_NEAREST))
+    count += 1
+    if time.time() - start >= 5:                # show the speed every 5 seconds
+        print(f"{img.shape[1]}×{img.shape[0]}  {count / (time.time() - start):.1f} pictures a second")
+        count, start = 0, time.time()
+    key = cv2.waitKey(1) & 0xFF
+    if key == ord("s"):
+        save(img)
+    elif key == ord("q"):
+        break
+ser.close()
+cv2.destroyAllWindows()
+```
+
+| Part | What it does |
+| --- | --- |
+| `get_photo()` | Sends `c`, waits for the `RGB 320 240` line, then reads width × height × 2 bytes. If an `ERR` line comes, it prints it |
+| `to_image()` | Takes red, green and blue out of each 2-byte colour (RGB565), stretches each to 0–255 and makes an OpenCV image (a table of colours, one per dot) |
+| `cv2.waitKey(1)` | Redraws the window and picks up any key pressed. Without it the window freezes |
+
+#### Running it
+
+1. Stop VS Code's Serial Monitor (and if you were using Pico Studio, press "Disconnect"). Only one program can use a port at a time
+2. Run it in a terminal
+
+```bash
+cd ~/dev/crow
+python3 camera_view.py
+```
+
+3. A window called `camera` opens and pictures appear one after another. With the window selected, press **s** to save and **q** to finish
+
+If it works, the terminal shows something like this (the pictures per second is just an example).
+
+```text
+s to save, q to quit
+320×240  2.0 pictures a second
+Saved: photos/20261201_071502.jpg
+```
+
+If you wave your hand in front of the camera and the hand in the window moves too, with the colours the same as you see them, it worked. Pressing **s** makes a JPEG in `~/dev/crow/photos/`, named with the date and time you pressed it. Each picture is 150 KB going over USB, so you get about 2 a second.
+
+| What appears | Cause and fix |
+| --- | --- |
+| `could not open port /dev/ttyACM0: [Errno 16] Device or resource busy` | Serial Monitor or Pico Studio is using the port. Stop it |
+| `could not open port /dev/ttyACM0: [Errno 2] No such file or directory` | The Pico is not connected, or the port has another name. Put the name that `ls /dev/ttyACM*` shows into `PORT` |
+| `ModuleNotFoundError: No module named 'cv2'` | OpenCV is missing. `sudo apt install python3-opencv` |
+| `No reply from the Pico` | The Pico does not have the PC version of `crow.cpp`. Write it again |
+| `Pico: 320×240 picture, 153600 bytes  brightness 118` keeps scrolling | The Pico still has the "Checking the camera" program. Write the PC one |
+| `Pico: ERR no sensor detected …` | The Pico cannot talk to the camera. Check the wiring as in the "Checking the camera" table |
+| The colours are wrong or there are stripes | D0–D7 are in the wrong order. Check them against the wiring table |
+| The picture is whitish or blurry | Peel the protective film off the lens. Turning the lens a little brings it into focus |
+| The picture is upside down | The camera is mounted upside down. The aim is lined up using positions in the picture (next section), so it works as it is |
+
 ### Lining up the aim
 
 Replace the contents of `crow.cpp` with the next program. It finds the place that moved, turns the nozzle and sprays. If a key arrives within 10 seconds of switching on, it starts in "aim" mode; if not, it starts in "guard" mode.

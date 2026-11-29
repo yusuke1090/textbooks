@@ -283,6 +283,193 @@ int main() {
 | 明るさが、手でふさいでも変わらない | D0〜D7 のどれかが抜けているか、順番が違う |
 | `カメラ: OV7670` のあと何も出ない | 写真が大きすぎて、メモリが足りずにピコが止まった。`c.frame_size` を `FRAMESIZE_QVGA` にする |
 
+### 写真を PC に映す
+
+明るさの数だけでは、ちゃんと写っているか（向き・ピント・色）はわかりません。写真を USB で PC に送って、窓に映します。手すりに付けたあと、カメラがベランダのどこを見ているかを確かめるのにも使えます。
+
+`crow.cpp` の中身を次のプログラムに入れかえて、**Compile → Run (USB)** で書き込みます。`camera_config()` は上と同じです。
+
+```cpp
+#include <cstdio>
+#include "pico/stdlib.h"
+#include "PicoCamera.h"
+
+// カメラのつなぎ方（配線の表と同じ GP の番号）
+camera_config_t camera_config() {
+    camera_config_t c = {};
+    c.pin_sccb_sda = 12;               // SIOD
+    c.pin_sccb_scl = 13;               // SIOC
+    c.pin_vsync = 2;
+    c.pin_href = 3;
+    c.pin_pclk = 4;
+    c.pin_xclk = 5;
+    c.pin_d0 = 14; c.pin_d1 = 15; c.pin_d2 = 16; c.pin_d3 = 17;   // D0〜D7 は GP14〜GP21（続いた8本）
+    c.pin_d4 = 18; c.pin_d5 = 19; c.pin_d6 = 20; c.pin_d7 = 21;
+    c.pin_reset = -1;                  // RESET は 3.3V、PWDN は GND につないだので、
+    c.pin_pwdn = -1;                   // ピコからは動かさない
+    c.xclk_freq_hz = 10000000;         // カメラに送る時計（10MHz）
+    c.sccb_i2c_port = 0;               // GP12・GP13 は I2C0
+    c.pixel_format = PIXFORMAT_RGB565; // 1つの点の色を2バイトで送る
+    c.frame_size = FRAMESIZE_QVGA;     // 320×240
+    c.fb_count = 1;
+    return c;
+}
+
+int main() {
+    stdio_init_all();
+    camera_config_t config = camera_config();
+    pico_camera_err_t err = pico_camera_init(&config);
+    while (true) {
+        int ch = getchar_timeout_us(100000);           // PC からの1文字を待つ（0.1秒ごと）
+        if (ch != 'c') continue;                       // c が来たら1枚撮る
+        if (err != PICO_CAMERA_OK) {
+            printf("ERR %s\n", pico_camera_err_str(err));
+            continue;
+        }
+        camera_fb_t *fb = pico_camera_fb_get();
+        if (fb == nullptr) {
+            printf("ERR 撮れなかった\n");
+            continue;
+        }
+        printf("RGB %u %u\n", (unsigned)fb->width, (unsigned)fb->height);   // 1行目: 写真の幅と高さ
+        stdio_put_string((const char *)fb->buf, (int)fb->len, false, false);   // 写真をそのまま送る
+        stdio_flush();
+        pico_camera_fb_return(fb);
+    }
+}
+```
+
+PC が `c` を1文字送ると、ピコは次の形で1枚返します。
+
+```text
+RGB 320 240        ← 1行目: 写真の幅と高さ
+（色のデータ 320×240×2 = 153600 バイト）
+```
+
+- 先に幅と高さを送るので、PC は「幅×高さ×2」バイトを読めば1枚が終わったとわかります
+- `printf()` は `\n` を `\r\n` に変えて送ります。写真のデータの中にも `\n` と同じ値があるので、写真は変えずに送る `stdio_put_string()` を使います（最後の `false` が「変えない」）
+
+#### PC のプログラム
+
+OpenCV（写真を扱う Python のライブラリ）を入れます。pyserial は3章で入れています。
+
+```bash
+sudo apt install python3-opencv
+```
+
+次のプログラムを `~/dev/crow/camera_view.py` という名前で保存します。
+
+```python
+# camera_view.py  ― 使い方: python3 camera_view.py
+import os, time
+import cv2
+import numpy as np
+import serial
+
+PORT = "/dev/ttyACM0"   # ピコの USB。ls /dev/ttyACM* で確かめる
+SAVE_DIR = "photos"     # s を押した写真を入れるフォルダ
+SCALE = 2               # 窓に映すときの倍率（320×240 は小さいので2倍）
+
+
+def to_image(data, w, h):
+    """RGB565（1つの点が2バイト）を、OpenCV の画像（点ごとに 青・緑・赤 の 0〜255）にする"""
+    px = np.frombuffer(data, ">u2").reshape(h, w)     # 2バイトずつ。上の桁のバイトが先
+    r = ((px >> 11) & 0x1F) << 3                       # 赤 5ビット
+    g = ((px >> 5) & 0x3F) << 2                        # 緑 6ビット
+    b = (px & 0x1F) << 3                               # 青 5ビット
+    return np.dstack([b, g, r]).astype(np.uint8)
+
+
+def get_photo(ser):
+    """ピコに c を送って、写真を1枚受け取る。だめなら None"""
+    ser.write(b"c")
+    while True:
+        line = ser.readline().decode(errors="replace").strip()
+        if line == "":
+            print("ピコから返事がありません。PC に映すほうの crow.cpp を書き込んだか確かめてください")
+            return None
+        if line.startswith("RGB "):
+            w, h = map(int, line.split()[1:])
+            data = ser.read(w * h * 2)
+            if len(data) < w * h * 2:
+                print("写真が途中で切れました")
+                return None
+            return to_image(data, w, h)
+        print("ピコ:", line)            # ERR … などの知らせ
+        if line.startswith("ERR"):
+            return None
+
+
+def save(img):
+    name = time.strftime(f"{SAVE_DIR}/%Y%m%d_%H%M%S.jpg")
+    cv2.imwrite(name, img)
+    print("保存しました:", name)
+
+
+ser = serial.Serial(PORT, 115200, timeout=3)
+ser.reset_input_buffer()
+os.makedirs(SAVE_DIR, exist_ok=True)
+print("s で保存、q で終了")
+count, start = 0, time.time()
+while True:
+    img = get_photo(ser)
+    if img is None:
+        time.sleep(1)
+        continue
+    cv2.imshow("camera", cv2.resize(img, None, fx=SCALE, fy=SCALE, interpolation=cv2.INTER_NEAREST))
+    count += 1
+    if time.time() - start >= 5:                # 5秒ごとに速さを出す
+        print(f"{img.shape[1]}×{img.shape[0]}  1秒に {count / (time.time() - start):.1f} 枚")
+        count, start = 0, time.time()
+    key = cv2.waitKey(1) & 0xFF
+    if key == ord("s"):
+        save(img)
+    elif key == ord("q"):
+        break
+ser.close()
+cv2.destroyAllWindows()
+```
+
+| ところ | すること |
+| --- | --- |
+| `get_photo()` | `c` を送り、`RGB 320 240` の行を待って、幅×高さ×2 バイト読む。`ERR` の行が来たら、そのまま表示する |
+| `to_image()` | 2バイトずつの色（RGB565）から赤・緑・青を取り出し、それぞれ 0〜255 に広げて、OpenCV の画像（点ごとの色の表）にする |
+| `cv2.waitKey(1)` | 窓を描き直し、押されたキーを受け取る。これがないと窓が固まる |
+
+#### 動かす
+
+1. VS Code の Serial Monitor を止める（Pico Studio を使っていたら「切断」）。同じポートは1つのソフトしか使えません
+2. ターミナルで実行する
+
+```bash
+cd ~/dev/crow
+python3 camera_view.py
+```
+
+3. `camera` という窓が開いて、写真が次々に映る。窓を選んだ状態で **s** を押すと保存、**q** で終わる
+
+うまくいくと、ターミナルに次のように出ます（1秒の枚数は例です）。
+
+```text
+s で保存、q で終了
+320×240  1秒に 2.0 枚
+保存しました: photos/20261201_071502.jpg
+```
+
+カメラの前で手を振ると窓の中の手も動き、色が目で見たのと同じなら成功です。**s** を押すと、`~/dev/crow/photos/` に、押した日付と時刻の名前で JPEG ができます。1枚 150KB を USB で送るので、1秒に 2枚くらいです。
+
+| 出たもの | 原因と直し方 |
+| --- | --- |
+| `could not open port /dev/ttyACM0: [Errno 16] Device or resource busy` | Serial Monitor か Pico Studio がポートを使っている。止める |
+| `could not open port /dev/ttyACM0: [Errno 2] No such file or directory` | ピコがつながっていないか、ポートの名前が違う。`ls /dev/ttyACM*` で出た名前を `PORT` に書く |
+| `ModuleNotFoundError: No module named 'cv2'` | OpenCV がない。`sudo apt install python3-opencv` |
+| `ピコから返事がありません` | ピコに PC に映すほうの `crow.cpp` が入っていない。書き込み直す |
+| `ピコ: 320×240 の写真 153600 バイト  明るさ 118` が流れる | 「カメラを確かめる」のプログラムのまま。PC に映すほうを書き込む |
+| `ピコ: ERR no sensor detected …` | カメラと話せない。「カメラを確かめる」の表と同じように配線を見る |
+| 色がおかしい・しま模様になる | D0〜D7 の順番が違う。配線の表と同じか確かめる |
+| 写真が白っぽい・ぼやける | レンズの保護フィルムをはがす。レンズを少し回すとピントが合う |
+| 上下が逆に映る | カメラが逆さに付いている。ねらいは写真の中の場所で合わせる（次の節）ので、そのままで大丈夫 |
+
 ### ねらいを合わせる
 
 `crow.cpp` の中身を、次のプログラムに入れかえます。動いた所を見つけて、首を振って水を出すプログラムです。電源を入れて 10秒のうちにキーが押されると「合わせる」で始まり、押されなければ「見張る」で始まります。
