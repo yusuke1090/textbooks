@@ -86,24 +86,24 @@ Use an **OV7670 camera module** from AliExpress (about 300 yen), the one with **
 
 ![Schematic of the camera and the Pico](images/en/camera-sch.svg)
 
-| Camera | Pico | Pin number |
-| --- | --- | --- |
-| 3.3V | 3V3(OUT) | 36 |
-| GND | GND | 38 |
-| SIOC | GP13 | 17 |
-| SIOD | GP12 | 16 |
-| VSYNC | GP2 | 4 |
-| HREF | GP3 | 5 |
-| PCLK | GP4 | 6 |
-| XCLK | GP5 | 7 |
-| D0–D3 | GP14–GP17 | 19, 20, 21, 22 |
-| D4–D7 | GP18–GP21 | 24, 25, 26, 27 |
-| RESET | 3V3(OUT) | 36 |
-| PWDN | GND | 38 |
+| Camera | Printed on the board | Pico | Pin number |
+| --- | --- | --- | --- |
+| 3.3V | 3.3V | 3V3(OUT) | 36 |
+| GND | DGND | GND | 38 |
+| SIOC | SCL | GP13 | 17 |
+| SIOD | SDA | GP12 | 16 |
+| VSYNC | VS | GP2 | 4 |
+| HREF | HS | GP3 | 5 |
+| PCLK | PLK | GP4 | 6 |
+| XCLK | XLK | GP5 | 7 |
+| D0–D3 | D0–D3 | GP14–GP17 | 19, 20, 21, 22 |
+| D4–D7 | D4–D7 | GP18–GP21 | 24, 25, 26, 27 |
+| RESET | RET | 3V3(OUT) | 36 |
+| PWDN | PWDN | GND | 38 |
 
 1. Unplug the USB cable
 2. Push the Pico into the breadboard (as in Appendix G, across the middle groove)
-3. Look at the names printed on the camera board and push the female ends of the wires onto those pins
+3. Look at the names printed on the camera board (the "Printed on the board" column) and push the female ends of the wires onto those pins. Many boards use short names, such as "SCL" for SIOC and "VS" for VSYNC
 4. Push each male end into a free hole in **the same vertical column** as the Pico pin number in the table. For the top row (pins 1–20) holes a and b are free; for the bottom row (pins 21–40), holes i and j
 5. Put RESET in the column for pin 36 and PWDN in the column for pin 38. Two wires in the same vertical column is fine (they are joined inside)
 
