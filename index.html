@@ -126,10 +126,22 @@ header.top .wrap { display: flex; align-items: center; gap: 8px 12px; padding-to
 .fd-box { display: flex; align-items: center; gap: 6px; padding: 0 4px 0 12px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; }
 .fd-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .fd-box > span { color: var(--muted); font-size: 14px; }
-#fq { flex: 1; min-width: 0; padding: 9px 0; font: inherit; font-size: 16px; color: var(--text); background: none; border: 0; outline: none; }
-#fq::-webkit-search-cancel-button { display: none; }
-#fqX { flex: none; width: 34px; height: 34px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 14px; cursor: pointer; }
-#fqX:hover { color: var(--text); background: var(--th); }
+#fq, #gq { flex: 1; min-width: 0; padding: 9px 0; font: inherit; font-size: 16px; color: var(--text); background: none; border: 0; outline: none; }
+#fq::-webkit-search-cancel-button, #gq::-webkit-search-cancel-button { display: none; }
+#fqX, #gqX { flex: none; width: 34px; height: 34px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 14px; cursor: pointer; }
+#fqX:hover, #gqX:hover { color: var(--text); background: var(--th); }
+a.fd-hit { text-decoration: none; }
+.fd-def-h em { font-style: normal; }
+/* 本棚: 全部の教科書から探す */
+.gs { position: relative; max-width: 640px; margin-top: 14px; }
+.gs-box { background: var(--bg); }
+.gs-hist { display: flex; align-items: center; padding: 8px 2px 0; }
+.gs-hist > span { font-size: 12px; color: var(--muted); }
+.gres { margin: 16px -12px 0; padding: 2px 0 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+.g-book { display: flex; align-items: center; gap: 8px; padding: 10px 16px 2px; font-size: 14.5px; font-weight: 700; }
+.g-book small { margin-left: auto; font-weight: 400; color: var(--muted); }
+.g-load { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+#shelf.searching #today, #shelf.searching #books { display: none; }
 .fd-sec { margin: 14px 16px 4px; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .03em; }
 .fd-empty { margin: 0; padding: 18px 16px 10px; font-size: 13.5px; color: var(--muted); text-align: center; }
 .fd-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 14px; }
@@ -510,7 +522,12 @@ li > .sticky-bar { margin-top: 4px; }
     <div class="acct" id="acct"></div>
     <h1>📚 教科書</h1>
     <p>興味あることを勉強するための教科書</p>
+    <div class="gs"><label class="fd-box gs-box"><span aria-hidden="true">🔍</span>
+      <input type="search" id="gq" placeholder="全部の教科書から探す（例: NPU）" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" id="gqX" aria-label="消す" hidden>✕</button></label>
+      <div class="fd-chips gs-hist" id="gHist" hidden></div></div>
   </div></div>
+  <div class="wrap"><section class="gres" id="gRes" hidden></section></div>
   <div class="wrap"><section class="today" id="today" hidden></section></div>
   <main class="wrap shelf-main" id="books"><p class="msg">読み込み中…</p></main>
   <footer><div class="wrap"><p><a href="https://github.com/yusuke1090/textbooks" target="_blank" rel="noopener">GitHub</a> ・ <a href="https://yusuke1090.github.io/smart-agri-news/">スマート農業News</a></p></div></footer>
@@ -2564,8 +2581,10 @@ li > .sticky-bar { margin-top: 4px; }
     if (!e.target.closest("#body, #tip")) hideTip();
   });
   document.addEventListener("keydown", (e) => {   // / か Ctrl+K（⌘K）で探す
-    if (!book || $("reader").hidden) return;
     const typing = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
+    const key = (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k");
+    if (!$("shelf").hidden && key) { e.preventDefault(); $("gq").focus(); $("gq").select(); return; }
+    if (!book || $("reader").hidden) return;
     if ((e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); openFind(); }
   });
   document.addEventListener("keydown", (e) => {
@@ -2653,54 +2672,77 @@ li > .sticky-bar { margin-top: 4px; }
     }
     return out;
   }
+  // 1つの章の索引。本文を HTML にして文字だけを取り出し、文字のかたまりごとに「隠れている・太字・コード・どの段落か」を覚える
+  // （DOM は持ち続けない。本棚で全部の本を探すときも軽いように）
+  function chapterIndex(b, ch, lang, md) {
+    const keep = { book, lang: state.lang, wordBook };
+    book = b; state.lang = lang;                         // render は今の本と言葉で書く（画像の場所など）
+    const tpl = document.createElement("template");      // template の中なら、画像や動画を読み込まない
+    try { tpl.innerHTML = "<div>" + render(md, figPrefix(ch)).html + "</div>"; }
+    finally { book = keep.book; state.lang = keep.lang; }
+    const words = /```words/.test(md) && wordBook && wordBook !== keep.wordBook ? wordBook.all : [];
+    wordBook = keep.wordBook;
+    const idx = textIndex(tpl.content.firstChild), starts = idx.starts, flags = [], bOf = [], blocks = [], heads = [];
+    let last;
+    idx.nodes.forEach((n, k) => {
+      const el = n.parentElement, blk = el.closest(FIND_BLOCK), st = starts[k], en = st + n.data.length;
+      if (blk !== last || !blocks.length) {
+        last = blk;
+        const head = !!blk && /^H[1-4]$/.test(blk.tagName);
+        blocks.push({ s: st, e: en, head });
+        if (head && (!heads.length || heads[heads.length - 1].el !== blk)) heads.push({ el: blk, at: st, text: blk.textContent.trim() });
+      } else blocks[blocks.length - 1].e = en;
+      bOf.push(blocks.length - 1);
+      flags.push((el.closest("[hidden]") ? 1 : 0) | (el.closest("strong, b") ? 2 : 0) | (el.closest("pre, code") ? 4 : 0));
+    });
+    heads.forEach((h) => delete h.el);
+    return { text: idx.text, norm: normStr(idx.text), starts, flags, bOf, blocks, heads, words };
+  }
   function findIndex(lang) {
     const key = book.id + ":" + lang;
-    if (!fIndex[key]) fIndex[key] = Promise.all(chapters.map((c, i) => loadMd(i, lang).then((md) => {
-      const keep = wordBook;                           // render は単語帳を wordBook に入れるので、あとで戻す
-      const tpl = document.createElement("template");  // template の中なら、画像や動画を読み込まない
-      tpl.innerHTML = "<div>" + render(md, figPrefix(c)).html + "</div>";   // 外側の文字にも親を作る
-      const words = /```words/.test(md) && wordBook ? wordBook.all : [];
-      wordBook = keep;
-      const idx = textIndex(tpl.content.firstChild), heads = [];
-      idx.nodes.forEach((n, k) => {                    // 見出しの始まりの場所（結果に「どの見出しの中か」を出す）
-        const h = n.parentElement.closest("h1,h2,h3,h4");
-        if (h && (!heads.length || heads[heads.length - 1].el !== h)) heads.push({ el: h, at: idx.starts[k], text: h.textContent.trim() });
-      });
-      return { idx, norm: normStr(idx.text), heads, words };
-    }).catch((e) => { console.warn("探す: 読めない章", c.file, e); return null; })));
+    if (!fIndex[key]) fIndex[key] = Promise.all(chapters.map((c, i) => loadMd(i, lang).then((md) => chapterIndex(book, c, lang, md))
+      .catch((e) => { console.warn("探す: 読めない章", c.file, e); return null; })));
     return fIndex[key];
   }
-  function nodeIndexAt(idx, off) {
-    let lo = 0, hi = idx.starts.length - 1;
-    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (idx.starts[mid] <= off) lo = mid; else hi = mid - 1; }
+  function nodeIndexAt(starts, off) {
+    let lo = 0, hi = starts.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= off) lo = mid; else hi = mid - 1; }
     return lo;
   }
   const markHtml = (s, p, n) => esc(s.slice(0, p)) + "<mark>" + esc(s.slice(p, p + n)) + "</mark>" + esc(s.slice(p + n));
   // 1か所の結果。score は「ここで説明していそうか」（見出し・太字・「〜は」「（〜）」で高くする）
   function makeHit(ci, ch, p, n, lang) {
-    const { idx } = ci, T = idx.text, k = nodeIndexAt(idx, p), el = idx.nodes[k].parentElement;
-    if (el.closest("[hidden]")) return null;          // 答え合わせのあとに出る文などは探さない
-    const block = el.closest(FIND_BLOCK);
-    let bs = p, be = p + n;
-    if (block) {
-      let a = k, b = k;
-      while (a > 0 && block.contains(idx.nodes[a - 1])) a--;
-      while (b < idx.nodes.length - 1 && block.contains(idx.nodes[b + 1])) b++;
-      bs = idx.starts[a]; be = idx.starts[b] + idx.nodes[b].data.length;
-    }
-    const isHead = !!(block && /^H[1-4]$/.test(block.tagName));
+    const T = ci.text, k = nodeIndexAt(ci.starts, p), f = ci.flags[k];
+    if (f & 1) return null;                              // 答え合わせのあとに出る文などは探さない
+    const blk = ci.blocks[ci.bOf[k]], bs = Math.min(blk.s, p), be = Math.max(blk.e, p + n);
     let head = null;
     for (const h of ci.heads) if (h.at <= p) head = h;
     const before = T.slice(Math.max(bs, p - 3), p), after = T.slice(p + n, Math.min(be, p + n + 12));
     let score = 0;
-    if (isHead) score += T.slice(bs, be).trim().length <= n + 10 ? 6 : 3;
-    if (el.closest("strong, b")) score += 4;
+    if (blk.head) score += T.slice(bs, be).trim().length <= n + 10 ? 6 : 3;
+    if (f & 2) score += 4;
     if (lang === "en" ? /^\s*(is |are |means |stands for |\()/i.test(after) : /^\s*(とは|は|って|：|:|（|\()/.test(after)) score += 3;
     if (/[（(]\s*$/.test(before) && /^\s*[）)]/.test(after)) score += 3;
-    if (el.closest("pre, code")) score -= 2;
+    if (f & 4) score -= 2;
     const s0 = Math.max(bs, p - 24), e0 = Math.min(be, p + n + 40);
     const snip = (s0 > bs ? "…" : "") + markHtml(T.slice(s0, e0), p - s0, n) + (e0 < be ? "…" : "");
-    return { ch, score, where: isHead || !head ? "" : head.text, snip: snip.replace(/\s+/g, " "), anchor: makeAnchor(T, p, p + n) };
+    return { ch, score, where: blk.head || !head ? "" : head.text, snip: snip.replace(/\s+/g, " "), anchor: makeAnchor(T, p, p + n) };
+  }
+  // 1冊の結果（章の順。本文の場所のあとに単語帳の単語）。本棚と本の中で同じ並びにする（本棚から飛ぶとき、何番目かで場所を決める）
+  function hitsOfBook(items, nq, loose, lang, max) {
+    const hits = [];
+    items.forEach((ci, ch) => {
+      if (!ci) return;
+      for (const p of spotsOf(ci.norm, nq, loose, max - hits.length)) {
+        const h = makeHit(ci, ch, p, nq.length, lang);
+        if (h) hits.push(h);
+      }
+      for (const r of ci.words) {                        // 単語帳の単語（単語と意味）
+        const s = r.w + " — " + r.mean, p = spotsOf(normStr(s), nq, loose, 1)[0];
+        if (p != null) hits.push({ ch, word: true, score: normStr(r.w) === nq ? 5 : 0, where: "", snip: markHtml(s, p, nq.length) });
+      }
+    });
+    return hits;
   }
   async function doFind() {
     const seq = ++fnd.seq, q = $("fq").value.trim(), nq = normStr(q), lang = state.lang;
@@ -2711,38 +2753,25 @@ li > .sticky-bar { margin-top: 4px; }
     if (!ready) $("fRes").innerHTML = `<p class="fd-empty">${t("load")}</p>`;
     const all = await findIndex(lang);
     if (seq !== fnd.seq) return;
-    const collect = (loose) => {
-      const hits = [];
-      all.forEach((ci, ch) => {
-        if (!ci) return;
-        for (const p of spotsOf(ci.norm, nq, loose, 2000 - hits.length)) {
-          const h = makeHit(ci, ch, p, nq.length, lang);
-          if (h) hits.push(h);
-        }
-        for (const r of ci.words) {                    // 単語帳の単語（単語と意味）
-          const s = r.w + " — " + r.mean, p = spotsOf(normStr(s), nq, loose, 1)[0];
-          if (p != null) hits.push({ ch, word: true, score: normStr(r.w) === nq ? 5 : 0, where: "", snip: markHtml(s, p, nq.length) });
-        }
-      });
-      return hits;
-    };
     fnd.loose = false;
-    fnd.hits = collect(false);
-    if (!fnd.hits.length && /[a-z0-9]/.test(nq)) { fnd.loose = true; fnd.hits = collect(true); }
+    fnd.hits = hitsOfBook(all, nq, false, lang, 2000);
+    if (!fnd.hits.length && /[a-z0-9]/.test(nq)) { fnd.loose = true; fnd.hits = hitsOfBook(all, nq, true, lang, 2000); }
     renderFind();
   }
   // 言葉の説明（terms.json・glossary.json にあれば、結果のいちばん上に出す）
-  function findDef(q) {
+  function findDef(q, tms = terms, gl = glossary, lang = state.lang) {
     const nq = normStr(q);
-    const tm = terms.find((x) => [x.ja, x.en, ...(x.match_ja || []), ...(x.match_en || [])].some((v) => v && normStr(v) === nq));
-    if (tm) return state.lang === "en" ? { label: tm.en || tm.ja, sub: tm.ja, text: tm.mean_en || tm.mean_ja || "" }
+    const tm = (tms || []).find((x) => [x.ja, x.en, ...(x.match_ja || []), ...(x.match_en || [])].some((v) => v && normStr(v) === nq));
+    if (tm) return lang === "en" ? { label: tm.en || tm.ja, sub: tm.ja, text: tm.mean_en || tm.mean_ja || "" }
       : { label: tm.ja, sub: [tm.yomi, tm.en].filter(Boolean).join(" / "), text: tm.mean_ja || tm.en || "" };
-    for (const k of Object.keys(glossary)) {
-      if (k[0] === "_" || typeof glossary[k] !== "string") continue;
-      if (normStr(k) === nq || normStr(k.replace(/^\$ /, "")) === nq) return { label: k, text: glossary[k], code: true };
+    for (const k of Object.keys(gl || {})) {
+      if (k[0] === "_" || typeof gl[k] !== "string") continue;
+      if (normStr(k) === nq || normStr(k.replace(/^\$ /, "")) === nq) return { label: k, text: gl[k], code: true };
     }
     return null;
   }
+  const defHtml = (def, extra = "") => `<div class="fd-def"><div class="fd-def-h">${extra}<b${def.code ? ' class="code"' : ""}>${esc(def.label)}</b>`
+    + (def.sub ? `<span>${esc(def.sub)}</span>` : "") + `</div><div class="fd-def-t">${esc(def.text)}</div></div>`;
   const findHist = () => { try { return JSON.parse(store.get(FIND_HIST, "[]")) || []; } catch (e) { return []; } };
   const addHist = (q) => { if (q) store.set(FIND_HIST, JSON.stringify([q, ...findHist().filter((x) => x !== q)].slice(0, 8))); };
   function hitBtn(i, big) {
@@ -2762,8 +2791,7 @@ li > .sticky-bar { margin-top: 4px; }
       return;
     }
     const def = findDef(q);
-    let html = def ? `<div class="fd-def"><div class="fd-def-h"><b${def.code ? ' class="code"' : ""}>${esc(def.label)}</b>`
-      + (def.sub ? `<span>${esc(def.sub)}</span>` : "") + `</div><div class="fd-def-t">${esc(def.text)}</div></div>` : "";
+    let html = def ? defHtml(def) : "";
     if (!hits.length) { el.innerHTML = html + `<p class="fd-empty">${t("fNone").replace("{q}", esc(q))}</p>`; return; }
     let best = -1;                                     // 説明していそうな所（点がいちばん高い所。同じなら前の章）
     hits.forEach((h, i) => { if (h.score >= 3 && (best < 0 || h.score > hits[best].score)) best = i; });
@@ -2876,6 +2904,95 @@ li > .sticky-bar { margin-top: 4px; }
     openFind();                                        // 言葉の所を押すと、結果の一覧に戻る
   });
 
+  // ---------- 本棚: 全部の教科書から探す ----------
+  const gIdx = {};                                     // 本ごとの索引（その本を読んでいる言葉で）
+  const gs = { seq: 0, timer: 0, q: "", nq: "", got: [], done: 0, open: new Set() };
+  function langOf(b) {
+    let pos = null;
+    try { pos = JSON.parse(store.get("textbooks-pos-" + b.id, "null")); } catch (e) { pos = null; }
+    const l = store.get("textbooks-lang-" + b.id) || (pos && pos.lang);
+    return b.langs.includes(l) ? l : b.langs[0];
+  }
+  function bookIndex(b) {
+    if (gIdx[b.id]) return gIdx[b.id];
+    const lang = langOf(b), dir = `books/${b.id}/` + (b.langs.length > 1 ? lang + "/" : "");
+    const defs = Promise.all([
+      b.terms ? getJSON(`books/${b.id}/${b.terms}`).catch(() => []) : [],
+      b.glossary ? getJSON(`books/${b.id}/${b.glossary}`).catch(() => ({})) : {},
+      lang === "en" && b.glossary_en ? getJSON(`books/${b.id}/${b.glossary_en}`).catch(() => ({})) : {},
+    ]).then(([tms, g, ge]) => ({ tms, gl: { ...g, ...ge } }));
+    const chs = chsOf[b.id] && chsOf[b.id].length ? Promise.resolve(chsOf[b.id]) : getJSON(`books/${b.id}/chapters.json`);
+    return (gIdx[b.id] = chs.then((cl) => Promise.all(cl.map((c) => getText(dir + c.file).then((md) => chapterIndex(b, c, lang, md)).catch(() => null)))
+      .then(async (items) => ({ b, lang, chs: cl, items, ...(await defs) }))).catch(() => null));
+  }
+  async function gFind() {
+    const seq = ++gs.seq, q = $("gq").value.trim();
+    Object.assign(gs, { q, nq: normStr(q), got: new Array(books.length).fill(null), done: 0, open: new Set() });
+    $("gqX").hidden = !$("gq").value;
+    $("shelf").classList.toggle("searching", !!q);
+    gHistory();
+    if (!gs.nq) { $("gRes").hidden = true; $("gRes").innerHTML = ""; return; }
+    $("gRes").hidden = false;
+    $("gRes").innerHTML = `<p class="g-load">読み込み中…</p>`;
+    await Promise.all(books.map((b, i) => bookIndex(b).then((x) => {   // 届いた本から順に出す
+      if (seq !== gs.seq) return;
+      gs.got[i] = x; gs.done++;
+      gDraw();
+    })));
+  }
+  function gHit(r, i, big) {
+    const h = r.hits[i], { b, lang, chs } = r.x;
+    const k = r.hits.slice(0, i).filter((x) => x.ch === h.ch).length;   // その章で何番目か（本の中の検索と同じ並び）
+    const href = `?b=${encodeURIComponent(b.id)}#ch=${h.ch}${lang !== b.langs[0] ? "&lang=" + lang : ""}&q=${encodeURIComponent(gs.q)}&hit=${k}`;
+    const where = (big ? (b.icon || "📘") + " " + L(b.title, "ja") + " › " : "") + L(chs[h.ch].title, lang) + (h.where ? " › " + h.where : "");
+    return `<a class="fd-hit${big ? " big" : ""}" href="${esc(href)}"><span class="fd-where">${esc(where)}</span><span class="fd-snip">${h.snip}</span></a>`;
+  }
+  function gDraw() {
+    const all = gs.done === books.length, loaded = gs.got.filter(Boolean), nq = gs.nq;
+    let per = loaded.map((x) => ({ x, hits: hitsOfBook(x.items, nq, false, x.lang, 400) }));
+    if (all && !per.some((r) => r.hits.length) && /[a-z0-9]/.test(nq)) per = loaded.map((x) => ({ x, hits: hitsOfBook(x.items, nq, true, x.lang, 400) }));
+    const defs = per.map((r) => ({ d: findDef(gs.q, r.x.tms, r.x.gl, r.x.lang), b: r.x.b })).filter((x) => x.d);
+    const best = [];                                     // 説明している所: 本ごとにいちばん点の高い所を、点の高い順に3つまで
+    per.forEach((r) => { let bi = -1; r.hits.forEach((h, i) => { if (h.score >= 3 && (bi < 0 || h.score > r.hits[bi].score)) bi = i; }); if (bi >= 0) best.push({ r, i: bi }); });
+    best.sort((a, c) => c.r.hits[c.i].score - a.r.hits[a.i].score);
+    const shown = per.filter((r) => r.hits.length), total = shown.reduce((a, r) => a + r.hits.length, 0);
+    let html = defs.slice(0, 3).map(({ d, b }) => defHtml(d, `<em>${esc(b.icon || "📘")}</em>`)).join("");
+    if (best.length) html += `<p class="fd-sec">📖 説明している所</p>` + best.slice(0, 3).map(({ r, i }) => gHit(r, i, true)).join("");
+    if (total) html += `<p class="fd-sec">${total} か所・${shown.length} 冊</p>` + shown.map((r) => {
+      const open = gs.open.has(r.x.b.id) || r.hits.length <= 3;
+      return `<div class="fd-grp"><div class="g-book"><span>${esc(r.x.b.icon || "📘")}</span>${esc(L(r.x.b.title, "ja"))}<small>${r.hits.length}${r.hits.length >= 400 ? "+" : ""}</small></div>`
+        + r.hits.slice(0, open ? r.hits.length : 3).map((h, i) => gHit(r, i)).join("")
+        + (open ? "" : `<button type="button" class="fd-more" data-gmore="${esc(r.x.b.id)}">あと ${r.hits.length - 3} か所を見る</button>`) + `</div>`;
+    }).join("");
+    else if (all) html += `<p class="fd-empty">「${esc(gs.q)}」は見つかりませんでした</p>`;
+    if (!all) html += `<p class="g-load">読み込み中… ${gs.done} / ${books.length} 冊</p>`;
+    $("gRes").innerHTML = html;
+  }
+  function gHistory() {                                // 欄が空で、選んでいるときだけ、最近探した言葉を出す
+    const h = findHist(), on = document.activeElement === $("gq") && !$("gq").value && h.length > 0;
+    $("gHist").hidden = !on;
+    if (on) $("gHist").innerHTML = `<span>最近:</span>` + h.map((x) => `<button type="button" class="fd-chip" data-fq="${esc(x)}">${esc(x)}</button>`).join("");
+  }
+  $("gq").addEventListener("input", () => { $("gqX").hidden = !$("gq").value; gHistory(); clearTimeout(gs.timer); gs.timer = setTimeout(gFind, 200); });
+  $("gq").addEventListener("focus", () => { gHistory(); books.forEach(bookIndex); });   // 選んだら、先に読み込みを始める
+  $("gq").addEventListener("blur", () => setTimeout(gHistory, 200));
+  $("gq").addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { $("gq").value = ""; gFind(); return; }
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault();
+    clearTimeout(gs.timer);
+    const go = () => { const a = $("gRes").querySelector("a.fd-hit"); if (a) { addHist(gs.q); location.href = a.href; } };
+    if ($("gq").value.trim() !== gs.q || gs.done < books.length) gFind().then(go); else go();
+  });
+  $("gqX").addEventListener("click", (e) => { e.preventDefault(); $("gq").value = ""; gFind(); $("gq").focus(); });
+  $("gHist").addEventListener("pointerdown", (e) => e.preventDefault());   // 押しても欄から外れない
+  $("gHist").addEventListener("click", (e) => { const c = e.target.closest("[data-fq]"); if (c) { $("gq").value = c.dataset.fq; gFind(); } });
+  $("gRes").addEventListener("click", (e) => {
+    const m = e.target.closest("[data-gmore]");
+    if (m) { gs.open.add(m.dataset.gmore); return gDraw(); }
+    if (e.target.closest("a.fd-hit")) addHist(gs.q);
+  });
+
   async function openBook() {
     book = books.find((b) => b.id === bookId);
     if (book) store.set("textbooks-last", book.id);
@@ -2896,11 +3013,19 @@ li > .sticky-bar { margin-top: 4px; }
     let saved = null;
     try { saved = JSON.parse(store.get(POS_KEY(), "null")); } catch (e) { saved = null; }
     const h = fromHash();
+    const fq = location.hash.match(/[#&]q=([^&]*)/), fk = location.hash.match(/[#&]hit=(\d+)/);   // 本棚で探した所（show が # を書きかえる前に読む）
     const lang = (h && h.lang) || store.get("textbooks-lang-" + book.id) || (saved && saved.lang) || book.langs[0];
     await termsReady;
     if (h) await show(h.idx, lang, saved && saved.idx === h.idx && saved.lang === lang ? saved : null);
     else if (saved) await show(saved.idx, lang, saved.lang === lang ? saved : { h: saved.h, r: saved.r });
     else await show(0, lang, null);
+    if (fq && h) {                                     // 同じ言葉で探し、その章の hit 番目へ飛ぶ
+      try { $("fq").value = decodeURIComponent(fq[1]); } catch (e) { return; }
+      await doFind();
+      const mine = fnd.hits.map((x, i) => [x, i]).filter(([x]) => x.ch === state.idx);
+      const pick = mine[fk ? +fk[1] : 0] || mine[0];
+      if (pick) goHit(pick[1]);
+    }
   }
 
   getJSON("books.json").then((b) => { books = b; return bookId ? openBook() : showShelf(); })
