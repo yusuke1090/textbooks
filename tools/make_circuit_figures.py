@@ -14,6 +14,7 @@
 作り直したら python3 tools/translate_figures.py pico で英語の図も作り直す。
 """
 from make_xmas_figures import OUT, INK, SUB, text, line, svg
+from make_camera_figures import BOARD_NAME
 from make_schematic_figures import W, BOX, wire, dot, ic, res, led_h, cap, gnd, pwr, diode_h
 
 BW = 80                     # ピコの箱の幅
@@ -153,15 +154,17 @@ CAM = [("GP13", "17", "SIOC"), ("GP12", "16", "SIOD"), ("GP2", "4", "VSYNC"), ("
 def camera():
     pitch = 24
     prow = [(0, "36", "3V3(OUT)")] + [(2 + i, n, gp) for i, (gp, n, _) in enumerate(CAM)] + [(17, "38", "GND")]
-    crow = [(0, "", "3.3V"), (1, "", "RESET")] + [(2 + i, "", c) for i, (_, _, c) in enumerate(CAM)] + [(16, "", "PWDN"), (17, "", "GND")]
+    # 箱の中は基板の印字（SCL など）、足の上に本当の名前（SIOC など）を小さく
+    crow = [(r, n if n in BOARD_NAME else "", BOARD_NAME.get(n, n))
+            for r, n in [(0, "3.3V"), (1, "RESET")] + [(2 + i, c) for i, (_, _, c) in enumerate(CAM)] + [(16, "PWDN"), (17, "GND")]]
     b, pp, h = box(150, 64, 90, 1, prow, 18, pitch, "ピコ")
     c, cp, _ = box(520, 64, 80, -1, crow, 18, pitch, "カメラ", "OV7670（18ピン）")
     b += c
-    for a, z in [("3V3(OUT)", "3.3V"), ("GND", "GND")] + [(gp, cam) for gp, _, cam in CAM]:
+    for a, z in [("3V3(OUT)", "3.3V"), ("GND", "DGND")] + [(gp, BOARD_NAME.get(cam, cam)) for gp, _, cam in CAM]:
         b.append(wire(pp[a], cp[z]))
-    # RESET は 3.3V に、PWDN は GND にまとめる
-    xj = cp["RESET"][0] - 34
-    for pin, to in (("RESET", "3.3V"), ("PWDN", "GND")):
+    # RESET（RET）は 3.3V に、PWDN は GND にまとめる
+    xj = cp["RET"][0] - 34
+    for pin, to in (("RET", "3.3V"), ("PWDN", "DGND")):
         (x, y), (_, yt) = cp[pin], cp[to]
         b += [wire((x, y), (xj, y), (xj, yt)), dot(xj, yt)]
     return svg(760, 64 + h + 34, "カメラとピコの回路図", b)

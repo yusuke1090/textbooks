@@ -13,7 +13,7 @@ import sys
 
 from make_breadboard_figures import X, ROW, MARK, board, pico, col_of
 from make_xmas_figures import PIN
-from make_camera_figures import aim_layout, path_d
+from make_camera_figures import BOARD_NAME, aim_layout, path_d
 from video import Steps, frame, group, draw_path, render, text, INK
 
 S, OX, OY = 0.7, 281, 27                 # ブレッドボードの図を縮めて、右に置く
@@ -78,7 +78,7 @@ def camera(active=()):
             b.append(f'<rect x="{x - 4}" y="{y - 4}" width="8" height="8" fill="{PIN}"/>')
         for name, x, anchor in ((left, PX_L - 13, "end"), (right, PX_R + 13, "start")):
             on = name in active
-            b.append(text(x, y + 4.5, name, 12.5 if on else 11, anchor, 700, MARK if on else "#c9d6e8"))
+            b.append(text(x, y + 4.5, BOARD_NAME.get(name, name), 12.5 if on else 11, anchor, 700, MARK if on else "#c9d6e8"))
     return b
 
 
@@ -180,12 +180,12 @@ GAP = (0.9, 0.9, 0.8, 0.9, 0.55, 0.9)            # 同じまとまりの中で�
 def camera_wiring():
     st = Steps([("カメラ（OV7670）とピコを、オス-メスのワイヤー18本でつなぐ", 3),
                 ("① USB を外す", 2.5),
-                ("電源: 3.3V → 36番の列、GND → 38番の列", 4),
-                ("設定の線: SIOC → 17番（GP13）、SIOD → 16番（GP12）", 4),
-                ("合図の線: VSYNC → 4番、HREF → 5番、PCLK → 6番", 4.5),
-                ("時計: XCLK → 7番（GP5）", 3),
+                ("電源: 3.3V → 36番の列、DGND → 38番の列", 4),
+                ("設定の線: SCL → 17番（GP13）、SDA → 16番（GP12）", 4),
+                ("合図の線: VS → 4番、HS → 5番、PLK → 6番", 4.5),
+                ("時計: XLK → 7番（GP5）", 3),
                 ("データ: D0〜D7 → 19・20・21・22・24・25・26・27番（GP14〜GP21）", 7),
-                ("RESET → 36番の列、PWDN → 38番の列（同じ列に2本で大丈夫）", 4.5),
+                ("RET → 36番の列、PWDN → 38番の列（同じ列に2本で大丈夫）", 4.5),
                 ("USB をつないで、配線を確かめるプログラムを書き込む", 4),
                 ("レンズを手でふさいで、明るさの数が小さくなれば成功", 5.5)])
     first = 2                                     # 線を差す最初の手順
