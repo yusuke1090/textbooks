@@ -57,6 +57,83 @@ The way you write programs is almost the same, so everything in this guide works
 
 ![Pico WH (left: front, right: back; with pin headers)](images/pico-wh.jpg)
 
+## Types of Raspberry Pi
+
+Boards with the "Raspberry Pi" name fall into two big groups.
+
+| Group | Chip inside | OS | Good at |
+| --- | --- | --- | --- |
+| The Pico microcontrollers | A microcontroller (RP2040, RP2350) | None | Sensors, motors and LEDs. Runs for a long time on batteries |
+| Raspberry Pis that run Linux (Raspberry Pi 5 and others) | An SoC and gigabytes of memory | Linux | Screens, networks, camera AI, recording |
+
+![The Raspberry Pi family (top: Pi 400; bottom, from left: Pi 1, Pi 5, Zero 2 W, Pico)](images/pi-family.jpg)
+
+### The Pico microcontrollers
+
+| Chip | Boards it is on | CPU | Memory (SRAM) |
+| --- | --- | --- | --- |
+| RP2040 | Pico, Pico W | Arm Cortex-M0+ ×2, 133 MHz | 264 KB |
+| RP2350 | Pico 2, Pico 2 W | Arm Cortex-M33 ×2, 150 MHz (can switch to RISC-V cores) | 520 KB |
+
+### Raspberry Pis that run Linux
+
+Small computers that run an OS (Linux) just like a PC (single-board computers). Appendix C compares them with the Pico.
+
+| Name | Inside | Good for |
+| --- | --- | --- |
+| Raspberry Pi 5 | SoC BCM2712 (Arm Cortex-A76 ×4, 2.4 GHz), 1–16 GB of memory | The fastest. Camera AI, recording, servers |
+| Raspberry Pi 4 | Arm Cortex-A72 ×4, 1.5–1.8 GHz, 1–8 GB of memory | The previous generation. Lots of information online |
+| Raspberry Pi Zero 2 W | Arm Cortex-A53 ×4, 1 GHz, 512 MB of memory, Wi-Fi | Small and cheap. Light jobs |
+| Raspberry Pi 500, 500+ | A Raspberry Pi 5 inside a keyboard | Used like a PC |
+| Compute Module 5 (CM5) | A Raspberry Pi 5 on a small board, plugged into a board you design | Building into products |
+
+Prices changed several times in 2025–2026 because memory got more expensive. Check at the shop when you buy.
+
+![Raspberry Pi 5](images/pi5.jpg)
+
+![Raspberry Pi Zero 2 W](images/pi-zero2w.jpg)
+
+![Raspberry Pi 500 (a Raspberry Pi 5 inside the keyboard)](images/pi500.jpg)
+
+### Parts that speed up AI
+
+AI that recognises things in a camera picture is slow on a CPU alone, so you add an **NPU**, which does only the AI calculations (next section).
+
+| Name | NPU | How it is used |
+| --- | --- | --- |
+| Raspberry Pi AI Camera | Sony IMX500 (an AI circuit inside the image sensor) | Connected to a Raspberry Pi, it recognises things inside the camera |
+| AI HAT+ | Hailo-8L (13 TOPS) or Hailo-8 (26 TOPS) | Stacked on a Raspberry Pi 5 |
+| AI HAT+ 2 | Hailo-10H (40 TOPS) and 8 GB of memory | Stacked on a Raspberry Pi 5. Can also run AI that writes text (generative AI) |
+| Grove Vision AI V2 (Seeed; not a Raspberry Pi) | Arm Ethos-U55 | Recognises things with microcontrollers alone (Appendix I) |
+
+![A Raspberry Pi 5 with a board carrying an NPU (Hailo-8L) stacked on top (the AI Kit)](images/pi-ai-hat.jpg)
+
+## CPU, GPU and NPU
+
+A computer's "brains" come in kinds that are good at different jobs.
+
+| Word | What it does | Examples |
+| --- | --- | --- |
+| **CPU** (central processing unit) | A brain that can do anything. Runs the program one line at a time | The Pico's Cortex-M0+, the Raspberry Pi 5's Cortex-A76 |
+| **GPU** (graphics processing unit) | Does lots of small calculations of the same shape at once. Originally a circuit for drawing the screen | The Raspberry Pi 5's VideoCore VII, a PC's graphics card |
+| **NPU** (neural processing unit) | A circuit that does only AI (neural network) calculations, quickly and with little power | The Ethos-U55 in the Grove Vision AI V2, the Hailo on the AI HAT+, smartphones |
+| **SoC** (system on a chip) | A chip that puts the CPU, GPU and more together. Gigabytes of memory are connected outside it to run Linux | The Raspberry Pi 5's BCM2712, smartphone chips |
+| **Microcontroller** (MCU) | A chip that puts the CPU, memory, flash and inputs/outputs together. Runs without an OS | The Pico's RP2040 and RP2350 |
+| **Core** | The number of brains inside a CPU. With 2 cores it can do 2 jobs at once | The Pico has 2 cores, the Raspberry Pi 5 has 4 |
+| **Clock** | How fast the CPU ticks. 133 MHz is 133 million ticks a second | The Pico runs at 133 MHz, the Raspberry Pi 5 at 2.4 GHz |
+| **TOPS** | How fast an NPU is: how many trillion calculations a second (Tera Operations Per Second) | The AI HAT+ does 13 or 26 TOPS |
+
+AI calculations repeat "multiply and add" a huge number of times. An NPU is many small circuits for exactly this, laid side by side. It runs the same AI tens of times faster than a CPU, and uses less power.
+
+| | CPU | GPU | NPU |
+| --- | --- | --- | --- |
+| Pico | ○ (2 cores) | − | − |
+| Raspberry Pi 5 | ○ (4 cores) | ○ | − (○ with an AI HAT+) |
+| Grove Vision AI V2 | ○ (Cortex-M55) | − | ○ (Ethos-U55) |
+| Smartphone | ○ | ○ | ○ |
+
+The Pico alone cannot run camera AI because its CPU is slow, its memory is small, and it has no NPU. In Appendix I a microcontroller with an NPU (the Grove Vision AI V2) does the recognising, and the Pico does the moving.
+
 ## The parts of the board
 
 This is an example of a compatible board with USB Type-C. On the official Pico, the only button is BOOT, and the USB connector is micro-B.
@@ -158,6 +235,8 @@ In this guide, Appendix E explains how to use it as a tool for quickly checking 
 
 - A microcontroller is a small computer without an OS, good at controlling sensors and LEDs
 - The Raspberry Pi Pico is a microcontroller board with an RP2040. Different types are written in almost the same way
+- Raspberry Pis include the Pico microcontrollers and Raspberry Pis that run Linux, such as the Raspberry Pi 5
+- A CPU is a brain that can do anything, a GPU does many calculations at once, and an NPU does only AI calculations
 - BOOT is for flashing mode, RST restarts, and USR is a button for your own use
 - This guide uses C/C++ (Pico SDK). MicroPython is for quick tests (Appendix E)
 
@@ -175,6 +254,14 @@ E: RST restarts; USR is a button for your own use.
 Q: Which language does this guide use for product programs?
 A: C++ | C/C++ | cpp
 E: It uses the Pico SDK. MicroPython is for quick tests.
+
+Q: What three-letter name is given to a circuit that does only AI (neural network) calculations, quickly and with little power?
+A: NPU
+E: It stands for Neural Processing Unit. The Ethos-U55 in the Grove Vision AI V2 and the Hailo on the AI HAT+ are NPUs.
+
+Q: Which of the Raspberry Pi 5 and the Pico runs Linux?
+A: Raspberry Pi 5 | Pi 5 | the Raspberry Pi 5 | Raspberry Pi
+E: The Raspberry Pi 5 is a small computer with an SoC and gigabytes of memory. The Pico is a microcontroller that runs without an OS.
 
 Q: A PC has something a microcontroller lacks, such as Windows or Linux. What is it?
 A: OS | operating system

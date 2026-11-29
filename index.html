@@ -2664,13 +2664,21 @@ li > .sticky-bar { margin-top: 4px; }
   const FIND_BLOCK = "h1,h2,h3,h4,p,li,td,th,pre,figcaption,blockquote,summary,dt,dd";
   // 英数字の言葉は、単語の途中には当てない（NPU が input に当たらないように）。loose なら途中にも当てる
   const isAN = (c) => !!c && /[a-z0-9]/.test(c);
-  function spotsOf(norm, nq, loose, max) {
-    const out = [], l = isAN(nq[0]), r = isAN(nq[nq.length - 1]);
+  // cuts は段落や表のマスの始まりの場所。そこは文字がつながっていても、単語の区切りとみなす
+  function spotsOf(norm, nq, loose, max, cuts) {
+    const out = [], l = isAN(nq[0]), r = isAN(nq[nq.length - 1]), cut = (q) => !!cuts && cuts.has(q);
     for (let p = norm.indexOf(nq); p >= 0 && out.length < max;) {
-      if (loose || !((l && isAN(norm[p - 1])) || (r && isAN(norm[p + nq.length])))) { out.push(p); p = norm.indexOf(nq, p + nq.length); }
+      const e = p + nq.length;
+      if (loose || ((!l || !isAN(norm[p - 1]) || cut(p)) && (!r || !isAN(norm[e]) || cut(e)))) { out.push(p); p = norm.indexOf(nq, e); }
       else p = norm.indexOf(nq, p + 1);
     }
     return out;
+  }
+  function blockCuts(idx) {
+    const cuts = new Set();
+    let last;
+    idx.nodes.forEach((n, k) => { const blk = n.parentElement.closest(FIND_BLOCK); if (blk !== last) { last = blk; cuts.add(idx.starts[k]); } });
+    return cuts;
   }
   // 1つの章の索引。本文を HTML にして文字だけを取り出し、文字のかたまりごとに「隠れている・太字・コード・どの段落か」を覚える
   // （DOM は持ち続けない。本棚で全部の本を探すときも軽いように）
@@ -2696,7 +2704,7 @@ li > .sticky-bar { margin-top: 4px; }
       flags.push((el.closest("[hidden]") ? 1 : 0) | (el.closest("strong, b") ? 2 : 0) | (el.closest("pre, code") ? 4 : 0));
     });
     heads.forEach((h) => delete h.el);
-    return { text: idx.text, norm: normStr(idx.text), starts, flags, bOf, blocks, heads, words };
+    return { text: idx.text, norm: normStr(idx.text), starts, flags, bOf, blocks, heads, words, cuts: new Set(blocks.map((x) => x.s)) };
   }
   function findIndex(lang) {
     const key = book.id + ":" + lang;
@@ -2719,7 +2727,9 @@ li > .sticky-bar { margin-top: 4px; }
     for (const h of ci.heads) if (h.at <= p) head = h;
     const before = T.slice(Math.max(bs, p - 3), p), after = T.slice(p + n, Math.min(be, p + n + 12));
     let score = 0;
-    if (blk.head) score += T.slice(bs, be).trim().length <= n + 10 ? 6 : 3;
+    const len = T.slice(bs, be).trim().length;
+    if (blk.head) score += len <= n + 10 ? 6 : 3;
+    else if (len <= n + 2) score += 4;                  // 表のマスなどが、その言葉だけ（言葉の一覧の1行め）
     if (f & 2) score += 4;
     if (lang === "en" ? /^\s*(is |are |means |stands for |\()/i.test(after) : /^\s*(とは|は|って|：|:|（|\()/.test(after)) score += 3;
     if (/[（(]\s*$/.test(before) && /^\s*[）)]/.test(after)) score += 3;
@@ -2733,7 +2743,7 @@ li > .sticky-bar { margin-top: 4px; }
     const hits = [];
     items.forEach((ci, ch) => {
       if (!ci) return;
-      for (const p of spotsOf(ci.norm, nq, loose, max - hits.length)) {
+      for (const p of spotsOf(ci.norm, nq, loose, max - hits.length, ci.cuts)) {
         const h = makeHit(ci, ch, p, nq.length, lang);
         if (h) hits.push(h);
       }
@@ -2816,7 +2826,7 @@ li > .sticky-bar { margin-top: 4px; }
     clearFind();
     const nq = normStr(fnd.q);
     if (!nq || fnd.lang !== state.lang) return;
-    const idx = textIndex(body), spots = spotsOf(normStr(idx.text), nq, fnd.loose, 300).filter((p) => {
+    const idx = textIndex(body), spots = spotsOf(normStr(idx.text), nq, fnd.loose, 300, blockCuts(idx)).filter((p) => {
       const k = nodeAt(idx, p);
       return k >= 0 && !idx.nodes[k].parentElement.closest(".katex, [hidden], .wbk");
     });

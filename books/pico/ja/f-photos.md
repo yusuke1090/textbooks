@@ -9,6 +9,11 @@
 | [ラズパイピコ（RP2040）](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Pico_oblique.jpg) | Phiarc | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Pico 2](https://commons.wikimedia.org/wiki/File:Raspberry_PI_Pico_2-01.jpg) | Suyash Dwivedi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Pico WH（左が表、右が裏。ピンヘッダ付き）](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Pico_WH_top_and_bottom_with_soldered_pins.jpg) | Spageektti | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [ラズパイの仲間（上は Pi 400、下は左から Pi 1・Pi 5・Zero 2 W・Pico）](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_1,_Pi_5,_Pi_400,_Pico_and_Zero_2_(cropped).jpg) | SimonWaldherr | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [ラズパイ5](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5.jpg) | SimonWaldherr | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| [ラズパイ Zero 2 W](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Zero_2_W_--_2024_--_0008.jpg) | Anil Öztas | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| [ラズパイ500（キーボードの中にラズパイ5 が入っている）](https://commons.wikimedia.org/wiki/File:DEV-27445-RPi-500-Keyboard-Feature.jpg) | SparkFun Electronics | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| [ラズパイ5 に、NPU（Hailo-8L）を載せた板を重ねたもの（AI キット）](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5_Hailo_AI_Accelerator_Module.jpg) | RetroEditor | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 
 ## 2. 開発器具一覧
 
@@ -56,12 +61,6 @@
 | 写真 | 撮影者 | ライセンス |
 | --- | --- | --- |
 | [MPU-6050 のモジュール（GY-521）](https://commons.wikimedia.org/wiki/File:GY-521_MPU-6050_Module_3_Axis_Gyroscope_%2B_Accelerometer_0487.jpg) | Nevit Dilmen (talk) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
-
-## 付録C. ラズパイとピコの比較
-
-| 写真 | 撮影者 | ライセンス |
-| --- | --- | --- |
-| [ラズパイのなかま（Pi 400・Pi 1・Pi 5・Zero 2・ピコ）](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_1,_Pi_5,_Pi_400,_Pico_and_Zero_2_(cropped).jpg) | SimonWaldherr | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 
 ## 付録G. クリスマスのイルミネーションを作る
 

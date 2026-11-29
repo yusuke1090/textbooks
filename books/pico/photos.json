@@ -286,5 +286,37 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Multimeter_probes_on_breadboard.jpg"
+  },
+  {
+    "file": "pi5.jpg",
+    "src": "Raspberry Pi 5.jpg",
+    "author": "SimonWaldherr",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5.jpg"
+  },
+  {
+    "file": "pi-zero2w.jpg",
+    "src": "Raspberry Pi Zero 2 W -- 2024 -- 0008.jpg",
+    "author": "Anil Öztas",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Zero_2_W_--_2024_--_0008.jpg"
+  },
+  {
+    "file": "pi500.jpg",
+    "src": "DEV-27445-RPi-500-Keyboard-Feature.jpg",
+    "author": "SparkFun Electronics",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:DEV-27445-RPi-500-Keyboard-Feature.jpg"
+  },
+  {
+    "file": "pi-ai-hat.jpg",
+    "src": "Raspberry Pi 5 Hailo AI Accelerator Module.jpg",
+    "author": "RetroEditor",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5_Hailo_AI_Accelerator_Module.jpg"
   }
 ]

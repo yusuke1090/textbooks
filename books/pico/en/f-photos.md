@@ -9,6 +9,11 @@ The photos come from Wikimedia Commons. Authors and licences are listed below. T
 | [Raspberry Pi Pico (RP2040)](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Pico_oblique.jpg) | Phiarc | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Pico 2](https://commons.wikimedia.org/wiki/File:Raspberry_PI_Pico_2-01.jpg) | Suyash Dwivedi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [Pico WH (left: front, right: back; with pin headers)](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Pico_WH_top_and_bottom_with_soldered_pins.jpg) | Spageektti | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [The Raspberry Pi family (top: Pi 400; bottom, from left: Pi 1, Pi 5, Zero 2 W, Pico)](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_1,_Pi_5,_Pi_400,_Pico_and_Zero_2_(cropped).jpg) | SimonWaldherr | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Raspberry Pi 5](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5.jpg) | SimonWaldherr | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| [Raspberry Pi Zero 2 W](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Zero_2_W_--_2024_--_0008.jpg) | Anil Öztas | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| [Raspberry Pi 500 (a Raspberry Pi 5 inside the keyboard)](https://commons.wikimedia.org/wiki/File:DEV-27445-RPi-500-Keyboard-Feature.jpg) | SparkFun Electronics | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| [A Raspberry Pi 5 with a board carrying an NPU (Hailo-8L) stacked on top (the AI Kit)](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5_Hailo_AI_Accelerator_Module.jpg) | RetroEditor | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 
 ## 2. Development tools
 
@@ -56,12 +61,6 @@ The photos come from Wikimedia Commons. Authors and licences are listed below. T
 | Photo | Author | Licence |
 | --- | --- | --- |
 | [An MPU-6050 module (GY-521)](https://commons.wikimedia.org/wiki/File:GY-521_MPU-6050_Module_3_Axis_Gyroscope_%2B_Accelerometer_0487.jpg) | Nevit Dilmen (talk) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
-
-## Appendix C. Comparing the Raspberry Pi and the Pico
-
-| Photo | Author | Licence |
-| --- | --- | --- |
-| [The Raspberry Pi family (Pi 400, Pi 1, Pi 5, Zero 2, Pico)](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_1,_Pi_5,_Pi_400,_Pico_and_Zero_2_(cropped).jpg) | SimonWaldherr | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 
 ## Appendix G. Making Christmas lights
 
