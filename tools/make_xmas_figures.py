@@ -244,7 +244,7 @@ def hang():
     b.append(f'<rect x="{res_x - 4}" y="{gy - 10}" width="8" height="20" rx="3" fill="#f4e3c4" stroke="#8a6d3b" stroke-width="1"/>')
     for j, c in enumerate(BANDS["330Ω"]):
         b.append(f'<rect x="{res_x - 4}" y="{gy - 7 + j * 4}" width="8" height="2.4" fill="{c}"/>')
-    b.append(text(res_x + 10, gy - 14, "抵抗", 11, "start", 700, SUB))
+    b.append(text(res_x + 10, gy - 14, "抵抗（ボードに残す）", 11, "start", 700, SUB))
     # ジャンパーの半分（オス）を穴に差す
     b.append(f'<path d="M{jr} 324 C{jr} {rows["j"] - 30} {res_x - 24} {rows["j"] - 22} {res_x} {rows["j"] - 16}" stroke="{JUMP}" stroke-width="3" fill="none" stroke-linecap="round"/>')
     b.append(f'<path d="M{jb} 324 C{jb} {rail - 40} {rail_x - 24} {rail - 22} {rail_x} {rail - 16}" stroke="{JUMP}" stroke-width="3" fill="none" stroke-linecap="round"/>')

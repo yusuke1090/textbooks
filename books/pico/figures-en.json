@@ -734,5 +734,6 @@
  "③ DC ジャック: ＋ → VIN+、− → VIN−（降圧モジュールの線と2本ずつ）": "③ DC jack: + → VIN+, − → VIN− (two wires each, with the step-down module's)",
  "④ ポンプ: ＋ → OUT+、− → OUT−。1N4007 は帯を OUT+ に": "④ Pump: + → OUT+, − → OUT−. 1N4007 with its band on OUT+",
  "⑤ 吸う口のチューブをボトルの底へ、出す口をノズルへ": "⑤ Inlet tube to the bottom of the bottle, outlet tube to the nozzle",
- "アダプターを差して a を送り、f を送ると 0.3秒だけ水が出る": "Plug in the adapter, send a, then send f: water comes out for 0.3 seconds"
+ "アダプターを差して a を送り、f を送ると 0.3秒だけ水が出る": "Plug in the adapter, send a, then send f: water comes out for 0.3 seconds",
+ "抵抗（ボードに残す）": "Resistor (stays on the board)"
 }

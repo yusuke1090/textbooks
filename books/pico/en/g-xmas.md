@@ -54,7 +54,7 @@ If in doubt, 330 Ω for all of them is fine too (green, blue and white just get 
 3. Put in the ten resistors so they straddle the centre groove. From the left, GP0, GP1 … with two empty columns between them
 4. Put each LED's long leg (+) in the column below its resistor, and the short leg (−) in the row with the blue line (−)
 5. With jumper wires, connect the Pico's GP0–GP9 columns to the columns above the resistors. GP0 is the leftmost LED
-6. Connect the Pico's GND (pin 38) column to the blue-line (−) row with a wire
+6. Connect the Pico's GND (pin 38) column to the blue-line (−) row with a wire. On a breadboard whose blue line stops in the middle, the − row is split in two, so run a wire on to the − row on the side where the LEDs are (Chapter 7)
 7. With the battery box switched off, put the red wire in the VSYS (pin 39) column and the black wire in the blue-line (−) row
 
 If the battery box wires end in thin stranded wire, tin them with solder first so they stay in.
@@ -235,6 +235,7 @@ Alkaline AA batteries last about 40–50 hours (around 10 days at 4 hours a nigh
 
 Once every LED lights on the breadboard, take the LEDs off the board, extend them with red-and-black two-core wire and hang them on the branches.
 The Pico, resistors and battery stay on the board at the foot of the tree.
+The resistors stay on the board and are still used. The wire only lengthens the path between the resistor and the LED, so the current still flows through the resistor to the LED. If you remove a resistor and connect an LED straight to a GP pin, too much current flows and can damage the LED or the Pico.
 
 ![Extending the LEDs with wire and hanging them on the tree](images/en/xmas-hang.svg)
 

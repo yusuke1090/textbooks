@@ -29,6 +29,7 @@ Under the holes of a breadboard are metal strips that connect certain holes to e
 - Plug the Pico in **straddling the groove**. That way its left and right pins do not short together. With USB on the right, the top row goes from pin 20 at the left end to 19, 18 … 1 on the right, and the bottom row from pin 21 at the left end to 22, 23 … 40
 - Legs of parts plugged into the same vertical column (for example a–e of column 5) are connected without any wire
 - If you connect the Pico's 3V3(OUT) to the + row and GND to the − row, it is easy to power sensors
+- On a long breadboard, the + / − rows may be split into two in the middle. If the red and blue lines stop in the middle, that is the sign. To use both halves, join them with a wire (a real case: an LED plugged into the far − row did not light, because it was not connected to the Pico's GND)
 
 ![Video: How to use a breadboard (LeftyMaker)](https://www.youtube.com/watch?v=W6mixXsn-Vc)
 
@@ -239,7 +240,7 @@ Soldering them into the holes along the edges of the Pico (20 on each side) lets
 1. Make **two strips of 20 pins** each. If you have a 40-pin strip, snap it in the middle or cut it with wire cutters
 2. Push the pin headers into the breadboard **with the long side down**. Space the two strips to match the Pico's width, straddling the middle groove
 3. Place the Pico on top **with the chip side up**. The short side of the pins sticks out a little through the Pico's holes
-4. First solder only **two pins at opposite corners**. Check that the Pico is not tilted; if it is, reheat that pin and straighten it
+4. First solder only **two pins at opposite corners**. Check that the Pico is not tilted; if it is, reheat that pin and straighten it. It cannot be fixed once every pin is soldered, so always look from the side at this point
 5. Solder **all** the remaining pins too (40 in total), one at a time. Soldering the pins you do not use as well keeps the Pico steady and lets you use any pin later
    - Touch the iron tip to **both the pin and the metal around the hole (the pad)** and heat for 2–3 seconds
    - Then touch the solder there and let it melt in. Use enough to fill around the hole
@@ -253,6 +254,7 @@ Soldering them into the holes along the edges of the Pico (20 on each side) lets
 - ○ Shaped like Mount Fuji, and shiny
 - × Rounded like a ball, or a gap between the pin and the pad → touch the iron to it and reheat
 - × Joined to the next pin by solder (a bridge) → heat it and draw off the extra solder with the iron tip
+- × The Pico is soldered on at a tilt, and the left and right rows of pins splay outward → they do not go fully into the breadboard, and some pins do not connect (a real case: neither the camera nor the LEDs worked). Once every pin is soldered, reheating does not fix it, because you cannot melt 20 joints at once. If the tilt is small, press each row of pins against a flat table and bend them straight together (leave the solder as it is). If it is large, cut the black plastic between the pins with nippers, pull the pins out one at a time while heating them, and solder on a new pin header
 - If you have a multimeter, you can check with its continuity mode (see "Using a multimeter" below)
 
 When finished, connect USB and see whether all three items of the connection check turn green.
