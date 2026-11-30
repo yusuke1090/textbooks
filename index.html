@@ -365,7 +365,11 @@ li > .sticky-bar { margin-top: 4px; }
 .notes .empty { color: var(--muted); padding: 10px 14px; font-size: 13px; }
 /* ログイン（本棚の右上。sync.js が中身を作る） */
 .shelf-head .wrap { position: relative; }
-.acct { position: absolute; top: 18px; right: 16px; z-index: 20; }
+.head-tools { position: absolute; top: 18px; right: 16px; z-index: 20; display: flex; align-items: flex-start; gap: 8px; }
+.acct { position: relative; }
+/* 📷 カメラ（PC だけ。中身は camera.js） */
+.cam-pill { padding: 5px 12px; font: inherit; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+#camBtn { width: 46px; flex: none; font-size: 16px; }
 .acct-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; font: inherit; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
 .acct-btn.on { color: var(--accent); border-color: var(--accent); }
 .acct-btn.err { color: var(--err); border-color: var(--err); }
@@ -519,7 +523,7 @@ li > .sticky-bar { margin-top: 4px; }
 
 <div id="shelf" hidden>
   <div class="shelf-head"><div class="wrap">
-    <div class="acct" id="acct"></div>
+    <div class="head-tools"><button type="button" class="cam-open cam-pill" hidden title="カメラ">📷</button><div class="acct" id="acct"></div></div>
     <h1>📚 教科書</h1>
     <p>興味あることを勉強するための教科書</p>
     <div class="gs"><label class="fd-box gs-box"><span aria-hidden="true">🔍</span>
@@ -551,6 +555,7 @@ li > .sticky-bar { margin-top: 4px; }
       <button type="button" class="step" id="next" aria-label="次の章">▶</button>
       <button type="button" id="findBtn" aria-expanded="false" title="この教科書の中を探す" aria-label="この教科書の中を探す">🔍</button>
       <button type="button" id="annoBtn" aria-expanded="false" title="付箋・線・メモの一覧">🔖</button>
+      <button type="button" id="camBtn" class="cam-open" hidden title="カメラ" aria-label="カメラ">📷</button>
     </div>
     <div class="drop toc" id="toc" hidden><div class="wrap"><div class="drop-in" id="tocIn"></div></div></div>
     <div class="drop find" id="find" hidden><div class="wrap"><div class="drop-in">
@@ -3043,6 +3048,7 @@ li > .sticky-bar { margin-top: 4px; }
 })();
 </script>
 <script src="https://yusuke1090.github.io/smart-agri-news/translate.js" defer></script>
+<script src="camera.js" defer></script>
 <script type="module" src="sync.js"></script>
 </body>
 </html>
