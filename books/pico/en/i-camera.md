@@ -45,7 +45,7 @@ The Pico alone cannot run an AI that recognises crows (it has only 264 KB of mem
 | Schottky diode 1N5819 | 1 | From 5 V into the Pico's VSYS. Even with the PC's USB still connected, the two supplies do not fight |
 | Electrolytic capacitor 470 µF 16 V | 1 | Between the 5 V + and − rails. Smooths the voltage dip when the servos start moving |
 | Jumper wires | About 15 male–male | For the servo connectors (female) and the screw terminals |
-| Multimeter | 1 | To set the step-down module's voltage (Chapter 7) |
+| Multimeter | 1 | To set the step-down module's voltage (Chapter 2) |
 
 ![Servo motor (SG90; the MG90S has the same shape)](images/h-servo.jpg)
 
@@ -108,7 +108,7 @@ target_link_libraries(crow
 | Added line | Meaning |
 | --- | --- |
 | `add_subdirectory(PicoCamera)` | Also read the `CMakeLists.txt` in the `PicoCamera` folder and build the library |
-| `hardware_pwm` | PWM, which makes the pulses sent to the servos (Chapter 8) |
+| `hardware_pwm` | PWM, which makes the pulses sent to the servos (Chapter 7) |
 | `pico_camera` | Use the camera library in the `crow` program |
 
 ### Connecting the camera
@@ -120,7 +120,7 @@ Use an **OV7670 camera module** from AliExpress (about 300 yen), the one with **
 | Wire | Job |
 | --- | --- |
 | 3.3V, GND | Power |
-| SIOC, SIOD | Write the camera's settings. Works the same way as I2C (Chapter 11) |
+| SIOC, SIOD | Write the camera's settings. Works the same way as I2C (Chapter 10) |
 | XCLK | The clock the Pico sends to the camera (10 million ticks a second). The camera does not work without it |
 | VSYNC, HREF, PCLK | Signals for "a picture starts", "a line starts" and "next byte" |
 | D0–D7 | The picture data. Eight wires send one byte at a time |
@@ -835,7 +835,7 @@ Pico                             turns the middle of the crow box into pan-tilt 
 ### Getting the AI camera ready
 
 1. Lift the black latch of the AI camera's ribbon socket, push the camera's ribbon cable all the way in with the gold side facing the board, and close the latch
-2. Solder the pin headers into the XIAO holes on the back of the board (2 rows of 7) (Chapter 7). Use the printing beside the holes to find **D4 (SDA), D5 (SCL) and GND**
+2. Solder the pin headers into the XIAO holes on the back of the board (2 rows of 7) (Chapter 2). Use the printing beside the holes to find **D4 (SDA), D5 (SCL) and GND**
 3. Connect it to the PC with USB-C and open [SenseCraft AI](https://sensecraft.seeed.cc/ai/) in Chrome. Choose **Grove Vision AI V2**, press **Connect** and choose the port that appears
 4. Choose a ready-made model (such as **Person Detection**, which finds people) and send it. Wait 1–2 minutes without closing the page
 5. If the camera's picture appears on the right and a box appears around you, it worked

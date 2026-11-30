@@ -45,7 +45,7 @@
 <rect x="434" y="212" width="4" height="4" fill="#9a927e"/>
 <rect x="434" y="226" width="4" height="4" fill="#9a927e"/>
 <text x="500.0" y="212.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">ブレッドボードの穴どうし</text>
-<text x="500.0" y="230.0" font-size="11" text-anchor="start" font-weight="400" fill="#555c66">いちばんよく使う（8章の LED）</text>
+<text x="500.0" y="230.0" font-size="11" text-anchor="start" font-weight="400" fill="#555c66">いちばんよく使う（7章の LED）</text>
 <text x="30.0" y="264.0" font-size="13" text-anchor="start" font-weight="700" fill="#2b2f36">オス-メス</text>
 <rect x="30" y="274" width="92" height="52" rx="5" fill="#f2efe6" stroke="#d6cfbd" stroke-width="2"/>
 <rect x="44" y="284" width="4" height="4" fill="#9a927e"/>

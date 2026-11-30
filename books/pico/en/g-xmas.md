@@ -14,7 +14,7 @@ The program is written in C++, written to the Pico from VS Code (Chapter 4), and
 | 100 Ω resistors | 6 | For the green, blue and white LEDs |
 | Breadboard | 1 | 830 holes |
 | Jumper wires (male-male) | 11 | Flexible ones, long enough to reach the far LEDs |
-| Pin headers | 2 × 20 pins | Often come with the Pico. Soldering is in Chapter 7 |
+| Pin headers | 2 × 20 pins | Often come with the Pico. Soldering is in Chapter 2 |
 | USB cable | 1 | One that can carry data. Match the Pico's port (USB-C or micro-USB) |
 | Battery box | 1 | 3 × AA, with a switch |
 | AA batteries | 3 | Alkaline |
@@ -54,7 +54,7 @@ If in doubt, 330 Ω for all of them is fine too (green, blue and white just get 
 3. Put in the ten resistors so they straddle the centre groove. From the left, GP0, GP1 … with two empty columns between them
 4. Put each LED's long leg (+) in the column below its resistor, and the short leg (−) in the row with the blue line (−)
 5. With jumper wires, connect the Pico's GP0–GP9 columns to the columns above the resistors. GP0 is the leftmost LED
-6. Connect the Pico's GND (pin 38) column to the blue-line (−) row with a wire. On a breadboard whose blue line stops in the middle, the − row is split in two, so run a wire on to the − row on the side where the LEDs are (Chapter 7)
+6. Connect the Pico's GND (pin 38) column to the blue-line (−) row with a wire. On a breadboard whose blue line stops in the middle, the − row is split in two, so run a wire on to the − row on the side where the LEDs are (Chapter 2)
 7. With the battery box switched off, put the red wire in the VSYS (pin 39) column and the black wire in the blue-line (−) row
 
 If the battery box wires end in thin stranded wire, tin them with solder first so they stay in.
@@ -183,7 +183,7 @@ void twinkle(int seconds = 15) {
 int main() {
     stdio_init_all();
     for (uint pin : PINS) {
-        gpio_set_function(pin, GPIO_FUNC_PWM);         // use the pin for PWM (Chapter 9)
+        gpio_set_function(pin, GPIO_FUNC_PWM);         // use the pin for PWM (Chapter 8)
         uint slice = pwm_gpio_to_slice_num(pin);
         pwm_set_clkdiv(slice, 125.0f);                 // 125 MHz / 125 / 1000 = 1 kHz
         pwm_set_wrap(slice, 999);
@@ -206,7 +206,7 @@ int main() {
 | `fade()` | Fade in, then fade out |
 | `twinkle()` | Twinkle at random |
 
-- The brightness is set with **PWM** (Chapter 9). The pin switches on and off 1000 times a second, and `pwm_set_gpio_level()` sets how much of the time it is on. With `wrap` at 999, 0 is off and 1000 is brightest
+- The brightness is set with **PWM** (Chapter 8). The pin switches on and off 1000 times a second, and `pwm_set_gpio_level()` sets how much of the time it is on. With `wrap` at 999, 0 is off and 1000 is brightest
 - `light()` squares the 0–100 brightness before turning it into 0–1000. With a straight proportion, the LEDs seem to jump up suddenly at the dim end
 - Two GP pins share one PWM circuit (slice), so GP0–GP9 use five slices. Setting the same slice twice does no harm
 - The `while (true)` at the end repeats the four patterns in turn (about 35 seconds per round)

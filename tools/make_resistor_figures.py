@@ -3,7 +3,7 @@
 
     python3 tools/make_resistor_figures.py
 
-- books/pico/images/resistor-bands.svg   7章 抵抗の値の読み方（330Ω の4本帯と5本帯、色と数字）
+- books/pico/images/resistor-bands.svg   2章 抵抗の値の読み方（330Ω の4本帯と5本帯、色と数字）
 作り直したら python3 tools/translate_figures.py pico で英語の図も作り直す。
 """
 from make_xmas_figures import OUT, SUB, text, line, svg

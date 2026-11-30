@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""ピコの教科書の7章（道具の使い方）の、ジャンパーワイヤーとテスターの図を作る。
+"""ピコの教科書の2章（開発器具と使い方）の、ジャンパーワイヤーとテスターの図を作る。
 
     python3 tools/make_tester_figures.py
 
 - books/pico/images/jumper-types.svg   ジャンパーワイヤーのオス・メスと、3つの種類のつなぐ先
 - books/pico/images/tester-parts.svg   テスター（デジタルマルチメーター）の各部の名前
+- books/pico/images/tester-ut33b.svg   写真のテスター（UNI-T UT33B）のダイヤル・ボタン・端子
 作り直したら python3 tools/translate_figures.py pico で英語の図も作り直す。
-テスターの絵（meter・probe）は、動画（make_pico_videos.py の tester-basics）でも使う。
+テスターの絵（meter・ut33b・probe）は、動画（make_pico_videos.py の tester-basics・tester-checks）でも使う。
+UT33B の目盛りは、写真（images/multimeter.jpg）と説明書（UT33B/C/D Operating Manual）で確かめた。
 """
 import math
 
@@ -162,7 +164,7 @@ def jumper_types():
     b.append(line(30, 150, 730, 150, "#e2dccb", 1.5))
 
     # 3つの種類
-    rows = [("オス-オス", "male", "male", ("bb", None), ("bb", None), "ブレッドボードの穴どうし", "いちばんよく使う（8章の LED）"),
+    rows = [("オス-オス", "male", "male", ("bb", None), ("bb", None), "ブレッドボードの穴どうし", "いちばんよく使う（7章の LED）"),
             ("オス-メス", "male", "female", ("bb", None), ("mod", "モジュール"), "ブレッドボードとモジュール", "付録I のカメラ"),
             ("メス-メス", "female", "female", ("mod", "ピコ"), ("mod", "モジュール"), "ピンどうしを直接", "ブレッドボードを使わない")]
     for k, (name, left, right, dev_l, dev_r, s1, s2) in enumerate(rows):
@@ -222,10 +224,140 @@ def tester_parts():
     return svg(760, 510, "テスター（デジタルマルチメーター）の各部", b)
 
 
+# ---------------------------------------------------------------- 写真のテスター（UT33B）
+U_CASE, U_CASE_LINE, U_FACE = "#d9412e", "#a8301f", "#2a303b"
+U_LCD, U_LCD_LIT = "#c9d6a3", "#dcef7a"
+U_W, U_H = 260, 400
+U_C = (0, 214)                      # ダイヤルの中心（テスターの中の座標）
+U_DOT, U_LABEL = 64, 82             # 点と目盛りの字の半径
+# 位置: 名前 → (角度（上が 0、時計回り）, 目盛りの字, まとまり)。20 か所が 18° ずつ並ぶ
+U_POS = {n: (k * 18, s, g) for k, (n, s, g) in enumerate([
+    ("OFF", "OFF", ""), ("V200m", "200m", "V"), ("V2000m", "2000m", "V"), ("V20", "20", "V"), ("V200", "200", "V"),
+    ("V500", "500", "V"), ("ACV500", "500", "ACV"), ("ACV200", "200", "ACV"),
+    ("B1.5", "1.5V", "BAT"), ("B9", "9V", "BAT"), ("B12", "12V", "BAT"), ("DIODE", "", "DIODE"),
+    ("A10", "10", "A"), ("A200m", "200m", "A"), ("A200u", "200µ", "A"),
+    ("R200", "200", "R"), ("R2000", "2000", "R"), ("R20k", "20k", "R"), ("R200k", "200k", "R"), ("R20M", "20M", "R")])}
+U_GROUP = {"V": "#f5b82e", "ACV": "#9aa0a6", "BAT": "#4cbf6a", "DIODE": "#ff8a5c", "A": "#5aa9f0", "R": "#c58af0"}
+U_TERM = {"10A": (-74, 364), "VΩmA": (0, 364), "COM": (74, 364)}   # 写真の UT33B の並び（左から）
+
+
+def arc(a1, a2, r, color, w, c=U_C):
+    (x1, y1), (x2, y2) = polar(a1, r, c), polar(a2, r, c)
+    large = 1 if (a2 - a1) % 360 > 180 else 0
+    return (f'<path d="M{x1:.1f} {y1:.1f} A{r} {r} 0 {large} 1 {x2:.1f} {y2:.1f}" stroke="{color}" '
+            f'stroke-width="{w}" fill="none" stroke-linecap="round"/>')
+
+
+def diode_mark(x, y, color=WHITE, s=1.0):
+    """ダイオードの記号（▶|）。(x, y) が真ん中"""
+    return [f'<path d="M{x - 7 * s:.1f} {y - 5 * s:.1f} L{x + 3 * s:.1f} {y:.1f} L{x - 7 * s:.1f} {y + 5 * s:.1f} Z" fill="{color}"/>',
+            line(x + 3 * s, y - 6 * s, x + 3 * s, y + 6 * s, color, 1.8),
+            line(x - 12 * s, y, x + 9 * s, y, color, 1.2)]
+
+
+def battery_mark(x, y, color=WHITE):
+    """電池の記号（長い線が ＋、短く太い線が −）"""
+    return [line(x - 12, y, x - 3, y, color, 1.4), line(x - 3, y - 8, x - 3, y + 8, color, 1.6),
+            line(x + 3, y - 4.5, x + 3, y + 4.5, color, 3.2), line(x + 3, y, x + 12, y, color, 1.4)]
+
+
+def ut33b(pos="V20", shown="0.00", hold=False, lit=False, groups=True):
+    """写真のテスター（UT33B）。上の真ん中が (0, 0)。pos は位置の名前か角度、shown は画面の字（"" で何も出ない）"""
+    hw = U_W / 2
+    b = [f'<rect x="{-hw}" y="0" width="{U_W}" height="{U_H}" rx="28" fill="{U_CASE}" stroke="{U_CASE_LINE}" stroke-width="2"/>',
+         f'<rect x="{-hw + 12}" y="12" width="{U_W - 24}" height="{U_H - 24}" rx="20" fill="{U_FACE}"/>',
+         f'<rect x="-90" y="24" width="180" height="72" rx="8" fill="#3a4150"/>',
+         text(82, 36, "UT33B", 9, "end", 700, "#e8ebef"),
+         f'<rect x="-82" y="41" width="164" height="48" rx="4" fill="{U_LCD_LIT if lit else U_LCD}"/>']
+    if shown:                       # はみ出したときの "1" は左はしに出る
+        x, anchor = (-70, "start") if shown == "1" else (74, "end")
+        b.append(f'<text x="{x}" y="80" font-size="34" text-anchor="{anchor}" font-weight="700" fill="{LCD_INK}" '
+                 f'font-family="{MONO}">{shown}</text>')
+    if hold and shown:
+        b.append(text(-74, 56, "H", 11, "start", 700, LCD_INK))
+    # ボタン（左が HOLD、右がライト）
+    b += [f'<rect x="-110" y="106" width="50" height="24" rx="12" fill="#f5a623"/>',
+          text(-85, 122, "HOLD", 10, "middle", 700, WHITE),
+          f'<rect x="60" y="106" width="50" height="24" rx="12" fill="#3f8fd8"/>',
+          f'<circle cx="85" cy="118" r="4" fill="{WHITE}"/>']
+    for k in range(8):
+        a = k * 45
+        b.append(line(*polar(a, 6.5, (85, 118)), *polar(a, 9.5, (85, 118)), WHITE, 1.4))
+    # まとまりの色の帯
+    if groups:
+        span = {"V": (18, 90), "ACV": (108, 126), "BAT": (144, 180), "DIODE": (198, 198), "A": (216, 252), "R": (270, 342)}
+        for g, (a1, a2) in span.items():
+            b.append(arc(a1 - 6, a2 + 6, U_DOT, U_GROUP[g], 6))
+    # 目盛り
+    for key, (ang, s, g) in U_POS.items():
+        x, y = polar(ang, U_DOT, U_C)
+        b.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.4" fill="{WHITE}"/>')
+        lx, ly = polar(ang, U_LABEL, U_C)
+        if key == "DIODE":
+            b += diode_mark(lx, ly)
+        else:
+            b.append(text(lx, ly + 3.5, s, 10, "middle", 700, "#ffcf8a" if key == "OFF" else WHITE))
+    # まとまりの記号
+    x, y = polar(62, 104, U_C)
+    b += dc(x - 6, y + 5, "V")
+    x, y = polar(120, 106, U_C)
+    b.append(text(x + 4, y + 5, "V~", 13, "middle", 700, WHITE))
+    x, y = polar(165, 104, U_C)
+    b += battery_mark(x + 8, y)
+    x, y = polar(240, 108, U_C)
+    b += dc(x - 14, y + 9, "A")
+    x, y = polar(296, 104, U_C)
+    b.append(text(x - 2, y + 5, "Ω", 15, "middle", 700, WHITE))
+    # つまみ
+    ang = U_POS[pos][0] if isinstance(pos, str) else pos
+    cx, cy = U_C
+    b.append(f'<circle cx="{cx}" cy="{cy}" r="52" fill="#1d2129" stroke="#4a5260" stroke-width="2"/>')
+    b.append(line(*polar(ang, -34, U_C), *polar(ang, 44, U_C), "#3d4452", 18))
+    b.append(line(*polar(ang, 6, U_C), *polar(ang, 46, U_C), WHITE, 3))
+    # 端子
+    for name, (x, y) in U_TERM.items():
+        ring = "#8a8f98" if name == "COM" else "#d93a3a"
+        b.append(f'<circle cx="{x}" cy="{y}" r="12" fill="#111111" stroke="{ring}" stroke-width="3"/>')
+        b.append(f'<circle cx="{x}" cy="{y}" r="4" fill="#5a6170"/>')
+        b.append(text(x, y - 19, name, 10, "middle", 700, WHITE))
+    return b
+
+
+def tester_ut33b():
+    mx, my, ms = 196, 46, 1.08
+    b = [f'<g transform="translate({mx} {my}) scale({ms})">', *ut33b("V20", "0.00"), "</g>"]
+    rows = [("V", "直流の電圧（V⎓）", "電池・ピコの 3.3V。ふだんは 20"),
+            ("ACV", "交流の電圧（V~）", "この本では使わない"),
+            ("BAT", "電池チェック（1.5V・9V・12V）", "電池の残り。単3は 1.5V"),
+            ("DIODE", "ダイオード（▶|）", "LED の向き。ピーと鳴るブザーはない"),
+            ("A", "直流の電流（A⎓）", "電池で何日動くかを調べる。10 は使わない"),
+            ("R", "抵抗（Ω）", "抵抗の値。導通とショートは 200")]
+    x0, y0 = 400, 74
+    for k, (g, name, sub) in enumerate(rows):
+        y = y0 + k * 46
+        b.append(f'<rect x="{x0}" y="{y - 11}" width="16" height="16" rx="3" fill="{U_GROUP[g]}"/>')
+        b.append(text(x0 + 26, y + 2, name, 13, "start", 700))
+        b.append(text(x0 + 26, y + 20, sub, 11, "start", 400, SUB))
+    y = y0 + 6 * 46 + 8
+    b.append(line(x0, y - 22, 740, y - 22, "#e2dccb", 1.2))
+    for k, (fill, name, sub) in enumerate((("#f5a623", "HOLD", "押すと数字が止まる（H が出る）。もう一度で戻る"),
+                                           ("#3f8fd8", "ライト", "画面が明るくなる。もう一度で消える"))):
+        yy = y + k * 46
+        b.append(f'<rect x="{x0}" y="{yy - 11}" width="16" height="16" rx="8" fill="{fill}"/>')
+        b.append(text(x0 + 26, yy + 2, name, 13, "start", 700))
+        b.append(text(x0 + 26, yy + 20, sub, 11, "start", 400, SUB))
+    yy = y + 2 * 46
+    b.append(f'<circle cx="{x0 + 8}" cy="{yy - 3}" r="8" fill="#111111" stroke="#d93a3a" stroke-width="2.5"/>')
+    b.append(text(x0 + 26, yy + 2, "端子（左から 10A・VΩmA・COM）", 13, "start", 700))
+    b.append(text(x0 + 26, yy + 20, "赤い棒は真ん中の VΩmA、黒い棒は右の COM", 11, "start", 400, SUB))
+    return svg(760, 500, "写真のテスター（UT33B）のダイヤルとボタン", b)
+
+
 def main():
     (OUT / "jumper-types.svg").write_text(jumper_types())
     (OUT / "tester-parts.svg").write_text(tester_parts())
-    print("jumper-types.svg・tester-parts.svg を作りました")
+    (OUT / "tester-ut33b.svg").write_text(tester_ut33b())
+    print("jumper-types.svg・tester-parts.svg・tester-ut33b.svg を作りました")
 
 
 if __name__ == "__main__":

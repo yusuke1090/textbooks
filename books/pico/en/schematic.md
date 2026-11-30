@@ -1,4 +1,4 @@
-# 10. Reading schematics
+# 9. Reading schematics
 
 When you buy a sensor or camera board, the shop page or the datasheet often shows a **schematic** (circuit diagram). A schematic is a map drawn with symbols that shows "which leg of which part is connected to where".
 
@@ -6,7 +6,7 @@ In this chapter, you first learn how to read the symbols and lines, and then rea
 
 ## Pictures and schematics
 
-Here is the external LED from Chapter 8, drawn as a picture and as a schematic.
+Here is the external LED from Chapter 7, drawn as a picture and as a schematic.
 
 ![The same LED circuit as a picture and as a schematic](images/en/sch-led.svg)
 

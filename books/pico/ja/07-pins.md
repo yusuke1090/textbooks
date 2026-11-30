@@ -1,4 +1,4 @@
-# 9. ピンと電源の基本
+# 8. ピンと電源の基本
 
 > この章のプログラムは、ADC は `hardware_adc`、PWM は `hardware_pwm` を、`CMakeLists.txt` の `target_link_libraries` に足してからビルドします（5章の「ライブラリを足す」）。
 
@@ -102,7 +102,7 @@ int main() {
 
 ### ボリュームをつないで読む
 
-ブレッドボードに差して、ジャンパーワイヤー3本でピコとつなぎます。ピコの差し方とピンの並びは、8章の「外付けの LED」と同じです。
+ブレッドボードに差して、ジャンパーワイヤー3本でピコとつなぎます。ピコの差し方とピンの並びは、7章の「外付けの LED」と同じです。
 
 ![ボリュームの差し方](images/pot-breadboard.svg)
 
@@ -120,7 +120,7 @@ target_link_libraries(blink
         hardware_adc)
 ```
 
-6. `.cpp` の中身を全部消して、下のプログラムを貼り付けて保存し、Compile → Run（8章の「外付けの LED」と同じ）
+6. `.cpp` の中身を全部消して、下のプログラムを貼り付けて保存し、Compile → Run（7章の「外付けの LED」と同じ）
 7. Serial Monitor か Pico Studio で出力を見る。つまみを回すと、値が 0〜4095 の間で変わる
 
 ```cpp run
@@ -185,7 +185,7 @@ int main() {
 GPIO は 0V か 3.3V しか出せませんが、**とても速く点けたり消したりする** と、LED が中間の明るさに見えます。これを **PWM** といいます。
 「点いている時間の割合」（デューティ比）を変えると、明るさが変わります。
 
-8章の外付け LED（GP15）を使って試します。
+7章の外付け LED（GP15）を使って試します。
 
 ```cpp run
 #include "pico/stdlib.h"
@@ -243,7 +243,7 @@ I2C・SPI・UART は、上の表以外のピンにも割り当てられます。
 
 どのピンが使えるかは [Pico のデータシート](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) のピン配置図を見てください。
 
-C++ では、ピンを通信用に切り替えてから使います。I2C の例です（くわしくは12章）。
+C++ では、ピンを通信用に切り替えてから使います。I2C の例です（くわしくは11章）。
 
 ```cpp
 #include "hardware/i2c.h"
@@ -261,7 +261,7 @@ gpio_pull_up(5);
 | SPI | `spi_init(spi0, 速さ)` | `GPIO_FUNC_SPI` |
 | UART | `uart_init(uart0, 115200)` | `GPIO_FUNC_UART` |
 
-このガイドでは、11章からの I2C センサーで GP4・GP5 を使います。
+このガイドでは、10章からの I2C センサーで GP4・GP5 を使います。
 
 ## 壊さないための注意
 

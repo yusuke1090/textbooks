@@ -4,14 +4,15 @@
     .venv/bin/python tools/make_pico_videos.py            # 全部
     .venv/bin/python tools/make_pico_videos.py led-wiring # 選んで
 
-- breadboard-inside  7章 ブレッドボードの中のつながり
-- pin-header         7章 ピンヘッダのはんだ付け
-- soldering-basics   7章 はんだごての準備（スポンジ・温め）・1か所の時間・片付け
-- solder-cleanup     7章 金属たわしでこて先をきれいにする・吸い取り線で余分なはんだを取る
-- tester-basics      7章 テスターで、ピコの 3.3V・ワイヤーの導通・抵抗を測る
-- led-wiring         8章 外付けの LED の差し方
-- button-wiring      8章 外付けのボタンの差し方
-- pot-wiring         9章 ボリュームの差し方
+- breadboard-inside  2章 ブレッドボードの中のつながり
+- pin-header         2章 ピンヘッダのはんだ付け
+- soldering-basics   2章 はんだごての準備（スポンジ・温め）・1か所の時間・片付け
+- solder-cleanup     2章 金属たわしでこて先をきれいにする・吸い取り線で余分なはんだを取る
+- tester-basics      2章 テスターで、ピコの 3.3V・ワイヤーの導通・抵抗を測る
+- tester-checks      2章 写真のテスター（UT33B）で、電池の残りと、電源を入れる前のショートを確かめる
+- led-wiring         7章 外付けの LED の差し方
+- button-wiring      7章 外付けのボタンの差し方
+- pot-wiring         8章 ボリュームの差し方
 - bootsel            1章 書き込みモード（BOOTSEL）にする
 """
 import math
@@ -88,7 +89,7 @@ def monitor(lines, x=555, y=12, w=230, title="Serial Monitor"):
     return b
 
 
-# ---------------------------------------------------------------- 7章 ブレッドボードの中
+# ---------------------------------------------------------------- 2章 ブレッドボードの中
 def breadboard_inside():
     st = Steps([("ブレッドボードの中のつながり", 2.5),
                 ("穴の下には金属の板が入っていて、縦の5穴（a〜e）が1本につながっている", 5.5),
@@ -135,7 +136,7 @@ def breadboard_inside():
     return f, st.duration
 
 
-# ---------------------------------------------------------------- 7章 ピンヘッダのはんだ付け
+# ---------------------------------------------------------------- 2章 ピンヘッダのはんだ付け
 SIDE_BB_Y = 300            # 横から見たブレッドボードの上の面
 PIN_XS = (275, 525)
 
@@ -269,7 +270,7 @@ def pin_header():
     return f, st.duration
 
 
-# ---------------------------------------------------------------- 8章 外付けの LED
+# ---------------------------------------------------------------- 7章 外付けの LED
 def led_wiring():
     st = Steps([("外付けの LED をブレッドボードに差す", 2.5),
                 ("① USB を抜く", 2.5),
@@ -299,7 +300,7 @@ def led_wiring():
     return f, st.duration
 
 
-# ---------------------------------------------------------------- 8章 外付けのボタン
+# ---------------------------------------------------------------- 7章 外付けのボタン
 def button_part(pressed=False):
     x1, x2, y1, y2 = X(4), X(6), ROW["e"], ROW["f"]
     b = [f'<line x1="{x}" y1="{y1}" x2="{x}" y2="{y2}" stroke="{LEG}" stroke-width="3"/>' for x in (x1, x2)]
@@ -354,7 +355,7 @@ def button_wiring():
     return f, st.duration
 
 
-# ---------------------------------------------------------------- 9章 ボリューム
+# ---------------------------------------------------------------- 8章 ボリューム
 def pot_part(angle):
     xs, y = (X(4), X(6), X(8)), ROW["f"]
     cx, cy = xs[1], (ROW["e"] + y) / 2
@@ -457,7 +458,7 @@ def bootsel():
     return f, st.duration
 
 
-# ---------------------------------------------------------------- 7章 はんだごての準備と片付け
+# ---------------------------------------------------------------- 2章 はんだごての準備と片付け
 TRAY = (100, 262, 230, 40)               # スポンジの入れ物（x, y, 幅, 高さ）
 WORK = (460, 190)                        # 持っているときのこて先
 REST = (500, 288)                        # こて台に置いたときのこて先
@@ -656,7 +657,7 @@ def soldering_basics():
     return f, st.duration
 
 
-# ---------------------------------------------------------------- 7章 こて先をきれいにする・吸い取り線
+# ---------------------------------------------------------------- 2章 こて先をきれいにする・吸い取り線
 COPPER = "#c77b3a"
 
 
@@ -762,7 +763,7 @@ def solder_cleanup():
     return f, st.duration
 
 
-# ---------------------------------------------------------------- 7章 テスターの使い方
+# ---------------------------------------------------------------- 2章 テスターの使い方
 def tester_basics():
     from make_tester_figures import meter, probe, cable, plug, male_end, line, TERM, DIAL
     st = Steps([("テスターで、電圧・導通・抵抗を測る", 2.5),
@@ -886,10 +887,112 @@ def tester_basics():
     return f, st.duration
 
 
+# ---------------------------------------------------------------- 2章 電池チェックとショートの確認（UT33B）
+def tester_checks():
+    from make_tester_figures import ut33b, probe, cable, plug, male_end, line, U_TERM, U_POS
+    st = Steps([("電池の残りと、ショートを確かめる（UT33B）", 2.5),
+                ("① 赤い棒を真ん中の VΩmA、黒い棒を右の COM に差す", 3.5),
+                ("② ダイヤルを、電池チェックの 1.5V にする", 3.5),
+                ("③ 赤を ＋、黒を − に当てる → 1.45（1.20 より下なら取りかえる）", 5.5),
+                ("④ USB と電池を外して、ダイヤルを Ω の 200 にする", 4),
+                ("⑤ 黒を GND（38番）、赤を 3V3（36番）のワイヤーの先に当てる", 5),
+                ("⑥ 1 が出れば、ショートしていない。USB をつないでよい", 4),
+                ("⑦ 使い終わったら OFF にする", 3)])
+    MX, MY, MS = 128, 18, 0.84
+    term = {k: (MX + x * MS, MY + y * MS) for k, (x, y) in U_TERM.items()}
+    ZS, ZOX, ZOY, ZDX = 1.15, 440, 190, 335          # ブレッドボードの下の段を、右に大きく写す（tester-basics と同じ）
+    g = lambda x, y: (ZDX + ZS * (x - ZOX), ZS * (y - ZOY))
+    REST = {"COM": (310, 250, 15), "VΩmA": (345, 250, 15)}
+    BAT = {"COM": (468, 238, 40), "VΩmA": (701, 238, -40)}
+    VOLT = {"COM": (*g(488, 482), 90), "VΩmA": (*g(468, 455), 90)}
+    ANG = {k: v[0] for k, v in U_POS.items()}
+
+    def lerp(a, b, k):
+        return tuple(x + (y - x) * k for x, y in zip(a, b))
+
+    def battery():
+        b = [f'<rect x="470" y="212" width="220" height="50" rx="7" fill="#2b2f36"/>',
+             f'<rect x="640" y="212" width="50" height="50" rx="0" fill="#c9a227"/>',
+             f'<rect x="684" y="212" width="6" height="50" rx="3" fill="#c9a227"/>',
+             f'<rect x="690" y="228" width="10" height="18" rx="2" fill="#c9ced6"/>',
+             f'<rect x="466" y="220" width="5" height="34" rx="2" fill="#c9ced6"/>',
+             text(580, 194, "単3電池（アルカリ）", 14, "middle", 700),
+             text(712, 222, "＋", 18, "middle", 700, "#d93a3a"),
+             text(452, 222, "−", 18, "middle", 700)]
+        return b
+
+    def bboard():
+        z = board([(26, "bottom"), (28, "bottom")]) + pico([(36, "3V3（36番）", 0, "end"), (38, "GND（38番）", 1, "end")]) + usb_plug(45)
+        for col, yy, tip, color in ((26, 455, 520, VSYS), (28, 482, 540, GND)):
+            x = X(col)
+            d = f"M{x} {ROW['j']} C{x} {yy - 10} {x - 10} {yy} {x - 40} {yy} L{tip} {yy}"
+            z += draw_path(d, color, 1)
+            z.append(dot(x, ROW["j"], color))
+            z += male_end(tip, yy, -1, color)
+        return ['<defs><clipPath id="bbc"><rect x="335" y="0" width="465" height="402"/></clipPath></defs>',
+                '<g clip-path="url(#bbc)">', f'<g transform="translate({ZDX} 0) scale({ZS}) translate({-ZOX} {-ZOY})">',
+                *z, "</g></g>"]
+
+    def f(t):
+        i = st.index(t)
+        pos = dict(REST)
+        # ダイヤルと画面
+        if i <= 1:
+            ang, shown = 0, ""
+        elif i == 2:
+            k = st.p(t, 2, 1.0)
+            ang, shown = ANG["B1.5"] * k, "0.00" if k >= 1 else ""
+        elif i == 3:
+            ang, shown = ANG["B1.5"], "0.00"
+            k = st.p(t, 3, 1.2)
+            pos = {n: lerp(REST[n], BAT[n], k) for n in pos}
+            if k >= 1:
+                shown = "1.45" if int(st.local(t, 3) * 3) % 4 else "1.44"
+        elif i == 4:
+            back = st.p(t, 4, 0.8)
+            pos = {n: lerp(BAT[n], REST[n], back) for n in pos}
+            k = st.p(t, 4, 1.4, 0.8)
+            ang = ANG["B1.5"] + (ANG["R200"] - ANG["B1.5"]) * k
+            shown = "1" if k >= 1 else "0.00"
+        elif i == 5:
+            ang, shown = ANG["R200"], "1"
+            k = st.p(t, 5, 1.2)
+            pos = {n: lerp(REST[n], VOLT[n], k) for n in pos}
+            if k >= 1:                                   # 当てた直後は、コンデンサに電気がたまる間だけ数字が出る
+                s = st.local(t, 5) - st.lead - 1.2
+                shown = "0.8" if s < 0.3 else "35.2" if s < 0.6 else "142.7" if s < 0.9 else "1"
+        elif i == 6:
+            ang, shown = ANG["R200"], "1"
+            pos = dict(VOLT)
+        else:
+            back = st.p(t, 7, 0.6)
+            pos = {n: lerp(VOLT[n], REST[n], back) for n in pos}
+            k = st.p(t, 7, 1.0, 0.6)
+            ang = ANG["R200"] + (360 - ANG["R200"]) * k
+            shown = "" if k >= 1 else "1"
+
+        b = battery() if i <= 3 else bboard()
+        if i == 6:
+            b += ['<rect x="560" y="362" width="210" height="34" rx="8" fill="#ffffff" stroke="#1f7a3d" stroke-width="2"/>',
+                  text(665, 385, "ショートしていない", 17, "middle", 700, "#1f7a3d")]
+        b += group(ut33b(ang, shown, groups=False), MX, MY, extra=f" scale({MS})")
+        plug_p = st.p(t, 1, 1.0) if i == 1 else (0 if i == 0 else 1)
+        for n, color in (("COM", "#2b2f36"), ("VΩmA", "#d93a3a")):
+            tx, ty = term[n]
+            pr, back = probe(*pos[n], color)
+            off = (1 - plug_p) * 60
+            b.append(cable(tx, ty + off, back[0], back[1], color, 40))
+            if plug_p > 0:                               # 黒いプラグは、黒い面の上で見えるように少し明るく
+                b += group(plug(tx, ty + off, "#6a707c" if n == "COM" else color), opacity=min(1, plug_p * 3))
+            b += pr
+        return frame(b, st.caption(t))
+    return f, st.duration
+
+
 VIDEOS = {"breadboard-inside": breadboard_inside, "pin-header": pin_header, "led-wiring": led_wiring,
           "button-wiring": button_wiring, "pot-wiring": pot_wiring, "bootsel": bootsel,
           "soldering-basics": soldering_basics, "solder-cleanup": solder_cleanup,
-          "tester-basics": tester_basics}
+          "tester-basics": tester_basics, "tester-checks": tester_checks}
 
 
 def main():

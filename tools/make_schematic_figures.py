@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ピコの教科書の10章（回路図の読み方）の図を作る。
+"""ピコの教科書の9章（回路図の読み方）の図を作る。
 
     python3 tools/make_schematic_figures.py
 

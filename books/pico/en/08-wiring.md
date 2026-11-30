@@ -1,4 +1,4 @@
-# 11. Connecting sensors
+# 10. Connecting sensors
 
 > For programs that use I2C, add `hardware_i2c` to `target_link_libraries` in `CMakeLists.txt` before building (Chapter 5). If you choose **I2C** under Features when creating the project, it is included from the start.
 
@@ -12,7 +12,7 @@
 > Sensors are easier to handle if you buy a **module mounted on a board** rather than "the chip alone".
 > Check that it works at 3.3 V and supports I2C.
 
-You also use a breadboard and jumper wires (Chapter 7).
+You also use a breadboard and jumper wires (Chapter 2).
 
 ## How I2C works
 

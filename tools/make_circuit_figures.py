@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""ピコの教科書の、ブレッドボードの図・配線図の下に置く回路図を作る（記号は10章「回路図の読み方」と同じ）。
+"""ピコの教科書の、ブレッドボードの図・配線図の下に置く回路図を作る（記号は9章「回路図の読み方」と同じ）。
 
     python3 tools/make_circuit_figures.py
 
-- books/pico/images/led-sch.svg         8章 外付けの LED（led-breadboard.svg の下）
-- books/pico/images/led-nowire-sch.svg  8章 ジャンパーワイヤーなし（led-nowire.svg の下）
-- books/pico/images/button-sch.svg      8章 外付けのボタン（button-breadboard.svg の下）
-- books/pico/images/pot-sch.svg         9章 ボリューム（pot-breadboard.svg の下）
+- books/pico/images/led-sch.svg         7章 外付けの LED（led-breadboard.svg の下）
+- books/pico/images/led-nowire-sch.svg  7章 ジャンパーワイヤーなし（led-nowire.svg の下）
+- books/pico/images/button-sch.svg      7章 外付けのボタン（button-breadboard.svg の下）
+- books/pico/images/pot-sch.svg         8章 ボリューム（pot-breadboard.svg の下）
 - books/pico/images/xmas-sch.svg        付録G イルミネーション（xmas-breadboard.svg の下）
 - books/pico/images/camera-sch.svg      付録I カメラとピコ（camera-wiring.svg の下）
 - books/pico/images/aim-sch.svg         付録I 首振りと水（aim-wiring.svg の下）
@@ -50,7 +50,7 @@ def battery(x1, x2, y):
 
 
 def led_loop(order):
-    """8章の外付けの LED。order は GP15 の側から並べる部品（"R" か "D"）"""
+    """7章の外付けの LED。order は GP15 の側から並べる部品（"R" か "D"）"""
     bx = 202
     b, x0, ys = pico(bx, 64, [("20", "GP15"), ("18", "GND")], 84)
     y1, y2 = ys["GP15"], ys["GND"]
@@ -69,7 +69,7 @@ def led_loop(order):
 
 def led():
     b, y = led_loop("RD")
-    b.append(note(y + 44, "LED の記号は、三角の左が長い足（＋）。記号の読み方は10章"))
+    b.append(note(y + 44, "LED の記号は、三角の左が長い足（＋）。記号の読み方は9章"))
     return svg(760, y + 62, "外付けの LED の回路図", b)
 
 

@@ -21,5 +21,5 @@
 <path d="M469.0 67.0 L478.0 56.0 M472.0 57.0 L478.0 56.0 L477.0 62.0" fill="none" stroke="#2b2f36" stroke-width="1.6" stroke-linecap="round"/>
 <text x="463.0" y="108.0" font-size="12" text-anchor="middle" font-weight="700" fill="#2b2f36">D1</text>
 <path d="M508.0 78.0 L558.0 78.0 L558.0 162.0 L308.0 162.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="380.0" y="206.0" font-size="12" text-anchor="middle" font-weight="400" fill="#555c66">In the LED symbol, the left side of the triangle is the long leg (+). Chapter 10 explains the symbols</text>
+<text x="380.0" y="206.0" font-size="12" text-anchor="middle" font-weight="400" fill="#555c66">In the LED symbol, the left side of the triangle is the long leg (+). Chapter 9 explains the symbols</text>
 </svg>

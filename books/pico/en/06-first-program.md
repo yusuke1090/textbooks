@@ -1,4 +1,4 @@
-# 8. Your first programs
+# 7. Your first programs
 
 This assumes you have created a VS Code project and flashed the blinking LED in Chapter 4.
 For every program in this chapter, "Copy" it, replace the contents of the `.cpp` in your VS Code project, and try it with **Compile Project → Run Project (USB)**. View the output in Serial Monitor or Pico Studio (Chapter 4).
@@ -163,9 +163,9 @@ If the small LED on the board blinks 10 times, it worked.
 
 Push an LED and a resistor into a breadboard and blink it in the same way. For the LED and the resistor, you just push the legs into the holes (no soldering). Do the wiring **with USB unplugged**.
 
-You need: a breadboard, 1 LED, 1 resistor (220 Ω–1 kΩ; Chapter 7 shows how to read its color bands), and 1 jumper wire (male-male)
+You need: a breadboard, 1 LED, 1 resistor (220 Ω–1 kΩ; Chapter 2 shows how to read its color bands), and 1 jumper wire (male-male)
 
-> The Pico goes into the breadboard by its **pin headers** (the legs sticking out underneath). Just pushing pin headers into the Pico's holes does not connect them. If your Pico has none, solder them on first (Chapter 7, "Attaching pin headers"). The Pico H and Pico WH come with them.
+> The Pico goes into the breadboard by its **pin headers** (the legs sticking out underneath). Just pushing pin headers into the Pico's holes does not connect them. If your Pico has none, solder them on first (Chapter 2, "Attaching pin headers"). The Pico H and Pico WH come with them.
 
 ![How to connect an external LED](images/en/led-circuit.svg)
 
@@ -232,7 +232,7 @@ It keeps blinking, so if the LED does not light, you can check things while it b
 - The LED's direction (the long leg on the resistor side)
 - The LED's color (blue, white, pink and purple barely light at 3.3 V; try red first)
 
-How to read pin numbers is explained in Chapter 9.
+How to read pin numbers is explained in Chapter 8.
 
 ### RGB LED (only on boards that have one)
 
@@ -316,7 +316,7 @@ int main() {
 }
 ```
 
-`gpio_pull_up` is a setting that uses a resistor inside the Pico to fix the value at 1 when nothing is connected (explained with a figure in Chapter 9).
+`gpio_pull_up` is a setting that uses a resistor inside the Pico to fix the value at 1 when nothing is connected (explained with a figure in Chapter 8).
 `condition ? A : B` is a way of writing "A if the condition is true, otherwise B".
 
 ### An external button

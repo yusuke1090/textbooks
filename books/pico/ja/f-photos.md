@@ -15,40 +15,35 @@
 | [ラズパイ500（キーボードの中にラズパイ5 が入っている）](https://commons.wikimedia.org/wiki/File:DEV-27445-RPi-500-Keyboard-Feature.jpg) | SparkFun Electronics | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | [ラズパイ5 に、NPU（Hailo-8L）を載せた板を重ねたもの（AI キット）](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5_Hailo_AI_Accelerator_Module.jpg) | RetroEditor | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 
-## 2. 開発器具一覧
+## 2. 開発器具と使い方
 
 | 写真 | 撮影者 | ライセンス |
 | --- | --- | --- |
 | [USB ケーブル（左がピコにさすマイクロUSB、右が PC にさす USB-A）](https://commons.wikimedia.org/wiki/File:USB_2.0_A_MACHO_-_MICRO_USB_B_MACHO.jpg) | Electronicgrup | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
-| [ブレッドボード](https://commons.wikimedia.org/wiki/File:400_points_breadboard.jpg) | oomlout | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
-| [ジャンパーワイヤー（オス-オス）](https://commons.wikimedia.org/wiki/File:A_few_Jumper_Wires.jpg) | oomlout | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| [ブレッドボード（ハーフサイズ）](https://commons.wikimedia.org/wiki/File:400_points_breadboard.jpg) | oomlout | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| [オス-オス](https://commons.wikimedia.org/wiki/File:A_few_Jumper_Wires.jpg) | oomlout | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| [オス-メス](https://commons.wikimedia.org/wiki/File:Jumper_male-to-female.jpg) | Edwiyanto | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [メス-メス](https://commons.wikimedia.org/wiki/File:FF_Jumper_Wires.jpg) | oomlout | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| [40本がつながった帯（メス-メス）](https://commons.wikimedia.org/wiki/File:JUMP-40-FF_(14151931428).jpg) | oomlout | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | [ピンヘッダ](https://commons.wikimedia.org/wiki/File:16_Pin_Header.jpg) | oomlout | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| [抵抗（帯の色で値がわかる）](https://commons.wikimedia.org/wiki/File:Electronic-Axial-Lead-Resistors-Array.jpg) | Evan-Amos | Public domain |
 | [はんだごて・こて台・はんだ](https://commons.wikimedia.org/wiki/File:Soldering_iron_and_accessories.jpg) | oomlout | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
-| [はんだ吸い取り線](https://commons.wikimedia.org/wiki/File:Circa_2000_Weller_De_Sold_desoldering_braid_2_mm_1_6_m_made_in_Germany.jpg) | R. Henrik Nilsson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| [はんだ吸い取り線（細い銅の線を編んだもの）](https://commons.wikimedia.org/wiki/File:Circa_2000_Weller_De_Sold_desoldering_braid_2_mm_1_6_m_made_in_Germany.jpg) | R. Henrik Nilsson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 | [ニッパー](https://commons.wikimedia.org/wiki/File:Red_flush_cutters.jpg) | 4300streetcar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 | [ワイヤーストリッパー](https://commons.wikimedia.org/wiki/File:Wire_stripper_HOZAN_JAPAN_01.jpg) | ja:User:Shampoorobot aka ja:User:A16504601 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | [ラジオペンチ](https://commons.wikimedia.org/wiki/File:Long-nosePliers.jpg) | Raysonho @ Open Grid Scheduler / Grid Engine | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | [熱収縮チューブ](https://commons.wikimedia.org/wiki/File:Heat-shrink_tubing.jpg) | oomlout | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
-| [テスター](https://commons.wikimedia.org/wiki/File:2017_Cyfrowy_miernik_uniwersalny.jpg) | Jacek Halicki | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-
-## 7. 道具の使い方
-
-| 写真 | 撮影者 | ライセンス |
-| --- | --- | --- |
-| [オス-メス](https://commons.wikimedia.org/wiki/File:Jumper_male-to-female.jpg) | Edwiyanto | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| [メス-メス](https://commons.wikimedia.org/wiki/File:FF_Jumper_Wires.jpg) | oomlout | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
-| [40本がつながった帯（メス-メス）](https://commons.wikimedia.org/wiki/File:JUMP-40-FF_(14151931428).jpg) | oomlout | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
-| [抵抗（帯の色で値がわかる）](https://commons.wikimedia.org/wiki/File:Electronic-Axial-Lead-Resistors-Array.jpg) | Evan-Amos | Public domain |
+| [テスター（目盛りを選ぶもの。UNI-T の UT33B）](https://commons.wikimedia.org/wiki/File:2017_Cyfrowy_miernik_uniwersalny.jpg) | Jacek Halicki | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [テスター（目盛りを自動で選ぶもの）](https://commons.wikimedia.org/wiki/File:Aneng_AN870_multimeter_01.jpg) | Retired electrician | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | [部品の足やワイヤーに、上から棒を当てて測る](https://commons.wikimedia.org/wiki/File:Multimeter_probes_on_breadboard.jpg) | Zeroping | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 
-## 9. ピンと電源の基本
+## 8. ピンと電源の基本
 
 | 写真 | 撮影者 | ライセンス |
 | --- | --- | --- |
 | [ボリューム（可変抵抗）](https://commons.wikimedia.org/wiki/File:Potentiometer.jpg) | Iainf | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5) |
 
-## 10. 回路図の読み方
+## 9. 回路図の読み方
 
 | 写真 | 撮影者 | ライセンス |
 | --- | --- | --- |
@@ -56,7 +51,7 @@
 | [いろいろなコンデンサ](https://commons.wikimedia.org/wiki/File:Selection_of_capacitors.jpg) | WizardTim | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 | [本物の OV7670（真ん中）と、まわりの小さなコンデンサ](https://commons.wikimedia.org/wiki/File:OV7670_camera_sensor_(50498341363).jpg) | Daniel Garcia | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 
-## 12. センサーを読む
+## 11. センサーを読む
 
 | 写真 | 撮影者 | ライセンス |
 | --- | --- | --- |
