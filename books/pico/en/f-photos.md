@@ -62,6 +62,12 @@ The photos come from Wikimedia Commons. Authors and licences are listed below. T
 | --- | --- | --- |
 | [An MPU-6050 module (GY-521)](https://commons.wikimedia.org/wiki/File:GY-521_MPU-6050_Module_3_Axis_Gyroscope_%2B_Accelerometer_0487.jpg) | Nevit Dilmen (talk) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 
+## Appendix C. Comparing the Raspberry Pi, the ESP32 and the Pico
+
+| Photo | Author | Licence |
+| --- | --- | --- |
+| [An ESP32 board with a camera (ESP32-CAM)](https://commons.wikimedia.org/wiki/File:ESP32-CAM.jpg) | Nowforever | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+
 ## Appendix G. Making Christmas lights
 
 | Photo | Author | Licence |

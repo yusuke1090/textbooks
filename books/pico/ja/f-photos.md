@@ -62,6 +62,12 @@
 | --- | --- | --- |
 | [MPU-6050 のモジュール（GY-521）](https://commons.wikimedia.org/wiki/File:GY-521_MPU-6050_Module_3_Axis_Gyroscope_%2B_Accelerometer_0487.jpg) | Nevit Dilmen (talk) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 
+## 付録C. ラズパイ・ESP32 とピコの比較
+
+| 写真 | 撮影者 | ライセンス |
+| --- | --- | --- |
+| [カメラ付きの ESP32 の基板（ESP32-CAM）](https://commons.wikimedia.org/wiki/File:ESP32-CAM.jpg) | Nowforever | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+
 ## 付録G. クリスマスのイルミネーションを作る
 
 | 写真 | 撮影者 | ライセンス |

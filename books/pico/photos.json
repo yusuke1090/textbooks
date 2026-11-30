@@ -318,5 +318,13 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5_Hailo_AI_Accelerator_Module.jpg"
+  },
+  {
+    "file": "esp32-cam.jpg",
+    "src": "ESP32-CAM.jpg",
+    "author": "Nowforever",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:ESP32-CAM.jpg"
   }
 ]

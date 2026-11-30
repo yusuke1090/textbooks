@@ -22,7 +22,7 @@
   {"part": {"ja": "第4部 製品にする", "en": "Part 4: Making a product"}, "file": "17-product.md", "title": {"ja": "20. 製品にするための準備", "en": "20. Getting ready to make a product"}},
   {"part": {"ja": "付録", "en": "Appendix"}, "file": "a-cli.md", "title": {"ja": "付録A. コマンドで操作する", "en": "Appendix A. Working with commands"}},
   {"part": {"ja": "付録", "en": "Appendix"}, "file": "b-trouble.md", "title": {"ja": "付録B. 困ったとき", "en": "Appendix B. Troubleshooting"}},
-  {"part": {"ja": "付録", "en": "Appendix"}, "file": "c-compare.md", "title": {"ja": "付録C. ラズパイとピコの比較", "en": "Appendix C. Comparing the Raspberry Pi and the Pico"}},
+  {"part": {"ja": "付録", "en": "Appendix"}, "file": "c-compare.md", "title": {"ja": "付録C. ラズパイ・ESP32 とピコの比較", "en": "Appendix C. Comparing the Raspberry Pi, the ESP32 and the Pico"}},
   {"part": {"ja": "付録", "en": "Appendix"}, "file": "d-links.md", "title": {"ja": "付録D. マイコンでできること・おすすめリンク", "en": "Appendix D. What microcontrollers can do, and recommended links"}},
   {"part": {"ja": "付録", "en": "Appendix"}, "file": "e-micropython.md", "title": {"ja": "付録E. MicroPython で手早く試す", "en": "Appendix E. Quick tests with MicroPython"}},
   {"part": {"ja": "付録", "en": "Appendix"}, "file": "f-photos.md", "title": {"ja": "付録F. 写真の出典", "en": "Appendix F. Photo credits"}},

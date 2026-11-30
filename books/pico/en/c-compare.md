@@ -1,4 +1,4 @@
-# Appendix C. Comparing the Raspberry Pi and the Pico
+# Appendix C. Comparing the Raspberry Pi, the ESP32 and the Pico
 
 Here, "Raspberry Pi" means a board that runs Linux, such as the Raspberry Pi 4 or 5. A Jetson can be thought of in the same way.
 
@@ -88,6 +88,27 @@ while (true) {
 - **A port can only be used by one program at a time.** Unlike ssh, you cannot have several connections at once
 - **Making a large array inside a function breaks things.** The stack is only a few KB (Chapter 14)
 
+## The ESP32 and the Pico
+
+The **ESP32** is a microcontroller from Espressif, a company in China. It is a different chip from a different company than the Pico (Raspberry Pi, UK), and it is not one of the Pico family. It does the same job of driving LEDs and sensors, but it comes with Wi-Fi and Bluetooth built in. It comes in many types, told apart by the letters at the end, such as ESP32-S3 and ESP32-C3.
+
+| Item | Pico (RP2040) | ESP32-S3 | ESP32-C3 |
+| --- | --- | --- | --- |
+| Maker | Raspberry Pi (UK) | Espressif (China) | Espressif (China) |
+| CPU | Arm Cortex-M0+, 2 cores, 133 MHz | Xtensa LX7, 2 cores, 240 MHz | RISC-V, 1 core, 160 MHz |
+| Memory | 264 KB | 512 KB (many boards add 8 MB of PSRAM) | 400 KB |
+| Wi-Fi and Bluetooth | None (the Pico W has them) | Yes | Yes |
+| Camera | No dedicated port. Received with PIO (Appendix I) | Has a dedicated port. Many boards come with a camera | Cannot connect one |
+| Usable GP pins | 26 | Many (depends on the board) | Few (depends on the board; 11–15) |
+| How to program it | Pico SDK (C++), MicroPython | ESP-IDF (C / C++), Arduino, MicroPython | Same as the ESP32-S3 |
+
+![An ESP32 board with a camera (ESP32-CAM)](images/esp32-cam.jpg)
+
+- The ESP32-C3 is a cut-down, cheaper version of the ESP32-S3. It has no port for receiving eight data lines, so a camera like the OV7670 cannot be connected
+- To show camera video in a browser on your PC over Wi-Fi, an ESP32-S3 board with a camera (such as the XIAO ESP32S3 Sense) is the easiest choice
+- While Wi-Fi is in use it draws more power than the Pico. To run on batteries for a long time, put it to sleep often (deep sleep)
+- The Pico SDK programs in this guide do not run on the ESP32 as they are. The ideas (GPIO, I2C, PWM) are the same, so they can be used once rewritten for the ESP32
+
 ## Which to use
 
 | Purpose | Better suited |
@@ -98,6 +119,7 @@ while (true) {
 | Handling camera images | Raspberry Pi |
 | Running large machine learning models | Raspberry Pi, Jetson |
 | Running a web server or database | Raspberry Pi |
+| Showing camera video on the PC over Wi-Fi | ESP32-S3 |
 
 You can also combine the two: the Pico reads sensors in the field, and the Raspberry Pi receives the data and stores and analyzes it (Chapter 19). Passing data over USB is in Chapter 16.
 
@@ -107,3 +129,4 @@ You can also combine the two: the Pico reads sensors in the field, and the Raspb
 - What corresponds to a systemd service is the flashed program itself. Restarting after a crash is done by the watchdog
 - Even in C++, do not use exceptions, threads, files or a large heap
 - The Pico suits power saving and reading sensors; the Raspberry Pi suits heavy processing
+- The ESP32 is a microcontroller from another company. It has Wi-Fi built in; the ESP32-S3 is good with cameras, and the ESP32-C3 cannot connect one
