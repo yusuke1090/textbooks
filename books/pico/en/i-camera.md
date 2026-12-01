@@ -1365,6 +1365,25 @@ crow x 101 y 70 confidence 71 (person too)
 - In blocks of flats, check the building rules on whether you may attach things to the handrail
 - You must not hurt or catch crows (Japan's Wildlife Protection and Hunting Management Act). This device is for startling them with water and keeping them away
 
+## Turning it into a product
+
+The shape in this appendix is for checking how it works on your own balcony. To sell it for cattle barns, change these parts.
+
+| Part | This appendix | Product |
+| --- | --- | --- |
+| Mounting | Clamp and ball head on a handrail | Brackets (U-bolts and so on) on a barn's posts, beams or scaffold pipes. One person can fit it from a stepladder |
+| Look | Servos, tube and wires are outside | The pan-tilt also goes inside one cover. Only two things come out: the power cable and the hose |
+| Pan-tilt | MG90S | Waterproof servos that last years outdoors, or geared motors |
+| Water | PET bottle and pump | A tank or the water supply, with a way to keep it from freezing in winter |
+| Power | AC adapter (indoors) | A waterproof power supply with the PSE mark, from the barn's 100 V |
+| Circuit | Breadboard | One circuit board (drawn in KiCad), with a fuse, protection against wiring the power backwards, and waterproof connectors |
+| Setting the aim | PC Serial Monitor | A phone screen or buttons |
+| AI | Stage 2's Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5 |
+
+In a barn, dust and cobwebs dirty the camera window, ammonia rusts metal, pressure washers spray water on it, and cows lick and chew things. Make the window removable so it can be wiped, use stainless steel screws, and mount it out of the cows' reach.
+
+Even when making it cheaper, do not cut the fuse, the PSE-marked power supply, the waterproofing or the Pico's safety stops (the head's range and how long it sprays). They protect cows, people and against fire.
+
 ## Summary
 
 - Stage 1 uses only the OV7670 and the Pico. It compares the brightness of 16×16 squares with the last picture and takes the middle of the changed squares as "where it moved"
@@ -1374,6 +1393,7 @@ crow x 101 y 70 confidence 71 (person too)
 - The pump is 12 V. The MOSFET module (GP22) switches it on and off, with a 1N4007 diode across it. The 5 V for the servos and Pico is made from 12 V with a step-down module
 - Connect the AI camera to the Pico with the SDA and SCL on the XIAO holes (3.3 V), not the Grove socket (5 V)
 - Spray only inside your own balcony, and limit the head's range in the program
+- To make it a product, change to brackets for barn posts, one cover, a waterproof pan-tilt, a circuit board and setting the aim from a phone. Keep stage 2's NPU board for the AI to lower the cost
 
 ## Exercises
 

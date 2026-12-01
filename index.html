@@ -1970,6 +1970,34 @@ li > .sticky-bar { margin-top: 4px; }
     }
     return best < 0 ? null : { start: best, end: best + a.exact.length };
   }
+  // 本文が変わって、選んだ文字がそのままでは見つからないとき、近い所を探す。
+  // ① 選んだ文字の一部（10文字）が残っていれば、そこを前後に伸ばした所 ② 付箋だけは、前か後ろの文字のとなり、それもなければ、もとの何文字目かの近く
+  function relocate(idx, a, sticky) {
+    const tx = idx.text, ex = a.exact || "", pos = a.pos || 0;
+    let best = null, bestScore = -Infinity;
+    for (let k = 0; k + 10 <= ex.length; k += 5) {
+      const piece = ex.slice(k, k + 10);
+      if (piece.trim().length < 6) continue;
+      for (let p = tx.indexOf(piece); p >= 0; p = tx.indexOf(piece, p + 1)) {
+        let s = p, e = p + 10;
+        while (s > 0 && s - (p - k) > 0 && tx[s - 1] === ex[s - 1 - (p - k)]) s--;
+        while (e < tx.length && e - (p - k) < ex.length && tx[e] === ex[e - (p - k)]) e++;
+        const score = e - s - Math.abs(s - pos) / 1e5;
+        if (score > bestScore) { bestScore = score; best = { start: s, end: e, moved: true }; }
+      }
+    }
+    if (best || !sticky) return best;
+    const pre = (a.prefix || "").slice(-12), suf = (a.suffix || "").slice(0, 12), near = (str, from) => {
+      let at = -1;
+      for (let p = tx.indexOf(str); p >= 0; p = tx.indexOf(str, p + 1)) if (at < 0 || Math.abs(p - from) < Math.abs(at - from)) at = p;
+      return at;
+    };
+    let at = pre.trim().length >= 6 ? near(pre, pos - pre.length) : -1;
+    if (at >= 0) at += pre.length;
+    else if (suf.trim().length >= 6 && (at = near(suf, pos + ex.length)) >= 0) at = Math.max(0, at - 1);
+    else at = Math.min(pos, tx.length - 1);
+    return at >= 0 ? { start: at, end: Math.min(tx.length, at + 1), moved: true } : null;
+  }
   function wrapRange(root, start, end, make) {
     const idx = textIndex(root), marks = [];
     idx.nodes.forEach((n, k) => {
@@ -2002,9 +2030,17 @@ li > .sticky-bar { margin-top: 4px; }
   function applyAnno() {
     anno.lost = new Set();
     const list = mine();
+    let moved = false;
+    // 近い所に付け直したら、その場所を新しく覚える（次からはそのまま見つかる）
+    const remember = (it, idx, r, len) => {
+      if (!r.moved) return;
+      Object.assign(it, makeAnchor(idx.text, r.start, Math.min(idx.text.length, r.start + len)), { moved: true });
+      moved = true;
+    };
     for (const it of list.filter((x) => x.type === "mark")) {
-      const r = locate(textIndex(body), it);
+      const idx = textIndex(body), r = locate(idx, it) || relocate(idx, it, false);
       if (!r) { anno.lost.add(it.id); continue; }
+      remember(it, idx, r, r.end - r.start);
       const marks = wrapRange(body, r.start, r.end, () => {
         const m = document.createElement("mark");
         m.className = "hl c-" + it.color; m.dataset.id = it.id;
@@ -2014,10 +2050,12 @@ li > .sticky-bar { margin-top: 4px; }
       if (it.note && marks.length) marks[marks.length - 1].classList.add("note-end");
     }
     for (const it of list.filter((x) => x.type === "sticky")) {
-      const idx = textIndex(body), r = locate(idx, it);
+      const idx = textIndex(body), r = locate(idx, it) || relocate(idx, it, true);
       if (!r) { anno.lost.add(it.id); continue; }
+      remember(it, idx, r, 40);
       placeSticky(body, idx.nodes[nodeAt(idx, r.start)], it);
     }
+    if (moved) saveAnno();
   }
   function refreshAnno() {
     const y = scrollY;
@@ -2190,7 +2228,8 @@ li > .sticky-bar { margin-top: 4px; }
           const ch = chapters[order.get(it.file)];
           html += `<div class="ap-ch">${esc(ch ? L(ch.title, it.lang || state.lang) : it.file)}</div>`;
         }
-        const lost = it.file === chapters[state.idx].file && anno.lost.has(it.id) ? '<small class="lost">本文が変わって、場所が見つかりません</small>' : "";
+        const lost = it.file === chapters[state.idx].file && anno.lost.has(it.id) ? '<small class="lost">本文が変わって、場所が見つかりません</small>'
+          : it.moved ? '<small class="lost">本文が変わったので、近い所に付け直しました</small>' : "";
         const main = it.type === "sticky" ? esc(it.note || "付箋") : it.note ? esc(cut(it.note, 80)) : `「${esc(cut(it.exact, 60))}」`;
         const sub = it.type === "sticky" || it.note ? `「${esc(cut(it.exact, 50))}」${fmtDate(it.created)}` : fmtDate(it.created);
         html += `<div class="ap-item c-${esc(it.color)}"><button type="button" class="ap-go" data-go="${esc(it.id)}">${main}
@@ -2221,6 +2260,7 @@ li > .sticky-bar { margin-top: 4px; }
     if (!els.length) return toast("本文が変わったため、場所が見つかりませんでした。一覧の ✕ で消せます");
     scrollToEl(els[0], it.type === "mark");
     flash(els);
+    if (it.moved) { delete it.moved; saveAnno(); toast("本文が変わったので、近い所に付け直しました"); }
   });
 
   // ---------- 英文の読み上げ ----------
