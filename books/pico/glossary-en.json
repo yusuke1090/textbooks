@@ -654,5 +654,23 @@
   "$ yolo": "The command for Ultralytics YOLO. yolo train trains, yolo export writes the model out in another form (tflite and so on).",
   "$ vela": "A command that converts a tflite model to run on Arm's Ethos-U AI chip (ethos-u-vela).",
   "$ uv": "A tool for installing Python and libraries. uv venv --python 3.11 makes an environment with a chosen version.",
-  "$ curl": "A command that fetches a file from a URL. -O (-LO) saves it under the same name."
+  "$ curl": "A command that fetches a file from a URL. -O (-LO) saves it under the same name.",
+
+  "#include <memory>": "Smart pointers (unique_ptr and so on)",
+  "long": "A large integer type",
+  "self": "Inside a method, refers to \"this object itself\". Written as the method's first argument",
+  "elif": "When the previous if was not true, checks another condition (else if)",
+  "False": "False",
+  "dict": "Makes a dictionary (key–value pairs)",
+  "sorted": "Returns a new sorted list. key= sets what to sort by, reverse=True sorts largest first",
+  "sorted.key": "A function that decides what to sort by. key=lambda c: c[\"milk\"]",
+  "exit": "Ends the program",
+  "items": "Takes out a dictionary's key–value pairs one at a time",
+  "os.path": "Handles file paths (location strings). os.path.join joins them correctly",
+  "venv": "A Python virtual environment (a per-project place for libraries)",
+  "$ curl -o": "Sets the file name to save to",
+  "$ python3 --version": "Shows the Python version",
+  "$ venv": "The module that makes Python virtual environments",
+  "$ .venv/bin/activate": "The file that turns on the virtual environment. Load it with source",
+  "$ g++ --version": "Shows the g++ version"
 }

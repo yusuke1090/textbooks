@@ -192,7 +192,9 @@
     "desc": {
       "ja": "PostgreSQL で牧場・畑・カラス撃退器のデータを管理する。手元の Docker と DBeaver、SQL、表の設計、マイグレーション（dbmate）、索引、時間ごとの集計、権限と行レベルセキュリティ、AWS の RDS、運用。",
       "en": "Managing farm, field and crow repeller data in PostgreSQL: Docker and DBeaver on your PC, SQL, table design, migrations (dbmate), indexes, totals over time, privileges and row level security, AWS RDS, and operations."
-    }
+    },
+    "glossary": "glossary.json",
+    "glossary_en": "glossary-en.json"
   },
   {
     "id": "network",

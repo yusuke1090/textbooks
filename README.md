@@ -234,6 +234,7 @@ tools/            図や用語の一覧を作るスクリプト
 - 2026-12-01 に作った。[database](https://github.com/yusuke1090/database) のリポジトリ（PostgreSQL 17 を Docker で、表の変更は dbmate）を使う前提。SQL の例と出力は、そのリポジトリの `db/seeds/sample.sql` を入れた手元の PostgreSQL 17.12 で実際に動かしたもの（番号 `id` は入れ直すたびに変わるので、出力には出さない）
 - AWS（11章）は 2026年12月に調べた内容。料金・無料枠・画面の言葉は変わるので、出典は付録A に置き、直すときは出典も直す
 - 図4枚は `python3 tools/make_db_figures.py`（英語の図は `python3 tools/translate_figures.py db`）。3章の DBeaver の最初の画面は、本人のスクショに番号を付けたもの（`make_db_figures.py スクショ.png` で作り直す）
+- コードの言葉の説明は、SQL・psql・dbmate・pg_dump・AWS CLI と、この本の表・列の名前を `tools/glossary/sql.json`（英語は `tools/glossary/en/sql.json`）に書き、`python3 tools/make_glossaries.py` で作る。シェルは「コマンド 前の言葉 押した言葉」で引くので、`docker compose run --rm dbmate up` の up は `$ docker dbmate up`、`-U postgres -d farm` の -d は `$ docker postgres -d` のキーにしてある
 
 ### 🌐 ネットワークの教科書（books/network）
 

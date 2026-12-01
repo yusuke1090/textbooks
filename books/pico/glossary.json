@@ -673,5 +673,23 @@
   "$ yolo": "Ultralytics の YOLO を動かすコマンド。yolo train で学習、yolo export で別の形（tflite など）に書き出す。",
   "$ vela": "Arm の Ethos-U（AI 用のチップ）で動く形に、tflite のモデルを直すコマンド（ethos-u-vela）。",
   "$ uv": "Python とライブラリを入れる道具。uv venv --python 3.11 で、版を決めた環境を作れる。",
-  "$ curl": "URL からファイルを取ってくるコマンド。-O（-LO）で、同じ名前のファイルに保存する。"
+  "$ curl": "URL からファイルを取ってくるコマンド。-O（-LO）で、同じ名前のファイルに保存する。",
+
+  "#include <memory>": "スマートポインタ（unique_ptr など）",
+  "long": "大きな整数の型",
+  "self": "メソッドの中で「このオブジェクト自身」を指す。メソッドの最初の引数に書く",
+  "elif": "前の if が正しくないとき、別の条件を調べる（else if）",
+  "False": "正しくない（偽）",
+  "dict": "辞書（キーと値の組）を作る",
+  "sorted": "並べかえた新しいリストを返す。key= で並べる基準、reverse=True で大きい順",
+  "sorted.key": "何を基準に並べるかを決める関数。key=lambda c: c[\"milk\"]",
+  "exit": "プログラムを終える",
+  "items": "辞書のキーと値の組を、1つずつ取り出す",
+  "os.path": "ファイルのパス（場所の文字列）を扱う。os.path.join で正しくつなぐ",
+  "venv": "Python の仮想環境（プロジェクトごとのライブラリの置き場）",
+  "$ curl -o": "保存するファイル名を決める",
+  "$ python3 --version": "Python のバージョンを表示する",
+  "$ venv": "Python の仮想環境を作るモジュール",
+  "$ .venv/bin/activate": "仮想環境を有効にするファイル。source で読み込む",
+  "$ g++ --version": "g++ のバージョンを表示する"
 }
