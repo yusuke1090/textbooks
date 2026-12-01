@@ -145,20 +145,89 @@ Use an **OV7670 camera module** from AliExpress (about 300 yen), the one with **
 | RESET | RET | 3V3(OUT) | 36 |
 | PWDN | PWDN | GND | 38 |
 
-1. Unplug the USB cable
-2. Push the Pico into the breadboard (as in Appendix G, across the middle groove)
-3. Look at the names printed on the camera board (the "Printed on the board" column) and push the female ends of the wires onto those pins. Many boards use short names, such as "SCL" for SIOC and "VS" for VSYNC
+If you connect all 18 wires at once and it does not work, you cannot tell which wire is wrong. In "Checking the camera" below, you connect them in four rounds and check after each round. You plug them in the same way every time.
+
+1. Unplug USB whenever you plug in wires
+2. Push the Pico into the breadboard (as in Appendix G, across the middle groove). Look from the side to check that its legs go all the way in. If the legs splay outward, they will not go in (Chapter 7)
+3. Look at the names printed on the camera board (the "Printed on the board" column) and push the female ends on **one at a time**. Many boards use short names, such as "SCL" for SIOC and "VS" for VSYNC
 4. Push each male end into a free hole in **the same vertical column** as the Pico pin number in the table. For the top row (pins 1–20) holes a and b are free; for the bottom row (pins 21–40), holes i and j
 5. Put RET (RESET) in the column for pin 36 and PWDN in the column for pin 38. Two wires in the same vertical column is fine (they are joined inside)
 
-![Video: wiring the camera to the Pico, then writing a program to check it](videos/en/camera-wiring.mp4)
-
 - D0–D7 must be **eight pins in a row** (GP14–GP21). The camera library needs it that way
 - If there is a protective film on the lens, peel it off
+- If you stand the Pico on end (USB at the top) on a half-size breadboard, the left column is pins 1, 2, 3 … 20 from the top and the right column is pins 40, 39, 38 … 21 from the top. Row k holds pin k on the left and pin 41−k on the right
 
 ### Checking the camera
 
-Connect the USB cable to your PC. Replace the contents of `crow.cpp` with this program, then write it with **Compile → Run (USB)**. The first Compile takes a little longer because it builds the library too.
+Connect USB to the PC and add the wires in four rounds. Check with Serial Monitor after each round, and move on only when it works. Always unplug USB before adding wires.
+
+![Video: connecting the camera in four rounds and checking after each one](videos/en/camera-wiring.mp4)
+
+#### ① The six power and clock wires
+
+| Camera (printed on the board) | Pico | Pin number |
+| --- | --- | --- |
+| 3.3V, RET | 3V3(OUT) | 36 |
+| DGND, PWDN | GND | 38 |
+| XLK | GP5 | 7 |
+| PLK | GP4 | 6 |
+
+When the clock (XLK) arrives from the Pico, the camera starts moving its PLK line. You count that to check that power and the clock reach the camera. Replace the contents of `crow.cpp` with this program, then write it with **Compile → Run (USB)**. The first Compile takes a little longer because it builds the camera library too.
+
+```cpp
+#include <cstdio>
+#include "pico/stdlib.h"
+#include "hardware/pwm.h"
+
+const uint XCLK = 5;   // XLK (the clock from the Pico to the camera)
+const uint PCLK = 4;   // PLK (the line the camera moves)
+
+int main() {
+    stdio_init_all();
+    gpio_init(PCLK);
+    gpio_set_dir(PCLK, GPIO_IN);
+    gpio_set_function(XCLK, GPIO_FUNC_PWM);          // send a clock out on XLK
+    uint slice = pwm_gpio_to_slice_num(XCLK);
+    pwm_set_wrap(slice, 11);                         // 125 MHz / 12 = about 10 MHz
+    pwm_set_gpio_level(XCLK, 6);                     // 1 for half the time
+    pwm_set_enabled(slice, true);
+    while (true) {
+        sleep_ms(1000);
+        int n = 0;
+        bool last = gpio_get(PCLK);
+        for (int i = 0; i < 200000; i++) {           // read 200,000 times and count how often it flips between 0 and 1
+            bool v = gpio_get(PCLK);
+            if (v != last) {
+                n++;
+                last = v;
+            }
+        }
+        printf("PLK changed %d times -> %s\n", n, n > 0 ? "power and clock reach the camera" : "they do not reach it");
+    }
+}
+```
+
+- `gpio_set_function()` and `pwm_set_wrap()` send a clock of about 10 MHz out on XLK
+- It reads `gpio_get(PCLK)` 200,000 times and counts how often it flips between 0 and 1
+
+```text
+PLK changed 66670 times -> power and clock reach the camera
+```
+
+If a number other than 0 appears, it worked (the number is just an example).
+
+| What appears | Cause and fix |
+| --- | --- |
+| `PLK changed 0 times -> they do not reach it` | One of 3.3V, DGND, XLK or PLK is not getting through. Check the printing and the columns, and that RET is in the pin 36 column and PWDN in the pin 38 column. Also check that the Pico's legs go all the way into the breadboard (a real case: the pin headers were soldered on at a tilt and the legs did not go in. Chapter 7) |
+
+#### ② The two wires SCL and SDA
+
+| Camera (printed on the board) | Pico | Pin number |
+| --- | --- | --- |
+| SCL | GP13 | 17 |
+| SDA | GP12 | 16 |
+
+Replace the contents of `crow.cpp` with the next program, which finds the camera and takes pictures, and write it. For ③ and ④ you keep this program; you only add wires and plug USB back in.
 
 ```cpp
 #include <cstdio>
@@ -226,26 +295,61 @@ int main() {
 - `PIXFORMAT_RGB565` stores the colour of one dot in 2 bytes (5 bits of red, 6 of green, 5 of blue). At 320×240 that is 320×240×2 = 153,600 bytes
 - `brightness()` turns the average green (0–63) of all the dots into 0–255. Green is the colour the human eye feels most strongly as brightness
 
-#### Reading Serial Monitor
-
-If it works, the picture size and brightness appear every second (the brightness numbers are just examples).
-
 ```text
 Camera: OV7670
-320×240 picture, 153600 bytes  brightness 118
-320×240 picture, 153600 bytes  brightness 121
-320×240 picture, 153600 bytes  brightness 6      ← lens covered with a hand
+Could not take a picture
+Could not take a picture
 ```
 
-If the number drops when you cover the lens with your hand and comes back when you take it away, it worked.
+If `Camera: OV7670` appears, it worked. The camera is answering over SCL and SDA. `Could not take a picture` appears because the wires for ③ and ④ are not there yet.
 
 | What appears | Cause and fix |
 | --- | --- |
-| `Camera setup failed: no sensor detected on the SCCB bus (check wiring/power)` | The Pico cannot talk to the camera. Check 3.3V, GND, SIOC (GP13), SIOD (GP12) and XCLK (GP5). SIOC and SIOD swapped round is common. If the wiring is right and this still appears, connect SIOC and SIOD each to the 3.3 V column through a 4.7 kΩ–10 kΩ resistor |
+| `Camera setup failed: no sensor detected on the SCCB bus (check wiring/power)` | The Pico cannot talk to the camera. Check 3.3V, GND, SIOC (GP13), SIOD (GP12) and XCLK (GP5). SIOC and SIOD swapped round is common. If the wiring is right and this still appears, connect SIOC and SIOD each to the 3.3 V column through a 4.7 kΩ–10 kΩ resistor. A real case: the female ends were pushed onto the camera in order along the row, every one ended up one pin off, and the SCL wire was on DGND. Push them on again one at a time, reading the printing |
 | `Camera setup failed: invalid argument (check pins, pixel_format, frame_size)` | The pin numbers in the program are wrong. D0–D7 must be eight in a row, and SIOD must be an even GP |
-| `Could not take a picture` again and again | One of VSYNC, HREF or PCLK is not connected |
-| The brightness does not change when you cover the lens | One of D0–D7 is not connected, or they are in the wrong order |
 | Nothing after `Camera: OV7670` | The picture is too big, the memory ran out and the Pico stopped. Set `c.frame_size` to `FRAMESIZE_QVGA` |
+
+#### ③ The two wires VS and HS
+
+| Camera (printed on the board) | Pico | Pin number |
+| --- | --- | --- |
+| VS | GP2 | 4 |
+| HS | GP3 | 5 |
+
+Unplug USB, add the two wires and plug USB back in (you do not need to write the program again).
+
+```text
+Camera: OV7670
+320×240 picture, 153600 bytes  brightness 0
+```
+
+If `Could not take a picture` changes to the picture line, it worked. The data wires are not there yet, so the brightness is 0.
+
+| What appears | Cause and fix |
+| --- | --- |
+| Still `Could not take a picture` | One of VS, HS or PLK is not connected |
+
+#### ④ The eight wires D0–D7
+
+| Camera (printed on the board) | Pico | Pin number |
+| --- | --- | --- |
+| D0–D3 | GP14–GP17 | 19, 20, 21, 22 |
+| D4–D7 | GP18–GP21 | 24, 25, 26, 27 |
+
+Pin 23 is GND, so skip it. When you plug USB back in, the picture's brightness appears every second (the numbers are just examples).
+
+```text
+Camera: OV7670
+320×240 picture, 153600 bytes  brightness 93
+320×240 picture, 153600 bytes  brightness 81
+320×240 picture, 153600 bytes  brightness 6      ← lens covered with a hand
+```
+
+If the brightness is no longer 0, drops when you cover the lens with your hand and comes back when you take it away, it worked.
+
+| What appears | Cause and fix |
+| --- | --- |
+| The brightness stays 0, or does not change when you cover the lens | One of D0–D7 is not connected, or they are in the wrong order |
 
 ### Showing the picture on the PC
 

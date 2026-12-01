@@ -762,5 +762,19 @@
  "⑥ 1 が出れば、ショートしていない。USB をつないでよい": "⑥ If it shows 1, there is no short. You can connect USB",
  "⑦ 使い終わったら OFF にする": "⑦ Turn it OFF when you finish",
  "単3電池（アルカリ）": "AA battery (alkaline)",
- "ショートしていない": "No short"
+ "ショートしていない": "No short",
+ "カメラとピコを、4回に分けて、1回ごとに確かめながらつなぐ": "Connect the camera to the Pico in four rounds, checking after each one",
+ "① 電源: 3.3V・RET → 36番の列、DGND・PWDN → 38番の列（USB は外す）": "① Power: 3.3V, RET → pin 36 column; DGND, PWDN → pin 38 column (USB unplugged)",
+ "① 時計: XLK → 7番（GP5）、PLK → 6番（GP4）": "① Clock: XLK → pin 7 (GP5), PLK → pin 6 (GP4)",
+ "USB をつなぎ、PLK が動くか数えるプログラムで確かめる": "Plug in USB and check with a program that counts whether PLK moves",
+ "② SCL → 17番（GP13）、SDA → 16番（GP12）": "② SCL → pin 17 (GP13), SDA → pin 16 (GP12)",
+ "カメラを探すプログラムを書き込む。「カメラ: OV7670」と出れば成功": "Write the program that finds the camera. \"Camera: OV7670\" means it worked",
+ "③ VS → 4番（GP2）、HS → 5番（GP3）": "③ VS → pin 4 (GP2), HS → pin 5 (GP3)",
+ "USB を差し直すと、写真が撮れる（データの線がまだないので明るさ 0）": "Plug USB back in: pictures are taken (brightness 0, as the data wires are not there yet)",
+ "④ データ: D0〜D7 → 19・20・21・22・24・25・26・27番（GP14〜GP21）": "④ Data: D0–D7 → pins 19, 20, 21, 22, 24, 25, 26, 27 (GP14–GP21)",
+ "PLK が変わった回数 66670": "PLK changed 66670 times",
+ "→ カメラに電気と時計が届いている": "-> power and clock reach the camera",
+ "撮れなかった": "Could not take a picture",
+ "320×240 の写真 153600 バイト  明るさ 0": "320×240 picture, 153600 bytes  brightness 0",
+ "320×240 の写真 153600 バイト  明るさ 93": "320×240 picture, 153600 bytes  brightness 93"
 }

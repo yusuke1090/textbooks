@@ -4,7 +4,7 @@
     .venv/bin/python tools/make_camera_videos.py [名前 …]                # 動画を作る
     .venv/bin/python tools/make_camera_videos.py --still フォルダ 名前 5 20   # その秒のコマを PNG にして見る
 
-- camera-wiring  カメラ（OV7670・18ピン）とピコの配線、書き込んで明るさで確かめるまで
+- camera-wiring  カメラ（OV7670・18ピン）とピコを、4回に分けて1回ごとに確かめながらつなぐ
 - servo-wiring   首振り（サーボ2つ）と 5V の配線と、A でサーボが回るまで
 - pump-wiring    水（12V のポンプ・MOSFET モジュール）の配線と、f で水を出すまで
 
@@ -173,32 +173,32 @@ def hand(p):
 
 
 # ---------------------------------------------------------------- 配線
-GROUPS = [["3.3V", "GND"], ["SIOC", "SIOD"], ["VSYNC", "HREF", "PCLK"], ["XCLK"],
-          ["D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7"], ["RESET", "PWDN"]]
-GAP = (0.9, 0.9, 0.8, 0.9, 0.55, 0.9)            # 同じまとまりの中で、次の線を始めるまでの秒
+# 4回に分けてつなぎ、1回ごとに確かめる。(手順の番号, 線の名前, 次の線を始めるまでの秒)
+WIRE_STEPS = [(1, ["3.3V", "GND", "RESET", "PWDN"], 0.9), (2, ["XCLK", "PCLK"], 0.9), (4, ["SIOC", "SIOD"], 0.9),
+              (6, ["VSYNC", "HREF"], 0.9), (8, ["D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7"], 0.55)]
+CHECKS = {3, 5, 7, 9}                             # USB をつないで確かめる手順
+GREEN, WHITE, ORANGE_T, GRAY = "#7ee787", "#e6edf3", "#ffb454", "#9aa1ab"
 
 
 def camera_wiring():
-    st = Steps([("カメラ（OV7670）とピコを、オス-メスのワイヤー18本でつなぐ", 3),
-                ("① USB を外す", 2.5),
-                ("電源: 3.3V → 36番の列、DGND → 38番の列", 4),
-                ("設定の線: SCL → 17番（GP13）、SDA → 16番（GP12）", 4),
-                ("合図の線: VS → 4番、HS → 5番、PLK → 6番", 4.5),
-                ("時計: XLK → 7番（GP5）", 3),
-                ("データ: D0〜D7 → 19・20・21・22・24・25・26・27番（GP14〜GP21）", 7),
-                ("RET → 36番の列、PWDN → 38番の列（同じ列に2本で大丈夫）", 4.5),
-                ("USB をつないで、配線を確かめるプログラムを書き込む", 4),
-                ("レンズを手でふさいで、明るさの数が小さくなれば成功", 5.5)])
-    first = 2                                     # 線を差す最初の手順
+    st = Steps([("カメラとピコを、4回に分けて、1回ごとに確かめながらつなぐ", 3.5),
+                ("① 電源: 3.3V・RET → 36番の列、DGND・PWDN → 38番の列（USB は外す）", 5.5),
+                ("① 時計: XLK → 7番（GP5）、PLK → 6番（GP4）", 3.5),
+                ("USB をつなぎ、PLK が動くか数えるプログラムで確かめる", 5.5),
+                ("② SCL → 17番（GP13）、SDA → 16番（GP12）", 4),
+                ("カメラを探すプログラムを書き込む。「カメラ: OV7670」と出れば成功", 5.5),
+                ("③ VS → 4番（GP2）、HS → 5番（GP3）", 4),
+                ("USB を差し直すと、写真が撮れる（データの線がまだないので明るさ 0）", 5),
+                ("④ データ: D0〜D7 → 19・20・21・22・24・25・26・27番（GP14〜GP21）", 7),
+                ("レンズを手でふさいで、明るさの数が小さくなれば成功", 6)])
 
     def f(t):
         i = st.index(t)
         lines, ends, cols, active, nums = [], [], [], [], []
-        for g, names in enumerate(GROUPS):
-            step = first + g
+        for step, names, gap in WIRE_STEPS:
             for k, name in enumerate(names):
-                p = st.p(t, step, 1.0, k * GAP[g]) if i >= step else 0.0
-                ln, en = wire(name, p, dim=step < i < 8)
+                p = st.p(t, step, 1.0, k * gap) if i >= step else 0.0
+                ln, en = wire(name, p, dim=step < i and i not in CHECKS)
                 lines += ln
                 ends += en
                 if i == step:
@@ -209,33 +209,52 @@ def camera_wiring():
         b = []
         b += group(board(cols) + pico([], name_dx=60, name_dy=6), extra=f" translate({OX} {OY}) scale({S})")
         b += pin_numbers(sorted(set(nums)))
-        # USB: 外す → 差す
-        out = st.p(t, 1, 0.8)
-        back = st.p(t, 8, 0.8)
-        b += usb_plug(60 * out * (1 - back))
+        # USB: 線を差すときは外し、確かめるときに差す
+        if i in CHECKS:
+            ux = 60 * (1 - st.p(t, i, 0.8))
+        elif i == 0:
+            ux = 0
+        else:
+            ux = 60 if i - 1 not in CHECKS and i != 1 else 60 * st.p(t, i, 0.8)
+        b += usb_plug(ux)
         b += camera(active)
         b += lines + ends
-        if i == first:                            # 最初の線のときだけ、メスとオスの説明
-            q = st.p(t, first, 0.5, 1.2)
+        if i == 1:                                # 最初の線のときだけ、メスとオスの説明
+            q = st.p(t, 1, 0.5, 1.2)
             x2, y2 = hole(col_of(36), "j")
             halo = '<text stroke="#ffffff" stroke-width="5" paint-order="stroke" '     # 線の上でも読めるように白いふち
             b += group([text(CAM_X + CAM_W, CAM_Y - 12, "メス → カメラのピン", 13, "end", 700, INK),
                         text(x2 - 24, y2 + 4, "オス → 同じ縦の列の穴", 13, "end", 700, INK).replace("<text ", halo, 1)], opacity=q)
-        if i >= 8:
-            q1 = st.p(t, 8, 0.4, 1.4)
-            q2 = st.p(t, 8, 0.4, 2.4)
-            q3 = st.p(t, 9, 0.4, 2.0)
+        if i in CHECKS:
+            def at(d):
+                return st.p(t, i, 0.3, d) > 0
             ml = []
-            if q1 > 0:
-                ml.append(("カメラ: OV7670", "#7ee787"))
-            if q2 > 0:
-                ml.append(("320×240 の写真 153600 バイト  明るさ 118", "#e6edf3"))
-            if q3 > 0:
-                ml.append(("320×240 の写真 153600 バイト  明るさ 6", "#ffb454"))
+            if i == 3:
+                if at(1.6):
+                    ml.append(("PLK が変わった回数 66670", WHITE))
+                if at(2.4):
+                    ml.append(("→ カメラに電気と時計が届いている", GREEN))
+            elif i == 5:
+                if at(1.6):
+                    ml.append(("カメラ: OV7670", GREEN))
+                if at(2.6):
+                    ml.append(("撮れなかった", GRAY))
+            elif i == 7:
+                if at(1.4):
+                    ml.append(("カメラ: OV7670", GREEN))
+                if at(2.4):
+                    ml.append(("320×240 の写真 153600 バイト  明るさ 0", WHITE))
+            else:
+                if at(1.4):
+                    ml.append(("カメラ: OV7670", GREEN))
+                if at(2.2):
+                    ml.append(("320×240 の写真 153600 バイト  明るさ 93", WHITE))
+                if at(3.6):
+                    ml.append(("320×240 の写真 153600 バイト  明るさ 6", ORANGE_T))
             if ml:
                 b += monitor(ml)
-        if i >= 9:
-            b += hand(st.p(t, 9, 1.0, 0.2))
+        if i == 9:
+            b += hand(st.p(t, 9, 1.0, 2.4))
         return frame(b, st.caption(t))
     return f, st.duration
 
