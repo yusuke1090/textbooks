@@ -457,13 +457,23 @@ li > .sticky-bar { margin-top: 4px; }
 .td-towns .next::after { background: var(--panel); border: 2px solid #e8a317; }
 .td-towns .me { position: absolute; z-index: 1; left: calc(50% + (100% + 10px) * var(--f)); bottom: 1px; box-sizing: border-box; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #e8a317; border: 2px solid #fff; box-shadow: 0 0 3px rgba(0, 0, 0, .45); }
 .td-map .ft { fill: var(--panel); stroke: #e8a317; }
-/* 旅日記: 勉強した日ごとに、日付・分の棒（目標に届いた日は金色）・着いた町（もらった写真は地図の旗） */
+/* 旅日記: 月ごとのカレンダー（日曜はじまり）。■の色は勉強した時間の4段階で、目標に届いた日は金（地図の道と同じ） */
 .td-log { margin-top: 12px; }
 .td-log-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
-.td-log-h span { font-size: 12px; color: var(--muted); }
-.td-log ol { list-style: none; margin: 4px 0 0; padding: 0; }
-.td-log li { display: grid; grid-template-columns: 2.9em 64px 3em minmax(0, 1fr); align-items: center; gap: 8px; padding: 2px 0; font-size: 12.5px; cursor: pointer; }
-@media (min-width: 600px) { .td-log li { grid-template-columns: 2.9em 140px 3em minmax(0, 1fr); } }
+.td-cals { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 6px; }
+.td-cal { --c: 14px; }
+@media (min-width: 600px) { .td-cal { --c: 17px; } }
+.td-cal .h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 3px; font-size: 12.5px; }
+.td-cal .h span { font-size: 11.5px; color: var(--muted); }
+.td-cal .g { display: grid; grid-template-columns: repeat(7, var(--c)); gap: 3px; }
+.td-cal .g b { font-size: 9.5px; font-weight: 400; line-height: 1.5; text-align: center; color: var(--muted); }
+.td-cal i { height: var(--c); border-radius: 3px; background: var(--border); }
+.td-cal i[data-k] { cursor: pointer; }
+.td-cal i.l1 { background: color-mix(in srgb, var(--accent) 35%, var(--panel)); }
+.td-cal i.l2 { background: color-mix(in srgb, var(--accent) 75%, var(--panel)); }
+.td-cal i.l3 { background: color-mix(in srgb, #e8a317 65%, var(--panel)); }
+.td-cal i.l4 { background: #e8a317; }
+.td-cal i.now { outline: 2px solid var(--text); }
 .td-album { padding: 0; font: inherit; font-size: 12px; font-weight: 700; color: var(--accent); background: none; border: 0; cursor: pointer; }
 .album { position: fixed; inset: 0; z-index: 30; padding: 58px 12px 24px; overflow: auto; background: rgba(0, 0, 0, .93); color: #eee; }
 .album-h { position: fixed; top: 0; left: 0; right: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; background: rgba(0, 0, 0, .85); font-size: 14px; }
@@ -474,12 +484,6 @@ li > .sticky-bar { margin-top: 4px; }
 .album .fl-pole { stroke: #ccc; }
 .album-g span { display: block; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .album p { max-width: 900px; margin: 30px auto; text-align: center; font-size: 14px; }
-.td-log .d { color: var(--muted); white-space: nowrap; }
-.td-log .bar { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
-.td-log .bar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
-.td-log .met .bar i { background: #e8a317; }
-.td-log .m { text-align: right; white-space: nowrap; }
-.td-log .w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .td-more { display: block; margin: 4px auto 0; padding: 2px 14px; font: inherit; font-size: 12px; color: var(--muted); background: none; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
 .zoom.fit img { width: min(960px, 94vw); }
 /* 旅の写真: 横（せまい画面では下）に絵はがきのような説明。右上の消印に町と日付 */
@@ -832,7 +836,7 @@ li > .sticky-bar { margin-top: 4px; }
     const nm = (q) => (q === S[N] ? "東京（ゴール）" : q.ja);
     const pts = (a) => a.map((q) => `${q.x},${q.y}`).join(" ");
     const last = p.i + 1 === N;   // 東京へ帰る最後の道のりは、そこを進むときだけ描く（はじめの東京と重なるので）
-    // 進んだ道は、旅日記の棒と同じ色（目標に届いた日は金、届かなかった日は緑）。となりの日と見分けられるよう、1日おきに少し文字の色に寄せる
+    // 進んだ道は、旅日記の■と同じ色（目標に届いた日は金、届かなかった日は緑）。となりの日と見分けられるよう、1日おきに少し文字の色に寄せる
     const log = tripLog(s), lapStart = p.lap * trip.total;
     const days = log.map((d, n) => { const c = d.met ? "#e8a317" : "var(--accent)"; return { d, c: n % 2 ? `color-mix(in srgb, ${c} 70%, var(--text))` : c }; }).filter(({ d }) => d.b > lapStart);
     const path = (a, b) => {   // a 秒から b 秒までに進んだ道（とちゅうで着いた町を通る）
@@ -925,14 +929,25 @@ li > .sticky-bar { margin-top: 4px; }
       ? `<button type="button" class="now" data-j="${j}" style="--f:${p.f.toFixed(3)}">${card(q)}<i class="me"></i></button>`
       : `<button type="button" data-j="${j}">${card(q)}</button>`).join("")
       + `<button type="button" class="next" data-j="next">${card(B)}</button>`;
-    // 旅日記: 新しい日が上。はじめは3日分。言葉は町に着いた日だけ（もらった写真は地図の旗で見る）
-    const today = dayKey(), maxV = Math.max(s.goal * 60, ...log.map((d) => d.v));
+    // 旅日記: 月ごとのカレンダー。新しい月が先で、はじめは2か月分。■の色は前のカレンダーと同じ4段階（目標の半分まで・目標まで・目標・目標の2倍）
+    // 勉強した日の■を押すと、その日の時間と着いた町（もらった写真は地図の旗で見る）
+    const today = dayKey(), goal = s.goal * 60;
     const what = (d) => d.got.includes(N) ? "世界一周 🌏" : d.got.length ? d.got.map((j) => S[j].ja).join("・") + "に着いた 🎉" : "";
-    const rows = log.slice(diaryOpen ? 0 : -3).reverse().map((d) => `<li data-k="${d.k}"${d.met ? ` class="met"` : ""}>`
-      + `<span class="d">${d.k === today ? "今日" : `${+d.k.slice(5, 7)}/${+d.k.slice(8)}`}</span><span class="bar"><i style="width:${(d.v / maxV * 100).toFixed(1)}%"></i></span>`
-      + `<span class="m">${Math.max(1, Math.floor(d.v / 60))}分</span><span class="w">${esc(what(d))}</span></li>`).join("");
-    const diary = log.length ? `<div class="td-log"><div class="td-log-h"><b>旅日記</b><button type="button" class="td-album">📷 写真 ${log.filter((d) => d.photo).length}枚</button></div><ol>${rows}</ol>`
-      + (log.length > 3 ? `<button type="button" class="td-more">${diaryOpen ? "閉じる" : "もっと見る"}</button>` : "") + `</div>` : "";
+    const months = [...new Set([...log.map((d) => d.k.slice(0, 7)), today.slice(0, 7)])].sort().reverse();
+    const cal = (ym) => {
+      const [y, m] = ym.split("-").map(Number), n = new Date(y, m, 0).getDate();
+      let sum = 0, g = [..."日月火水木金土"].map((w) => `<b>${w}</b>`).join("") + "<span></span>".repeat(new Date(y, m - 1, 1).getDay());
+      for (let dd = 1; dd <= n; dd++) {
+        const k = `${ym}-${String(dd).padStart(2, "0")}`, v = s.days[k] || 0;
+        const lv = !v ? 0 : s.met[k] ? (v >= goal * 2 ? 4 : 3) : v >= goal / 2 ? 2 : 1;
+        sum += v;
+        g += k > today ? "<span></span>" : `<i class="${lv ? "l" + lv : ""}${k === today ? " now" : ""}"${v ? ` data-k="${k}"` : ""}></i>`;
+      }
+      return `<div class="td-cal"><div class="h"><b>${y === +today.slice(0, 4) ? "" : y + "年"}${m}月</b><span>${fmtMin(sum)}</span></div><div class="g">${g}</div></div>`;
+    };
+    const diary = log.length ? `<div class="td-log"><div class="td-log-h"><b>旅日記</b><button type="button" class="td-album">📷 写真 ${log.filter((d) => d.photo).length}枚</button></div>`
+      + `<div class="td-cals">${months.slice(0, diaryOpen ? undefined : 2).map(cal).join("")}</div>`
+      + (months.length > 2 ? `<button type="button" class="td-more">${diaryOpen ? "閉じる" : "もっと見る"}</button>` : "") + `</div>` : "";
     const zl = () => (tripZoom || tripView ? "🌏 全体" : "🔍 大きく");
     box.innerHTML = `<div class="td-trip-h"><b>🌏 教科書をめぐる世界一周${p.lap ? `（${p.lap + 1}周目）` : ""}</b><span>${p.i} / ${N}町</span></div>`
       + `<div class="td-map">${mapSvg()}<button type="button" class="td-zoom">${zl()}</button></div>`
@@ -947,10 +962,10 @@ li > .sticky-bar { margin-top: 4px; }
     if (lg) lg.onclick = (e) => {
       if (e.target.closest(".td-more")) { diaryOpen = !diaryOpen; return renderTrip(); }
       if (e.target.closest(".td-album")) return openAlbum(log);
-      const li = e.target.closest("li[data-k]");
-      if (!li) return;
-      const d = log.find((x) => x.k === li.dataset.k), [y, m, dd] = d.k.split("-").map(Number), wd = "日月火水木金土"[new Date(y, m - 1, dd).getDay()];
-      toast(`${m}月${dd}日（${wd}） ${fmtMin(d.v)}`);
+      const c = e.target.closest("[data-k]"), d = c && log.find((x) => x.k === c.dataset.k);
+      if (!d) return;
+      const [y, m, dd] = d.k.split("-").map(Number), wd = "日月火水木金土"[new Date(y, m - 1, dd).getDay()];
+      toast(`${m}月${dd}日（${wd}） ${fmtMin(d.v)}${what(d) ? "　" + what(d) : ""}`);
     };
     const tw = box.querySelector(".td-towns");
     tw.scrollLeft = tw.scrollWidth;   // 新しい町が見えるように右はしへ
