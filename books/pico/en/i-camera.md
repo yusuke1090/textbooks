@@ -13,6 +13,8 @@ We build it in two stages. The pan-tilt and water parts are the same in both sta
 
 ## The overall shape
 
+![The finished system in 3D (drag to turn, tap a part for its name, ▶ Play to watch it spray)](3d/crow.html?en)
+
 ```text
 Camera             finds a crow (in stage 1, anything that moves) and gives its place in the picture
    │
@@ -28,24 +30,24 @@ The Pico alone cannot run an AI that recognises crows (it has only 264 KB of mem
 
 ### Pan-tilt and water (used in both stages)
 
-| Item | How many | Notes |
-| --- | --- | --- |
-| Pico | 1 | Your current RP2040 one. No wireless needed |
-| Breadboard | 1 | The one from Appendix G |
-| MG90S servo | 2 | For the pan-tilt. Metal gears, so moving the tube does not break them easily. About 300 yen each on AliExpress (**MG90S servo**) |
-| Pan-tilt bracket (for SG90/MG90S) | 1 set | A stand that two servos turn left/right and up/down. About 200 yen (**pan tilt bracket SG90**) |
-| 12 V diaphragm pump (RS-385 or similar) | 1 | Sucks water up and pushes it out. It does not need to sit in the water (self-priming). About 700 yen (**385 diaphragm pump 12V**) |
-| Silicone tube (8 mm inner diameter) | 2 m | For the pump's inlet and outlet. Choose a soft one (easier for the servos to move) |
-| Nozzle | 1 | Push it into the end of the tube. A metal nozzle with a 1–2 mm hole, or a ballpoint pen barrel |
-| 2 L plastic bottle | 1 | Holds the water |
-| 12 V 2 A AC adapter and a DC jack screw terminal | 1 set | Power for the pump and servos. Choose one with the PSE mark |
-| DC-DC step-down module (LM2596) | 1 | Makes the 5 V for the servos and the Pico from 12 V. About 200 yen |
-| MOSFET module (D4184 or similar) | 1 | The same as Appendix H. One that works with a **3.3 V** signal |
-| Diode 1N4007 | 1 | Goes beside the pump. Protects the Pico from the reverse voltage when the pump stops |
-| Schottky diode 1N5819 | 1 | From 5 V into the Pico's VSYS. Even with the PC's USB still connected, the two supplies do not fight |
-| Electrolytic capacitor 470 µF 16 V | 1 | Between the 5 V + and − rails. Smooths the voltage dip when the servos start moving |
-| Jumper wires | About 15 male–male | For the servo connectors (female) and the screw terminals |
-| Multimeter | 1 | To set the step-down module's voltage (Chapter 2) |
+| Bought | Item | How many | Where to buy | Notes |
+| --- | --- | --- | --- | --- |
+| [buy:pico] | Pico | 1 | [Amazon](https://www.amazon.co.jp/s?k=Raspberry+Pi+Pico) · [AliExpress](https://www.aliexpress.com/w/wholesale-raspberry-pi-pico-rp2040.html) | Your current RP2040 one. No wireless needed |
+| [buy:breadboard] | Breadboard | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%AC%E3%83%83%E3%83%89%E3%83%9C%E3%83%BC%E3%83%89+%E3%83%8F%E3%83%BC%E3%83%95) · [AliExpress](https://www.aliexpress.com/w/wholesale-half-breadboard-400.html) | The one from Appendix G |
+| [buy:mg90s] | MG90S servo | 2 | [Amazon](https://www.amazon.co.jp/s?k=MG90S+%E3%82%B5%E3%83%BC%E3%83%9C) · [AliExpress](https://www.aliexpress.com/w/wholesale-mg90s-servo.html) | For the pan-tilt. Metal gears, so moving the tube does not break them easily. About 300 yen each on AliExpress (**MG90S servo**) |
+| [buy:pantilt] | Pan-tilt bracket (for SG90/MG90S) | 1 set | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%91%E3%83%B3%E3%83%81%E3%83%AB%E3%83%88+%E3%83%96%E3%83%A9%E3%82%B1%E3%83%83%E3%83%88+SG90) · [AliExpress](https://www.aliexpress.com/w/wholesale-pan-tilt-bracket-sg90.html) | A stand that two servos turn left/right and up/down. About 200 yen (**pan tilt bracket SG90**) |
+| [buy:pump] | 12 V diaphragm pump (RS-385 or similar) | 1 | [Amazon](https://www.amazon.co.jp/s?k=385+%E3%83%80%E3%82%A4%E3%83%A4%E3%83%95%E3%83%A9%E3%83%A0%E3%83%9D%E3%83%B3%E3%83%97+12V) · [AliExpress](https://www.aliexpress.com/w/wholesale-385-diaphragm-pump-12v.html) | Sucks water up and pushes it out. It does not need to sit in the water (self-priming). About 700 yen (**385 diaphragm pump 12V**) |
+| [buy:tube] | Silicone tube (8 mm inner diameter) | 2 m | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3%E3%83%81%E3%83%A5%E3%83%BC%E3%83%96+%E5%86%85%E5%BE%848mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-silicone-tube-8mm-id.html) | For the pump's inlet and outlet. Choose a soft one (easier for the servos to move) |
+| [buy:nozzle] | Nozzle | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E7%9C%9F%E9%8D%AE+%E3%83%8E%E3%82%BA%E3%83%AB+8mm+%E3%83%9B%E3%83%BC%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-brass-nozzle-8mm-hose-barb.html) | Push it into the end of the tube. A metal nozzle with a 1–2 mm hole, or a ballpoint pen barrel |
+| [buy:bottle] | 2 L plastic bottle | 1 | — | Holds the water |
+| [buy:adapter] | 12 V 2 A AC adapter and a DC jack screw terminal | 1 set | [Amazon](https://www.amazon.co.jp/s?k=AC%E3%82%A2%E3%83%80%E3%83%97%E3%82%BF%E3%83%BC+12V+2A+PSE+DC%E3%82%B8%E3%83%A3%E3%83%83%E3%82%AF+%E7%AB%AF%E5%AD%90%E5%8F%B0) · [AliExpress](https://www.aliexpress.com/w/wholesale-dc-female-jack-screw-terminal-5.5x2.1.html) | Power for the pump and servos. Choose one with the PSE mark |
+| [buy:lm2596] | DC-DC step-down module (LM2596) | 1 | [Amazon](https://www.amazon.co.jp/s?k=LM2596+%E9%99%8D%E5%9C%A7+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-lm2596-step-down-module.html) | Makes the 5 V for the servos and the Pico from 12 V. About 200 yen |
+| [buy:mosfet] | MOSFET module (D4184 or similar) | 1 | [Amazon](https://www.amazon.co.jp/s?k=D4184+MOSFET+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-d4184-mosfet-module.html) | The same as Appendix H. One that works with a **3.3 V** signal |
+| [buy:1n4007] | Diode 1N4007 | 1 | [Amazon](https://www.amazon.co.jp/s?k=1N4007+%E3%83%80%E3%82%A4%E3%82%AA%E3%83%BC%E3%83%89) · [AliExpress](https://www.aliexpress.com/w/wholesale-1n4007-diode.html) | Goes beside the pump. Protects the Pico from the reverse voltage when the pump stops |
+| [buy:1n5819] | Schottky diode 1N5819 | 1 | [Amazon](https://www.amazon.co.jp/s?k=1N5819+%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88%E3%82%AD%E3%83%BC%E3%83%80%E3%82%A4%E3%82%AA%E3%83%BC%E3%83%89) · [AliExpress](https://www.aliexpress.com/w/wholesale-1n5819-schottky-diode.html) | From 5 V into the Pico's VSYS. Even with the PC's USB still connected, the two supplies do not fight |
+| [buy:cap470] | Electrolytic capacitor 470 µF 16 V | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E9%9B%BB%E8%A7%A3%E3%82%B3%E3%83%B3%E3%83%87%E3%83%B3%E3%82%B5+470uF+16V) · [AliExpress](https://www.aliexpress.com/w/wholesale-470uf-16v-electrolytic-capacitor.html) | Between the 5 V + and − rails. Smooths the voltage dip when the servos start moving |
+| [buy:jumper-mm] | Jumper wires | About 15 male–male | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%82%AA%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-male.html) | For the servo connectors (female) and the screw terminals |
+| [buy:tester] | Multimeter | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%87%E3%82%B8%E3%82%BF%E3%83%AB+%E3%83%86%E3%82%B9%E3%82%BF%E3%83%BC) · [AliExpress](https://www.aliexpress.com/w/wholesale-digital-multimeter.html) | To set the step-down module's voltage (Chapter 2) |
 
 ![Servo motor (SG90; the MG90S has the same shape)](images/h-servo.jpg)
 
@@ -54,14 +56,14 @@ The Pico alone cannot run an AI that recognises crows (it has only 264 KB of mem
 
 ### For fixing it to the handrail
 
-| Item | How many | Notes |
-| --- | --- | --- |
-| Super clamp (for cameras, with a 1/4-inch screw) | 1 | Grips the handrail. Measure the handrail and choose one that opens wide enough (15–50 mm, for example). About 1,000 yen |
-| Mini ball head (1/4 inch) | 1 | Lets you turn the box and lock it. About 500 yen |
-| Plastic box with a lid (about 15×10×7 cm) | 1 | Holds the breadboard, step-down module and MOSFET module. From a 100-yen shop |
-| 1/4-inch nut (for cameras) and washer | 1 set | Fixes the bottom of the box to the ball head |
-| Safety wire (for cameras) | 1 | Ties the box to the handrail, so it does not fall even if the clamp comes off |
-| Cable ties | A few | Fix the tube and wires to the handrail |
+| Bought | Item | How many | Where to buy | Notes |
+| --- | --- | --- | --- | --- |
+| [buy:clamp] | Super clamp (for cameras, with a 1/4-inch screw) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%97+%E3%82%AB%E3%83%A1%E3%83%A9+1%2F4) · [AliExpress](https://www.aliexpress.com/w/wholesale-super-clamp-camera-mount.html) | Grips the handrail. Measure the handrail and choose one that opens wide enough (15–50 mm, for example). About 1,000 yen |
+| [buy:ballhead] | Mini ball head (1/4 inch) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%9F%E3%83%8B+%E8%87%AA%E7%94%B1%E9%9B%B2%E5%8F%B0+1%2F4) · [AliExpress](https://www.aliexpress.com/w/wholesale-mini-ball-head-camera.html) | Lets you turn the box and lock it. About 500 yen |
+| [buy:box] | Plastic box with a lid (about 15×10×7 cm) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+%E3%83%97%E3%83%A9%E3%82%B9%E3%83%81%E3%83%83%E3%82%AF+150x100x70) · [AliExpress](https://www.aliexpress.com/w/wholesale-waterproof-junction-box-150x100x70.html) | Holds the breadboard, step-down module and MOSFET module. From a 100-yen shop |
+| [buy:nut] | 1/4-inch nut (for cameras) and washer | 1 set | [Amazon](https://www.amazon.co.jp/s?k=1%2F4%E3%82%A4%E3%83%B3%E3%83%81+%E3%83%8A%E3%83%83%E3%83%88+%E3%82%AB%E3%83%A1%E3%83%A9) · [AliExpress](https://www.aliexpress.com/w/wholesale-camera-1-4-inch-nut.html) | Fixes the bottom of the box to the ball head |
+| [buy:safetywire] | Safety wire (for cameras) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%AB%E3%83%A1%E3%83%A9+%E8%90%BD%E4%B8%8B%E9%98%B2%E6%AD%A2%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC) · [AliExpress](https://www.aliexpress.com/w/wholesale-camera-safety-wire.html) | Ties the box to the handrail, so it does not fall even if the clamp comes off |
+| [buy:ties] | Cable ties | A few | [Amazon](https://www.amazon.co.jp/s?k=%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89+%E8%80%90%E5%80%99%E6%80%A7) · [AliExpress](https://www.aliexpress.com/w/wholesale-uv-resistant-cable-ties.html) | Fix the tube and wires to the handrail |
 
 ## Stage 1: aiming at things that move
 
@@ -928,13 +930,13 @@ Pico                             turns the middle of the crow box into pan-tilt 
 
 ### What to buy
 
-| Item | How many | Notes |
-| --- | --- | --- |
-| Grove Vision AI Module V2 | 1 | Seeed's AI camera board (camera sold separately). About 2,500–3,500 yen (Switch Science and others) |
-| OV5647-62 FOV camera (for Raspberry Pi) | 1 | A camera joined by a ribbon cable. About 8 dollars from Seeed |
-| Pin headers (1 row, 7 pins) | 2 | Solder them into the AI camera's XIAO holes |
-| USB-C cable and USB charger (5 V, 1 A or more) | 1 set | Power for the AI camera. Use the PC while you build it |
-| Male–female jumper wires | 3 | Join the AI camera to the Pico |
+| Bought | Item | How many | Where to buy | Notes |
+| --- | --- | --- | --- | --- |
+| [buy:grove-ai] | Grove Vision AI Module V2 | 1 | [Amazon](https://www.amazon.co.jp/s?k=Grove+Vision+AI+Module+V2) · [AliExpress](https://www.aliexpress.com/w/wholesale-grove-vision-ai-v2.html) | Seeed's AI camera board (camera sold separately). About 2,500–3,500 yen (Switch Science and others) |
+| [buy:ov5647] | OV5647-62 FOV camera (for Raspberry Pi) | 1 | [Amazon](https://www.amazon.co.jp/s?k=OV5647+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A9%E3%82%BA%E3%83%91%E3%82%A4+62%E5%BA%A6) · [AliExpress](https://www.aliexpress.com/w/wholesale-ov5647-62-fov-camera.html) | A camera joined by a ribbon cable. About 8 dollars from Seeed |
+| [buy:header] | Pin headers (1 row, 7 pins) | 2 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | Solder them into the AI camera's XIAO holes |
+| [buy:usbc] | USB-C cable and USB charger (5 V, 1 A or more) | 1 set | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E5%85%85%E9%9B%BB%E5%99%A8+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://www.aliexpress.com/w/wholesale-usb-c-cable-charger-5v.html) | Power for the AI camera. Use the PC while you build it |
+| [buy:jumper-mf] | Male–female jumper wires | 3 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | Join the AI camera to the Pico |
 
 ### Getting the AI camera ready
 

@@ -13,6 +13,8 @@
 
 ## 全体の形
 
+![出来上がりの 3D（ドラッグで回す・部品を押すと名前・▶ 動かす で水をかける）](3d/crow.html)
+
 ```text
 カメラ             カラス（第1段は動いた物）を見つけ、写真の中の場所を出す
    │
@@ -28,24 +30,24 @@
 
 ### 首振りと水（2つの段で使う）
 
-| もの | 数 | メモ |
-| --- | --- | --- |
-| ピコ | 1枚 | いまの RP2040 のもの。無線はいらない |
-| ブレッドボード | 1枚 | 付録G のもの |
-| サーボ MG90S | 2個 | 首振り用。ギアが金属で、チューブを動かしても壊れにくい。アリエクで1個 300円くらい（**MG90S servo**） |
-| パン・チルトの台（SG90・MG90S 用） | 1組 | サーボ2つで、左右と上下に動く台。200円くらい（**pan tilt bracket SG90**） |
-| 12V のダイヤフラムポンプ（RS-385 など） | 1個 | 水を吸い上げて押し出す。水に沈めなくてよい（自吸式）。700円くらい（**385 diaphragm pump 12V**） |
-| シリコンチューブ（内径 8mm） | 2m | ポンプの吸う口と出す口に。柔らかいものにする（サーボが動かしやすい） |
-| ノズル | 1個 | チューブの先に差す。穴が 1〜2mm の金属のノズルか、ボールペンの軸 |
-| 2L のペットボトル | 1本 | 水を入れる |
-| AC アダプター 12V 2A と、DC ジャックのねじ端子 | 1組 | ポンプとサーボの電源。PSE マークのあるもの |
-| DC-DC 降圧モジュール（LM2596） | 1個 | 12V から、サーボとピコの 5V を作る。200円くらい |
-| MOSFET モジュール（D4184 など） | 1個 | 付録H と同じ。**3.3V** の合図で動くもの |
-| ダイオード 1N4007 | 1本 | ポンプの横に付ける。止めたときに出る逆向きの電気からピコを守る |
-| ショットキーダイオード 1N5819 | 1本 | 5V からピコの VSYS へ。PC の USB とつないだままでも、電気がぶつからない |
-| 電解コンデンサ 470µF 16V | 1個 | 5V の ＋ と − の列の間に。サーボが動き出すときの電圧の落ち込みをならす |
-| ジャンパーワイヤー | オス-オス 15本くらい | サーボのコネクタ（メス）と、ねじ端子へ |
-| テスター | 1台 | 降圧モジュールの電圧を合わせる（2章） |
+| 購入済 | もの | 数 | 買う所 | メモ |
+| --- | --- | --- | --- | --- |
+| [buy:pico] | ピコ | 1枚 | [Amazon](https://www.amazon.co.jp/s?k=Raspberry+Pi+Pico) · [AliExpress](https://ja.aliexpress.com/w/wholesale-raspberry-pi-pico-rp2040.html) | いまの RP2040 のもの。無線はいらない |
+| [buy:breadboard] | ブレッドボード | 1枚 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%AC%E3%83%83%E3%83%89%E3%83%9C%E3%83%BC%E3%83%89+%E3%83%8F%E3%83%BC%E3%83%95) · [AliExpress](https://ja.aliexpress.com/w/wholesale-half-breadboard-400.html) | 付録G のもの |
+| [buy:mg90s] | サーボ MG90S | 2個 | [Amazon](https://www.amazon.co.jp/s?k=MG90S+%E3%82%B5%E3%83%BC%E3%83%9C) · [AliExpress](https://ja.aliexpress.com/w/wholesale-mg90s-servo.html) | 首振り用。ギアが金属で、チューブを動かしても壊れにくい。アリエクで1個 300円くらい（**MG90S servo**） |
+| [buy:pantilt] | パン・チルトの台（SG90・MG90S 用） | 1組 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%91%E3%83%B3%E3%83%81%E3%83%AB%E3%83%88+%E3%83%96%E3%83%A9%E3%82%B1%E3%83%83%E3%83%88+SG90) · [AliExpress](https://ja.aliexpress.com/w/wholesale-pan-tilt-bracket-sg90.html) | サーボ2つで、左右と上下に動く台。200円くらい（**pan tilt bracket SG90**） |
+| [buy:pump] | 12V のダイヤフラムポンプ（RS-385 など） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=385+%E3%83%80%E3%82%A4%E3%83%A4%E3%83%95%E3%83%A9%E3%83%A0%E3%83%9D%E3%83%B3%E3%83%97+12V) · [AliExpress](https://ja.aliexpress.com/w/wholesale-385-diaphragm-pump-12v.html) | 水を吸い上げて押し出す。水に沈めなくてよい（自吸式）。700円くらい（**385 diaphragm pump 12V**） |
+| [buy:tube] | シリコンチューブ（内径 8mm） | 2m | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3%E3%83%81%E3%83%A5%E3%83%BC%E3%83%96+%E5%86%85%E5%BE%848mm) · [AliExpress](https://ja.aliexpress.com/w/wholesale-silicone-tube-8mm-id.html) | ポンプの吸う口と出す口に。柔らかいものにする（サーボが動かしやすい） |
+| [buy:nozzle] | ノズル | 1個 | [Amazon](https://www.amazon.co.jp/s?k=%E7%9C%9F%E9%8D%AE+%E3%83%8E%E3%82%BA%E3%83%AB+8mm+%E3%83%9B%E3%83%BC%E3%82%B9) · [AliExpress](https://ja.aliexpress.com/w/wholesale-brass-nozzle-8mm-hose-barb.html) | チューブの先に差す。穴が 1〜2mm の金属のノズルか、ボールペンの軸 |
+| [buy:bottle] | 2L のペットボトル | 1本 | — | 水を入れる |
+| [buy:adapter] | AC アダプター 12V 2A と、DC ジャックのねじ端子 | 1組 | [Amazon](https://www.amazon.co.jp/s?k=AC%E3%82%A2%E3%83%80%E3%83%97%E3%82%BF%E3%83%BC+12V+2A+PSE+DC%E3%82%B8%E3%83%A3%E3%83%83%E3%82%AF+%E7%AB%AF%E5%AD%90%E5%8F%B0) · [AliExpress](https://ja.aliexpress.com/w/wholesale-dc-female-jack-screw-terminal-5.5x2.1.html) | ポンプとサーボの電源。PSE マークのあるもの |
+| [buy:lm2596] | DC-DC 降圧モジュール（LM2596） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=LM2596+%E9%99%8D%E5%9C%A7+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://ja.aliexpress.com/w/wholesale-lm2596-step-down-module.html) | 12V から、サーボとピコの 5V を作る。200円くらい |
+| [buy:mosfet] | MOSFET モジュール（D4184 など） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=D4184+MOSFET+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://ja.aliexpress.com/w/wholesale-d4184-mosfet-module.html) | 付録H と同じ。**3.3V** の合図で動くもの |
+| [buy:1n4007] | ダイオード 1N4007 | 1本 | [Amazon](https://www.amazon.co.jp/s?k=1N4007+%E3%83%80%E3%82%A4%E3%82%AA%E3%83%BC%E3%83%89) · [AliExpress](https://ja.aliexpress.com/w/wholesale-1n4007-diode.html) | ポンプの横に付ける。止めたときに出る逆向きの電気からピコを守る |
+| [buy:1n5819] | ショットキーダイオード 1N5819 | 1本 | [Amazon](https://www.amazon.co.jp/s?k=1N5819+%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88%E3%82%AD%E3%83%BC%E3%83%80%E3%82%A4%E3%82%AA%E3%83%BC%E3%83%89) · [AliExpress](https://ja.aliexpress.com/w/wholesale-1n5819-schottky-diode.html) | 5V からピコの VSYS へ。PC の USB とつないだままでも、電気がぶつからない |
+| [buy:cap470] | 電解コンデンサ 470µF 16V | 1個 | [Amazon](https://www.amazon.co.jp/s?k=%E9%9B%BB%E8%A7%A3%E3%82%B3%E3%83%B3%E3%83%87%E3%83%B3%E3%82%B5+470uF+16V) · [AliExpress](https://ja.aliexpress.com/w/wholesale-470uf-16v-electrolytic-capacitor.html) | 5V の ＋ と − の列の間に。サーボが動き出すときの電圧の落ち込みをならす |
+| [buy:jumper-mm] | ジャンパーワイヤー | オス-オス 15本くらい | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%82%AA%E3%82%B9) · [AliExpress](https://ja.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-male.html) | サーボのコネクタ（メス）と、ねじ端子へ |
+| [buy:tester] | テスター | 1台 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%87%E3%82%B8%E3%82%BF%E3%83%AB+%E3%83%86%E3%82%B9%E3%82%BF%E3%83%BC) · [AliExpress](https://ja.aliexpress.com/w/wholesale-digital-multimeter.html) | 降圧モジュールの電圧を合わせる（2章） |
 
 ![サーボモーター（SG90。MG90S も同じ形）](images/h-servo.jpg)
 
@@ -54,14 +56,14 @@
 
 ### 手すりに付ける物
 
-| もの | 数 | メモ |
-| --- | --- | --- |
-| スーパークランプ（カメラ用、1/4 インチのネジ付き） | 1個 | 手すりを挟む。手すりの太さを測り、挟める幅（15〜50mm など）のものを選ぶ。1,000円くらい |
-| ミニ自由雲台（1/4 インチ） | 1個 | 箱の向きを変えて止める。500円くらい |
-| ふた付きのプラスチックの箱（15×10×7cm くらい） | 1個 | ブレッドボード・降圧モジュール・MOSFET モジュールを入れる。100円ショップ |
-| 1/4 インチのナット（カメラ用）とワッシャー | 1組 | 箱の底を雲台に止める |
-| 落下防止ワイヤー（カメラ用） | 1本 | 手すりと箱をつなぐ。クランプが外れても下に落ちない |
-| 結束バンド | 少し | チューブと線を手すりに止める |
+| 購入済 | もの | 数 | 買う所 | メモ |
+| --- | --- | --- | --- | --- |
+| [buy:clamp] | スーパークランプ（カメラ用、1/4 インチのネジ付き） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%97+%E3%82%AB%E3%83%A1%E3%83%A9+1%2F4) · [AliExpress](https://ja.aliexpress.com/w/wholesale-super-clamp-camera-mount.html) | 手すりを挟む。手すりの太さを測り、挟める幅（15〜50mm など）のものを選ぶ。1,000円くらい |
+| [buy:ballhead] | ミニ自由雲台（1/4 インチ） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%9F%E3%83%8B+%E8%87%AA%E7%94%B1%E9%9B%B2%E5%8F%B0+1%2F4) · [AliExpress](https://ja.aliexpress.com/w/wholesale-mini-ball-head-camera.html) | 箱の向きを変えて止める。500円くらい |
+| [buy:box] | ふた付きのプラスチックの箱（15×10×7cm くらい） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+%E3%83%97%E3%83%A9%E3%82%B9%E3%83%81%E3%83%83%E3%82%AF+150x100x70) · [AliExpress](https://ja.aliexpress.com/w/wholesale-waterproof-junction-box-150x100x70.html) | ブレッドボード・降圧モジュール・MOSFET モジュールを入れる。100円ショップ |
+| [buy:nut] | 1/4 インチのナット（カメラ用）とワッシャー | 1組 | [Amazon](https://www.amazon.co.jp/s?k=1%2F4%E3%82%A4%E3%83%B3%E3%83%81+%E3%83%8A%E3%83%83%E3%83%88+%E3%82%AB%E3%83%A1%E3%83%A9) · [AliExpress](https://ja.aliexpress.com/w/wholesale-camera-1-4-inch-nut.html) | 箱の底を雲台に止める |
+| [buy:safetywire] | 落下防止ワイヤー（カメラ用） | 1本 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%AB%E3%83%A1%E3%83%A9+%E8%90%BD%E4%B8%8B%E9%98%B2%E6%AD%A2%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC) · [AliExpress](https://ja.aliexpress.com/w/wholesale-camera-safety-wire.html) | 手すりと箱をつなぐ。クランプが外れても下に落ちない |
+| [buy:ties] | 結束バンド | 少し | [Amazon](https://www.amazon.co.jp/s?k=%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89+%E8%80%90%E5%80%99%E6%80%A7) · [AliExpress](https://ja.aliexpress.com/w/wholesale-uv-resistant-cable-ties.html) | チューブと線を手すりに止める |
 
 ## 第1段: 動いた所をねらう
 
@@ -928,13 +930,13 @@ AI カメラ（Grove Vision AI V2）   写真を撮って、学習したカラ�
 
 ### 買う物
 
-| もの | 数 | メモ |
-| --- | --- | --- |
-| Grove Vision AI Module V2 | 1個 | Seeed の AI カメラの基板（カメラは別）。2,500〜3,500円くらい（スイッチサイエンスなど） |
-| OV5647-62 FOV のカメラ（ラズパイ用） | 1個 | 帯の線でつなぐカメラ。Seeed で 8ドルくらい |
-| ピンヘッダー（1列・7本） | 2本 | AI カメラの XIAO 用の穴に、はんだ付けする |
-| USB-C のケーブルと USB の充電器（5V 1A 以上） | 1組 | AI カメラの電源。作るときは PC につなぐ |
-| オス-メスのジャンパーワイヤー | 3本 | AI カメラとピコをつなぐ |
+| 購入済 | もの | 数 | 買う所 | メモ |
+| --- | --- | --- | --- | --- |
+| [buy:grove-ai] | Grove Vision AI Module V2 | 1個 | [Amazon](https://www.amazon.co.jp/s?k=Grove+Vision+AI+Module+V2) · [AliExpress](https://ja.aliexpress.com/w/wholesale-grove-vision-ai-v2.html) | Seeed の AI カメラの基板（カメラは別）。2,500〜3,500円くらい（スイッチサイエンスなど） |
+| [buy:ov5647] | OV5647-62 FOV のカメラ（ラズパイ用） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=OV5647+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A9%E3%82%BA%E3%83%91%E3%82%A4+62%E5%BA%A6) · [AliExpress](https://ja.aliexpress.com/w/wholesale-ov5647-62-fov-camera.html) | 帯の線でつなぐカメラ。Seeed で 8ドルくらい |
+| [buy:header] | ピンヘッダー（1列・7本） | 2本 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://ja.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | AI カメラの XIAO 用の穴に、はんだ付けする |
+| [buy:usbc] | USB-C のケーブルと USB の充電器（5V 1A 以上） | 1組 | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E5%85%85%E9%9B%BB%E5%99%A8+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://ja.aliexpress.com/w/wholesale-usb-c-cable-charger-5v.html) | AI カメラの電源。作るときは PC につなぐ |
+| [buy:jumper-mf] | オス-メスのジャンパーワイヤー | 3本 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://ja.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | AI カメラとピコをつなぐ |
 
 ### AI カメラを用意する
 

@@ -190,6 +190,12 @@ main { padding-bottom: 30px; }
 #body video, #body iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; margin: 12px 0; background: #000; }
 #body figure { margin: 20px 0 22px; }
 #body figure img { margin: 0 auto; cursor: zoom-in; }
+/* 3D の図（books/…/3d/*.html を枠で出す。中で指で回す） */
+#body figure.m3d iframe { aspect-ratio: 4 / 3; margin: 0; background: #cfe2ee; }
+@media (min-width: 700px) { #body figure.m3d iframe { aspect-ratio: 16 / 10; } }
+/* 用意するものの「購入済」のチェック（[buy:名前]）。買った行は薄く */
+#body input.buy { width: 18px; height: 18px; margin: 0; vertical-align: middle; accent-color: var(--accent); cursor: pointer; }
+#body tr.bought td:not(:first-child) { opacity: .5; }
 #body figcaption { margin-top: 7px; font-size: 13px; line-height: 1.6; color: var(--muted); text-align: center; }
 #body figcaption b { color: var(--text); margin-right: 6px; }
 .tbl { overflow-x: auto; margin: 10px 0 14px; -webkit-overflow-scrolling: touch; }
@@ -1281,6 +1287,7 @@ li > .sticky-bar { margin-top: 4px; }
       const ext = /^https?:/.test(u);
       return `<a href="${esc(ext ? u : url(u))}"${ext ? ' target="_blank" rel="noopener"' : ""}>${tx}</a>`;
     });
+    text = text.replace(/\[buy:([\w-]+)\]/g, (_, id) => `<input type="checkbox" class="buy" data-buy="${id}" aria-label="${state.lang === "en" ? "Bought" : "購入済"}">`);
     text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     return text.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[i])}</code>`);
   }
@@ -1394,6 +1401,10 @@ li > .sticky-bar { margin-top: 4px; }
       if (/^\s*(---|\*\*\*)\s*$/.test(line)) { out.push("<hr>"); i++; continue; }
       if ((m = line.match(/^\s*!\[([^\]]*)\]\(([^)\s]+)\)\s*$/))) {          // 1行だけの画像は、番号と説明の付いた図にする
         if (youtubeId(m[2]) || /\.(mp4|webm)$/i.test(m[2])) { out.push(mediaHtml(m[1], m[2])); i++; continue; }
+        if (/\.html(\?|$)/i.test(m[2])) {   // 3D の図: 枠の中で回す。番号は付けない（動画と同じ）
+          out.push(`<figure class="m3d"><iframe src="${esc(url(m[2]))}" title="${esc(m[1])}" loading="lazy"></iframe><figcaption>${inline(m[1])}</figcaption></figure>`);
+          i++; continue;
+        }
         fig++;
         const label = t("fig") + (prefix ? prefix + "-" : "") + fig;
         out.push(`<figure><img src="${esc(url(m[2]))}" alt="${esc(m[1])}" loading="lazy"><figcaption><b>${label}</b>${inline(m[1])}</figcaption></figure>`);
@@ -1554,12 +1565,15 @@ li > .sticky-bar { margin-top: 4px; }
     if (!phraser || state.lang !== "ja") return;
     body.querySelectorAll(".tbl").forEach((w) => {
       const tb = w.firstElementChild, fits = () => w.scrollWidth <= w.clientWidth + 1;
-      tb.querySelectorAll("td.long").forEach((x) => x.classList.remove("long"));
+      tb.querySelectorAll("td.long").forEach((x) => { x.classList.remove("long"); x.style.minWidth = ""; });
       if (fits()) return;
       const rows = [...tb.tBodies[0].rows], len = (cells) => Math.max(0, ...cells.map((x) => x.textContent.length));
       const cols = [...tb.rows[0].cells].map((_, c) => rows.map((r) => r.cells[c]).filter(Boolean)).sort((a, b) => len(b) - len(a));
       for (const cells of cols) {
-        cells.forEach((x) => x.classList.add("long"));
+        if (len(cells) < 6) break;   // 短い言葉の列（数など）は折り返さない
+        // 折り返しても、8文字分（もとがそれより細ければ、もとの幅）より細くはしない。入りきらなければ、表を横に動かす
+        const w = Math.min(cells[0].clientWidth - 20, 8 * parseFloat(getComputedStyle(cells[0]).fontSize));
+        cells.forEach((x) => { x.classList.add("long"); x.style.minWidth = w + "px"; });
         if (fits()) break;
       }
     });
@@ -1605,6 +1619,7 @@ li > .sticky-bar { margin-top: 4px; }
     codes = r.codes;
     initWords();
     fillQuizLogs();
+    initBuy();
     await renderMath();
     if (seq !== showSeq) return;
     markTerms();
@@ -2574,6 +2589,21 @@ li > .sticky-bar { margin-top: 4px; }
       sc.hidden = !sc.hidden;
       ls.textContent = t(sc.hidden ? "lsShow" : "lsHide");
     }
+  });
+  // 用意するものの「購入済」: [buy:名前] のチェックを、本ごとに textbooks-bought-{本} へ { 名前: 1 か 0 }（日本語と英語で同じ名前。ログインしていればスマホと PC で同じ）
+  const BUY_KEY = () => "textbooks-bought-" + book.id;
+  const boughtOf = () => { try { return JSON.parse(store.get(BUY_KEY(), "{}")) || {}; } catch (e) { return {}; } };
+  function initBuy() {
+    const got = boughtOf();
+    body.querySelectorAll("input.buy").forEach((b) => { b.checked = !!got[b.dataset.buy]; b.closest("tr")?.classList.toggle("bought", b.checked); });
+  }
+  body.addEventListener("change", (e) => {
+    const b = e.target.closest("input.buy");
+    if (!b) return;
+    const got = boughtOf();
+    got[b.dataset.buy] = b.checked ? 1 : 0;
+    store.set(BUY_KEY(), JSON.stringify(got));
+    b.closest("tr")?.classList.toggle("bought", b.checked);
   });
   body.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.isComposing && e.target.classList.contains("qz-in")) { e.preventDefault(); checkQuiz(e.target.closest(".qz")); }

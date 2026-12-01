@@ -61,7 +61,7 @@ def norm(src):
     """くらべるための形。動画（YouTube・mp4・webm）は、言葉ごとにちがう動画でよいので「動画」にまとめる"""
     if re.search(r"youtube\.com/|youtu\.be/|\.(mp4|webm)$", src):
         return "動画"
-    return re.sub(r"^images/en/", "images/", src)
+    return re.sub(r"^images/en/", "images/", re.sub(r"\?.*$", "", src))   # 3D の図（3d/*.html?en）は ? のあとを見ない
 
 
 def check(bid):
@@ -88,13 +88,13 @@ def check(bid):
         for src in ie:
             if src.startswith("http"):
                 continue
-            p = book / src
+            p = book / re.sub(r"\?.*$", "", src)
             if not p.exists():
                 errs.append(f"en/{f}: 画像がない {src}")
             elif src.endswith(".svg") and not src.startswith("images/en/") and (book / "images" / "en" / p.name).exists():
                 errs.append(f"en/{f}: 英語の図があるのに {src} を使っている")
         for src in ij:
-            if not src.startswith("http") and not (book / src).exists():
+            if not src.startswith("http") and not (book / re.sub(r"\?.*$", "", src)).exists():
                 errs.append(f"ja/{f}: 画像がない {src}")
         lines = strip_code(paths["en"].read_text())
         many = [i + 1 for i, l in enumerate(lines) if len(JA.findall(l)) > 12]

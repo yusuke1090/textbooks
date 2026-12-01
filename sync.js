@@ -77,7 +77,7 @@ function mergeFirst(k, local, remote) {
   if ((k === "textbooks-studying" || /^textbooks-words-(?!view-|hide)/.test(k)) && Array.isArray(a) && Array.isArray(b)) {
     return JSON.stringify(b.concat(a.filter((x) => !b.includes(x))));
   }
-  if (/^textbooks-quiz(log)?-/.test(k) && a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a)) {
+  if (/^textbooks-(quiz(log)?|bought)-/.test(k) && a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a)) {
     return JSON.stringify({ ...b, ...a });
   }
   return remote;

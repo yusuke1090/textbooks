@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カラス撃退のシステム（3D）</title>
+<!-- 付録I「カラス撃退のシステムを作る」の出来上がりの 3D。?en で英語。寸法は cm（手すりの高さ 108cm、箱 15×10×7cm）。
+     形は付録I の「ベランダの手すりに付ける」と images/mount.svg に合わせる: 手すり → スーパークランプ → 自由雲台 → 箱（ふたの上に首振り、前の面にカメラの窓）、床にポンプとペットボトル -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe2ee; font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; -webkit-tap-highlight-color: transparent; }
+  canvas { display: block; touch-action: none; }
+  .ui { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+  .ui > * { pointer-events: auto; }
+  .sp { flex: 1; pointer-events: none; }
+  button { font: inherit; font-size: 12.5px; line-height: 1.2; padding: 6px 11px; color: #1e2a1c; background: rgba(255, 255, 255, .9); border: 0; border-radius: 999px; box-shadow: 0 1px 3px rgba(0, 0, 0, .22); cursor: pointer; }
+  button.on { color: #fff; background: #2f6f3a; }
+  .seg { display: flex; border-radius: 999px; box-shadow: 0 1px 3px rgba(0, 0, 0, .22); overflow: hidden; }
+  .seg button { border-radius: 0; box-shadow: none; }
+  #info { position: absolute; left: 8px; bottom: 8px; max-width: min(460px, calc(100% - 16px)); box-sizing: border-box; padding: 7px 12px; color: #eef3ea; background: rgba(20, 26, 19, .8); border-radius: 10px; font-size: 12.5px; line-height: 1.55; pointer-events: none; }
+  #info b { font-size: 13.5px; margin-right: 8px; }
+  #info.hint { color: #c9d4c3; }
+  #err { position: absolute; inset: 0; display: none; place-items: center; padding: 20px; text-align: center; font-size: 14px; color: #333; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+<div class="ui">
+  <div class="seg"><button type="button" id="s2" class="on"></button><button type="button" id="s1"></button></div>
+  <button type="button" id="inside"></button>
+  <button type="button" id="play"></button>
+  <span class="sp"></span>
+  <button type="button" id="view"></button>
+  <button type="button" id="full" hidden>⤢</button>
+</div>
+<div id="info" class="hint"></div>
+<div id="err"></div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const EN = new URLSearchParams(location.search).has("en");
+if (EN) { document.documentElement.lang = "en"; document.title = "Crow-chasing system (3D)"; }
+const T = EN
+  ? { s2: "Stage 2 · AI", s1: "Stage 1", inside: "📦 Inside", play: "▶ Play", stop: "■ Stop", whole: "🏠 Whole", near: "🔍 Device", hint: "Drag to turn · tap a part for its name" }
+  : { s2: "第2段 AI", s1: "第1段", inside: "📦 箱の中", play: "▶ 動かす", stop: "■ 止める", whole: "🏠 全体", near: "🔍 装置", hint: "ドラッグで回す・部品を押すと名前" };
+// 部品: [名前, 役目]（日本語・英語）
+const PARTS = {
+  rail: ["手すり", "ベランダの手すり。クランプで挟んで付ける。カラスもよくとまる", "Handrail", "The balcony handrail. The clamp grips it, and crows like to perch on it"],
+  clamp: ["スーパークランプ", "手すりを挟んで、下のつまみのねじで締める", "Super clamp", "Grips the handrail; tighten the screw below"],
+  ballhead: ["ミニ自由雲台", "箱の向きを変えて、つまみで止める。箱の底にナットで付ける", "Mini ball head", "Sets the box's direction and locks with the knob. Bolted to the box bottom"],
+  box: ["箱（ふた付き）", "中にブレッドボードと、降圧・MOSFET のモジュール。前の面にカメラの窓", "Box with lid", "Holds the breadboard and the buck and MOSFET modules. Camera window in front"],
+  pico: ["ピコ（ブレッドボード）", "カメラが見つけた場所を首振りの角度にして、水を出す", "Pico (on the breadboard)", "Turns the spot the camera found into pan and tilt angles, then fires the water"],
+  buck: ["降圧モジュール（LM2596）", "12V から、サーボとピコの 5V を作る", "Buck module (LM2596)", "Makes 5 V for the servos and the Pico from 12 V"],
+  mosfet: ["MOSFET モジュール", "GP22 の合図で 12V のポンプを入れたり切ったりする。水を出す間は赤く光る", "MOSFET module", "Switches the 12 V pump on GP22's signal. Lights red while spraying"],
+  cap: ["電解コンデンサ 470µF", "サーボが動き出すときの、5V の落ち込みをならす", "Capacitor 470 µF", "Smooths the 5 V dip when the servos start"],
+  jack: ["DC ジャックのねじ端子", "AC アダプターの 12V が入る所", "DC jack terminal", "Where the adapter's 12 V comes in"],
+  jumpers: ["ジャンパーワイヤー", "ブレッドボードと、モジュール・サーボをつなぐ", "Jumper wires", "Connect the breadboard to the modules and servos"],
+  pan: ["首振り・左右（サーボ GP6）", "MG90S で左右に回る", "Pan (servo on GP6)", "An MG90S turns it left and right"],
+  tilt: ["首振り・上下（サーボ GP7）", "MG90S で上下に向く", "Tilt (servo on GP7)", "An MG90S points it up and down"],
+  nozzle: ["ノズル", "チューブの先。上下のサーボの台に結束バンドで止める", "Nozzle", "The end of the tube, zip-tied to the tilt plate"],
+  cam1: ["カメラ OV7670（第1段）", "前の写真とくらべて、動いた所を見つける。18本の線でピコへ", "OV7670 camera (stage 1)", "Finds what moved by comparing frames. 18 wires to the Pico"],
+  cam2: ["AI カメラ（第2段）", "Grove Vision AI V2 と OV5647。カラスと人の枠を、3本の線（I2C）でピコへ送る", "AI camera (stage 2)", "Grove Vision AI V2 with an OV5647. Sends crow and person boxes to the Pico over 3 wires (I2C)"],
+  usb: ["USB-C のケーブル（第2段）", "AI カメラの電源。部屋の USB の充電器へ", "USB-C cable (stage 2)", "Powers the AI camera from a USB charger indoors"],
+  pump: ["ポンプ（RS-385、12V）", "ペットボトルの水を吸って、ノズルへ押し出す", "Pump (RS-385, 12 V)", "Draws water from the bottle and pushes it to the nozzle"],
+  bottle: ["2L のペットボトル", "水を入れておく。吸う口のチューブを底まで入れる", "2 L bottle", "Holds the water. The suction tube reaches the bottom"],
+  hose: ["チューブ（内径 8mm）", "手すりに結束バンドで止めて、ノズルまで通す", "Tube (8 mm inside)", "Zip-tied along the railing up to the nozzle"],
+  pumpcable: ["ポンプの線", "MOSFET モジュールの OUT＋・OUT− へ", "Pump wires", "To the MOSFET module's OUT+ and OUT−"],
+  wire: ["落下防止ワイヤー", "クランプが外れても、箱が下に落ちない", "Safety wire", "Keeps the box from falling if the clamp slips"],
+  adapter: ["AC アダプター 12V 2A", "部屋のコンセントへ。線は雨のかからない所を通す", "AC adapter 12 V 2 A", "Plugs in indoors. Keep the cord out of the rain"],
+  crow: ["カラス", "手すりにとまったカラスに水をかけて、追い払う（傷つけない）", "Crow", "Sprayed with water to chase it off from the rail (never harmed)"],
+  water: ["水", "本当は 0.3秒だけ。ここでは、ゆっくりにして見せている", "Water", "Really just 0.3 s; shown here in slow motion"],
+};
+
+const $ = (id) => document.getElementById(id);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xcfe2ee);
+scene.fog = new THREE.Fog(0xcfe2ee, 500, 1100);
+const cam = new THREE.PerspectiveCamera(40, 1, 0.5, 3000);
+const controls = new OrbitControls(cam, renderer.domElement);
+controls.enableDamping = true;
+controls.minDistance = 8;
+controls.maxDistance = 700;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;   // 金属に映り込むまわり
+scene.environmentIntensity = 0.5;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb8b09c, 1.0));
+const sun = new THREE.DirectionalLight(0xffffff, 2.0);
+sun.position.set(110, 300, 70);
+sun.target.position.set(-10, 60, 40);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -180, right: 180, top: 180, bottom: -180, near: 10, far: 700 });
+sun.shadow.bias = -0.0004;
+scene.add(sun, sun.target);
+
+// ---------- 形を作る道具 ----------
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...o });
+function mesh(geo, m, parent, x = 0, y = 0, z = 0, part) {
+  const o = new THREE.Mesh(geo, m);
+  o.position.set(x, y, z);
+  o.castShadow = o.receiveShadow = true;
+  if (part) o.userData.part = part;
+  parent.add(o);
+  return o;
+}
+const RB = (w, h, d, r = 0.15) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98);
+const BOX = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const CYL = (r, h, axis = "y", seg = 24, r2 = r) => { const g = new THREE.CylinderGeometry(r, r2, h, seg); if (axis === "x") g.rotateZ(Math.PI / 2); if (axis === "z") g.rotateX(Math.PI / 2); return g; };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const curve = (pts) => new THREE.CatmullRomCurve3(pts.map((p) => (p.isVector3 ? p : V(...p))), false, "catmullrom", 0.5);
+function tube(pts, r, m, parent, part, seg = 80) {
+  const o = new THREE.Mesh(new THREE.TubeGeometry(curve(pts), seg, r, 8, false), m);
+  o.castShadow = true;
+  o.userData.part = part;
+  parent.add(o);
+  return o;
+}
+const tag = (obj, part) => { obj.traverse((o) => { if (o.isMesh && !o.userData.part) o.userData.part = part; }); return obj; };
+
+// ---------- ベランダ: 床と、前（z=0）と左（x=-60）の手すり（上の棒は y=108）----------
+const concrete = mat(0xb4aea2, { roughness: 0.95 }), alu = mat(0xc9ced3, { metalness: 0.5, roughness: 0.35 }), curb = mat(0xbdb8ac, { roughness: 0.95 });
+const RAIL_Y = 108, SIDE_X = -60;
+mesh(BOX(233, 4, 200), concrete, scene, 53.5, -2, 80);
+mesh(BOX(233, 10, 14), curb, scene, 53.5, 5, -3);
+mesh(BOX(14, 10, 183), curb, scene, SIDE_X - 3, 5, 88.5);
+mesh(BOX(233, 2.5, 6), alu, scene, 53.5, 1.25, 177);   // 部屋の入り口のサッシ
+mesh(CYL(2.5, 230, "x", 32), alu, scene, 55, RAIL_Y, 0, "rail");
+mesh(CYL(2.5, 180, "z", 32), alu, scene, SIDE_X, RAIL_Y, 90, "rail");
+mesh(new THREE.SphereGeometry(2.5, 24, 16), alu, scene, SIDE_X, RAIL_Y, 0, "rail");
+mesh(BOX(230, 2.4, 3.2), alu, scene, 55, 11.2, 0, "rail");
+mesh(BOX(3.2, 2.4, 180), alu, scene, SIDE_X, 11.2, 90, "rail");
+{
+  const xs = [], zs = [];
+  for (let k = -5; k <= 14; k++) xs.push(5.5 + 11 * k);
+  for (let k = 0; k <= 16; k++) zs.push(k * 11);
+  const bal = new THREE.InstancedMesh(CYL(0.9, 96, "y", 12), alu, xs.length + zs.length);
+  xs.forEach((x, i) => bal.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, 58, 0)));
+  zs.forEach((z, i) => bal.setMatrixAt(xs.length + i, new THREE.Matrix4().makeTranslation(SIDE_X, 58, z)));
+  bal.castShadow = bal.receiveShadow = true;
+  bal.userData.part = "rail";
+  scene.add(bal);
+}
+
+// ---------- スーパークランプと自由雲台（手すりの内がわ +z へ）----------
+{
+  const g = new THREE.Group(), black = mat(0x2a2c30, { roughness: 0.45, metalness: 0.3 }), rubber = mat(0x141414, { roughness: 0.9 });
+  g.position.set(0, RAIL_Y, 0);
+  mesh(RB(3.2, 8.7, 2.2, 0.3), black, g, 0, -0.15, 3.6);
+  mesh(RB(3.2, 1.6, 7.2, 0.3), black, g, 0, 3.3, 1.0);
+  mesh(RB(3.2, 1.6, 7.2, 0.3), black, g, 0, -3.3, 1.0);
+  mesh(BOX(2.8, 0.3, 4.5), rubber, g, 0, 2.65, 0);
+  mesh(BOX(2.8, 0.3, 4.5), rubber, g, 0, -2.65, 0);
+  mesh(CYL(0.35, 5, "y", 12), alu, g, 0, -6.6, 1.0);
+  mesh(CYL(0.45, 4.4, "x", 12), black, g, 0, -9.3, 1.0);
+  mesh(CYL(0.32, 1.8, "z", 12), alu, g, 0, 0, 5.6);
+  scene.add(tag(g, "clamp"));
+  const h = new THREE.Group(), gun = mat(0x3a3d42, { roughness: 0.35, metalness: 0.55 });
+  h.position.set(0, RAIL_Y, 0);
+  mesh(CYL(1.7, 2.2, "z", 28), gun, h, 0, 0, 7.4);
+  mesh(CYL(0.6, 1.3, "x", 16), gun, h, 2.2, 0, 7.6);
+  mesh(new THREE.SphereGeometry(1.4, 24, 16), mat(0x8a8f96, { metalness: 0.8, roughness: 0.25 }), h, 0, 0, 9.6);
+  mesh(CYL(0.65, 3.4, "y", 16), gun, h, 0, 1.7, 9.6);
+  mesh(CYL(2.0, 0.8, "y", 28), gun, h, 0, 3.8, 9.6);
+  mesh(CYL(1.9, 0.15, "y", 28), mat(0xa8835a, { roughness: 0.9 }), h, 0, 4.27, 9.6);
+  scene.add(tag(h, "ballhead"));
+}
+
+// ---------- 箱（15×10×7cm）: 底 y=112.4、z=5〜15。前の面（+z）にカメラの窓 ----------
+const B = { x: 0, y0: 112.4, z: 10, w: 15, h: 7, d: 10, t: 0.25 };
+const FY = B.y0 + B.t, LID_TOP = B.y0 + B.h + 0.6;
+const WIN = { x: 3, y: 116, s: 2.6 };
+const boxMats = [mat(0xeef2f4, { roughness: 0.5, transparent: true, opacity: 0.96 }), mat(0xdde5ea, { roughness: 0.5, transparent: true, opacity: 0.96 })];
+const boxG = new THREE.Group();
+{
+  const m = boxMats[0], { y0, w, h, d, t } = B, yc = y0 + h / 2, zf = B.z + d / 2 - t / 2;
+  mesh(BOX(w, t, d), m, boxG, 0, y0 + t / 2, B.z);
+  mesh(BOX(w, h, t), m, boxG, 0, yc, B.z - d / 2 + t / 2);
+  mesh(BOX(t, h, d), m, boxG, -w / 2 + t / 2, yc, B.z);
+  mesh(BOX(t, h, d), m, boxG, w / 2 - t / 2, yc, B.z);
+  const wl = WIN.x - WIN.s / 2, wr = WIN.x + WIN.s / 2, wb = WIN.y - WIN.s / 2, wt = WIN.y + WIN.s / 2;
+  mesh(BOX(wl + w / 2, h, t), m, boxG, (-w / 2 + wl) / 2, yc, zf);
+  mesh(BOX(w / 2 - wr, h, t), m, boxG, (wr + w / 2) / 2, yc, zf);
+  mesh(BOX(WIN.s, y0 + h - wt, t), m, boxG, WIN.x, (wt + y0 + h) / 2, zf);
+  mesh(BOX(WIN.s, wb - y0, t), m, boxG, WIN.x, (y0 + wb) / 2, zf);
+  mesh(RB(w + 0.4, 0.6, d + 0.4, 0.2), boxMats[1], boxG, 0, y0 + h + 0.3, B.z);
+  scene.add(tag(boxG, "box"));
+}
+
+// ---------- 箱の中: ブレッドボード・ピコ・降圧・MOSFET・コンデンサ・DC ジャック ----------
+const inner = new THREE.Group();
+scene.add(inner);
+const BT = FY + 0.85;   // ブレッドボードの上
+let led;   // MOSFET モジュールの LED（水を出す間は赤く光る）
+{
+  const bb = new THREE.Group();
+  mesh(RB(8.3, 0.85, 5.5, 0.12), mat(0xf3f2ec, { roughness: 0.8 }), bb, -2.6, FY + 0.425, 8.4);
+  mesh(BOX(8.0, 0.03, 0.08), mat(0xd23b3b), bb, -2.6, BT + 0.01, 5.95);
+  mesh(BOX(8.0, 0.03, 0.08), mat(0x2f62c8), bb, -2.6, BT + 0.01, 10.85);
+  const p = new THREE.Group(), dark = mat(0x18191c, { roughness: 0.5 });
+  mesh(BOX(5.1, 0.8, 0.25), dark, p, -2.6, BT + 0.4, 7.5);
+  mesh(BOX(5.1, 0.8, 0.25), dark, p, -2.6, BT + 0.4, 9.3);
+  mesh(BOX(5.1, 0.12, 2.1), dark, p, -2.6, BT + 0.86, 8.4);
+  mesh(BOX(0.7, 0.1, 0.7), mat(0x3b3d42), p, -2.3, BT + 0.97, 8.4);
+  mesh(RB(0.75, 0.32, 0.9, 0.1), mat(0xc0c4c8, { metalness: 0.7, roughness: 0.3 }), p, -4.95, BT + 1.06, 8.4);
+  bb.add(tag(p, "pico"));
+  inner.add(tag(bb, "pico"));
+  const cap = new THREE.Group();
+  mesh(CYL(0.5, 1.3, "y", 20), mat(0x23306b, { roughness: 0.4 }), cap, 0.8, BT + 0.65, 6.3);
+  mesh(CYL(0.48, 0.05, "y", 20), alu, cap, 0.8, BT + 1.32, 6.3);
+  inner.add(tag(cap, "cap"));
+  const buck = new THREE.Group();
+  mesh(BOX(4.3, 0.16, 2.1), mat(0x1f57c3, { roughness: 0.5 }), buck, 4.5, FY + 0.6, 7.1);
+  mesh(CYL(0.65, 0.75, "y", 20), mat(0x3a3a3a, { roughness: 0.4 }), buck, 4.0, FY + 1.06, 7.1);
+  mesh(BOX(0.95, 0.45, 0.95), mat(0x2a64d8), buck, 5.7, FY + 0.9, 6.6);
+  mesh(CYL(0.12, 0.2, "y", 10), mat(0xc9a24a, { metalness: 0.7 }), buck, 5.7, FY + 1.2, 6.6);
+  for (const x of [2.9, 6.1]) mesh(CYL(0.35, 0.9, "y", 14), mat(0x2b2b2b), buck, x, FY + 1.13, 7.6);
+  inner.add(tag(buck, "buck"));
+  const mos = new THREE.Group(), term = mat(0x2e9d4a, { roughness: 0.5 });
+  mesh(BOX(3.3, 0.16, 1.8), mat(0xb32d2d, { roughness: 0.5 }), mos, 4.6, FY + 0.6, 11.2);
+  mesh(BOX(0.9, 0.8, 1.5), term, mos, 3.35, FY + 1.08, 11.2);
+  mesh(BOX(0.9, 0.8, 1.5), term, mos, 5.85, FY + 1.08, 11.2);
+  mesh(BOX(0.6, 0.25, 0.7), mat(0x202020), mos, 4.6, FY + 0.8, 11.2);
+  led = mesh(CYL(0.13, 0.15, "y", 10), mat(0x661111, { emissive: 0x000000 }), mos, 4.6, FY + 0.75, 11.85);
+  inner.add(tag(mos, "mosfet"));
+  const jack = new THREE.Group();
+  mesh(BOX(1.4, 0.9, 1.2), mat(0x1c1c1c), jack, 6.4, FY + 0.45, 9.3);
+  mesh(BOX(0.8, 0.7, 1.0), term, jack, 5.4, FY + 0.35, 9.3);
+  inner.add(tag(jack, "jack"));
+  const jw = (pts, c) => tube(pts, 0.06, mat(c, { roughness: 0.5 }), inner, "jumpers", 30);
+  jw([[2.9, FY + 0.75, 6.4], [2.0, BT + 0.9, 6.2], [1.3, BT + 0.05, 6.0]], 0xd23b3b);
+  jw([[2.9, FY + 0.75, 7.8], [2.0, BT + 0.9, 10.5], [1.3, BT + 0.05, 10.8]], 0x222222);
+  jw([[3.3, FY + 1.3, 10.8], [2.2, BT + 1.2, 10.2], [-1.5, BT + 0.05, 9.9]], 0xf2c230);
+  jw([[3.5, FY + 1.3, 11.5], [2.0, BT + 1.0, 11.0], [-0.8, BT + 0.05, 10.8]], 0x222222);
+  for (const [x, c] of [[-4.6, 0xf08a24], [-4.2, 0xd23b3b], [-3.8, 0x6b4226], [-1.2, 0xf08a24], [-0.8, 0xd23b3b], [-0.4, 0x6b4226]]) {
+    jw([[x, BT + 0.05, x < -2 ? 6.4 : 10.4], [x * 0.8 - 1, B.y0 + 4.5, 9.8], [-3 + (x + 2.6) * 0.15, B.y0 + B.h, 10.4]], c);
+  }
+}
+
+// ---------- 第1段のカメラ OV7670 と、第2段の AI カメラ（Grove Vision AI V2 ＋ OV5647）----------
+const stage1 = new THREE.Group(), stage2 = new THREE.Group();
+scene.add(stage1, stage2);
+const lensM = mat(0x111111, { roughness: 0.3 }), glass = mat(0x223344, { roughness: 0.05, metalness: 0.6 });
+{
+  const c = new THREE.Group(), zb = B.z + B.d / 2 - B.t - 0.6;
+  mesh(BOX(3.4, 3.4, 0.15), mat(0x23407a, { roughness: 0.5 }), c, WIN.x, WIN.y, zb);
+  mesh(BOX(1.3, 1.3, 0.6), lensM, c, WIN.x, WIN.y + 0.2, zb + 0.38);
+  mesh(CYL(0.6, 0.9, "z", 20), lensM, c, WIN.x, WIN.y + 0.2, zb + 1.1);
+  mesh(CYL(0.42, 0.05, "z", 20), glass, c, WIN.x, WIN.y + 0.2, zb + 1.56);
+  mesh(BOX(2.3, 0.5, 0.25), mat(0x111111), c, WIN.x, WIN.y - 1.45, zb - 0.2);
+  const cols = [0xd23b3b, 0x222222, 0xf2c230, 0x3aa357, 0x2f62c8, 0xeeeeee, 0x8e44ad, 0xf08a24];
+  cols.forEach((col, k) => tube([[WIN.x - 0.9 + k * 0.26, WIN.y - 1.6, zb - 0.35], [WIN.x - 1 + k * 0.3, FY + 2.6, zb - 2.6], [-3.6 + k * 0.32, BT + 0.05, 10.6]], 0.055, mat(col, { roughness: 0.5 }), c, "cam1", 30));
+  stage1.add(tag(c, "cam1"));
+}
+{
+  const c = new THREE.Group(), zb = B.z + B.d / 2 - B.t - 0.45;
+  mesh(BOX(2.5, 2.4, 0.12), mat(0x1d7a46, { roughness: 0.5 }), c, WIN.x, WIN.y, zb);
+  mesh(BOX(1.0, 1.0, 0.5), lensM, c, WIN.x, WIN.y + 0.25, zb + 0.3);
+  mesh(CYL(0.5, 0.8, "z", 20), lensM, c, WIN.x, WIN.y + 0.25, zb + 0.95);
+  mesh(CYL(0.36, 0.05, "z", 20), glass, c, WIN.x, WIN.y + 0.25, zb + 1.36);
+  mesh(RB(4.0, 0.14, 2.6, 0.05), mat(0x1b1d22, { roughness: 0.5 }), c, -3.6, FY + 0.45, 13.0);
+  mesh(BOX(1.4, 0.3, 0.5), mat(0xf2f2ee), c, -2.0, FY + 0.65, 13.0);
+  mesh(BOX(0.4, 0.3, 0.9), mat(0xc0c4c8, { metalness: 0.7, roughness: 0.3 }), c, -5.45, FY + 0.65, 13.0);
+  for (const z of [11.95, 14.05]) mesh(BOX(3.0, 0.2, 0.25), mat(0x111111), c, -3.6, FY + 0.62, z);
+  tube([[WIN.x, WIN.y - 1.2, zb - 0.1], [WIN.x - 0.5, FY + 1.0, zb - 0.4], [0.2, FY + 1.6, 13.3], [-1.6, FY + 0.7, 13.0]], 0.1, mat(0xc98a2b, { roughness: 0.6 }), c, "cam2", 30);
+  for (const [k, col] of [[0, 0x3aa357], [1, 0xf2c230], [2, 0x222222]]) tube([[-4.6 + k * 0.5, FY + 0.7, 11.95], [-4.4 + k * 0.5, BT + 1.2, 11.2], [-5.4 + k * 0.4, BT + 0.05, 10.7]], 0.055, mat(col, { roughness: 0.5 }), c, "cam2", 24);
+  stage2.add(tag(c, "cam2"));
+  tube([[-5.6, FY + 0.65, 13.0], [-7.0, FY + 0.7, 13.0], [-9.5, 112, 13], [-10.5, 95, 11], [-10, 30, 10], [-8, 3, 14], [-2, 0.3, 40], [25, 0.3, 120], [40, 0.3, 176]], 0.2, mat(0xf2f2ee, { roughness: 0.5 }), stage2, "usb", 160);
+}
+
+// ---------- 首振り（ふたの上）: 左右の台（GP6）の上に、上下の台（GP7）とノズル ----------
+const PX = -3, PZ = 10.5;
+const panG = new THREE.Group(), tiltG = new THREE.Group();
+{
+  const g = new THREE.Group(), blk = mat(0x24272d, { roughness: 0.55 }), navy = mat(0x22345c, { roughness: 0.45 });
+  mesh(RB(3.4, 3.0, 3.4, 0.25), blk, g, PX, LID_TOP + 1.5, PZ);
+  mesh(CYL(1.1, 0.3, "y", 24), mat(0xf2f2ee), g, PX, LID_TOP + 3.15, PZ);
+  scene.add(tag(g, "pan"));
+  panG.position.set(PX, LID_TOP + 3.3, PZ);
+  mesh(BOX(3.6, 0.3, 2.4), blk, panG, 0, 0.15, 0, "pan");
+  mesh(BOX(0.3, 3.3, 2.4), blk, panG, -1.65, 1.95, 0, "pan");
+  mesh(BOX(0.3, 3.3, 2.4), blk, panG, 1.65, 1.95, 0, "pan");
+  scene.add(panG);
+  tiltG.position.set(0, 2.4, 0);
+  panG.add(tiltG);
+  mesh(RB(2.7, 1.25, 2.3, 0.15), navy, tiltG, 0, 0, 0, "tilt");
+  mesh(BOX(2.8, 0.3, 3.8), blk, tiltG, 0, 0.95, 0.4, "tilt");
+  const steel = mat(0xb8bec4, { metalness: 0.8, roughness: 0.25 });
+  mesh(CYL(0.22, 5.0, "z", 16), steel, tiltG, 0, 1.35, 1.6, "nozzle");
+  mesh(CYL(0.12, 0.6, "z", 16, 0.3), mat(0xc9a24a, { metalness: 0.8, roughness: 0.3 }), tiltG, 0, 1.35, 4.4, "nozzle");
+  for (const z of [0.2, 2.4]) { const tie = mesh(new THREE.TorusGeometry(0.42, 0.08, 8, 20), mat(0xf4f4f0), tiltG, 0, 1.15, z, "nozzle"); tie.scale.set(1, 1.3, 1); }
+}
+const NOZ_TIP = V(0, 1.35, 4.7), HOSE_A = V(0, 1.35, 0.3), HOSE_B = V(0, 1.35, -2.2);
+
+// ---------- 床: ポンプとペットボトル、チューブ、線 ----------
+const PUMP = V(-24, 0, 16), BOTTLE = V(-38, 0, 22);
+const pumpG = new THREE.Group();
+{
+  pumpG.position.copy(PUMP);
+  mesh(RB(2.4, 3.6, 3.6, 0.4), mat(0x202226, { roughness: 0.5 }), pumpG, 0, 1.8, 0);
+  mesh(CYL(1.45, 4.6, "x", 28), mat(0xb9bec4, { metalness: 0.6, roughness: 0.35 }), pumpG, 3.5, 1.8, 0);
+  mesh(CYL(1.0, 0.4, "x", 24), mat(0x2a2a2a), pumpG, 6.0, 1.8, 0);
+  for (const z of [-0.75, 0.75]) mesh(CYL(0.32, 1.4, "y", 12), mat(0x202226), pumpG, 0, 4.3, z);
+  scene.add(tag(pumpG, "pump"));
+  const prof = [[0, 0], [4.6, 0], [5.2, 0.6], [5.3, 3], [5.3, 20], [5.0, 23], [3.2, 27.5], [1.6, 29.5], [1.4, 31], [0, 31]].map(([r, y]) => new THREE.Vector2(r, y));
+  const bot = new THREE.Group();
+  bot.position.copy(BOTTLE);
+  const pet = mesh(new THREE.LatheGeometry(prof, 32), mat(0xe2f2f8, { roughness: 0.1, transparent: true, opacity: 0.32, depthWrite: false }), bot);
+  pet.castShadow = false;
+  const water = mesh(new THREE.LatheGeometry(prof.slice(0, 5).map((v) => new THREE.Vector2(v.x * 0.96, Math.min(v.y, 17))).concat([new THREE.Vector2(0, 17)]), 32), mat(0x4f9fd0, { roughness: 0.2, transparent: true, opacity: 0.55, depthWrite: false }), bot, 0, 0.1, 0);
+  water.castShadow = false;
+  mesh(CYL(1.65, 1.5, "y", 24), mat(0x2f62c8, { roughness: 0.4 }), bot, 0, 31.6, 0);
+  scene.add(tag(bot, "bottle"));
+}
+const hoseM = mat(0xbcd8e6, { roughness: 0.45 });
+tube([[PUMP.x, 5, PUMP.z + 0.75], [PUMP.x, 9, PUMP.z + 1.5], [-31, 38, 20], [BOTTLE.x, 35, BOTTLE.z], [BOTTLE.x, 20, BOTTLE.z], [BOTTLE.x, 1.5, BOTTLE.z]], 0.55, hoseM, scene, "hose", 80);
+// 出す口からノズルへ: 手すりの柱を上り、手すりに沿って箱のうしろへ。ノズルに近い所は首振りに合わせて作り直す
+const HOSE_FIXED = [[-8.8, 117, 4.4], [-9.2, 112.5, 3.6], [-11, 109, 3.1], [-14.5, 107, 2.4], [-16.5, 101, 1.7], [-16.5, 60, 1.6], [-16.5, 16, 1.7], [-18.5, 7, 6], [-23, 6.5, 13], [PUMP.x, 5, PUMP.z - 0.75]].map((p) => V(...p));
+let hose = null;
+function buildHose() {
+  tiltG.updateWorldMatrix(true, false);
+  const a = tiltG.localToWorld(HOSE_A.clone()), b = tiltG.localToWorld(HOSE_B.clone());
+  const pts = [a, b, V(-5.5, LID_TOP + 3.2, 6.2), ...HOSE_FIXED];
+  const geo = new THREE.TubeGeometry(curve(pts), 220, 0.55, 8, false);
+  if (hose) { hose.geometry.dispose(); hose.geometry = geo; } else { hose = new THREE.Mesh(geo, hoseM); hose.castShadow = true; hose.userData.part = "hose"; scene.add(hose); }
+}
+for (const [x, y, z, ry] of [[-16.5, 40, 0.8, 0], [-16.5, 85, 0.8, 0], [-12.5, 108, 1.4, 1]]) {   // 結束バンド（柱と手すりにチューブを止める）
+  const t = mesh(new THREE.TorusGeometry(ry ? 3.7 : 2.0, 0.12, 8, 28), mat(0xf4f4f0), scene, x, y, z, "hose");
+  t.rotation.set(ry ? 0 : Math.PI / 2, ry ? Math.PI / 2 : 0, 0);
+}
+tube([[PUMP.x + 6.2, 1.8, PUMP.z], [PUMP.x + 8, 1.2, PUMP.z - 3], [-15.3, 6, 3], [-15.2, 30, 1.9], [-15.2, 100, 1.9], [-12, 107.5, 3.6], [-8.6, 112.5, 4.6], [-5, FY + 0.6, 5.0]], 0.22, mat(0x2a2a2a, { roughness: 0.5 }), scene, "pumpcable", 120);
+tube([[7.5, FY + 0.5, 9.3], [9.6, 112, 9.0], [11, 100, 7], [12, 60, 5.5], [13, 8, 6], [17, 0.3, 22], [40, 0.3, 90], [60, 0.3, 150], [62, 0.3, 157]], 0.25, mat(0x1c1c1c, { roughness: 0.5 }), scene, "adapter", 160);
+mesh(RB(6, 3.2, 10, 0.6), mat(0x1c1c1c, { roughness: 0.5 }), scene, 62, 1.6, 162, "adapter");
+tube([[62, 1.0, 167], [62, 0.4, 172], [64, 0.4, 182]], 0.22, mat(0x1c1c1c), scene, "adapter", 20);
+{
+  const red = mat(0xc0392b, { roughness: 0.4 });
+  const loop = mesh(new THREE.TorusGeometry(3.0, 0.12, 8, 32), red, scene, -4.5, RAIL_Y, 0, "wire");
+  loop.rotation.y = Math.PI / 2;
+  tube([[-4.5, RAIL_Y - 3, 0.2], [-5.6, 103.8, 2.8], [-7.2, 104.5, 5.6], [-7.9, 108.5, 7.2], [-7.55, 112.9, 7.4]], 0.12, red, scene, "wire", 40);
+}
+
+// ---------- カラス: 前が +x。足もとが原点 ----------
+const crow = new THREE.Group(), wings = [];
+{
+  const k = mat(0x16181d, { roughness: 0.35, metalness: 0.15 });
+  const body = mesh(new THREE.SphereGeometry(1, 28, 20), k, crow, 0, 12.5, 0);
+  body.scale.set(11, 7.5, 6.5); body.rotation.z = 0.25;
+  mesh(new THREE.SphereGeometry(5, 24, 18), k, crow, 10, 19, 0);
+  const beak = mesh(new THREE.ConeGeometry(1.7, 6.5, 14), mat(0x111214, { roughness: 0.3 }), crow, 16.3, 18.5, 0);
+  beak.rotation.z = -Math.PI / 2 - 0.12;
+  for (const s of [1, -1]) mesh(new THREE.SphereGeometry(0.6, 12, 10), mat(0x2b2b2b, { roughness: 0.1 }), crow, 13.3, 20.3, 3.6 * s);
+  const tail = mesh(BOX(11, 1, 6.5), k, crow, -15, 9.5, 0);
+  tail.rotation.z = 0.3;
+  for (const s of [1, -1]) {
+    mesh(CYL(0.4, 7, "y", 8), mat(0x2a2b2e), crow, 1, 3.5, 1.8 * s);
+    mesh(BOX(2.5, 0.3, 0.8), mat(0x2a2b2e), crow, 1.8, 0.15, 1.8 * s);
+    const p = new THREE.Group();
+    p.position.set(2, 15.5, 5.5 * s);
+    const w = mesh(new THREE.SphereGeometry(1, 20, 12), k, p, -5, 0, 4.8 * s);
+    w.scale.set(11, 1, 5);
+    p.userData.s = s;
+    crow.add(p);
+    wings.push(p);
+  }
+  scene.add(tag(crow, "crow"));
+}
+const PERCH = V(SIDE_X, RAIL_Y + 2.5, 105), HIT = V(SIDE_X, RAIL_Y + 15, 105);   // 左の手すりにとまる
+const FACE = Math.atan2(-(PZ - PERCH.z), PX - PERCH.x);   // 止まっているときは、装置のほうを向く
+const FLY = curve([PERCH, V(-74, 130, 110), V(-110, 165, 120), V(-170, 210, 130), V(-240, 260, 140)]);
+const foldWings = (open) => wings.forEach((p) => { p.rotation.x = p.userData.s * (open == null ? 1.35 : open); });
+function placeCrow(u, back) {   // u: 0 止まっている 〜 1 遠く。back: 戻ってくるところ
+  const p = FLY.getPoint(u), tg = FLY.getTangent(Math.max(u, 0.001));
+  crow.position.copy(p);
+  const dir = back ? tg.clone().negate() : tg;
+  const fly = Math.atan2(-dir.z, dir.x), w = Math.min(1, u / 0.08);
+  crow.rotation.y = FACE + (((fly - FACE + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * w;
+  crow.rotation.z = (back ? -0.25 : 0.3) * w;
+  crow.visible = u < 0.98;
+}
+
+// ---------- 水: ノズルの先から、本当の速さ（5m/s）と重さで飛ばし、ゆっくり（0.3倍）見せる ----------
+const SPEED = 500, G = 981, SLOW = 0.3, NP = 200;
+const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.45, 8, 6), mat(0x3f9ad8, { roughness: 0.15, transparent: true, opacity: 0.85 }), NP);
+drops.userData.part = "water";
+drops.frustumCulled = false;
+scene.add(drops);
+const dp = Array.from({ length: NP }, () => ({ on: false, p: V(0, 0, 0), v: V(0, 0, 0) }));
+const hidden = new THREE.Matrix4().makeScale(0, 0, 0), m4 = new THREE.Matrix4();
+for (let i = 0; i < NP; i++) drops.setMatrixAt(i, hidden);
+let spawnAcc = 0, alive = 0;
+function stepDrops(dt, spraying) {
+  const h = dt * SLOW;
+  if (spraying) {
+    spawnAcc += dt * 70;
+    tiltG.updateWorldMatrix(true, false);
+    const tip = tiltG.localToWorld(NOZ_TIP.clone()), dir = V(0, 0, 1).transformDirection(tiltG.matrixWorld);
+    for (; spawnAcc >= 1; spawnAcc--) {
+      const d = dp.find((x) => !x.on);
+      if (!d) break;
+      d.on = true;
+      d.p.copy(tip);
+      d.v.copy(dir).multiplyScalar(SPEED * (0.97 + Math.random() * 0.06)).add(V(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(14));
+    }
+  }
+  alive = 0;
+  dp.forEach((d, i) => {
+    if (!d.on) return;
+    d.v.y -= G * h;
+    d.p.addScaledVector(d.v, h);
+    if (d.p.y < 0.5 || d.p.x < SIDE_X + 1) { d.on = false; drops.setMatrixAt(i, hidden); return; }   // 床か、カラスのいる左の手すりで止まる（となりへは出さない）
+    alive++;
+    drops.setMatrixAt(i, m4.makeTranslation(d.p.x, d.p.y, d.p.z));
+  });
+  drops.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- ねらい: カラスに当たる左右・上下の角度（水の弧を解く）----------
+function setAim(pan, tilt) { panG.rotation.y = pan; tiltG.rotation.x = -tilt; }
+const AIM = (() => {
+  let pan = 0, tilt = 0.3;
+  for (let n = 0; n < 4; n++) {
+    setAim(pan, tilt);
+    tiltG.updateWorldMatrix(true, false);
+    const tip = tiltG.localToWorld(NOZ_TIP.clone()), dx = HIT.x - tip.x, dz = HIT.z - tip.z, D = Math.hypot(dx, dz), H = HIT.y - tip.y;
+    const a = (G * D * D) / (2 * SPEED * SPEED), disc = D * D - 4 * a * (a + H);
+    pan = Math.atan2(HIT.x - PX, HIT.z - PZ);
+    tilt = Math.atan((D - Math.sqrt(Math.max(0, disc))) / (2 * a));
+  }
+  return { pan, tilt };
+})();
+const REST = { pan: 0, tilt: 0.12 };
+
+// ---------- 動き: 見張る → カラスへ向く → 水 → カラスが逃げる → 戻る ----------
+const CYCLE = 11;
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const lerp = (a, b, f) => a + (b - a) * f;
+let playing = false, playAt = 0;
+function pose(t) {
+  let pan, tilt, spray = false;
+  const sweep = (s) => ({ pan: 0.5 * Math.sin(s * 1.6), tilt: REST.tilt });
+  if (t < 2.4) ({ pan, tilt } = sweep(t));
+  else if (t < 3.4) { const f = ease(t - 2.4), s = sweep(2.4); pan = lerp(s.pan, AIM.pan, f); tilt = lerp(s.tilt, AIM.tilt, f); }
+  else if (t < 4.4) { pan = AIM.pan; tilt = AIM.tilt; spray = true; }
+  else if (t < 5.4) { const f = ease(t - 4.4); pan = lerp(AIM.pan, 0, f); tilt = lerp(AIM.tilt, REST.tilt, f); }
+  else ({ pan, tilt } = sweep(t - 5.4));
+  setAim(pan, tilt);
+  // カラス: 3.7秒に水が届いて飛び立ち、8.3秒から戻ってくる
+  if (t < 3.7) { placeCrow(0); foldWings(); }
+  else if (t < 6.2) { placeCrow(ease((t - 3.7) / 2.5) ** 1.3); foldWings(-0.2 + 0.75 * Math.sin(t * 22)); }
+  else if (t < 8.3) placeCrow(1);
+  else if (t < 10.8) { const u = 1 - ease((t - 8.3) / 2.5); placeCrow(u, true); if (u > 0.01) foldWings(-0.2 + 0.75 * Math.sin(t * 22)); else foldWings(); }
+  else { placeCrow(0); foldWings(); }
+  led.material.emissive.setHex(spray ? 0xff2a2a : 0x000000);
+  pumpG.position.y = spray ? (Math.random() - 0.5) * 0.12 : 0;
+  return spray;
+}
+function still() { setAim(AIM.pan, AIM.tilt); placeCrow(0); foldWings(); led.material.emissive.setHex(0); pumpG.position.y = 0; buildHose(); }
+
+// ---------- 見る所: 装置に寄る・ベランダの全体 ----------
+const VIEWS = { near: { p: V(36, 137, 54), t: V(-2, 116, 9) }, whole: { p: V(130, 190, 250), t: V(-20, 70, 50) } };
+let viewName = "near", tween = null;
+cam.position.copy(VIEWS.near.p);
+controls.target.copy(VIEWS.near.t);
+function goView(name) {
+  viewName = name;
+  tween = { at: performance.now(), p0: cam.position.clone(), t0: controls.target.clone(), p1: VIEWS[name].p, t1: VIEWS[name].t };
+  $("view").textContent = name === "near" ? T.whole : T.near;
+}
+
+// ---------- ボタン ----------
+let stage = 2, seeIn = false, dirty = true;
+function setStage(n) {
+  stage = n;
+  stage1.visible = n === 1;
+  stage2.visible = n === 2;
+  $("s1").classList.toggle("on", n === 1);
+  $("s2").classList.toggle("on", n === 2);
+  if (picked && !shown(picked.obj)) pick(null);
+  dirty = true;
+}
+function setInside(on) {
+  seeIn = on;
+  boxMats.forEach((m) => { m.opacity = on ? 0.14 : 0.96; m.depthWrite = !on; m.needsUpdate = true; });
+  $("inside").classList.toggle("on", on);
+  if (on && viewName !== "near") goView("near");
+  dirty = true;
+}
+$("s1").textContent = T.s1; $("s2").textContent = T.s2; $("inside").textContent = T.inside; $("play").textContent = T.play; $("view").textContent = T.whole;
+$("s1").onclick = () => setStage(1);
+$("s2").onclick = () => setStage(2);
+$("inside").onclick = () => setInside(!seeIn);
+$("view").onclick = () => goView(viewName === "near" ? "whole" : "near");
+$("play").onclick = () => {
+  playing = !playing;
+  $("play").textContent = playing ? T.stop : T.play;
+  $("play").classList.toggle("on", playing);
+  if (playing) { playAt = performance.now(); if (viewName === "near") goView("whole"); } else still();
+  dirty = true;
+};
+if (window.top !== window.self) { $("full").hidden = false; $("full").onclick = () => window.open(location.href, "_blank"); }
+
+// ---------- 部品を押すと名前と役目 ----------
+const info = $("info"), ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+info.textContent = T.hint;
+let picked = null, downAt = null;
+const shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+function glow(part, on) {
+  scene.traverse((o) => { if (o.isMesh && o.userData.part === part && o.material.emissive && o !== led) o.material.emissive.setHex(on ? 0x4a3800 : 0x000000); });
+}
+function pick(hit) {
+  if (picked) glow(picked.part, false);
+  picked = hit;
+  if (!hit) { info.hidden = true; dirty = true; return; }
+  glow(hit.part, true);
+  const p = PARTS[hit.part], n = EN ? p[2] : p[0], d = EN ? p[3] : p[1];
+  info.className = "";
+  info.hidden = false;
+  info.innerHTML = "";
+  const b = document.createElement("b");
+  b.textContent = n;
+  info.append(b, d);
+  dirty = true;
+}
+renderer.domElement.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; if (!picked) info.hidden = true; });   // 説明は、さわったら消す
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, cam);
+  const hit = ray.intersectObjects(scene.children, true).find((h) => h.object.userData.part && shown(h.object) && !(seeIn && h.object.userData.part === "box"));
+  pick(hit ? { part: hit.object.userData.part, obj: hit.object } : null);
+});
+
+// ---------- 描く: 動いているときと、回したときだけ ----------
+function resize() {
+  renderer.setSize(innerWidth, innerHeight);
+  cam.aspect = innerWidth / innerHeight;
+  cam.fov = cam.aspect < 1 ? 52 : 40;
+  cam.updateProjectionMatrix();
+  dirty = true;
+}
+addEventListener("resize", resize);
+controls.addEventListener("change", () => { dirty = true; });
+let onScreen = true;
+new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(document.body);
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (!onScreen) return;
+  if (tween) {
+    const k = Math.min(1, (now - tween.at) / 800), f = ease(k);
+    cam.position.lerpVectors(tween.p0, tween.p1, f);
+    controls.target.lerpVectors(tween.t0, tween.t1, f);
+    if (k >= 1) tween = null;
+    dirty = true;
+  }
+  controls.update();
+  if (playing) {
+    const spray = pose(((now - playAt) / 1000) % CYCLE);
+    buildHose();
+    stepDrops(dt, spray);
+    dirty = true;
+  } else if (alive) { stepDrops(dt, false); dirty = true; }
+  if (!dirty) return;
+  dirty = false;
+  renderer.render(scene, cam);
+}
+setStage(2);
+still();
+resize();
+requestAnimationFrame(frame);
+window.ok3d = true;
+</script>
+<script>
+  // 3D を出せなかったとき（three.js を読めない・WebGL が使えない）
+  addEventListener("error", () => {
+    if (window.ok3d) return;
+    const el = document.getElementById("err");
+    el.style.display = "grid";
+    el.textContent = document.documentElement.lang === "en" ? "Could not load the 3D view (check your connection)." : "3D を読み込めませんでした（ネットにつながっているか確かめてください）";
+  }, true);
+</script>
+</body>
+</html>
