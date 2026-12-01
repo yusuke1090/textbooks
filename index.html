@@ -930,7 +930,7 @@ li > .sticky-bar { margin-top: 4px; }
       : `<button type="button" data-j="${j}">${card(q)}</button>`).join("")
       + `<button type="button" class="next" data-j="next">${card(B)}</button>`;
     // 旅日記: 月ごとのカレンダー。新しい月が先で、はじめは2か月分。■の色は前のカレンダーと同じ4段階（目標の半分まで・目標まで・目標・目標の2倍）
-    // 勉強した日の■を押すと、その日の時間と着いた町（もらった写真は地図の旗で見る）
+    // 勉強した日の■を押すと、目標に届いた日はその日にもらった写真、ほかの日は時間と着いた町
     const today = dayKey(), goal = s.goal * 60;
     const what = (d) => d.got.includes(N) ? "世界一周 🌏" : d.got.length ? d.got.map((j) => S[j].ja).join("・") + "に着いた 🎉" : "";
     const months = [...new Set([...log.map((d) => d.k.slice(0, 7)), today.slice(0, 7)])].sort().reverse();
@@ -964,6 +964,7 @@ li > .sticky-bar { margin-top: 4px; }
       if (e.target.closest(".td-album")) return openAlbum(log);
       const c = e.target.closest("[data-k]"), d = c && log.find((x) => x.k === c.dataset.k);
       if (!d) return;
+      if (d.photo) return photoZoom(d);   // 目標に届いた日は、その日にもらった写真
       const [y, m, dd] = d.k.split("-").map(Number), wd = "日月火水木金土"[new Date(y, m - 1, dd).getDay()];
       toast(`${m}月${dd}日（${wd}） ${fmtMin(d.v)}${what(d) ? "　" + what(d) : ""}`);
     };
