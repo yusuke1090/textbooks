@@ -22,6 +22,7 @@
 | [🤖 機械学習の教科書](https://yusuke1090.github.io/textbooks/?b=ml) | scikit-learn で回帰・分類・前処理・クラスタリング・特徴量・モデルの評価（7章、図4枚） | 日本語・English |
 | [⚙️ C++ の教科書](https://yusuke1090.github.io/textbooks/?b=cpp) | g++ と VS Code で、変数・関数・ポインタからクラス・継承・テンプレート・例外まで（15章と付録） | 日本語・English |
 | [🐳 Docker の教科書](https://yusuke1090.github.io/textbooks/?b=docker) | VS Code で Docker。コンテナ・Dockerfile・ボリューム・Compose・Dev Containers・ラズパイと Jetson（8章、図2枚） | 日本語・English |
+| [🗄️ データベースの教科書](https://yusuke1090.github.io/textbooks/?b=db) | PostgreSQL で牧場・畑・カラス撃退器のデータを管理する。Docker と DBeaver、SQL、表の設計、dbmate、索引、時間ごとの集計、権限と行レベルセキュリティ、AWS の RDS、運用（12章と付録、図4枚） | 日本語・English |
 | [🌐 ネットワークの教科書](https://yusuke1090.github.io/textbooks/?b=network) | ネットワークはなぜつながるのか（HTTP・DNS・TCP/IP・LAN と Wi-Fi・NAT・海底ケーブル・CDN・HTTPS）、クラウド（VPC・サーバーレス）、IoT と MQTT、つながらないときの調べ方（13章と付録、図15枚と写真24枚） | 日本語・English |
 
 ## 本棚の「今日の勉強」
@@ -227,6 +228,12 @@ tools/            図や用語の一覧を作るスクリプト
 
 - 2026-11-14 に作った。VS Code（Container Tools・Dev Containers の拡張機能）で触る前提
 - 図2枚（仮想マシンとの比較、Dockerfile からコンテナまで）は `python3 tools/make_study_figures.py` で作る
+
+### 🗄️ データベースの教科書（books/db）
+
+- 2026-12-01 に作った。[database](https://github.com/yusuke1090/database) のリポジトリ（PostgreSQL 17 を Docker で、表の変更は dbmate）を使う前提。SQL の例と出力は、そのリポジトリの `db/seeds/sample.sql` を入れた手元の PostgreSQL 17.12 で実際に動かしたもの（番号 `id` は入れ直すたびに変わるので、出力には出さない）
+- AWS（11章）は 2026年12月に調べた内容。料金・無料枠・画面の言葉は変わるので、出典は付録A に置き、直すときは出典も直す
+- 図4枚は `python3 tools/make_db_figures.py`（英語の図は `python3 tools/translate_figures.py db`）。3章の DBeaver の最初の画面は、本人のスクショに番号を付けたもの（`make_db_figures.py スクショ.png` で作り直す）
 
 ### 🌐 ネットワークの教科書（books/network）
 

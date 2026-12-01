@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890 445" font-family="system-ui, 'Noto Sans JP', sans-serif" font-size="13">
+<rect width="890" height="445" rx="10" fill="#ffffff"/>
+<text x="445.0" y="26.0" font-size="16" text-anchor="middle" font-weight="700" fill="#2b2f36">表のつながり（共通の表とカラス撃退器の表）</text>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#8a8f98"/></marker></defs>
+<rect x="330" y="50" width="230" height="68" rx="8" fill="#ffffff" stroke="#2f6fde" stroke-width="2"/>
+<text x="445.0" y="72.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2f6fde">farms</text>
+<text x="445.0" y="92.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">id（主キー）</text>
+<text x="445.0" y="109.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">name</text>
+<rect x="40" y="50" width="230" height="85" rx="8" fill="#ffffff" stroke="#2f6fde" stroke-width="2"/>
+<text x="155.0" y="72.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2f6fde">users</text>
+<text x="155.0" y="92.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">id（主キー）</text>
+<text x="155.0" y="109.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">email（重ならない）</text>
+<text x="155.0" y="126.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">name</text>
+<rect x="40" y="190" width="230" height="85" rx="8" fill="#ffffff" stroke="#2f6fde" stroke-width="2"/>
+<text x="155.0" y="212.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2f6fde">farm_members</text>
+<text x="155.0" y="232.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">farm_id → farms</text>
+<text x="155.0" y="249.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">user_id → users</text>
+<text x="155.0" y="266.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">role</text>
+<rect x="330" y="190" width="230" height="85" rx="8" fill="#ffffff" stroke="#2f6fde" stroke-width="2"/>
+<text x="445.0" y="212.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2f6fde">devices</text>
+<text x="445.0" y="232.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">id（主キー）</text>
+<text x="445.0" y="249.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">farm_id → farms</text>
+<text x="445.0" y="266.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">kind・name</text>
+<rect x="620" y="60" width="230" height="102" rx="8" fill="#ffffff" stroke="#2e7d32" stroke-width="2"/>
+<text x="735.0" y="82.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2e7d32">crow_detections</text>
+<text x="735.0" y="102.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">id（主キー）</text>
+<text x="735.0" y="119.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">(device_id, farm_id)</text>
+<text x="735.0" y="136.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">  → devices</text>
+<text x="735.0" y="153.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">detected_at・x・y</text>
+<rect x="620" y="230" width="230" height="102" rx="8" fill="#ffffff" stroke="#2e7d32" stroke-width="2"/>
+<text x="735.0" y="252.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2e7d32">crow_shots</text>
+<text x="735.0" y="272.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">detection_id</text>
+<text x="735.0" y="289.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">  → crow_detections</text>
+<text x="735.0" y="306.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">(device_id, farm_id) → devices</text>
+<text x="735.0" y="323.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">pan・tilt・duration_ms</text>
+<rect x="330" y="330" width="230" height="85" rx="8" fill="#ffffff" stroke="#2e7d32" stroke-width="2"/>
+<text x="445.0" y="352.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2e7d32">crow_reports</text>
+<text x="445.0" y="372.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">farm_id → farms</text>
+<text x="445.0" y="389.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">observed_on・crows</text>
+<text x="445.0" y="406.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">created_by → users</text>
+<path d="M270 230 L328 92" stroke="#8a8f98" stroke-width="1.8" stroke-dasharray="5 3" fill="none" marker-end="url(#arr)"/>
+<path d="M155 190 L155 139" stroke="#8a8f98" stroke-width="1.8" stroke-dasharray="5 3" fill="none" marker-end="url(#arr)"/>
+<path d="M445 190 L445 120" stroke="#8a8f98" stroke-width="1.8" stroke-dasharray="5 3" fill="none" marker-end="url(#arr)"/>
+<path d="M620 110 L562 212" stroke="#8a8f98" stroke-width="1.8" stroke-dasharray="5 3" fill="none" marker-end="url(#arr)"/>
+<path d="M620 285 L562 252" stroke="#8a8f98" stroke-width="1.8" stroke-dasharray="5 3" fill="none" marker-end="url(#arr)"/>
+<path d="M735 230 L735 164" stroke="#8a8f98" stroke-width="1.8" stroke-dasharray="5 3" fill="none" marker-end="url(#arr)"/>
+<path d="M330 360 L305 360 L305 104 L328 104" stroke="#8a8f98" stroke-width="1.8" stroke-dasharray="5 3" fill="none" marker-end="url(#arr)"/>
+<path d="M330 395 L20 395 L20 100 L38 100" stroke="#8a8f98" stroke-width="1.8" stroke-dasharray="5 3" fill="none" marker-end="url(#arr)"/>
+<text x="40.0" y="425.0" font-size="12" text-anchor="start" font-weight="700" fill="#555c66">→ は「この列の値は、向こうの表の行を指す」（外部キー）</text>
+</svg>
