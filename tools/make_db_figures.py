@@ -4,6 +4,8 @@
     python3 tools/make_db_figures.py [DBeaver の最初の画面のスクショ.png]
 
 - db-overview.svg   集める機器・PostgreSQL・見る道具の全体（1章）
+- db-local.svg      今の構成（手元の PC の Docker。2章）
+- db-prod.svg       これからの構成（AWS。2章）
 - db-er.svg         共通の表とカラス撃退器の表のつながり（6章）
 - db-index.svg      索引がない・あるときの探し方（8章）
 - db-aws.svg        AWS に出したときの形（11章）
@@ -133,6 +135,58 @@ def aws():
     return svg(840, 390, "AWS に出したときの形", b)
 
 
+def local():
+    """手元（開発）の構成: PC の中の Docker と、つなぐ道具"""
+    b = [MARKER]
+    b.append('<rect x="20" y="44" width="800" height="330" rx="12" fill="#f7f8fa" stroke="#8a8f98" stroke-width="2"/>')
+    b.append(text(36, 66, "自分の PC（Ubuntu）", 13, "start", 700, INK))
+    # リポジトリのフォルダ
+    b += box(40, 84, 220, 128, "~/apps/database", ["compose.yaml（設計図）", "db/migrations（表の作り）", "db/seeds（試しのデータ）", ".env（パスワード）"], GRAY)
+    # Docker
+    b.append('<rect x="300" y="84" width="500" height="270" rx="10" fill="#eef6ff" stroke="#2f6fde" stroke-width="2"/>')
+    b.append(text(316, 106, "Docker", 13, "start", 700, BLUE))
+    b += box(330, 120, 200, 92, "コンテナ db", ["postgres:17", "PostgreSQL が動く", "中の口 5432"], BLUE, "#ffffff")
+    b += box(330, 250, 200, 80, "ボリューム", ["database_pgdata", "表とデータが残る場所"], GREEN, "#ffffff")
+    b += box(580, 120, 200, 92, "コンテナ dbmate", ["1回ずつ動いて消える", "db:5432 につなぐ"], ORANGE, "#ffffff")
+    b += arrow(430, 214, 430, 248, GREEN)
+    b += arrow(578, 166, 532, 166, ORANGE, "SQL", -8)
+    b.append(f'<path d="M262 100 L282 100 L282 76 L680 76 L680 118" stroke="{GRAY}" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>')
+    b.append(text(560, 71, "migrations を見せる", 10, "middle", 700, GRAY))
+    # DBeaver
+    b += box(40, 260, 220, 76, "DBeaver・psql", ["localhost:5432 につなぐ"], ORANGE)
+    b += arrow(262, 300, 328, 190, ORANGE)
+    b.append(text(282, 252, "5432", 11, "end", 700, ORANGE))
+    b.append(text(420, 400, "PC の 5432 番は、この PC の中からだけ（127.0.0.1）。ほかの機械からはつなげない", 12, "middle", 700, SUB))
+    return svg(840, 420, "今の構成（手元・開発）", b)
+
+
+def prod():
+    """これから（AWS・本番）の構成"""
+    b = [MARKER]
+    b += box(20, 70, 180, 64, "撃退器・受信機", ["測った値を送る"], GREEN)
+    b += box(20, 160, 180, 64, "スマホ・PC の画面", ["お客さんが見る・入力する"], ORANGE)
+    b += box(20, 280, 180, 64, "自分の PC", ["DBeaver・dbmate"], GRAY)
+    b.append('<rect x="250" y="44" width="570" height="330" rx="12" fill="#fff8ec" stroke="#e07b00" stroke-width="2" stroke-dasharray="6 4"/>')
+    b.append(text(266, 66, "AWS 東京リージョン", 13, "start", 700, ORANGE))
+    b += box(290, 100, 190, 100, "受け取り口（API）", ["のちに作る", "牧場・機器を確かめる", "値を確かめて書く"], ORANGE, "#ffffff")
+    b += box(290, 270, 190, 70, "踏み台", ["管理するときだけ"], GRAY, "#ffffff")
+    b.append('<rect x="520" y="90" width="280" height="260" rx="10" fill="#f4f8ff" stroke="#2e7d32" stroke-width="1.5" stroke-dasharray="4 3"/>')
+    b.append(text(535, 110, "外から直接つなげない所", 11, "start", 700, GREEN))
+    b += box(545, 125, 230, 110, "RDS for PostgreSQL 17", ["表は手元と同じ（migrations）", "自動バックアップ", "パスワードは Secrets Manager"], BLUE, PALE)
+    b.append(text(660, 270, "SQL を受けるのは", 11, "middle", 400, SUB))
+    b.append(text(660, 287, "API と踏み台からだけ", 11, "middle", 700, SUB))
+    b += arrow(202, 102, 288, 130, GREEN)
+    b.append(text(230, 98, "HTTPS", 11, "middle", 700, GREEN))
+    b += arrow(202, 192, 288, 170, ORANGE)
+    b.append(text(232, 200, "HTTPS", 11, "middle", 700, ORANGE))
+    b += arrow(482, 150, 543, 165, BLUE, "SQL", -8)
+    b += arrow(202, 312, 288, 305, GRAY)
+    b.append(text(245, 346, "安全な道", 11, "middle", 700, GRAY))
+    b += arrow(482, 300, 560, 238, GRAY)
+    b.append(text(420, 400, "機器やお客さんは、データベースに直接つながず、受け取り口を通す", 12, "middle", 700, SUB))
+    return svg(840, 420, "これからの構成（AWS・本番）", b)
+
+
 def dbeaver_shot(src):
     """DBeaver の最初の画面に、オレンジの枠と番号を付ける"""
     from PIL import Image, ImageDraw, ImageFont
@@ -155,7 +209,7 @@ def dbeaver_shot(src):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    figs = {"db-overview": overview, "db-er": er, "db-index": index_fig, "db-aws": aws}
+    figs = {"db-overview": overview, "db-local": local, "db-prod": prod, "db-er": er, "db-index": index_fig, "db-aws": aws}
     for name, make in figs.items():
         (OUT / f"{name}.svg").write_text(make())
     if len(sys.argv) > 1:

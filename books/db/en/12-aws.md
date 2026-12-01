@@ -1,4 +1,4 @@
-# 11. Running it on AWS (RDS)
+# 12. Running it on AWS (RDS)
 
 Once customers start using it, the database should live not on your own PC but somewhere that is always running and hard to break. In this chapter you learn to create the same tables as on your PC in **RDS for PostgreSQL** on AWS (Amazon Web Services). For network words (VPC, subnets and so on), see also the network textbook.
 
@@ -11,7 +11,7 @@ RDS is an AWS service that runs databases such as PostgreSQL for you.
 | Docker on your PC | RDS |
 | --- | --- |
 | Stops when you close the PC | Always running |
-| You take backups yourself (Chapter 12) | Taken automatically every day; you can go back to any moment within the days you choose |
+| You take backups yourself (Chapter 13) | Taken automatically every day; you can go back to any moment within the days you choose |
 | You update versions yourself | Minor updates can happen automatically in a time window you choose |
 | Costs nothing | Costs money for the running time and size |
 
@@ -80,7 +80,7 @@ Use the bastion's ID for `i-0123…` and the endpoint you noted for `host=`. Whe
 
 ### From DBeaver
 
-Create a new connection as in Chapter 3, changing only these.
+Create a new connection as in Chapter 4, changing only these.
 
 | Field | What to enter |
 | --- | --- |
@@ -107,14 +107,14 @@ docker run --rm --network host --env-file .env.aws -v "$PWD/db:/db" ghcr.io/amac
   --migrations-dir /db/migrations --no-dump-schema status
 ```
 
-Change `status` to `up` to run them. The output looks the same as in Chapter 2, and when it reaches `Pending: 0`, the same tables as on your PC are in place.
+Change `status` to `up` to run them. The output looks the same as in Chapter 3, and when it reaches `Pending: 0`, the same tables as on your PC are in place.
 
 - `--network host` lets Docker connect to port `15432` on your PC
-- Before running anything on an AWS database holding real data, check `up` → `rollback` → `up` on your PC (Chapter 7)
+- Before running anything on an AWS database holding real data, check `up` → `rollback` → `up` on your PC (Chapter 8)
 
 ## The time zone setting
 
-RDS's time zone setting (`timezone`) starts in the world standard time (UTC). Write SQL that cuts by Japanese dates with `at time zone 'Asia/Tokyo'`, as in Chapter 9. To make the whole database use Japan time, set `timezone` to `Asia/Tokyo` in an RDS "parameter group".
+RDS's time zone setting (`timezone`) starts in the world standard time (UTC). Write SQL that cuts by Japanese dates with `at time zone 'Asia/Tokyo'`, as in Chapter 10. To make the whole database use Japan time, set `timezone` to `Asia/Tokyo` in an RDS "parameter group".
 
 ## Stopping and deleting
 
@@ -128,9 +128,9 @@ When you finish testing, delete RDS and the bastion, and check AWS Budgets that 
 
 ## Before putting customers' data in
 
-- Build the row level security from Chapter 10 and check that "other farms cannot be seen or written"
+- Build the row level security from Chapter 11 and check that "other farms cannot be seen or written"
 - Use roles with limited privileges for devices and apps, not `postgres`
-- Practise restoring an automated backup under another name once (Chapter 12)
+- Practise restoring an automated backup under another name once (Chapter 13)
 
 ## Summary
 

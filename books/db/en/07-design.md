@@ -1,4 +1,4 @@
-# 6. Designing tables
+# 7. Designing tables
 
 Deciding how to split data into tables and what columns and rules they have is called **design**. It is hard to change later, so it is where you should spend the most time before you start storing data. You learn the ideas using the tables of the `database` repository.
 
@@ -29,7 +29,7 @@ A **primary key** is the column that picks out exactly one row in a table. The s
 | --- | --- | --- | --- |
 | `farms`, `devices` | `id` | `uuid` | A number like `3f2a…` that never clashes anywhere in the world. Devices can make it themselves, and it gives away nothing about how many there are |
 | `crow_detections` and so on | `id` | `bigint generated always as identity` | A number that goes up automatically: 1, 2, 3 … Suits events that arrive in large numbers |
-| `cow_hourly` | `(farm_id, cow_no, hour_start)` | A set of three columns | "Farm, cow, hour" picks out one row, so re-sending does not duplicate it (the upsert in Chapter 5) |
+| `cow_hourly` | `(farm_id, cow_no, hour_start)` | A set of three columns | "Farm, cow, hour" picks out one row, so re-sending does not duplicate it (the upsert in Chapter 6) |
 
 The sample farm's number `00000000-0000-0000-0000-000000000001` is a uuid made easy to read on purpose. Real ones are made automatically with `gen_random_uuid()`.
 
@@ -80,7 +80,7 @@ When customers' data shares one database, build it like this so that nothing can
 | `on delete set null (column)` | This column is emptied | Deleting an alert (`cow_alerts`) keeps the event (`cow_events`) |
 | Not written | The delete is refused | — |
 
-`cascade` is handy, but deleting one row can delete many rows with it (the "real case" in Chapter 5).
+`cascade` is handy, but deleting one row can delete many rows with it (the "real case" in Chapter 6).
 
 ## Do not write the same thing in two places (normalization)
 
@@ -88,7 +88,7 @@ If you wrote the farm's name on every detection, changing the name would mean fi
 
 - Keep email addresses only in `users` (do not spread personal data)
 - Keep device names only in `devices`
-- Things you can calculate (such as counts per day) are not stored; count them with SQL each time (Chapter 9)
+- Things you can calculate (such as counts per day) are not stored; count them with SQL each time (Chapter 10)
 
 ## Shapes to avoid
 
@@ -124,7 +124,7 @@ Photos are big; they make the database heavy and backups slow. Keep photos as fi
 
 ## Adding a new kind of data
 
-For example, to add "cow weights", decide the following in this order, then create the table the way Chapter 7 shows.
+For example, to add "cow weights", decide the following in this order, then create the table the way Chapter 8 shows.
 
 1. What one row is (one measurement of one cow)
 2. The prefix (`cow_`) and the table name (`cow_weights`)

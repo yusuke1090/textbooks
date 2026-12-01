@@ -27,7 +27,7 @@ A database keeps data in **tables**. A table is like an Excel sheet: one item ac
  2026-11-19  |    10 | えさの袋をつつかれた
 ```
 
-(The damage note says "pecked at the feed bags".) Unlike Excel, each column has a **type** (date, whole number, text and so on) and **rules** (must not be empty, 0 or more, and so on). A value that breaks the rules is refused when you try to put it in (Chapter 5).
+(The damage note says "pecked at the feed bags".) Unlike Excel, each column has a **type** (date, whole number, text and so on) and **rules** (must not be empty, 0 or more, and so on). A value that breaks the rules is refused when you try to put it in (Chapter 6).
 
 ## Relational databases and SQL
 
@@ -53,9 +53,11 @@ There are several RDB products.
 
 PostgreSQL runs as a **server** and keeps holding the data. People and programs connect as **clients** to its network port (`5432`) with a user name and password, and send SQL.
 
-- Clients for looking at tables and typing SQL: **DBeaver** (Chapter 3), `psql` (Chapter 2)
+- Clients for looking at tables and typing SQL: **DBeaver** (Chapter 4), `psql` (Chapter 3)
 - Devices and apps also write values as clients
-- The server runs inside Docker on your own PC for now, and on AWS later (Chapter 11)
+- The server runs inside Docker on your own PC for now, and on AWS later (Chapter 12)
+
+How Docker, PostgreSQL and AWS fit together, and why we use Docker, are explained in Chapter 2.
 
 ## The shape of the repository
 
@@ -64,21 +66,21 @@ database/
 ├── compose.yaml      settings to run PostgreSQL and dbmate in Docker
 ├── .env.example      a sample password file (copy to .env; never put it in Git)
 ├── db/
-│   ├── migrations/   how the tables are made and changed (run in order; Chapter 7)
+│   ├── migrations/   how the tables are made and changed (run in order; Chapter 8)
 │   └── seeds/        sample data (made up)
 └── README.md         how to install, the list of tables, what comes next
 ```
 
-All the tables for cows, soil and the crow repeller go into one database (named `farm`). The tables for farms (customers), users and devices are shared by every kind of data (Chapter 6).
+All the tables for cows, soil and the crow repeller go into one database (named `farm`). The tables for farms (customers), users and devices are shared by every kind of data (Chapter 7).
 
 ## How this textbook is organized
 
 | Part | Chapters | What you do |
 | --- | --- | --- |
-| Getting started | 1–3 | Set up PostgreSQL on your PC and connect with DBeaver |
-| SQL and design | 4–7 | SQL for reading and writing, designing tables, changing tables |
-| Going further | 8–10 | Speed (indexes), totals over time, protection (privileges) |
-| AWS and operations | 11–12 | Move to AWS, routine checks and backups |
+| Getting started | 1–4 | The overall setup (why Docker), setting up PostgreSQL on your PC, connecting with DBeaver |
+| SQL and design | 5–8 | SQL for reading and writing, designing tables, changing tables |
+| Going further | 9–11 | Speed (indexes), totals over time, protection (privileges) |
+| AWS and operations | 12–13 | Move to AWS, routine checks and backups |
 
 ## Summary
 

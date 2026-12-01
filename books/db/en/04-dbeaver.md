@@ -1,10 +1,10 @@
-# 3. Looking and working with DBeaver
+# 4. Looking and working with DBeaver
 
-**DBeaver** is a free tool for looking at database tables much like Excel, and for typing SQL. Besides PostgreSQL, it can connect to MySQL, SQLite and more. In this chapter you connect to the PostgreSQL you started in Chapter 2.
+**DBeaver** is a free tool for looking at database tables much like Excel, and for typing SQL. Besides PostgreSQL, it can connect to MySQL, SQLite and more. In this chapter you connect to the PostgreSQL you started in Chapter 3.
 
 ## Opening it
 
-If you installed it in Chapter 2, type `dbeaver-ce` in a terminal or open "DBeaver" from the app list. The command is `dbeaver-ce`, not `dbeaver`.
+If you installed it in Chapter 3, type `dbeaver-ce` in a terminal or open "DBeaver" from the app list. The command is `dbeaver-ce`, not `dbeaver`.
 
 ## The first screen
 
@@ -21,7 +21,7 @@ You do not need the "AI chat" on the right. You can close it with ×.
 
 ## Connecting to PostgreSQL
 
-First check with `docker compose ps` from Chapter 2 that PostgreSQL is running and `(healthy)`.
+First check with `docker compose ps` from Chapter 3 that PostgreSQL is running and `(healthy)`.
 
 1. Press ① "New connection"
 2. Choose **PostgreSQL** (the elephant) from the list and press "Next"
@@ -52,9 +52,9 @@ Tables such as `crow_detections` are listed. Double-click a table to open its ta
 
 | Tab | What you see |
 | --- | --- |
-| Properties | Column names, types and whether they may be empty (the same as `\d` in Chapter 2) |
+| Properties | Column names, types and whether they may be empty (the same as `\d` in Chapter 3) |
 | Data | The rows, laid out like Excel. Type `crows >= 10` in the box at the top to show only those rows |
-| ER Diagram | A diagram of this table and the tables linked to it (Chapter 6) |
+| ER Diagram | A diagram of this table and the tables linked to it (Chapter 7) |
 
 If the "Data" tab of `crow_shots` shows the spray angles and lengths in the `pan`, `tilt` and `duration_ms` columns, you are connected.
 
@@ -81,11 +81,11 @@ The SQL you write is kept as a file under "Scripts" at the bottom left.
 
 DBeaver starts in **auto-commit** mode. The moment you press Ctrl + Enter on an `update` or `delete`, it is made final in the database, and you cannot take it back.
 
-When you change data, use the transaction button on the toolbar to switch to **manual commit**. In manual mode you can check first and then choose "Commit" (make final) or "Rollback" (undo). Chapter 5 explains how transactions work.
+When you change data, use the transaction button on the toolbar to switch to **manual commit**. In manual mode you can check first and then choose "Commit" (make final) or "Rollback" (undo). Chapter 6 explains how transactions work.
 
 ## Exporting data
 
-Right-click a table → "Export Data" → "CSV" to save its contents as a CSV file. This is how you export data for machine learning. Exported files never go into the `database` repository (Chapter 12).
+Right-click a table → "Export Data" → "CSV" to save its contents as a CSV file. This is how you export data for machine learning. Exported files never go into the `database` repository (Chapter 13).
 
 ## When it does not work
 
@@ -94,7 +94,7 @@ Right-click a table → "Export Data" → "CSV" to save its contents as a CSV fi
 | `Connection refused` | PostgreSQL is not running. `docker compose up -d db` |
 | `password authentication failed for user "postgres"` | The password is wrong. Check `.env` |
 | The driver download never finishes | Check you are online, then press "Test Connection" again |
-| No tables are visible | Have you opened "Tables" under `public`? Did you run `dbmate up` in Chapter 2? |
+| No tables are visible | Have you opened "Tables" under `public`? Did you run `dbmate up` in Chapter 3? |
 
 ## Summary
 

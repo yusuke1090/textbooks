@@ -1,6 +1,6 @@
-# 4. Reading with SQL (select)
+# 5. Reading with SQL (select)
 
-The SQL for reading data is `select`. You can type the SQL in this chapter in DBeaver's SQL editor (Chapter 3) or in psql (Chapter 2). The results come from the sample data in Chapter 2.
+The SQL for reading data is `select`. You can type the SQL in this chapter in DBeaver's SQL editor (Chapter 4) or in psql (Chapter 3). The results come from the sample data in Chapter 3.
 
 ## Choosing columns
 
@@ -78,7 +78,7 @@ from cow_hourly group by cow_no order by cow_no;
       3 |     9.3 |      4.5
 ```
 
-This is each cow's average minutes of eating and walking per hour. Only cow 2 walks longer, because she was in heat on 28 November and walked a lot (in Chapter 9 you find those hours).
+This is each cow's average minutes of eating and walking per hour. Only cow 2 walks longer, because she was in heat on 28 November and walked a lot (in Chapter 10 you find those hours).
 
 | Function | What it gives |
 | --- | --- |
@@ -109,7 +109,7 @@ from crow_detections group by day having count(*) >= 11 order by day;
  2026-11-22 |    11
 ```
 
-`where` narrows the rows **before** grouping, and `having` narrows the results **after** grouping. `date(detected_at)` takes just the date out of a time (cut at Japan time; Chapter 9).
+`where` narrows the rows **before** grouping, and `having` narrows the results **after** grouping. `date(detected_at)` takes just the date out of a time (cut at Japan time; Chapter 10).
 
 ## Linking tables (join)
 

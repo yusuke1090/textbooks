@@ -1,4 +1,4 @@
-# 12. Operations (routine checks, backups, exports)
+# 13. Operations (routine checks, backups, exports)
 
 How you handle a database day to day after building it decides whether the data stays safe. The same ideas apply to the Docker on your PC and to AWS.
 
@@ -9,7 +9,7 @@ How you handle a database day to day after building it decides whether the data 
 | Daily (while devices are running) | Is device data arriving? | The latest time (`select max(detected_at) from crow_detections;`) |
 | Weekly | Size | "Checking the size" below |
 | Monthly | Take a backup and try restoring it once | "Backups" below |
-| When you change tables | Did you follow the rules in Chapter 7? | `dbmate status`, the list of tables in the README |
+| When you change tables | Did you follow the rules in Chapter 8? | `dbmate status`, the list of tables in the README |
 | While using AWS | Money | AWS Budgets emails, the billing screen |
 
 ## Checking the size
@@ -53,7 +53,7 @@ docker compose exec -T db pg_dump -U postgres -d farm -Fc > ~/farm-20261201.dump
 
 - **Backup files never go into the repository** (`*.dump` is in `.gitignore`), because they contain customers' data
 - If the PC breaks, they are lost with it, so also copy them somewhere else, such as a USB stick
-- On AWS RDS, as well as the automated backups (Chapter 11), take a manual snapshot before big changes
+- On AWS RDS, as well as the automated backups (Chapter 12), take a manual snapshot before big changes
 
 ### Try restoring
 
@@ -87,7 +87,7 @@ detected_at,x,y
 2026-11-17 06:09:00+09,99,67
 ```
 
-`copy (…) to stdout` turns the result of the SQL into CSV and writes it to a file on your PC. The first line is the column names, followed by 125 rows. DBeaver's "Export Data" (Chapter 3) does the same.
+`copy (…) to stdout` turns the result of the SQL into CSV and writes it to a file on your PC. The first line is the column names, followed by 125 rows. DBeaver's "Export Data" (Chapter 4) does the same.
 
 - Exported files (`*.csv`, `*.parquet`) never go into the repository
 - When handing data to others or using it for training, do not include farm names or email addresses, and replace farms with numbers
@@ -103,10 +103,10 @@ On AWS RDS, minor updates can happen automatically in a chosen time window, and 
 
 ## Rules
 
-- Never rewrite a file in `db/migrations` that has been run (Chapter 7)
-- SQL that changes data starts with `begin;`. In DBeaver, switch to manual commit first (Chapters 5 and 3)
+- Never rewrite a file in `db/migrations` that has been run (Chapter 8)
+- SQL that changes data starts with `begin;`. In DBeaver, switch to manual commit first (Chapters 6 and 4)
 - Real data, exported files, backups and `.env` (passwords) never go into Git
-- Do not give `postgres` to devices or apps; use roles with limited privileges (Chapter 10)
+- Do not give `postgres` to devices or apps; use roles with limited privileges (Chapter 11)
 - Keep email addresses only in `users`; never copy them into other tables
 - When you add or change tables, update the README's "Tables" and "Capacity"
 

@@ -1,4 +1,4 @@
-# 2. 手元に PostgreSQL を用意する
+# 3. 手元に PostgreSQL を用意する
 
 自分の PC（Ubuntu）の Docker の中で PostgreSQL を動かし、`database` のリポジトリの表を作って、試しのデータを入れます。Docker の基本は、Docker の教科書を見てください。
 
@@ -23,7 +23,7 @@ sudo snap install dbeaver-ce --classic
 | --- | --- |
 | `sudo apt install docker.io docker-compose-v2` | Docker の本体と、`docker compose` を入れる |
 | `sudo usermod -aG docker $USER` | 自分を `docker` のグループに入れる。`sudo` なしで `docker` を打てるようになる |
-| `sudo snap install dbeaver-ce --classic` | 表を見る道具 DBeaver を入れる（3章）。`--classic` がないと断られる |
+| `sudo snap install dbeaver-ce --classic` | 表を見る道具 DBeaver を入れる（4章）。`--classic` がないと断られる |
 
 **グループは、ログインし直してから効きます。** 画面の右上（Wi-Fi・音量・電池のマーク）→ 電源のマーク →「ログアウト」で入り直すか、再起動します。入り直したら、確かめます。
 
@@ -79,7 +79,7 @@ Applying: 20261201000004_crow.sql
 Applied: 20261201000004_crow.sql in 4.42156ms
 ```
 
-**dbmate** は、`db/migrations` のファイルを、名前（日時）の順に流す道具です。どこまで流したかを、データベースの中の `schema_migrations` という表に記録するので、もう一度 `up` しても、流したものは飛ばします（7章）。
+**dbmate** は、`db/migrations` のファイルを、名前（日時）の順に流す道具です。どこまで流したかを、データベースの中の `schema_migrations` という表に記録するので、もう一度 `up` しても、流したものは飛ばします（8章）。
 
 ```bash
 docker compose run --rm dbmate status

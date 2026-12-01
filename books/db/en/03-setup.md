@@ -1,4 +1,4 @@
-# 2. Setting up PostgreSQL on your PC
+# 3. Setting up PostgreSQL on your PC
 
 You run PostgreSQL inside Docker on your own PC (Ubuntu), create the tables from the `database` repository, and load the sample data. For Docker basics, see the Docker textbook.
 
@@ -23,7 +23,7 @@ sudo snap install dbeaver-ce --classic
 | --- | --- |
 | `sudo apt install docker.io docker-compose-v2` | Installs Docker itself and `docker compose` |
 | `sudo usermod -aG docker $USER` | Adds you to the `docker` group, so you can type `docker` without `sudo` |
-| `sudo snap install dbeaver-ce --classic` | Installs DBeaver, a tool for looking at tables (Chapter 3). Without `--classic` it is refused |
+| `sudo snap install dbeaver-ce --classic` | Installs DBeaver, a tool for looking at tables (Chapter 4). Without `--classic` it is refused |
 
 **The group only takes effect after you log in again.** Log out from the top right of the screen (the Wi-Fi, volume and battery icons) → the power icon → "Log Out", or restart. Once you are back in, check it.
 
@@ -79,7 +79,7 @@ Applying: 20261201000004_crow.sql
 Applied: 20261201000004_crow.sql in 4.42156ms
 ```
 
-**dbmate** is a tool that runs the files in `db/migrations` in order of their names (dates). It records how far it has got in a table inside the database called `schema_migrations`, so if you run `up` again, it skips what has already been run (Chapter 7).
+**dbmate** is a tool that runs the files in `db/migrations` in order of their names (dates). It records how far it has got in a table inside the database called `schema_migrations`, so if you run `up` again, it skips what has already been run (Chapter 8).
 
 ```bash
 docker compose run --rm dbmate status

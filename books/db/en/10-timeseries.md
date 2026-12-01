@@ -1,4 +1,4 @@
-# 9. Totals over time, and views
+# 10. Totals over time, and views
 
 Most device data are records of "when, and what happened" (time series). You learn SQL for totals by day or hour, comparing with the previous day, and finding hours that are unusual.
 
@@ -128,7 +128,7 @@ where walk > 3 * usual order by hour_start limit 3;
 
 Usually 390 seconds an hour, she walked 1400. It is a sign of heat. The cow-monitor alerts (`cow_alerts`) make this kind of judgement inside the receiver.
 
-**An easy mistake:** if you do not split it into the brackets (a subquery) and write `where walk > 900` in the same SQL, the window function calculates the average using only the rows **after** narrowing. `usual` becomes 1400 and you can no longer compare with "usual". This is because `where` runs before window functions ("the order it runs" in Chapter 4).
+**An easy mistake:** if you do not split it into the brackets (a subquery) and write `where walk > 900` in the same SQL, the window function calculates the average using only the rows **after** narrowing. `usual` becomes 1400 and you can no longer compare with "usual". This is because `where` runs before window functions ("the order it runs" in Chapter 5).
 
 ## Naming SQL you use often (views)
 
@@ -151,7 +151,7 @@ select * from crow_daily order by day desc limit 3;
  2026-11-28 |     6 |    4
 ```
 
-DBeaver or a phone screen can simply read `crow_daily` instead of the long SQL. Creating a view is a table change too, so when you really use it, write it as a file and run it the way Chapter 7 shows.
+DBeaver or a phone screen can simply read `crow_daily` instead of the long SQL. Creating a view is a table change too, so when you really use it, write it as a file and run it the way Chapter 8 shows.
 
 ## Summary
 

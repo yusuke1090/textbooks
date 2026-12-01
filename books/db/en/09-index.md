@@ -1,4 +1,4 @@
-# 8. Making it fast (indexes and EXPLAIN)
+# 9. Making it fast (indexes and EXPLAIN)
 
 As data grows, SQL can become slow. The tool for speeding it up is the **index**, and the tool for seeing how a query searches is **EXPLAIN**.
 
