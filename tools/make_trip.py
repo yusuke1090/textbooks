@@ -11,7 +11,8 @@
 - trip/gifts/: 1日の目標に届いた日にもらう、その土地ゆかりの写真（幅 960px）と、t/ に 240px の正方形
   写真は trip/gifts.json に町ごとに並べる: {"kyoto": [{"src": "Commons のファイル名", "ja": "名前", "en": "name", "desc": "写真を見るときの説明"}, ...]}
   まだ取り込んでいない写真だけ Commons から取り、撮影者・ライセンスを gifts.json に書き戻す（fetch_photos.py と同じやり方）
-地図は Natural Earth の 1:50m（パブリックドメイン）の ne_50m_land.geojson と ne_50m_lakes.geojson を使う。
+地図は Natural Earth の 1:50m（パブリックドメイン）の ne_50m_land.geojson と ne_50m_lakes.geojson、
+国境と国の名前は ne_50m_admin_0_boundary_lines_land.geojson と ne_50m_admin_0_countries.geojson を使う（ないものは今の trip.json のまま）。
 https://github.com/nvkelso/natural-earth-vector/tree/master/geojson からダウンロードしておく。
 """
 import hashlib
@@ -447,6 +448,63 @@ def path_of(geojson, min_area):
     return "".join(out)
 
 
+def borders_of(geojson):
+    """国境の線（ne_50m_admin_0_boundary_lines_land）。もめている境（Disputed）は入れない"""
+    out = []
+    for f in json.loads(Path(geojson).read_text())["features"]:
+        if f["properties"]["FEATURECLA"].startswith("Disputed"):
+            continue
+        g = f["geometry"]
+        for line in (g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]):
+            lons, lats = [p[0] for p in line], [p[1] for p in line]
+            if max(lons) < BOX[0] or min(lons) > BOX[1] or max(lats) < BOX[2] or min(lats) > BOX[3]:
+                continue
+            pts = simplify([merc(*p[:2]) for p in line], TOL)
+            out.append("M" + "L".join(f"{x:.2f} {y:.2f}".replace(".00", "").replace("-0 ", "0 ") for x, y in pts))
+    return "".join(out)
+
+
+# 国の名前（Natural Earth の NAME_JA）を短くする。None は出さない（町の名前と重なる・国の一部として扱う所）
+COUNTRY_JA = {"中華人民共和国": "中国", "大韓民国": "韓国", "朝鮮民主主義人民共和国": "北朝鮮", "中華民国": "台湾", "モンゴル国": "モンゴル",
+              "マリ共和国": "マリ", "タイ王国": "タイ", "コソボ共和国": "コソボ", "南アフリカ共和国": "南アフリカ", "中央アフリカ共和国": "中央アフリカ",
+              "北キプロス・トルコ共和国": None, "ソマリランド": None, "シアチェン氷河": None, "オーランド諸島": None}
+
+
+def inside(pt, ring):   # 点が多角形の中か（横に線をのばして、辺を何回横切るか）
+    x, y, n = pt[0], pt[1], False
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            n = not n
+    return n
+
+
+def countries_of(geojson):
+    """国の名前と置く所（LABEL_X・LABEL_Y）と、いちばん大きな陸の幅（地図で寄ったとき、国が名前より広く見える国だけ名前を出す）。
+    a は国の中のほかの置き場所（寄って見て、LABEL の点が画面の外のときに使う。国の幅に合わせた間かくの格子で、まわりも国の中の点）"""
+    out = []
+    for f in json.loads(Path(geojson).read_text())["features"]:
+        p = f["properties"]
+        if p["TYPE"] == "Dependency" or not (BOX[0] <= p["LABEL_X"] <= BOX[1] and BOX[2] <= p["LABEL_Y"] <= BOX[3]):
+            continue
+        ja = COUNTRY_JA.get(p["NAME_JA"], p["NAME_JA"])
+        if not ja:
+            continue
+        main = max(([merc(*q[:2]) for q in r] for r in rings(f["geometry"])), key=area)
+        xs, ys = [q[0] for q in main], [q[1] for q in main]
+        w = max(xs) - min(xs)
+        s = min(3, max(0.6, w / 8))
+        a = []
+        for i in range(1, int((max(xs) - min(xs)) / s) + 1):
+            for j in range(1, int((max(ys) - min(ys)) / s) + 1):
+                q = (min(xs) + i * s, min(ys) + j * s)
+                if all(inside((q[0] + dx, q[1] + dy), main) for dx, dy in ((0, 0), (s * .6, 0), (-s * .6, 0), (0, s * .3), (0, -s * .3))):
+                    a.append([round(q[0], 1), round(q[1], 1)])
+        x, y = merc(p["LABEL_X"], p["LABEL_Y"])
+        a.sort(key=lambda q: math.hypot(q[0] - x, q[1] - y))   # 真ん中に近い順（地図では、収まるいちばん近い所に名前を置く）
+        out.append({"ja": ja, "en": p["NAME"], "x": round(x, 2), "y": round(y, 2), "w": round(w, 2), "a": a})
+    return sorted(out, key=lambda c: -c["w"])
+
+
 def fetch_gifts():
     """trip/gifts.json の写真を取り込む。町ごとに、trip.json に入れる形で返す"""
     path = OUT / "gifts.json"
@@ -526,13 +584,17 @@ def main():
             (OUT / "towns" / f"{k}.jpg").unlink(missing_ok=True)
         tpath.write_text(json.dumps(towns, ensure_ascii=False, indent=1) + "\n")
     regions = [{"ja": ja, "en": en, "x": round(merc(lon, lat)[0], 2), "y": round(merc(lon, lat)[1], 2)} for ja, en, lon, lat in REGIONS]
+    old = json.loads((OUT / "trip.json").read_text()) if (OUT / "trip.json").exists() else {}
     if (src_dir / "ne_50m_land.geojson").exists():
         land, lakes = path_of(src_dir / "ne_50m_land.geojson", MIN_AREA), path_of(src_dir / "ne_50m_lakes.geojson", 0.15)
     else:   # geojson がなければ、今の trip.json の地図をそのまま使う（町や写真だけ直すとき）
-        old = json.loads((OUT / "trip.json").read_text())
         land, lakes = old["land"], old["lakes"]
         print("地図は今の trip.json のまま")
-    data = {"stops": stops, "regions": regions, "land": land, "lakes": lakes}
+    if (src_dir / "ne_50m_admin_0_countries.geojson").exists():   # 国境と国の名前（寄って見るときに出す）
+        borders, countries = borders_of(src_dir / "ne_50m_admin_0_boundary_lines_land.geojson"), countries_of(src_dir / "ne_50m_admin_0_countries.geojson")
+    else:
+        borders, countries = old.get("borders", ""), old.get("countries", [])
+    data = {"stops": stops, "regions": regions, "land": land, "lakes": lakes, "borders": borders, "countries": countries}
     (OUT / "trip.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     total = round(sum(s["h"] for s in stops), 1)
     print(f"{len(stops)} 町、全部で {total} 時間、trip.json {len((OUT / 'trip.json').read_bytes()) // 1024} KB")

@@ -435,6 +435,8 @@ li > .sticky-bar { margin-top: 4px; }
 .td-map text.rg { fill: var(--muted); letter-spacing: .15em; }
 .td-map text.dt { fill: var(--muted); font-weight: 600; }
 .td-map text.fu { fill: var(--muted); }
+.td-map .bd { fill: none; stroke: var(--muted); stroke-width: .8; opacity: .45; }   /* 国境（寄って見るときだけ） */
+.td-map text.cn { fill: var(--muted); stroke: none; font-weight: 600; letter-spacing: .2em; opacity: .75; }
 /* 目標に届いた日にもらった写真の旗（地図とアルバム）: ポールの先に金の玉、写真は金のふちで少しなびく */
 .td-map .pin { cursor: pointer; }
 .fl-pole { stroke: var(--text); stroke-linecap: round; }
@@ -925,8 +927,24 @@ li > .sticky-bar { margin-top: 4px; }
         used.push(b);
         dates += `<text class="dt" x="${x}" y="${y}" text-anchor="middle" font-size="${10.5 / k}" style="stroke-width:${3 / k}">${t}</text>`;
       }
+      // 国の名前（寄って見ているときだけ。国境の線といっしょに）: 国が名前より広く見える国だけ。広い国が先。
+      // 置く所は国の真ん中（x, y）か、国の中のほかの点（a）のうち、地図の中に収まり、町の名前などと重ならない、真ん中にいちばん近い所
+      let names = "";
+      const T = v.cy - h / 2;
+      if (zoom) for (const c of trip.countries || []) {
+        const tw = c.ja.length * 15.6 / k;
+        if (c.w < tw * 0.7) continue;
+        const at = [[c.x, c.y], ...(c.a || [])].find(([x, y]) => {
+          const b = [x - tw / 2, y - 9 / k, x + tw / 2, y + 9 / k];
+          return b[0] > L && b[2] < R && b[1] > T && b[3] < T + h && !hit(b);
+        });
+        if (!at) continue;
+        used.push([at[0] - tw / 2, at[1] - 9 / k, at[0] + tw / 2, at[1] + 9 / k]);
+        names += `<text class="cn" x="${at[0]}" y="${at[1]}" dy=".35em" text-anchor="middle" font-size="${13 / k}">${esc(c.ja)}</text>`;
+      }
       return `<svg viewBox="${L} ${v.cy - h / 2} ${w} ${h}" height="${H}" role="img" aria-label="${esc(A.ja)}から${esc(B.ja)}へ">`
         + `<path class="land" d="${trip.land}"/><path class="lake" d="${trip.lakes}"/>`
+        + (zoom && trip.borders ? `<path class="bd" d="${trip.borders}" vector-effect="non-scaling-stroke"/>` + names : "")
         + `<polyline class="rt" points="${pts(last ? S : S.slice(0, -1))}" vector-effect="non-scaling-stroke"/>`
         + went + foot + dots + pins + labels + dates   // 旗は町の名前と今いるところの下に（寄って旗が大きくなっても、名前が隠れないように）
         + `<circle class="ring" cx="${px}" cy="${py}" r="${6 / k}"/><circle class="me" cx="${px}" cy="${py}" r="${6 / k}" style="stroke-width:${2 / k}"/></svg>`;
