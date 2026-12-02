@@ -983,7 +983,7 @@ li > .sticky-bar { margin-top: 4px; }
       if (!b) return;
       if (b.dataset.j === "next") return toast(`あと ${fmtLeft(p.left)}で ${B.ja}`);
       const j = +b.dataset.j, q = S[j], day = j || p.lap ? arrivedOn(s.days, p.lap * trip.total + trip.cum[j]) : null;
-      tripCard(q.img, { title: q.ja, where: q.country, desc: q.desc, town: q.ja, day, mark: "出発", credit: commons(q.src, "写真の出典") });
+      tripCard(q.img, { title: q.ja, where: q.country, desc: q.desc, town: q.ja, day, mark: "出発", credit: q.author ? `写真: ${esc(q.author)}（${esc(q.license)}）・${commons(q.src, "出典")}` : commons(q.src, "写真の出典") });
     };
   }
   let tripResize = 0, diaryOpen = false, tripZoom = false, tripView = null;   // tripView: 動かしたり大きさを変えたりした見る範囲（null は「全体」か「大きく」のまま）
