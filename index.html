@@ -435,6 +435,12 @@ li > .sticky-bar { margin-top: 4px; }
 .td-map text.rg { fill: var(--muted); letter-spacing: .15em; }
 .td-map text.dt { fill: var(--muted); font-weight: 600; }
 .td-map text.fu { fill: var(--muted); }
+.td-map text.fo { fill: #e8a317; }
+/* 下のカードで選んだ町: 金の輪が3回ふくらむ */
+.td-map circle.fo { fill: color-mix(in srgb, #e8a317 30%, transparent); stroke: #e8a317; transform-box: fill-box; transform-origin: center; animation: tdFo .9s ease-in-out 3; }
+@keyframes tdFo { 50% { transform: scale(1.7); } }
+@media (prefers-reduced-motion: reduce) { .td-map circle.fo { animation: none; } }
+.td-map .hj { fill: transparent; cursor: pointer; }
 .td-map .bd { fill: none; stroke: var(--muted); stroke-width: .8; opacity: .45; }   /* 国境（寄って見るときだけ） */
 .td-map text.cn { fill: var(--muted); stroke: none; font-weight: 600; letter-spacing: .2em; opacity: .75; }
 /* 目標に届いた日にもらった写真の旗（地図とアルバム）: ポールの先に金の玉、写真は金のふちで少しなびく */
@@ -458,6 +464,7 @@ li > .sticky-bar { margin-top: 4px; }
 .td-towns b { font-size: 12px; }
 .td-towns small { font-size: 9.5px; opacity: .85; }
 .td-towns .next img { filter: grayscale(1) blur(2px); opacity: .55; }
+.td-towns .sel .c { outline: 2px solid #e8a317; outline-offset: 2px; }
 .td-towns button::before { content: ""; position: absolute; left: 50%; bottom: 6px; width: calc(100% + 10px); height: 2px; background: #e8a317; }
 .td-towns .now::before { background: linear-gradient(90deg, #e8a317 calc(var(--f) * 100%), transparent 0), repeating-linear-gradient(90deg, var(--muted) 0 3px, transparent 3px 7px); }
 .td-towns .next::before { content: none; }
@@ -872,11 +879,11 @@ li > .sticky-bar { margin-top: 4px; }
           if (!side) {
             const x = Math.min(Math.max(q.x, L + tw / 2), R - tw / 2), y = q.y + (away ? 16 / k : -9 / k);
             used.push([x - tw / 2, y - 13 / k, x + tw / 2, y + 3 / k]);
-            return above(q, t, away);
+            return above(q, t, away).replace("<text ", `<text data-j="${S.indexOf(q)}" `);
           }
           const right = away ? q.x + g + tw <= R : q.x - g - tw < L;
           used.push(right ? [q.x + g, q.y - 8 / k, q.x + g + tw, q.y + 8 / k] : [q.x - g - tw, q.y - 8 / k, q.x - g, q.y + 8 / k]);
-          return `<text x="${q.x + (right ? g : -g)}" y="${q.y}" dy=".35em" text-anchor="${right ? "start" : "end"}" ${at}>${esc(t)}</text>`;
+          return `<text data-j="${S.indexOf(q)}" x="${q.x + (right ? g : -g)}" y="${q.y}" dy=".35em" text-anchor="${right ? "start" : "end"}" ${at}>${esc(t)}</text>`;
         };
         labels = label(A, !aw) + label(B, aw);
       } else {
@@ -906,13 +913,20 @@ li > .sticky-bar { margin-top: 4px; }
         return `<g class="pin" data-k="${d.k}">${flagSvg(q.x, q.y, fw, fh, d.photo.thumb, fs)}`
           + (cap ? `<text x="${q.x + 4 * fs}" y="${cy}" font-size="${11.5 / k}" style="stroke-width:${3 / k}">${esc(cap)}</text>` : "") + `</g>`;
       }).reverse().join("");
+      // 下のカードで選んだ町の名前は、ほかの町の名前より先に（金色で）
+      const F = tripFocus != null && S[tripFocus];
+      if (zoom && F && F !== A && F !== B) {
+        const tw = txw(F.ja), y = F.y - 11 / k;
+        used.push([F.x - tw / 2, y - 13 / k, F.x + tw / 2, y + 3 / k]);
+        labels += `<text class="fo" data-j="${tripFocus}" x="${F.x}" y="${y}" text-anchor="middle" ${at}>${esc(F.ja)}</text>`;
+      }
       // 寄って見ているときは、ほかの町の名前も（ほかの文字と重なるときは出さない）。動かして見に行けるように
       if (zoom) S.forEach((q, j) => {
-        if (q === A || q === B || j === (last ? 0 : N)) return;
+        if (q === A || q === B || q === F || j === (last ? 0 : N)) return;
         const tw = txw(q.ja), y = q.y - 9 / k, b = [q.x - tw / 2, y - 13 / k, q.x + tw / 2, y + 3 / k];
         if (hit(b)) return;
         used.push(b);
-        labels += `<text${j > p.i ? ` class="fu"` : ""} x="${q.x}" y="${y}" text-anchor="middle" ${at}>${esc(q.ja)}</text>`;
+        labels += `<text${j > p.i ? ` class="fu"` : ""} data-j="${j}" x="${q.x}" y="${y}" text-anchor="middle" ${at}>${esc(q.ja)}</text>`;
       });
       // 足あと（寄って見るときだけ）: この周で、毎日の勉強が終わったところ（今日の分は今いるところ）
       const ends = !zoom ? [] : days.filter(({ d }) => d.b < total).map(({ d, c }) => ({ d, c, q: tripPos(d.b) }));
@@ -946,15 +960,19 @@ li > .sticky-bar { margin-top: 4px; }
         + `<path class="land" d="${trip.land}"/><path class="lake" d="${trip.lakes}"/>`
         + (zoom && trip.borders ? `<path class="bd" d="${trip.borders}" vector-effect="non-scaling-stroke"/>` + names : "")
         + `<polyline class="rt" points="${pts(last ? S : S.slice(0, -1))}" vector-effect="non-scaling-stroke"/>`
-        + went + foot + dots + pins + labels + dates   // 旗は町の名前と今いるところの下に（寄って旗が大きくなっても、名前が隠れないように）
+        + went + foot + dots
+        // 寄って見るときは、町を押せるように、町の上に見えない丸（指で押せる大きさ）。旗は町の名前と今いるところの下に
+        + (zoom ? S.map((q, j) => (j === N && !last ? "" : `<circle class="hj" data-j="${j}" cx="${q.x}" cy="${q.y}" r="${13 / k}"/>`)).join("") : "")
+        + pins + (F ? `<circle class="fo" cx="${F.x}" cy="${F.y}" r="${8 / k}" style="stroke-width:${2 / k}"/>` : "")   // 選んだ町の輪は、旗に隠れないように上に
+        + labels + dates
         + `<circle class="ring" cx="${px}" cy="${py}" r="${6 / k}"/><circle class="me" cx="${px}" cy="${py}" r="${6 / k}" style="stroke-width:${2 / k}"/></svg>`;
     }
     // 行き先のカード: 着いた町（この周）と、次の町（ぼかして）。最後に着いた町から次の町への線に、今いるところ（--f）
     const card = (q) => `<span class="c"><img src="${q.thumb}" alt="" loading="lazy"><span class="t"><b>${esc(q.ja)}</b><small>${esc(q.country)}</small></span></span>`;
     const towns = S.slice(0, p.i + 1).map((q, j) => j === p.i
-      ? `<button type="button" class="now" data-j="${j}" style="--f:${p.f.toFixed(3)}">${card(q)}<i class="me"></i></button>`
-      : `<button type="button" data-j="${j}">${card(q)}</button>`).join("")
-      + `<button type="button" class="next" data-j="next">${card(B)}</button>`;
+      ? `<button type="button" class="now${tripFocus === j ? " sel" : ""}" data-j="${j}" style="--f:${p.f.toFixed(3)}">${card(q)}<i class="me"></i></button>`
+      : `<button type="button"${tripFocus === j ? ` class="sel"` : ""} data-j="${j}">${card(q)}</button>`).join("")
+      + `<button type="button" class="next${tripFocus === p.i + 1 ? " sel" : ""}" data-j="next">${card(B)}</button>`;
     // 旅日記: 月ごとのカレンダー。新しい月が先で、はじめは2か月分。■の色は前のカレンダーと同じ4段階（目標の半分まで・目標まで・目標・目標の2倍）
     // 勉強した日の■を押すと、目標に届いた日はその日にもらった写真、ほかの日は時間と着いた町
     const today = dayKey(), goal = s.goal * 60;
@@ -982,8 +1000,35 @@ li > .sticky-bar { margin-top: 4px; }
     const mapEl = box.querySelector(".td-map"), zb = mapEl.querySelector(".td-zoom");
     const redraw = () => { const old = mapEl.querySelector("svg"); old.insertAdjacentHTML("afterend", mapSvg()); old.remove(); zb.textContent = zl(); };
     // 「全体」で旅の全体に戻す。全体のときは「大きく」で今の町と次の町に寄る
-    zb.onclick = () => { if (tripZoom || tripView) { tripZoom = false; tripView = null; } else tripZoom = true; redraw(); };
-    tripPan(mapEl, view, all, H / W, redraw, (k) => { const d = log.find((x) => x.k === k); if (d && d.photo) photoZoom(d); });
+    zb.onclick = () => { if (tripZoom || tripView) { tripZoom = false; tripView = null; } else tripZoom = true; tripFocus = null; selCard(); redraw(); };
+    // 町の絵はがき（着いた町）か、まだの町はあと何時間で着くか
+    const townCard = (j) => {
+      if (j > p.i) return toast(`あと ${fmtLeft(lapStart + trip.cum[j] - total)}で ${nm(S[j])}`);
+      const q = S[j], day = j || p.lap ? arrivedOn(s.days, p.lap * trip.total + trip.cum[j]) : null;
+      tripCard(q.img, { title: q.ja, where: q.country, desc: q.desc, town: q.ja, day, mark: "出発", credit: q.author ? `写真: ${esc(q.author)}（${esc(q.license)}）・${commons(q.src, "出典")}` : commons(q.src, "写真の出典") });
+    };
+    const selCard = () => box.querySelectorAll(".td-towns button").forEach((x) => x.classList.toggle("sel", (x.dataset.j === "next" ? p.i + 1 : +x.dataset.j) === tripFocus));
+    // 下のカードで選んだ町へ、地図をなめらかに動かす（寄っていないときは、町のまわりが見えるくらいに寄る）
+    const fly = (t) => {
+      const f = view(), ar = H / W, t0 = performance.now(), svg = () => mapEl.querySelector("svg");
+      cancelAnimationFrame(tripFly);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { tripView = t; return redraw(); }
+      const step = (now) => {
+        const u = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - u, 3), w = f.w * Math.pow(t.w / f.w, e), cx = f.cx + (t.cx - f.cx) * e, cy = f.cy + (t.cy - f.cy) * e;
+        tripView = { cx, cy, w };   // とちゅうで指で止めても、そこから動かせるように
+        svg().setAttribute("viewBox", `${cx - w / 2} ${cy - w * ar / 2} ${w} ${w * ar}`);
+        if (u < 1) tripFly = requestAnimationFrame(step); else redraw();
+      };
+      tripFly = requestAnimationFrame(step);
+    };
+    const focusTown = (j) => {
+      tripFocus = j;
+      selCard();
+      fly({ cx: S[j].x, cy: S[j].y, w: Math.min(view().w, 16) });
+      const r = mapEl.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) mapEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+    tripPan(mapEl, view, all, H / W, redraw, (k) => { const d = log.find((x) => x.k === k); if (d && d.photo) photoZoom(d); }, townCard);
     const lg = box.querySelector(".td-log");
     if (lg) lg.onclick = (e) => {
       if (e.target.closest(".td-more")) { diaryOpen = !diaryOpen; return renderTrip(); }
@@ -996,17 +1041,19 @@ li > .sticky-bar { margin-top: 4px; }
     };
     const tw = box.querySelector(".td-towns");
     tw.scrollLeft = tw.scrollWidth;   // 新しい町が見えるように右はしへ
+    // カードを押すと、地図がその町へ動いて光る。同じカードをもう一度押すと、絵はがき（次の町は、あと何時間か）
     tw.onclick = (e) => {
       const b = e.target.closest("button[data-j]");
       if (!b) return;
-      if (b.dataset.j === "next") return toast(`あと ${fmtLeft(p.left)}で ${B.ja}`);
-      const j = +b.dataset.j, q = S[j], day = j || p.lap ? arrivedOn(s.days, p.lap * trip.total + trip.cum[j]) : null;
-      tripCard(q.img, { title: q.ja, where: q.country, desc: q.desc, town: q.ja, day, mark: "出発", credit: q.author ? `写真: ${esc(q.author)}（${esc(q.license)}）・${commons(q.src, "出典")}` : commons(q.src, "写真の出典") });
+      const j = b.dataset.j === "next" ? p.i + 1 : +b.dataset.j;
+      if (tripFocus === j) return townCard(j);
+      focusTown(j);
+      if (j > p.i) toast(`あと ${fmtLeft(p.left)}で ${B.ja}`);
     };
   }
-  let tripResize = 0, diaryOpen = false, tripZoom = false, tripView = null;   // tripView: 動かしたり大きさを変えたりした見る範囲（null は「全体」か「大きく」のまま）
+  let tripResize = 0, diaryOpen = false, tripZoom = false, tripView = null, tripFocus = null, tripFly = 0;   // tripFocus: 下のカードで選んだ町   // tripView: 動かしたり大きさを変えたりした見る範囲（null は「全体」か「大きく」のまま）
   // 地図をドラッグで動かす・2本指（ピンチ）とホイールで大きさを変える。動かさずに押した旗は、その写真を開く
-  function tripPan(el, view, all, ar, redraw, open) {
+  function tripPan(el, view, all, ar, redraw, open, town) {
     const ptrs = new Map();
     let g = null, moved = false, down = null, timer = 0;
     const fitW = (w) => Math.min(Math.max(w, 3), all.w * 1.5);
@@ -1026,6 +1073,7 @@ li > .sticky-bar { margin-top: 4px; }
     el.addEventListener("pointerdown", (e) => {
       if (e.target.closest(".td-zoom") || (e.pointerType === "mouse" && e.button)) return;
       e.preventDefault();
+      cancelAnimationFrame(tripFly);   // カードで選んだ町へ動いているとちゅうなら、止めて指に合わせる
       try { el.setPointerCapture(e.pointerId); } catch (err) { /* 押したまま地図の外へ出ても動かせるように */ }
       if (!ptrs.size) { moved = false; down = e.target; }
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1046,13 +1094,15 @@ li > .sticky-bar { margin-top: 4px; }
       if (ptrs.size) return start();
       el.classList.remove("drag");
       if (moved) return later();
-      const pin = e.type === "pointerup" && down && down.closest(".pin");
+      const pin = e.type === "pointerup" && down && down.closest(".pin"), tj = e.type === "pointerup" && down && down.closest("[data-j]");
       if (pin) open(pin.dataset.k);
+      else if (tj) town(+tj.dataset.j);
     };
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
     el.addEventListener("wheel", (e) => {
       e.preventDefault();
+      cancelAnimationFrame(tripFly);
       const v = view(), dy = Math.max(-200, Math.min(200, e.deltaY * (e.deltaMode ? 33 : 1)));
       zoomAt(v, el.getBoundingClientRect(), e.clientX, e.clientY, e.clientX, e.clientY, fitW(v.w * Math.exp(dy * 0.002)));
       later();
