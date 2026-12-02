@@ -781,6 +781,8 @@ li > .sticky-bar { margin-top: 4px; }
         <p>${esc(L(b.desc, "ja"))}</p>
         <span class="meta">${cont}${n ? `<span>🔖 ${n}</span>` : ""}${rate}</span><span class="qzdots" data-id="${esc(b.id)}"></span>${prog}</a>`;
     }));
+    // ほかの端末から届いた並びも出すように、毎回読み直す
+    try { studying = JSON.parse(store.get(STUDY_KEY, "[]")) || []; } catch (e) { studying = []; }
     studying = studying.filter((id) => cardHtml[id]);
     renderShelf();
     setupDrag();
@@ -1145,7 +1147,10 @@ li > .sticky-bar { margin-top: 4px; }
   }
 
   // カードのドラッグ（マウスは少し動かすと、指は長押しすると始まる）
+  let dragReady = false;
   function setupDrag() {
+    if (dragReady) return;   // 本棚は同期のたびに描き直すので、つなぐのは1回だけ
+    dragReady = true;
     const root = $("books");
     let drag = null, mark = null, endedAt = 0;
 
