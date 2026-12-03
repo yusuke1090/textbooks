@@ -691,5 +691,26 @@
   "$ python3 --version": "Python のバージョンを表示する",
   "$ venv": "Python の仮想環境を作るモジュール",
   "$ .venv/bin/activate": "仮想環境を有効にするファイル。source で読み込む",
-  "$ g++ --version": "g++ のバージョンを表示する"
+  "$ g++ --version": "g++ のバージョンを表示する",
+
+  "f_mount": "SD カードを使えるようにする（FatFs）。f_mount(&fs, \"\", 1) の 1 は「すぐ読みに行く」。戻り値が FR_OK なら成功（付録J）。",
+  "f_open": "ファイルを開く（FatFs）。FA_WRITE は書く、FA_READ は読む、FA_CREATE_NEW は新しく作る、FA_CREATE_ALWAYS は作り直す。",
+  "f_close": "ファイルを閉じる（FatFs）。閉じると、書いた分がカードに残る。",
+  "f_write": "ファイルにバイトの並びを書く（FatFs）。f_write(&file, データ, バイト数, &書けた数)。",
+  "f_sync": "まだメモリにある分を、カードに書き切る（FatFs）。電池が切れても、ここまでは残る。",
+  "f_printf": "printf と同じ書き方で、ファイルに書く（FatFs）。",
+  "f_gets": "ファイルから1行読む（FatFs）。",
+  "f_stat": "ファイルがあるかを調べる（FatFs）。ないときは FR_NO_FILE を返す。",
+  "f_getfree": "カードの空きを調べる（FatFs）。空きのクラスタの数が返る。",
+  "uart_init": "UART を速さを決めて使えるようにする（C++）。uart_init(uart1, 115200)。",
+  "uart_puts": "UART に文字列を送る（C++）。",
+  "uart_getc": "UART から1文字受け取る（C++）。来ていなければ待つので、先に uart_is_readable で確かめる。",
+  "uart_is_readable": "UART に受けた文字があれば true（C++）。",
+  "uart_set_irq_enables": "UART の割り込みを入れる（C++）。uart_set_irq_enables(uart1, true, false) で、文字を受けたら割り込む。",
+  "irq_set_exclusive_handler": "割り込みが来たときに呼ぶ関数を決める（C++）。UART1_IRQ なら UART1 の割り込み（14章）。",
+  "irq_set_enabled": "割り込みを入れる・切る（C++）。",
+  "cyw43_arch_wifi_connect_async": "Wi-Fi につなぎ始めて、待たずに戻る（Pico W・Pico 2 W）。つながったかは cyw43_wifi_link_status で見る。",
+  "time_reached": "その時刻になったら true（C++）。make_timeout_time_ms と組で使う。",
+  "sleep_us": "指定したマイクロ秒だけ待つ（C++）。",
+  "strncmp": "C の文字列を、頭から決めた文字数だけ比べる（同じなら 0）。"
 }

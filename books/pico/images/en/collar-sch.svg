@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 532" font-family="system-ui, 'Noto Sans JP', sans-serif" font-size="13">
+<rect width="840" height="532" rx="10" fill="#ffffff"/>
+<text x="420.0" y="26.0" font-size="16" text-anchor="middle" font-weight="700" fill="#2b2f36">Collar schematic (stage 1)</text>
+<rect x="330" y="70" width="110" height="328" fill="#fff8d6" stroke="#2b2f36" stroke-width="2"/>
+<text x="330.0" y="63.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">Pico</text>
+<text x="330.0" y="414.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<path d="M440.0 84.0 L466.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="445.0" y="80.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">21</text>
+<text x="434.0" y="88.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GP16</text>
+<path d="M440.0 114.0 L466.0 114.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="445.0" y="110.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">22</text>
+<text x="434.0" y="118.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GP17</text>
+<path d="M440.0 144.0 L466.0 144.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="445.0" y="140.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">24</text>
+<text x="434.0" y="148.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GP18</text>
+<path d="M440.0 174.0 L466.0 174.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="445.0" y="170.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">25</text>
+<text x="434.0" y="178.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GP19</text>
+<path d="M440.0 234.0 L466.0 234.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="445.0" y="230.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">36</text>
+<text x="434.0" y="238.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">3V3(OUT)</text>
+<path d="M440.0 264.0 L466.0 264.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="445.0" y="260.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">38</text>
+<text x="434.0" y="268.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GND</text>
+<path d="M440.0 324.0 L466.0 324.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="445.0" y="320.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">39</text>
+<text x="434.0" y="328.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">VSYS</text>
+<path d="M440.0 384.0 L466.0 384.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="445.0" y="380.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">31</text>
+<text x="434.0" y="388.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GP26</text>
+<text x="330.0" y="63.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">Pico</text>
+<text x="330.0" y="414.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<path d="M330.0 84.0 L304.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="325.0" y="80.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66">6</text>
+<text x="336.0" y="88.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">GP4</text>
+<path d="M330.0 114.0 L304.0 114.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="325.0" y="110.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66">7</text>
+<text x="336.0" y="118.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">GP5</text>
+<rect x="90" y="70" width="90" height="118" fill="#fff8d6" stroke="#2b2f36" stroke-width="2"/>
+<text x="90.0" y="63.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">U2</text>
+<text x="90.0" y="204.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">MPU-6050 (GY-521)</text>
+<path d="M180.0 84.0 L206.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="185.0" y="80.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="174.0" y="88.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">SDA</text>
+<path d="M180.0 114.0 L206.0 114.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="185.0" y="110.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="174.0" y="118.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">SCL</text>
+<path d="M180.0 144.0 L206.0 144.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="185.0" y="140.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="174.0" y="148.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">VCC</text>
+<path d="M180.0 174.0 L206.0 174.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="185.0" y="170.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="174.0" y="178.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GND</text>
+<path d="M206.0 84.0 L304.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M206.0 114.0 L304.0 114.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M206.0 144.0 L230.0 144.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M230.0 144.0 L230.0 132.0" fill="none" stroke="#d93a3a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="220.0" y1="132.0" x2="240.0" y2="132.0" stroke="#d93a3a" stroke-width="2" stroke-linecap="round"/>
+<text x="230.0" y="126.0" font-size="12" text-anchor="middle" font-weight="700" fill="#d93a3a">3V3</text>
+<path d="M206.0 174.0 L230.0 174.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M230.0 174.0 L230.0 182.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M220.0 182.0 L240.0 182.0 L230.0 193.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<rect x="610" y="70" width="90" height="118" fill="#fff8d6" stroke="#2b2f36" stroke-width="2"/>
+<text x="610.0" y="63.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">U3</text>
+<text x="610.0" y="204.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">microSD module</text>
+<path d="M610.0 84.0 L584.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="605.0" y="80.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66"></text>
+<text x="616.0" y="88.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">MISO</text>
+<path d="M610.0 114.0 L584.0 114.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="605.0" y="110.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66"></text>
+<text x="616.0" y="118.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">CS</text>
+<path d="M610.0 144.0 L584.0 144.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="605.0" y="140.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66"></text>
+<text x="616.0" y="148.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">SCK</text>
+<path d="M610.0 174.0 L584.0 174.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="605.0" y="170.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66"></text>
+<text x="616.0" y="178.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">MOSI</text>
+<path d="M700.0 84.0 L726.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="705.0" y="80.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="694.0" y="88.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">3V3</text>
+<path d="M700.0 114.0 L726.0 114.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="705.0" y="110.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<text x="694.0" y="118.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GND</text>
+<path d="M466.0 84.0 L584.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M466.0 114.0 L584.0 114.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M466.0 144.0 L584.0 144.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M466.0 174.0 L584.0 174.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M726.0 84.0 L746.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M746.0 84.0 L746.0 72.0" fill="none" stroke="#d93a3a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="736.0" y1="72.0" x2="756.0" y2="72.0" stroke="#d93a3a" stroke-width="2" stroke-linecap="round"/>
+<text x="746.0" y="66.0" font-size="12" text-anchor="middle" font-weight="700" fill="#d93a3a">3V3</text>
+<path d="M726.0 114.0 L746.0 114.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M746.0 114.0 L746.0 122.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M736.0 122.0 L756.0 122.0 L746.0 133.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<path d="M466.0 234.0 L496.0 234.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M496.0 234.0 L496.0 222.0" fill="none" stroke="#d93a3a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="486.0" y1="222.0" x2="506.0" y2="222.0" stroke="#d93a3a" stroke-width="2" stroke-linecap="round"/>
+<text x="496.0" y="216.0" font-size="12" text-anchor="middle" font-weight="700" fill="#d93a3a">3V3</text>
+<path d="M466.0 264.0 L496.0 264.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M496.0 264.0 L496.0 272.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M486.0 272.0 L506.0 272.0 L496.0 283.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<g transform="translate(1022 0) scale(-1 1)">
+<path d="M466.0 324.0 L502.0 324.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M520.0 324.0 L556.0 324.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M502.0 314.0 L502.0 334.0 L520.0 324.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<line x1="520.0" y1="314.0" x2="520.0" y2="334.0" stroke="#2b2f36" stroke-width="2" stroke-linecap="round"/>
+</g>
+<text x="511.0" y="308.0" font-size="12" text-anchor="middle" font-weight="700" fill="#2b2f36">D1</text>
+<text x="511.0" y="350.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">1N5819</text>
+<path d="M556.0 324.0 L706.0 324.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="616.0" cy="324.0" r="3.8" fill="#2b2f36"/>
+<path d="M706.0 324.0 L706.0 369.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M706.0 399.0 L706.0 444.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="692.0" y1="369.0" x2="720.0" y2="369.0" stroke="#2b2f36" stroke-width="2" stroke-linecap="round"/>
+<line x1="699.0" y1="379.0" x2="713.0" y2="379.0" stroke="#2b2f36" stroke-width="4" stroke-linecap="round"/>
+<line x1="692.0" y1="389.0" x2="720.0" y2="389.0" stroke="#2b2f36" stroke-width="2" stroke-linecap="round"/>
+<line x1="699.0" y1="399.0" x2="713.0" y2="399.0" stroke="#2b2f36" stroke-width="4" stroke-linecap="round"/>
+<text x="688.0" y="372.0" font-size="13" text-anchor="end" font-weight="700" fill="#2b2f36">+</text>
+<text x="728.0" y="382.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">BT1</text>
+<text x="728.0" y="398.0" font-size="11" text-anchor="start" font-weight="400" fill="#555c66">3 × AA lithium</text>
+<path d="M706.0 444.0 L706.0 452.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M696.0 452.0 L716.0 452.0 L706.0 463.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<path d="M616.0 324.0 L616.0 338.0 L610.0 342.0 L622.0 350.0 L610.0 358.0 L622.0 366.0 L616.0 370.0 L616.0 384.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="630.0" y="352.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">R1</text>
+<text x="630.0" y="367.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">100kΩ</text>
+<path d="M466.0 384.0 L616.0 384.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="616.0" cy="384.0" r="3.8" fill="#2b2f36"/>
+<path d="M616.0 384.0 L616.0 403.0 L610.0 407.0 L622.0 415.0 L610.0 423.0 L622.0 431.0 L616.0 435.0 L616.0 454.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="630.0" y="417.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">R2</text>
+<text x="630.0" y="432.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">100kΩ</text>
+<path d="M616.0 454.0 L616.0 462.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M606.0 462.0 L626.0 462.0 L616.0 473.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="526.0" cy="384.0" r="3.8" fill="#2b2f36"/>
+<path d="M526.0 384.0 L526.0 415.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M526.0 423.0 L526.0 454.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="514.0" y1="415.0" x2="538.0" y2="415.0" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>
+<line x1="514.0" y1="423.0" x2="538.0" y2="423.0" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>
+<text x="509.0" y="416.0" font-size="12" text-anchor="end" font-weight="700" fill="#2b2f36">C1</text>
+<text x="509.0" y="431.0" font-size="12" text-anchor="end" font-weight="400" fill="#555c66">0.1µF</text>
+<path d="M526.0 454.0 L526.0 462.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M516.0 462.0 L536.0 462.0 L526.0 473.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<text x="420.0" y="512.0" font-size="12" text-anchor="middle" font-weight="400" fill="#555c66">Symbols with the same name (3V3, GND) are connected</text>
+</svg>

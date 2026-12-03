@@ -200,7 +200,7 @@ ThreadingHTTPServer(("", 8000), Page).serve_forever()
 
 > Board post: a buy-once, local-only system for small dairy farms, like U-motion
 
-This is exactly what Chapters 15–19 of this guide have been building. The Pico on the collar works out the behaviour (resting, eating, ruminating and so on) from the acceleration and sends a summary to the Raspberry Pi every minute.
+This is exactly what Chapters 15–19 of this guide have been building. The Pico on the collar works out the behaviour (resting, eating, ruminating and so on) from the acceleration and sends a summary to the Raspberry Pi every minute. Appendix J builds it in full, including the case, batteries and a LoRa base station.
 
 ![A cow wearing a collar (New Zealand)](images/h-collar.jpg)
 

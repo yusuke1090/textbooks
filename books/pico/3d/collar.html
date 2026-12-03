@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>牛の行動モニタリングセンサー（3D）</title>
+<!-- 付録J「牛の行動モニタリングセンサーを作る」の出来上がりの 3D。?en で英語。寸法は cm。
+     牛は +x を向く（左は −z）。首輪の箱は首の上で少し左、おもりは真下。箱は 10×6.8×5cm（長い辺が首にそう）。
+     基地局は柱の高さ 3m。中の並びは images/collar-case.svg と同じ -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #d9e6ee; font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; -webkit-tap-highlight-color: transparent; }
+  canvas { display: block; touch-action: none; }
+  .ui { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; z-index: 2; }
+  .ui > * { pointer-events: auto; }
+  .sp { flex: 1; pointer-events: none; }
+  button { font: inherit; font-size: 12.5px; line-height: 1.2; padding: 6px 11px; color: #1e2a1c; background: rgba(255, 255, 255, .9); border: 0; border-radius: 999px; box-shadow: 0 1px 3px rgba(0, 0, 0, .22); cursor: pointer; }
+  button.on { color: #fff; background: #2f6f3a; }
+  .seg { display: flex; border-radius: 999px; box-shadow: 0 1px 3px rgba(0, 0, 0, .22); overflow: hidden; }
+  .seg button { border-radius: 0; box-shadow: none; }
+  #info { position: absolute; left: 8px; bottom: 8px; max-width: min(460px, calc(100% - 16px)); box-sizing: border-box; padding: 7px 12px; color: #eef3ea; background: rgba(20, 26, 19, .8); border-radius: 10px; font-size: 12.5px; line-height: 1.55; pointer-events: none; z-index: 2; }
+  #info b { font-size: 13.5px; margin-right: 8px; }
+  #info.hint { color: #c9d4c3; }
+  .dim { font-size: 11px; font-weight: 700; color: #3b4450; background: rgba(255, 255, 255, .85); padding: 0 4px; border-radius: 4px; white-space: nowrap; }
+  #labels { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  #err { position: absolute; inset: 0; display: none; place-items: center; padding: 20px; text-align: center; font-size: 14px; color: #333; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+<div class="ui">
+  <div class="seg"><button type="button" id="s2" class="on"></button><button type="button" id="s1"></button></div>
+  <button type="button" id="explode"></button>
+  <button type="button" id="play"></button>
+  <span class="sp"></span>
+  <button type="button" id="view"></button>
+  <button type="button" id="full" hidden>⤢</button>
+</div>
+<div id="info" class="hint"></div>
+<div id="err"></div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+
+const EN = new URLSearchParams(location.search).has("en");
+if (EN) { document.documentElement.lang = "en"; document.title = "Cow behaviour sensor (3D)"; }
+const T = EN
+  ? { s2: "Stage 2 · LoRa", s1: "Stage 1 · SD", explode: "🧩 Exploded", play: "▶ Play", stop: "■ Stop", whole: "🐄 Whole", near: "🔍 Collar", hint: "Drag to turn · tap a part for its name",
+      rest: "Resting", eat: "Eating", rum: "Ruminating", sent: "sent to the base station" }
+  : { s2: "第2段 LoRa", s1: "第1段 SD", explode: "🧩 分解", play: "▶ 動かす", stop: "■ 止める", whole: "🐄 全体", near: "🔍 首輪", hint: "ドラッグで回す・部品を押すと名前",
+      rest: "休息", eat: "採食", rum: "反すう", sent: "基地局へ送った" };
+// 部品: [名前, 役目]（日本語・英語）
+const PARTS = {
+  cow: ["牛（ホルスタイン）", "首の動きから、休息・採食・反すう・歩行を見分ける", "Cow (Holstein)", "Its neck movements tell resting, eating, ruminating and walking apart"],
+  collar: ["首輪（ナイロン 50mm 幅）", "耳のすぐうしろ。首と首輪の間に手のひらが平らに入るくらいに締める", "Collar (50 mm nylon)", "Just behind the ears. Tight enough that a flat hand fits between collar and neck"],
+  weight: ["おもり（0.5kg）", "首輪の真下で、箱を首の上に保つ。鉄かステンレス（鉛は使わない）", "Counterweight (0.5 kg)", "Hangs at the bottom so the case stays on top. Steel, never lead"],
+  buckle: ["バックル", "首輪の長さを合わせる", "Buckle", "Sets the collar length"],
+  bolt: ["ステンレスのボルト M4", "箱とおもりを首輪に止める。ナイロンナットでゆるまない", "Stainless M4 bolts", "Fix the case and the weight to the collar. Nylon lock nuts do not shake loose"],
+  shell: ["防水ケース（IP67）", "100×68×50mm。穴は通気ベントだけ。線もスイッチも外に出さない", "Waterproof case (IP67)", "100 × 68 × 50 mm. The vent is its only hole: no wires or switch outside"],
+  lid: ["透明のふた", "中の LED が見える。ねじは対角に少しずつ締める", "Clear lid", "Lets you see the LED. Tighten the screws a little at a time, corner to corner"],
+  gasket: ["パッキン", "ふたと箱のすき間をふさぐゴムの輪", "Gasket", "The rubber ring that seals the lid"],
+  screw: ["ふたのねじ（ステンレス）", "アンモニアでさびない", "Lid screws (stainless)", "Do not rust in ammonia"],
+  vent: ["通気ベント（M12）", "水を通さず空気だけ通す膜。中と外の気圧をそろえ、パッキンから水を吸い込まない。下向きの面に付ける", "Vent (M12)", "A membrane that passes air but not water, so the case never sucks water in past the gasket. On the downward face"],
+  desiccant: ["乾燥剤", "中の湿気を吸う。ふたを開けるたびに新しくする", "Desiccant", "Soaks up moisture. Replace it each time you open the lid"],
+  battery: ["単3 リチウム乾電池×3", "電池ボックスごと両面テープとスポンジで止め、カタカタさせない", "3 × AA lithium", "Taped down with foam so the box never rattles"],
+  board: ["ユニバーサル基板", "部品をはんだ付けし、防湿コーティングを塗る", "Perfboard", "Parts soldered on, then conformal-coated"],
+  spacer: ["スペーサー（M3・20mm）", "基板を電池ボックスの上で、箱の底に固く止める。IMU がガタつかない", "Standoffs (M3, 20 mm)", "Hold the board firmly to the case floor above the batteries, so the IMU cannot wobble"],
+  pico: ["ピコ", "25Hz の加速度を読む。第1段は microSD に記録、第2段は2秒ごとに判定", "Pico", "Reads acceleration at 25 Hz. Logs to microSD in stage 1, classifies every 2 s in stage 2"],
+  imu: ["MPU-6050（GY-521）", "加速度と角速度。どの首輪でも、x の矢印を牛の前に向ける", "MPU-6050 (GY-521)", "Acceleration and rotation. On every collar, the x arrow points to the cow's head"],
+  sd: ["microSD のモジュール", "第1段で生データを記録する（1日で約 100MB）", "microSD module", "Logs the raw data in stage 1 (about 100 MB a day)"],
+  rak: ["RAK3172（第2段）", "LoRa 920MHz。1分ごとに 12バイトを基地局へ送る", "RAK3172 (stage 2)", "LoRa at 920 MHz. Sends 12 bytes to the base station every minute"],
+  antenna: ["920MHz のアンテナ（第2段）", "ふたの裏に貼る。外に出さないので、牛にかじられない", "920 MHz antenna (stage 2)", "Stuck under the lid, inside, where no cow can chew it"],
+  pillar: ["牛舎の柱", "基地局は、牛舎の真ん中あたりの柱に付ける", "Barn post", "Put the base station on a post near the middle of the barn"],
+  base: ["基地局（Pico 2 W と RAK3172）", "首輪の電波を受けて、Wi-Fi で PC に渡す。床から 3m", "Base station (Pico 2 W and RAK3172)", "Receives the collars and passes the data to the PC over Wi-Fi. 3 m above the floor"],
+  baseant: ["基地局のアンテナ", "縦に立てる。金属の屋根や梁から 30cm 以上はなす", "Base station antenna", "Upright, at least 30 cm from the metal roof and beams"],
+  strap: ["ステンレスのバンド", "基地局の箱を柱に止める", "Stainless bands", "Hold the case to the post"],
+  gland: ["ケーブルグランド", "USB の線を通す口。下に向けて、水が入らないように", "Cable gland", "Where the USB cable enters. Faces down so no water gets in"],
+  usb: ["USB の線と AC アダプター", "水のかからないコンセントへ。箱の手前で一度下に垂らす", "USB cable and adapter", "To a dry outlet. The cable dips below the case before going in"],
+  fence: ["飼槽の柵", "頭を入れてえさを食べる。箱は首の上なので当たりにくい", "Feed fence", "The cow reaches through to eat. The case on top of the neck rarely hits it"],
+  feed: ["えさ", "採食のとき、首を下げて食べる", "Feed", "The cow lowers its head to eat"],
+  radio: ["電波（LoRa 920MHz）", "本当は1分に1回、約0.04秒だけ。ここでは速くして見せている", "Radio (LoRa 920 MHz)", "Really once a minute for about 0.04 s; sped up here"],
+};
+
+const $ = (id) => document.getElementById(id);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const labels = new CSS2DRenderer();
+labels.domElement.id = "labels";
+document.body.append(labels.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xd9e6ee);
+scene.fog = new THREE.Fog(0xd9e6ee, 700, 1500);
+const cam = new THREE.PerspectiveCamera(40, 1, 0.5, 4000);
+const controls = new OrbitControls(cam, renderer.domElement);
+controls.enableDamping = true;
+controls.minDistance = 6;
+controls.maxDistance = 900;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.5;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb8b09c, 1.0));
+const sun = new THREE.DirectionalLight(0xffffff, 2.0);
+sun.position.set(160, 420, 120);
+sun.target.position.set(0, 60, -60);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -320, right: 320, top: 320, bottom: -320, near: 10, far: 1000 });
+sun.shadow.bias = -0.0004;
+scene.add(sun, sun.target);
+
+// ---------- 形を作る道具 ----------
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...o });
+function mesh(geo, m, parent, x = 0, y = 0, z = 0, part) {
+  const o = new THREE.Mesh(geo, m);
+  o.position.set(x, y, z);
+  o.castShadow = o.receiveShadow = true;
+  if (part) o.userData.part = part;
+  parent.add(o);
+  return o;
+}
+const RB = (w, h, d, r = 0.15) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.98);
+const BOX = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const CYL = (r, h, axis = "y", seg = 24, r2 = r) => { const g = new THREE.CylinderGeometry(r, r2, h, seg); if (axis === "x") g.rotateZ(Math.PI / 2); if (axis === "z") g.rotateX(Math.PI / 2); return g; };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const curve = (pts) => new THREE.CatmullRomCurve3(pts.map((p) => (p.isVector3 ? p : V(...p))), false, "catmullrom", 0.5);
+function tube(pts, r, m, parent, part, seg = 80) {
+  const o = new THREE.Mesh(new THREE.TubeGeometry(curve(pts), seg, r, 8, false), m);
+  o.castShadow = true;
+  o.userData.part = part;
+  parent.add(o);
+  return o;
+}
+const tag = (obj, part) => { obj.traverse((o) => { if (o.isMesh && !o.userData.part) o.userData.part = part; }); return obj; };
+
+// ---------- 牛舎: 床、飼槽（柵・えさ）、柱と梁 ----------
+const concrete = mat(0xb9b3a7, { roughness: 0.95 }), steel = mat(0x8e979f, { roughness: 0.45, metalness: 0.5 }), galv = mat(0xb7bec5, { roughness: 0.35, metalness: 0.6 });
+mesh(BOX(640, 4, 560), concrete, scene, 20, -2, -40);
+const FENCE_X = 112;
+{
+  const g = new THREE.Group();
+  mesh(BOX(14, 48, 520), concrete, g, FENCE_X + 7, 24, -40);                     // 飼槽のへり
+  mesh(BOX(110, 14, 520), mat(0xc9c2b4, { roughness: 0.95 }), g, FENCE_X + 69, 7, -40);   // 飼槽の床
+  for (let z = -290; z <= 210; z += 100) mesh(CYL(3, 130, "y", 16), galv, g, FENCE_X + 2, 65, z);
+  mesh(CYL(3, 520, "z", 16), galv, g, FENCE_X + 2, 128, -40);                      // 首を通す上の横棒
+  scene.add(tag(g, "fence"));
+  const hay = new THREE.Group(), hm = mat(0xb59a58, { roughness: 1 });
+  for (const [x, z, sx, sz] of [[36, -40, 26, 30], [44, 0, 30, 34], [34, 40, 26, 30], [52, -20, 20, 26], [50, 26, 22, 24]]) {
+    const s = mesh(new THREE.SphereGeometry(1, 20, 12), hm, hay, FENCE_X + x, 14, z);
+    s.scale.set(sx, 9, sz);
+  }
+  scene.add(tag(hay, "feed"));
+}
+const POST = V(-150, 0, -220);
+mesh(BOX(15, 360, 15), steel, scene, POST.x, 180, POST.z, "pillar");
+mesh(BOX(15, 360, 15), steel, scene, 340, 180, POST.z, "pillar");
+mesh(BOX(520, 20, 14), steel, scene, 95, 368, POST.z, "pillar");
+
+// ---------- 牛（+x を向く。足もとが y = 0）----------
+function holstein(seed, w = 512, h = 256) {     // 白に黒のまだら
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  g.fillStyle = "#f4f2ee"; g.fillRect(0, 0, w, h);
+  let s = seed;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  g.fillStyle = "#17181b";
+  for (let k = 0; k < 9; k++) {
+    const cx = rnd() * w, cy = rnd() * h, r = 30 + rnd() * 55;
+    for (let i = 0; i < 26; i++) {
+      const a = rnd() * Math.PI * 2, d = rnd() * r;
+      g.beginPath();
+      g.ellipse(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.8, 14 + rnd() * 24, 12 + rnd() * 20, rnd() * 3, 0, Math.PI * 2);
+      g.fill();
+      if (cx < r) { g.beginPath(); g.ellipse(cx + w + Math.cos(a) * d, cy + Math.sin(a) * d * 0.8, 20, 16, 0, 0, Math.PI * 2); g.fill(); }
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  return t;
+}
+const cowG = new THREE.Group(), white = mat(0xf2f0ec, { roughness: 0.8 }), black = mat(0x17181b, { roughness: 0.7 });
+const hide = mat(0xffffff, { roughness: 0.75, map: holstein(7) });
+const neckG = new THREE.Group(), headG = new THREE.Group();
+const NECK_LEN = 64, COLLAR_X = 54, R_COLLAR = 19.6;
+{
+  const body = mesh(new THREE.CapsuleGeometry(34, 100, 8, 24), hide, cowG, -6, 108, 0);
+  body.rotation.z = Math.PI / 2;
+  body.scale.set(1.12, 1, 0.9);
+  for (const s of [1, -1]) mesh(new THREE.SphereGeometry(11, 16, 12), hide, cowG, -52, 134, 19 * s);   // 腰の骨
+  const leg = (x, z, rear) => {
+    mesh(CYL(rear ? 9.5 : 8, 50, "y", 16, rear ? 7 : 6.5), white, cowG, x, 72, z);
+    mesh(new THREE.SphereGeometry(rear ? 6.2 : 5.6, 14, 10), white, cowG, x + (rear ? -2 : 0), 46, z);
+    mesh(CYL(5, 40, "y", 14, 4.3), white, cowG, x, 27, z);
+    mesh(CYL(5, 7, "y", 14, 5.6), black, cowG, x + 1, 3.5, z);
+  };
+  for (const s of [1, -1]) { leg(42, 17 * s, false); leg(-56, 17 * s, true); }
+  const ud = mesh(new THREE.SphereGeometry(1, 20, 14), mat(0xe9b8a8, { roughness: 0.7 }), cowG, -42, 70, 0);
+  ud.scale.set(19, 12, 17);
+  for (const [dx, dz] of [[6, 6], [6, -6], [-6, 6], [-6, -6]]) mesh(CYL(1.4, 6, "y", 10, 1.1), mat(0xe2a493), cowG, -42 + dx, 57, dz);
+  tube([[-72, 132, 0], [-80, 118, 0], [-80, 80, 1], [-78, 58, 2]], 1.6, black, cowG, "cow", 30);
+  const tuft = mesh(new THREE.SphereGeometry(1, 12, 10), black, cowG, -78, 50, 2);
+  tuft.scale.set(3.5, 9, 3.5);
+  // 首: 肩（x=44, y=124）を支点に、頭の方（+x）へのびる
+  neckG.position.set(44, 124, 0);
+  cowG.add(neckG);
+  const ng = new THREE.CylinderGeometry(17, 25, NECK_LEN, 24, 1);
+  ng.rotateZ(-Math.PI / 2);
+  ng.translate(NECK_LEN / 2, 0, 0);
+  const neck = mesh(ng, hide, neckG);
+  neck.scale.set(1, 1.15, 0.92);
+  const dew = mesh(new THREE.SphereGeometry(1, 16, 10), white, neckG, 26, -16, 0);   // のどの下のたるみ
+  dew.scale.set(26, 9, 12);
+  // 頭
+  headG.position.set(NECK_LEN - 4, 0, 0);
+  neckG.add(headG);
+  mesh(RB(30, 25, 23, 6), black, headG, 10, 3, 0);
+  mesh(RB(28, 19, 18, 5), black, headG, 31, -3, 0);
+  mesh(RB(4, 18, 9, 2), white, headG, 30, 7.4, 0).rotation.z = -0.25;                // 顔の白い筋
+  mesh(RB(13, 16, 19, 6), mat(0x50464a, { roughness: 0.5 }), headG, 45, -5, 0);       // 鼻づら
+  for (const s of [1, -1]) {
+    mesh(new THREE.SphereGeometry(1.4, 12, 10), mat(0x0b0b0c, { roughness: 0.15 }), headG, 17, 8, 11.6 * s);
+    const ear = mesh(new THREE.SphereGeometry(1, 14, 10), black, headG, 0, 10, 16 * s);
+    ear.scale.set(5, 2.2, 10);
+    ear.rotation.x = 0.35 * s;
+    mesh(CYL(1.3, 3, "y", 10), mat(0xe8c21c, { roughness: 0.5 }), headG, 1, 9, 22 * s);   // 耳標
+  }
+  scene.add(tag(cowG, "cow"));
+}
+
+// ---------- 首輪: 首の軸（neckG の x）に直角な輪。箱は首の上で少し左（−z）、おもりは真下 ----------
+const TILT = 0.35;                    // 箱を左へ寄せる角度（約20°）
+const collarG = new THREE.Group();
+collarG.position.set(COLLAR_X, 0, 0);
+neckG.add(collarG);
+{
+  const nylon = mat(0x2f5a3a, { roughness: 0.85 });
+  const ring = new THREE.TorusGeometry(R_COLLAR, 0.55, 10, 96);
+  ring.rotateY(Math.PI / 2);
+  const r = mesh(ring, nylon, collarG, 0, 0, 0, "collar");
+  r.scale.set(4.5, 1.15, 1);          // 5cm 幅の平たい帯（首の断面に合わせて少し縦長）
+  const buckle = new THREE.Group();
+  buckle.position.set(0, -6, R_COLLAR * 0.97);
+  mesh(RB(6, 4.2, 0.8, 0.3), galv, buckle);
+  mesh(RB(4.6, 1.2, 1.1, 0.2), nylon, buckle, 0, 0, 0.5);
+  collarG.add(tag(buckle, "buckle"));
+  const wt = new THREE.Group();       // おもり: 真下
+  wt.position.set(0, -R_COLLAR * 1.15 - 1.6, 0);
+  mesh(RB(9, 2.4, 13, 0.6), mat(0x6c7279, { roughness: 0.4, metalness: 0.6 }), wt);
+  collarG.add(tag(wt, "weight"));
+  for (const z of [-4, 4]) mesh(CYL(0.6, 1, "y", 12), galv, collarG, 0, -R_COLLAR * 1.15 - 3.2, z, "bolt");
+}
+
+// ---------- 箱（boxG の中: x が首にそう前、y が首から外、z が首を回る向き）----------
+const boxG = new THREE.Group();       // 首輪の上の傾き
+boxG.rotation.x = -TILT;
+collarG.add(boxG);
+const box = new THREE.Group();        // 箱の底の外側が y = 0
+box.position.set(0, R_COLLAR * 1.15 + 0.7, 0);
+boxG.add(box);
+const BX = 10, BY = 5, BZ = 6.8, TH = 0.25, LID = 0.9;
+const shellM = mat(0xe9eef1, { roughness: 0.55 }), lidM = mat(0xdcecf5, { roughness: 0.08, transparent: true, opacity: 0.32, depthWrite: false });
+// 分解で動く物: [物, 外への量(cm)]
+const layers = [];
+const layer = (obj, d) => { obj.userData.home = obj.position.clone(); obj.userData.d = d; layers.push(obj); box.add(obj); return obj; };
+{
+  const sh = new THREE.Group(), h = BY - LID;
+  mesh(BOX(BX, TH, BZ), shellM, sh, 0, TH / 2, 0);
+  mesh(BOX(BX, h, TH), shellM, sh, 0, h / 2, BZ / 2 - TH / 2);
+  mesh(BOX(BX, h, TH), shellM, sh, 0, h / 2, -BZ / 2 + TH / 2);
+  mesh(BOX(TH, h, BZ), shellM, sh, BX / 2 - TH / 2, h / 2, 0);
+  mesh(BOX(TH, h, BZ), shellM, sh, -BX / 2 + TH / 2, h / 2, 0);
+  for (const [x, z] of [[4.4, 2.8], [-4.4, 2.8], [4.4, -2.8], [-4.4, -2.8]]) mesh(CYL(0.42, h, "y", 12), shellM, sh, x, h / 2, z);   // ねじの柱
+  layer(tag(sh, "shell"), 0);
+  const vent = new THREE.Group();     // 左の面（−z）に通気ベント
+  mesh(CYL(0.75, 0.5, "z", 20), mat(0x8d949b, { roughness: 0.5 }), vent, 0, 0, 0);
+  mesh(CYL(0.55, 0.2, "z", 20), mat(0xf4f4f4, { roughness: 0.9 }), vent, 0, 0, -0.32);
+  vent.position.set(2.0, 1.8, -BZ / 2 - 0.25);
+  sh.add(tag(vent, "vent"));
+  for (const z of [-3.1, 3.1]) mesh(CYL(0.5, 0.35, "y", 12), galv, sh, 0, 0.25 + 0.17, z, "bolt");   // ボルトの頭（中）
+}
+let picoLed;
+{
+  const bat = new THREE.Group();      // 電池ボックスと電池（底）
+  mesh(RB(5.8, 1.6, 4.7, 0.2), mat(0x2a2c30, { roughness: 0.6 }), bat, 0, 0.8, 0);
+  for (const z of [-1.5, 0, 1.5]) mesh(CYL(0.72, 4.9, "x", 20), mat(0xa9b3bd, { roughness: 0.3, metalness: 0.7 }), bat, 0, 1.25, z);
+  bat.position.y = TH;
+  layer(tag(bat, "battery"), 4.5);
+  const des = new THREE.Group();
+  mesh(RB(0.9, 1.0, 3.8, 0.3), mat(0xfafafa, { roughness: 0.95 }), des, 0, 0.5, 0);
+  des.position.set(4.1, TH, 0);
+  layer(tag(des, "desiccant"), 4.5);
+  const brd = new THREE.Group();      // 基板（スペーサーの上）と部品
+  brd.position.y = TH + 2.0;
+  for (const [x, z] of [[3.25, 2.02], [-3.25, 2.02], [3.25, -2.02], [-3.25, -2.02]]) {
+    mesh(CYL(0.25, 2.0, "y", 10), galv, brd, x - 0.2, -1.0, z, "spacer");
+  }
+  mesh(BOX(7.2, 0.16, 4.75), mat(0xd9c08a, { roughness: 0.7 }), brd, -0.2, 0.08, 0, "board");
+  const pico = new THREE.Group();
+  for (const z of [-0.95, 0.95]) mesh(BOX(5.1, 0.85, 0.25), mat(0x18191c), pico, 0, 0.58, z);
+  mesh(BOX(5.1, 0.1, 2.1), mat(0x1f7a3d, { roughness: 0.5 }), pico, 0, 1.05, 0);
+  mesh(BOX(0.7, 0.1, 0.7), mat(0x3b3d42), pico, 0.3, 1.13, 0);
+  picoLed = mesh(BOX(0.18, 0.08, 0.12), mat(0x2b5f2b, { emissive: 0x000000 }), pico, -1.9, 1.13, 0.6);
+  pico.position.set(-0.4, 0, -1.15);
+  brd.add(tag(pico, "pico"));
+  const imu = new THREE.Group();
+  mesh(BOX(2.1, 0.12, 1.6), mat(0x2f5fa8, { roughness: 0.5 }), imu, 0, 0.3, 0);
+  mesh(BOX(0.4, 0.09, 0.4), mat(0x15181d), imu, 0.1, 0.4, 0);
+  mesh(CYL(0.035, 1.1, "x", 6), mat(0xffffff), imu, 0.1, 0.38, 0.52);
+  mesh(new THREE.ConeGeometry(0.1, 0.25, 8).rotateZ(-Math.PI / 2), mat(0xffffff), imu, 0.75, 0.38, 0.52);
+  imu.position.set(-2.4, 0, 1.15);
+  brd.add(tag(imu, "imu"));
+  const sd = new THREE.Group();
+  mesh(BOX(1.8, 0.12, 1.8), mat(0x1d3557, { roughness: 0.5 }), sd, 0, 0.3, 0);
+  mesh(BOX(1.2, 0.18, 1.2), mat(0xb9c0c7, { metalness: 0.6, roughness: 0.3 }), sd, 0.1, 0.42, 0);
+  sd.position.set(-0.25, 0, 1.25);
+  brd.add(tag(sd, "sd"));
+  const rak = new THREE.Group();
+  mesh(BOX(1.8, 0.12, 1.8), mat(0x20304f, { roughness: 0.5 }), rak, 0, 0.3, 0);
+  mesh(BOX(1.3, 0.22, 1.3), mat(0xc9ced6, { metalness: 0.5, roughness: 0.35 }), rak, 0, 0.47, 0);
+  rak.position.set(1.9, 0, 1.25);
+  rak.userData.stage2 = true;
+  brd.add(tag(rak, "rak"));
+  layer(brd, 9);
+  const ant = new THREE.Group();
+  mesh(BOX(4.0, 0.06, 1.0), mat(0x6b4fc4, { roughness: 0.5 }), ant, 0, 0, 0);
+  tube([[1.9, 0, 0.3], [2.4, -0.4, 0.8], [2.1, -1.2, 1.2]], 0.05, mat(0x222222), ant, "antenna", 20);
+  ant.position.set(-0.6, BY - LID - 0.12, -1.6);
+  ant.userData.stage2 = true;
+  layer(tag(ant, "antenna"), 13);
+  const gk = new THREE.Group(), gm = mat(0xe8590c, { roughness: 0.6 });
+  mesh(BOX(BX - 0.5, 0.12, 0.18), gm, gk, 0, 0, BZ / 2 - 0.35);
+  mesh(BOX(BX - 0.5, 0.12, 0.18), gm, gk, 0, 0, -BZ / 2 + 0.35);
+  mesh(BOX(0.18, 0.12, BZ - 0.5), gm, gk, BX / 2 - 0.35, 0, 0);
+  mesh(BOX(0.18, 0.12, BZ - 0.5), gm, gk, -BX / 2 + 0.35, 0, 0);
+  gk.position.y = BY - LID + 0.02;
+  layer(tag(gk, "gasket"), 15.5);
+  const lid = new THREE.Group();
+  const lm = mesh(RB(BX, LID, BZ, 0.25), lidM, lid, 0, LID / 2, 0);
+  lm.castShadow = false;
+  lid.position.y = BY - LID + 0.08;
+  layer(tag(lid, "lid"), 18);
+  const sc = new THREE.Group();
+  for (const [x, z] of [[4.4, 2.8], [-4.4, 2.8], [4.4, -2.8], [-4.4, -2.8]]) {
+    mesh(CYL(0.36, 0.14, "y", 14), galv, sc, x, 0.07, z);
+    mesh(CYL(0.15, 1.6, "y", 8), galv, sc, x, -0.8, z);
+  }
+  sc.position.y = BY + 0.08;
+  layer(tag(sc, "screw"), 21);
+}
+
+// ---------- 寸法（分解のとき）: 100・68・50mm ----------
+const dims = new THREE.Group();
+dims.visible = false;
+box.add(dims);
+function dim(a, b, off, text) {
+  const m = new THREE.LineBasicMaterial({ color: 0x3b4450 });
+  const A = a.clone().add(off), B = b.clone().add(off);
+  dims.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, A, B, b]), m));
+  for (const p of [A, B]) {
+    const tick = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshBasicMaterial({ color: 0x3b4450 }));
+    tick.position.copy(p);
+    dims.add(tick);
+  }
+  const el = document.createElement("div");
+  el.className = "dim";
+  el.textContent = text;
+  const lb = new CSS2DObject(el);
+  lb.position.copy(A.clone().add(B).multiplyScalar(0.5));
+  dims.add(lb);
+}
+dim(V(-BX / 2, 0, -BZ / 2), V(BX / 2, 0, -BZ / 2), V(0, 0, -2.2), "100 mm");
+dim(V(BX / 2, 0, -BZ / 2), V(BX / 2, 0, BZ / 2), V(2.2, 0, 0), "68 mm");
+dim(V(-BX / 2, 0, -BZ / 2), V(-BX / 2, BY, -BZ / 2), V(-1.6, 0, -1.6), "50 mm");
+
+// ---------- 基地局: 柱の +z の面、高さ 3m ----------
+const baseG = new THREE.Group();
+scene.add(baseG);
+const BASE = V(POST.x, 300, POST.z + 7.5 + 3.6);
+let baseLed;
+{
+  const g = new THREE.Group();
+  g.position.copy(BASE);
+  mesh(RB(10, 15, 7, 0.5), mat(0xc9ccd0, { roughness: 0.5 }), g, 0, 0, 0);
+  mesh(RB(8.6, 13.6, 0.3, 0.3), mat(0xdfe9ef, { roughness: 0.1, transparent: true, opacity: 0.55 }), g, 0, 0, 3.55);
+  baseLed = mesh(new THREE.SphereGeometry(0.45, 12, 10), mat(0x1c4d1c, { emissive: 0x000000 }), g, 2.6, 4.5, 3.4);
+  baseG.add(tag(g, "base"));
+  const a = new THREE.Group();
+  a.position.set(BASE.x, BASE.y + 7.5, BASE.z);
+  mesh(CYL(0.9, 1.6, "y", 16), mat(0xc9a24a, { metalness: 0.8, roughness: 0.3 }), a, 0, 0.8, 0);
+  mesh(CYL(0.7, 20, "y", 16, 1.0), mat(0x1c1d20, { roughness: 0.5 }), a, 0, 11.6, 0);
+  baseG.add(tag(a, "baseant"));
+  for (const y of [-4.5, 4.5]) {
+    const s = mesh(new THREE.TorusGeometry(11.5, 0.25, 6, 4), galv, baseG, POST.x, BASE.y + y, POST.z, "strap");
+    s.rotation.set(Math.PI / 2, 0, Math.PI / 4);
+    s.scale.set(0.95, 0.95, 1);
+  }
+  mesh(CYL(0.9, 1.8, "y", 12), mat(0x30343a), baseG, BASE.x, BASE.y - 8.3, BASE.z, "gland");
+  const usb = mat(0xf2f2ee, { roughness: 0.5 });
+  tube([[BASE.x, BASE.y - 9, BASE.z], [BASE.x, BASE.y - 16, BASE.z + 0.5], [BASE.x + 3, BASE.y - 24, BASE.z + 1], [BASE.x + 5.5, BASE.y - 18, BASE.z - 2.5],
+        [BASE.x + 5.5, 200, POST.z + 8.3], [BASE.x + 5.5, 166, POST.z + 8.3]], 0.3, usb, baseG, "usb", 80);
+  mesh(RB(9, 12, 4, 0.5), mat(0xf4f4f2, { roughness: 0.6 }), baseG, BASE.x + 5, 158, POST.z + 9.5, "usb");
+  mesh(RB(4.2, 5, 3, 0.4), usb, baseG, BASE.x + 5.5, 160, POST.z + 13, "usb");
+  // 寸法: 床から 3m
+  const m = new THREE.LineBasicMaterial({ color: 0x3b4450 });
+  const x = POST.x + 22, z = POST.z + 10;
+  baseG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(x, 0, z), V(x, BASE.y, z)]), m));
+  baseG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(x - 4, BASE.y, z), V(x + 4, BASE.y, z)]), m));
+  const el = document.createElement("div");
+  el.className = "dim";
+  el.textContent = "3 m";
+  const lb = new CSS2DObject(el);
+  lb.position.set(x, BASE.y / 2, z);
+  baseG.add(lb);
+}
+const ANT_TIP = V(BASE.x, BASE.y + 26, BASE.z);
+
+// ---------- 電波: 首輪から基地局へ飛ぶ光と、広がる輪 ----------
+const radioM = mat(0x8d6bff, { emissive: 0x6b4fff, emissiveIntensity: 1.4, transparent: true, opacity: 0.95 });
+const packet = mesh(new THREE.SphereGeometry(6, 16, 12), radioM, scene, 0, 0, 0, "radio");
+packet.castShadow = false;
+packet.visible = false;
+const wave = mesh(new THREE.SphereGeometry(1, 24, 16), mat(0x8d6bff, { transparent: true, opacity: 0.25, depthWrite: false }), scene, 0, 0, 0, "radio");
+wave.castShadow = false;
+wave.visible = false;
+
+// ---------- 姿勢: 首の角度と、頭の角度 ----------
+const POSE = { up: { neck: 0.32, head: -1.25 }, down: { neck: -0.78, head: -0.7 } };
+function setPose(f, nod = 0, yaw = 0) {   // f: 0 頭を上げる 〜 1 下げて食べる
+  neckG.rotation.z = POSE.up.neck + (POSE.down.neck - POSE.up.neck) * f;
+  headG.rotation.set(0, yaw, POSE.up.head + (POSE.down.head - POSE.up.head) * f + nod);
+}
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const lerp = (a, b, f) => a + (b - a) * f;
+
+// ---------- 動き: 休息 → 採食 → 反すう。第2段は途中で2回送る ----------
+const CYCLE = 16, SENDS = [4.6, 12.2];
+let playing = false, playAt = 0, stage = 2;
+function behave(t) {
+  let f = 0, nod = 0, yaw = 0, name = "rest";
+  if (t < 1.2) f = 0;
+  else if (t < 2.4) f = ease(t - 1.2);
+  else if (t < 7.0) { f = 1; nod = 0.05 * Math.sin(t * 2 * Math.PI * 1.2); name = "eat"; }
+  else if (t < 8.2) f = 1 - ease(t - 7.0);
+  else if (t < 14.5) { f = 0; yaw = 0.05 * Math.sin(t * 2 * Math.PI * 1.0); nod = 0.015 * Math.sin(t * 4 * Math.PI); name = "rum"; }
+  if (t >= 2.4 && t < 7.0) name = "eat";
+  setPose(f, nod, yaw);
+  return name;
+}
+const worldOf = (o, p = V(0, 0, 0)) => { o.updateWorldMatrix(true, false); return o.localToWorld(p.clone()); };
+function radio(t) {
+  packet.visible = wave.visible = false;
+  baseLed.material.emissive.setHex(0);
+  if (stage !== 2) return false;
+  for (const s of SENDS) {
+    const u = (t - s) / 0.9;
+    if (u < 0 || u > 1.3) continue;
+    const a = worldOf(box, V(0, BY, 0));
+    if (u <= 1) {
+      const mid = a.clone().lerp(ANT_TIP, 0.5).add(V(0, 60, 0));
+      packet.position.copy(curve([a, mid, ANT_TIP]).getPoint(ease(u)));
+      packet.visible = true;
+      wave.visible = u < 0.5;
+      wave.position.copy(a);
+      wave.scale.setScalar(3 + u * 40);
+      wave.material.opacity = 0.3 * (1 - u * 2);
+    } else {
+      baseLed.material.emissive.setHex(0x37ff52);
+      wave.visible = true;
+      wave.position.copy(ANT_TIP);
+      wave.scale.setScalar(6 + (u - 1) * 60);
+      wave.material.opacity = 0.3 * (1 - (u - 1) / 0.3);
+    }
+    return true;
+  }
+  return false;
+}
+
+// ---------- 見る所 ----------
+const VIEWS = {
+  near: { p: V(-30, 32, -42), t: V(0, 0, 0) },
+  whole: { p: V(300, 330, -660), t: V(-20, 170, -110) },
+  explode: { p: V(-4, 22, -54), t: V(0, 0, 0) },
+};
+let viewName = "near", tween = null;
+function goView(name) {
+  viewName = name;
+  const v = VIEWS[name];
+  let t = v.t.clone();
+  if (name !== "whole") t = worldOf(box, V(0, name === "explode" ? 9 : 2, 0));
+  const p = t.clone().add(v.p.clone().sub(name === "whole" ? v.t : V(0, 0, 0)));
+  tween = { at: performance.now(), p0: cam.position.clone(), t0: controls.target.clone(), p1: p, t1: t };
+  $("view").textContent = name === "whole" ? T.near : T.whole;
+}
+
+// ---------- 分解 ----------
+let exploded = false, explodeAt = 0;
+function setLayers(k) { layers.forEach((o) => { o.position.copy(o.userData.home).add(V(0, o.userData.d * k, 0)); }); }
+
+// ---------- ボタン ----------
+let dirty = true;
+function setStage(n) {
+  stage = n;
+  baseG.visible = n === 2;
+  box.traverse((o) => { if (o.userData.stage2) o.visible = n === 2; });
+  $("s1").classList.toggle("on", n === 1);
+  $("s2").classList.toggle("on", n === 2);
+  if (picked && !shown(picked.obj)) pick(null);
+  dirty = true;
+}
+function setPlaying(on) {
+  playing = on;
+  $("play").textContent = on ? T.stop : T.play;
+  $("play").classList.toggle("on", on);
+  if (on) { playAt = performance.now(); if (exploded) setExplode(false); if (viewName !== "whole") goView("whole"); }
+  else { setPose(0); radio(-9); info.hidden = true; }
+  dirty = true;
+}
+function setExplode(on) {
+  exploded = on;
+  explodeAt = performance.now();
+  dims.visible = on;
+  $("explode").classList.toggle("on", on);
+  if (on) { if (playing) setPlaying(false); setPose(0); goView("explode"); }
+  else if (viewName === "explode") goView("near");
+  dirty = true;
+}
+$("s1").textContent = T.s1; $("s2").textContent = T.s2; $("explode").textContent = T.explode; $("play").textContent = T.play; $("view").textContent = T.whole;
+$("s1").onclick = () => setStage(1);
+$("s2").onclick = () => setStage(2);
+$("explode").onclick = () => setExplode(!exploded);
+$("play").onclick = () => setPlaying(!playing);
+$("view").onclick = () => { if (exploded) setExplode(false); goView(viewName === "whole" ? "near" : "whole"); };
+if (window.top !== window.self) { $("full").hidden = false; $("full").onclick = () => window.open(location.href, "_blank"); }
+
+// ---------- 部品を押すと名前と役目 ----------
+const info = $("info"), ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+info.textContent = T.hint;
+let picked = null, downAt = null;
+const shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+function glow(part, on) {
+  scene.traverse((o) => { if (o.isMesh && o.userData.part === part && o.material.emissive && o !== baseLed && o !== picoLed && o !== packet) o.material.emissive.setHex(on ? 0x4a3800 : 0x000000); });
+}
+function pick(hit) {
+  if (picked) glow(picked.part, false);
+  picked = hit;
+  if (!hit) { info.hidden = true; dirty = true; return; }
+  glow(hit.part, true);
+  const p = PARTS[hit.part], n = EN ? p[2] : p[0], d = EN ? p[3] : p[1];
+  info.className = "";
+  info.hidden = false;
+  info.innerHTML = "";
+  const b = document.createElement("b");
+  b.textContent = n;
+  info.append(b, d);
+  dirty = true;
+}
+renderer.domElement.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; if (!picked && !playing) info.hidden = true; });
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, cam);
+  const hit = ray.intersectObjects(scene.children, true).find((h) => h.object.userData.part && shown(h.object) && !(h.object.material.opacity < 0.5 && !exploded && h.object.userData.part === "lid"));
+  pick(hit ? { part: hit.object.userData.part, obj: hit.object } : null);
+});
+
+// ---------- 描く: 動いているときと、回したときだけ ----------
+function resize() {
+  renderer.setSize(innerWidth, innerHeight);
+  labels.setSize(innerWidth, innerHeight);
+  cam.aspect = innerWidth / innerHeight;
+  cam.fov = cam.aspect < 1 ? 52 : 40;
+  cam.updateProjectionMatrix();
+  dirty = true;
+}
+addEventListener("resize", resize);
+controls.addEventListener("change", () => { dirty = true; });
+let onScreen = true;
+new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(document.body);
+let lastName = "";
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!onScreen) return;
+  if (tween) {
+    const k = Math.min(1, (now - tween.at) / 800), f = ease(k);
+    cam.position.lerpVectors(tween.p0, tween.p1, f);
+    controls.target.lerpVectors(tween.t0, tween.t1, f);
+    if (k >= 1) tween = null;
+    dirty = true;
+  }
+  controls.update();
+  const ek = Math.min(1, (now - explodeAt) / 600);
+  if (ek < 1 || layers[1].position.y !== layers[1].userData.home.y + (exploded ? layers[1].userData.d : 0)) {
+    setLayers(ease(exploded ? ek : 1 - ek));
+    dirty = true;
+  }
+  if (playing) {
+    const t = ((now - playAt) / 1000) % CYCLE;
+    const name = behave(t);
+    const sending = radio(t);
+    picoLed.material.emissive.setHex(stage === 1 && t % 4 < 0.15 ? 0x37ff52 : 0);
+    const text = T[name] + (sending ? ` — ${T.sent}` : "");
+    if (text !== lastName && !picked) {
+      lastName = text;
+      info.className = "";
+      info.hidden = false;
+      info.innerHTML = "";
+      const b = document.createElement("b");
+      b.textContent = T[name];
+      info.append(b, sending ? T.sent : "");
+    }
+    dirty = true;
+  }
+  if (!dirty) return;
+  dirty = false;
+  renderer.render(scene, cam);
+  labels.render(scene, cam);
+}
+setStage(2);
+setPose(0);
+{ const t = worldOf(box, V(0, 2, 0)); cam.position.copy(t.clone().add(VIEWS.near.p)); controls.target.copy(t); }
+resize();
+requestAnimationFrame(frame);
+window.ok3d = true;
+</script>
+<script>
+  // 3D を出せなかったとき（three.js を読めない・WebGL が使えない）
+  addEventListener("error", () => {
+    if (window.ok3d) return;
+    const el = document.getElementById("err");
+    el.style.display = "grid";
+    el.textContent = document.documentElement.lang === "en" ? "Could not load the 3D view (check your connection)." : "3D を読み込めませんでした（ネットにつながっているか確かめてください）";
+  }, true);
+</script>
+</body>
+</html>

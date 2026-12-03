@@ -672,5 +672,26 @@
   "$ python3 --version": "Shows the Python version",
   "$ venv": "The module that makes Python virtual environments",
   "$ .venv/bin/activate": "The file that turns on the virtual environment. Load it with source",
-  "$ g++ --version": "Shows the g++ version"
+  "$ g++ --version": "Shows the g++ version",
+
+  "f_mount": "Makes an SD card usable (FatFs). In f_mount(&fs, \"\", 1), the 1 means read it straight away. Returns FR_OK on success (Appendix J).",
+  "f_open": "Opens a file (FatFs). FA_WRITE to write, FA_READ to read, FA_CREATE_NEW to make a new one, FA_CREATE_ALWAYS to replace it.",
+  "f_close": "Closes a file (FatFs). Closing makes sure what you wrote is on the card.",
+  "f_write": "Writes bytes to a file (FatFs). f_write(&file, data, number of bytes, &bytes written).",
+  "f_sync": "Flushes what is still in memory to the card (FatFs). This much survives even if the battery dies.",
+  "f_printf": "Writes to a file the same way as printf (FatFs).",
+  "f_gets": "Reads one line from a file (FatFs).",
+  "f_stat": "Checks whether a file exists (FatFs). Returns FR_NO_FILE if it does not.",
+  "f_getfree": "Checks the free space on the card (FatFs). Returns the number of free clusters.",
+  "uart_init": "Starts a UART at a given speed (C++). uart_init(uart1, 115200).",
+  "uart_puts": "Sends a string over a UART (C++).",
+  "uart_getc": "Receives one character from a UART (C++). It waits if none has arrived, so check uart_is_readable first.",
+  "uart_is_readable": "true if the UART has received a character (C++).",
+  "uart_set_irq_enables": "Turns UART interrupts on (C++). uart_set_irq_enables(uart1, true, false) interrupts when a character arrives.",
+  "irq_set_exclusive_handler": "Sets the function called on an interrupt (C++). UART1_IRQ is UART1's interrupt (Chapter 14).",
+  "irq_set_enabled": "Turns an interrupt on or off (C++).",
+  "cyw43_arch_wifi_connect_async": "Starts connecting to Wi-Fi and returns without waiting (Pico W, Pico 2 W). Check with cyw43_wifi_link_status.",
+  "time_reached": "true once that time has come (C++). Used with make_timeout_time_ms.",
+  "sleep_us": "Waits for the given number of microseconds (C++).",
+  "strncmp": "Compares the first n characters of C strings (0 if they are the same)."
 }
