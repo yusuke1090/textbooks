@@ -24,6 +24,10 @@
 <circle cx="200" cy="80" r="5" fill="#e0a800"/>
 <text x="190.0" y="110.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GND（38番）</text>
 <circle cx="200" cy="106" r="5" fill="#e0a800"/>
+<text x="190.0" y="492.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">VSYS（39番）</text>
+<circle cx="200" cy="488" r="5" fill="#e0a800"/>
+<text x="190.0" y="552.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GP26（31番）</text>
+<circle cx="200" cy="548" r="5" fill="#e0a800"/>
 <circle cx="560" cy="150" r="5" fill="#e0a800"/>
 <text x="572.0" y="154.0" font-size="12" text-anchor="start" font-weight="700" fill="#ffffff">VCC</text>
 <circle cx="560" cy="176" r="5" fill="#e0a800"/>
@@ -56,10 +60,6 @@
 <text x="572.0" y="424.0" font-size="12" text-anchor="start" font-weight="700" fill="#ffffff">MOSI</text>
 <text x="190.0" y="424.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GP19（25番）</text>
 <circle cx="200" cy="420" r="5" fill="#e0a800"/>
-<text x="190.0" y="492.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">VSYS（39番）</text>
-<circle cx="200" cy="488" r="5" fill="#e0a800"/>
-<text x="190.0" y="552.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GP26（31番）</text>
-<circle cx="200" cy="548" r="5" fill="#e0a800"/>
 <path d="M206.0 80.0 L250.0 80.0 L250.0 290.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M206.0 80.0 L250.0 80.0 L250.0 290.0" stroke="#d93a3a" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M206.0 106.0 L272.0 106.0 L272.0 610.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
@@ -88,12 +88,12 @@
 <path d="M596.0 488.0 L470.0 488.0 L470.0 488.0 L206.0 488.0" stroke="#d93a3a" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M596.0 510.0 L520.0 510.0 L520.0 610.0 L272.0 610.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M596.0 510.0 L520.0 510.0 L520.0 610.0 L272.0 610.0" stroke="#2b2f36" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M470.0 548.0 L206.0 548.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M470.0 548.0 L206.0 548.0" stroke="#e07b00" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M470.0 488.0 L470.0 498.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M470.0 488.0 L470.0 498.0" stroke="#d93a3a" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M470.0 498.0 L470.0 548.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M470.0 498.0 L470.0 548.0" stroke="#e07b00" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M470.0 548.0 L206.0 548.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M470.0 548.0 L206.0 548.0" stroke="#e07b00" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M470.0 548.0 L470.0 610.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M470.0 548.0 L470.0 610.0" stroke="#2b2f36" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M410.0 548.0 L410.0 568.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
@@ -109,9 +109,13 @@
 <circle cx="470" cy="610" r="5" fill="#2b2f36"/>
 <circle cx="410" cy="548" r="5" fill="#e07b00"/>
 <circle cx="410" cy="610" r="5" fill="#2b2f36"/>
+<text x="245.0" y="68.0" font-size="11" text-anchor="end" font-weight="700" fill="#d93a3a">＋の列</text>
+<text x="277.0" y="96.0" font-size="11" text-anchor="start" font-weight="700" fill="#2b2f36">−の列</text>
 <rect x="312" y="480" width="36" height="16" rx="4" fill="#15181d"/>
 <rect x="312" y="480" width="7" height="16" fill="#c9ced6"/>
 <text x="330.0" y="474.0" font-size="11" text-anchor="middle" font-weight="700" fill="#2b2f36">1N5819</text>
+<text x="590.0" y="484.0" font-size="13" text-anchor="end" font-weight="700" fill="#d93a3a">＋</text>
+<text x="590.0" y="522.0" font-size="13" text-anchor="end" font-weight="700" fill="#2b2f36">−</text>
 <rect x="463" y="501.0" width="14" height="34" rx="6" fill="#e9d8b4" stroke="#b9a37a"/>
 <rect x="463" y="507.0" width="14" height="3" fill="#8b4513"/>
 <rect x="463" y="514.0" width="14" height="3" fill="#222222"/>
@@ -124,6 +128,4 @@
 <text x="484.0" y="583.0" font-size="11" text-anchor="start" font-weight="700" fill="#2b2f36">100kΩ</text>
 <rect x="401" y="566" width="18" height="20" rx="4" fill="#e8a33d"/>
 <text x="396.0" y="580.0" font-size="11" text-anchor="end" font-weight="700" fill="#2b2f36">0.1µF</text>
-<text x="590.0" y="484.0" font-size="13" text-anchor="end" font-weight="700" fill="#d93a3a">＋</text>
-<text x="590.0" y="522.0" font-size="13" text-anchor="end" font-weight="700" fill="#2b2f36">−</text>
 </svg>

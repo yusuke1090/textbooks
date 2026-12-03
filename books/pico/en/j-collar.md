@@ -135,14 +135,16 @@ target_link_libraries(cowlog
 
 ![Collar schematic (stage 1)](images/en/collar-sch.svg)
 
+![Video: connecting the collar parts one at a time and checking after each](videos/en/collar-wiring.mp4)
+
 | GY-521 | Pico | Pin number |
 | --- | --- | --- |
-| VCC | 3V3(OUT) | 36 |
-| GND | GND | 38 |
+| VCC | + rail (3V3(OUT)) | from 36 |
+| GND | − rail (GND) | from 38 |
 | SCL | GP5 | 7 |
 | SDA | GP4 | 6 |
 
-The same wiring as Chapter 11. Leave XDA, XCL, AD0 and INT unconnected.
+Three parts (GY-521, microSD, battery) share 3.3 V and GND, so first run one wire from pin 36 (3V3) to the breadboard's + rail and one from pin 38 (GND) to the − rail, then plug the parts' VCC and GND into those rails. SCL and SDA are as in Chapter 11. Leave XDA, XCL, AD0 and INT unconnected.
 
 Unlike Chapter 11's `mpu6050.h`, `imu.h` has the MPU-6050 store its 25 Hz readings in its **FIFO** (a 1024-byte store), and the Pico reads them later in a batch. The sampling stays regular even while the Pico is writing to the SD card (which can take 0.1 s or more).
 
@@ -294,15 +296,15 @@ Success if it says `25 per second` and z is about 1.00 on the desk (the numbers 
 
 | microSD module | Pico | Pin number |
 | --- | --- | --- |
-| 3V3 (VCC) | 3V3(OUT) | 36 |
-| GND | GND | 38 |
+| 3V3 (VCC) | + rail (3V3(OUT)) | from 36 |
+| GND | − rail (GND) | from 38 |
 | MISO (DO) | GP16 | 21 |
 | CS | GP17 | 22 |
 | SCK (CLK) | GP18 | 24 |
 | MOSI (DI) | GP19 | 25 |
 
 - Some modules print `DO`, `DI` and `CLK`: the names in brackets in the table
-- 3V3 and GND can go in the same columns as the IMU's (they are connected inside)
+- 3V3 and GND go on the + and − rails, like the IMU's
 - Format the microSD card as **FAT32** (32 GB or less) or **exFAT** on a PC. New cards usually already are
 
 Make `hw_config.c` with these contents.
@@ -389,7 +391,7 @@ Success if you see `Succeeded` and the `moo` you wrote comes back.
 | --- | --- |
 | Battery box + (red) | The 1N5819 diode's end without the band |
 | The 1N5819's banded end | VSYS (pin 39) |
-| Battery box − (black) | GND (pin 38) |
+| Battery box − (black) | − rail (GND from pin 38) |
 | 100 kΩ (first) | Between battery + and GP26 (pin 31) |
 | 100 kΩ (second) and 0.1 µF | Between GP26 (pin 31) and GND |
 
@@ -864,6 +866,8 @@ Heat and illness candidates are judged on hourly totals (Chapter 18), so 5 minut
 
 ![RAK3172 schematic](images/en/rak-sch.svg)
 
+![Video: connecting the RAK3172 and checking it with rak_check](videos/en/rak-wiring.mp4)
+
 | RAK3172 | RAK3272S pin | Bare module pad | Pico | Pin number |
 | --- | --- | --- | --- | --- |
 | VDD (3.3 V) | J4 pin 9 (3V3) | 24 | 3V3(OUT) | 36 |
@@ -874,6 +878,7 @@ Heat and illness candidates are judged on hourly totals (Chapter 18), so 5 minut
 
 - **The RAK3172 takes 3.6 V at most.** Connecting it to 5 V (VBUS or VSYS) destroys it
 - Cross TX and RX (the line the Pico sends on goes to the line the RAK3172 receives on)
+- On the collar, VDD and GND may go on stage 1's + and − rails
 - On the older RAK3272S (VerB), J4 pin 9 is not 3V3. Then feed 3.3 V to J5 pin 9
 - Transmitting without an antenna can damage the RAK3172. Fit the antenna before powering it
 

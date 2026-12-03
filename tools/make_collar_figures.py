@@ -29,90 +29,96 @@ def module(x, y, w, h, title, sub, color=MOD):
             text(x + w - 12, y + 38, sub, 11, "end", 400, "#c9d3e0")]
 
 
-def collar_wiring():
-    b = []
+def resistor_v(x, y1, y2, label):
+    """縦に置いた抵抗（100kΩ: 茶・黒・黄）"""
+    my = (y1 + y2) / 2
+    return [f'<rect x="{x - 7}" y="{my - 17}" width="14" height="34" rx="6" fill="#e9d8b4" stroke="#b9a37a"/>',
+            *[f'<rect x="{x - 7}" y="{my - 11 + k * 7}" width="14" height="3" fill="{c}"/>' for k, c in enumerate(("#8b4513", "#222222", "#e8c200"))],
+            text(x + 14, my + 4, label, 11, "start", 700)]
+
+
+def collar_layout():
+    """首輪（第1段）の配線図の部品と線。動画（make_collar_videos.py）でも使う。
+    (部品, 線 [(名前, 色, 点の並び)], 足す物 {名前: 図}, つなぎ目 [((x, y), 色, 名前)]) を返す。
+    名前: bus（ピコ → ＋・− の列）、imu、sd、bat（電池）、adc（電池の電圧を測る）"""
+    parts = []
     px, mx = 200, 560                       # ピコの右の辺、部品の左の辺
-    bus_v, bus_g = 250, 272                 # 3.3V と GND の縦の線
+    bus_v, bus_g = 250, 272                 # ＋ の列（3.3V）と − の列（GND）
     imu = [("VCC", 150, "3v3"), ("GND", 176, "gnd"), ("SCL", 202, "GP5（7番）"), ("SDA", 228, "GP4（6番）")]
     sd = [("3V3", 290, "3v3"), ("GND", 316, "gnd"), ("MISO", 342, "GP16（21番）"), ("CS", 368, "GP17（22番）"),
           ("SCK", 394, "GP18（24番）"), ("MOSI", 420, "GP19（25番）")]
     y_v, y_g, y_vsys, y_adc = 80, 106, 488, 548
     y_end = 640
     # ピコ
-    b += [f'<rect x="30" y="56" width="{px - 30}" height="{y_end - 56 - 20}" rx="8" fill="{PICO}"/>',
-          text(76, 330, "ピコ", 18, "middle", 700, "#ffffff")]
+    parts += [f'<rect x="30" y="56" width="{px - 30}" height="{y_end - 56 - 20}" rx="8" fill="{PICO}"/>',
+              text(76, 330, "ピコ", 18, "middle", 700, "#ffffff")]
     # 部品
-    b += module(mx, 130, 210, 122, "GY-521", "MPU-6050")
-    b += [f'<rect x="{mx + 120}" y="186" width="34" height="34" rx="3" fill="#15181d"/>']
-    b += [line(mx + 136, 236, mx + 186, 236, "#ffffff", 2), f'<path d="M{mx + 186} 231 L{mx + 194} 236 L{mx + 186} 241 Z" fill="#ffffff"/>',
-          text(mx + 196, 228, "x", 11, "start", 700, "#ffffff")]
-    b += module(mx, 270, 210, 170, "microSD", "3.3V 用・SPI")
-    b += [f'<rect x="{mx + 130}" y="330" width="62" height="70" rx="4" fill="#c9ced6"/>',
-          f'<rect x="{mx + 138}" y="340" width="46" height="52" rx="2" fill="#3a3f47"/>']
-    # 電池ボックス（右下）と、ダイオード・抵抗
-    bx, by = 600, 470
-    b += [f'<rect x="{bx}" y="{by}" width="170" height="54" rx="6" fill="#3a3f47"/>']
+    parts += module(mx, 130, 210, 122, "GY-521", "MPU-6050")
+    parts += [f'<rect x="{mx + 120}" y="186" width="34" height="34" rx="3" fill="#15181d"/>']
+    parts += [line(mx + 136, 236, mx + 186, 236, "#ffffff", 2), f'<path d="M{mx + 186} 231 L{mx + 194} 236 L{mx + 186} 241 Z" fill="#ffffff"/>',
+              text(mx + 196, 228, "x", 11, "start", 700, "#ffffff")]
+    parts += module(mx, 270, 210, 170, "microSD", "3.3V 用・SPI")
+    parts += [f'<rect x="{mx + 130}" y="330" width="62" height="70" rx="4" fill="#c9ced6"/>',
+              f'<rect x="{mx + 138}" y="340" width="46" height="52" rx="2" fill="#3a3f47"/>']
+    bx, by = 600, 470                       # 電池ボックス（右下）
+    parts += [f'<rect x="{bx}" y="{by}" width="170" height="54" rx="6" fill="#3a3f47"/>']
     for i in range(3):
-        b.append(f'<rect x="{bx + 10 + i * 46}" y="{by + 10}" width="40" height="34" rx="5" fill="#c9ced6"/>')
-    b += [text(bx + 85, by + 74, "単3 リチウム×3（スイッチ付き）", 12, "middle", 700)]
+        parts.append(f'<rect x="{bx + 10 + i * 46}" y="{by + 10}" width="40" height="34" rx="5" fill="#c9ced6"/>')
+    parts += [text(bx + 85, by + 74, "単3 リチウム×3（スイッチ付き）", 12, "middle", 700)]
+    for label, y in (("3V3（36番）", y_v), ("GND（38番）", y_g), ("VSYS（39番）", y_vsys), ("GP26（31番）", y_adc)):
+        parts += [text(px - 10, y + 4, label, 12, "end", 700, "#ffffff"), pin_dot(px, y)]
 
-    wires, dots = [], []
-    # 3.3V と GND の縦の線
-    wires.append((POWER, [(px + 6, y_v), (bus_v, y_v), (bus_v, sd[0][1])]))
-    wires.append((GND, [(px + 6, y_g), (bus_g, y_g), (bus_g, y_end - 30)]))
-    b += [text(px - 10, y_v + 4, "3V3（36番）", 12, "end", 700, "#ffffff"), pin_dot(px, y_v),
-          text(px - 10, y_g + 4, "GND（38番）", 12, "end", 700, "#ffffff"), pin_dot(px, y_g)]
-    for rows, colors in ((imu, I2C), (sd, SPI)):
+    wires, extra, dots = [], {}, []
+    # ピコの 3.3V と GND を、ブレッドボードの ＋ と − の列へ（部品の VCC・GND はその列に差す）
+    wires.append(("bus", POWER, [(px + 6, y_v), (bus_v, y_v), (bus_v, sd[0][1])]))
+    wires.append(("bus", GND, [(px + 6, y_g), (bus_g, y_g), (bus_g, y_end - 30)]))
+    extra["rails"] = [text(bus_v - 5, 68, "＋の列", 11, "end", 700, POWER), text(bus_g + 5, 96, "−の列", 11, "start", 700, GND)]
+    for group_name, rows, color in (("imu", imu, I2C), ("sd", sd, SPI)):
         for name, y, to in rows:
-            b += [pin_dot(mx, y), text(mx + 12, y + 4, name, 12, "start", 700, "#ffffff")]
+            parts += [pin_dot(mx, y), text(mx + 12, y + 4, name, 12, "start", 700, "#ffffff")]
             if to == "3v3":
-                wires.append((POWER, [(bus_v, y), (mx - 6, y)]))
-                dots.append(((bus_v, y), POWER))
+                wires.append((group_name, POWER, [(bus_v, y), (mx - 6, y)]))
+                dots.append(((bus_v, y), POWER, group_name))
             elif to == "gnd":
-                wires.append((GND, [(bus_g, y), (mx - 6, y)]))
-                dots.append(((bus_g, y), GND))
+                wires.append((group_name, GND, [(bus_g, y), (mx - 6, y)]))
+                dots.append(((bus_g, y), GND, group_name))
             else:
-                b += [text(px - 10, y + 4, to, 12, "end", 700, "#ffffff"), pin_dot(px, y)]
-                wires.append((colors, [(px + 6, y), (mx - 6, y)]))
-    # 電池の ＋ → 1N5819 → VSYS。電池の ＋ から 100kΩ 2本で半分にして GP26
-    b += [text(px - 10, y_vsys + 4, "VSYS（39番）", 12, "end", 700, "#ffffff"), pin_dot(px, y_vsys),
-          text(px - 10, y_adc + 4, "GP26（31番）", 12, "end", 700, "#ffffff"), pin_dot(px, y_adc)]
-    xn = 470                                # 抵抗の縦の線
-    wires.append((POWER, [(bx - 4, by + 18), (xn, by + 18), (xn, y_vsys), (px + 6, y_vsys)]))
-    wires.append((GND, [(bx - 4, by + 40), (520, by + 40), (520, y_end - 30), (bus_g, y_end - 30)]))
-    wires.append((ADC, [(xn, y_adc), (px + 6, y_adc)]))
-    dots += [((xn, y_vsys), POWER), ((xn, y_adc), ADC)]
-    b2 = []
-    # ダイオード（帯は VSYS の側＝左）
-    dx = 330
-    b2 += [f'<rect x="{dx - 18}" y="{y_vsys - 8}" width="36" height="16" rx="4" fill="#15181d"/>',
-           f'<rect x="{dx - 18}" y="{y_vsys - 8}" width="7" height="16" fill="#c9ced6"/>',
-           text(dx, y_vsys - 14, "1N5819", 11, "middle", 700)]
-    # 抵抗 R1（電池の ＋ と GP26 の間）、R2 と C1（GP26 と GND の間）
-    def resistor(x, y1, y2, label):
-        my = (y1 + y2) / 2
-        return [f'<rect x="{x - 7}" y="{my - 17}" width="14" height="34" rx="6" fill="#e9d8b4" stroke="#b9a37a"/>',
-                *[f'<rect x="{x - 7}" y="{my - 11 + k * 7}" width="14" height="3" fill="{c}"/>' for k, c in enumerate(("#8b4513", "#222222", "#e8c200"))],
-                text(x + 14, my + 4, label, 11, "start", 700)]
-    wires.append((POWER, [(xn, y_vsys), (xn, y_vsys + 10)]))
-    wires.append((ADC, [(xn, y_vsys + 10), (xn, y_adc)]))
-    wires.append((GND, [(xn, y_adc), (xn, y_end - 30)]))
-    dots.append(((xn, y_end - 30), GND))
-    b2 += resistor(xn, y_vsys, y_adc, "100kΩ")
-    b2 += resistor(xn, y_adc, y_end - 30, "100kΩ")
-    xc = 410
-    wires.append((ADC, [(xc, y_adc), (xc, y_adc + 20)]))
-    wires.append((GND, [(xc, y_adc + 36), (xc, y_end - 30)]))
-    dots += [((xc, y_adc), ADC), ((xc, y_end - 30), GND)]
-    b2 += [f'<rect x="{xc - 9}" y="{y_adc + 18}" width="18" height="20" rx="4" fill="#e8a33d"/>', text(xc - 14, y_adc + 32, "0.1µF", 11, "end", 700)]
-    b2 += [text(bx - 10, by + 14, "＋", 13, "end", 700, POWER), text(bx - 10, by + 52, "−", 13, "end", 700)]
+                parts += [text(px - 10, y + 4, to, 12, "end", 700, "#ffffff"), pin_dot(px, y)]
+                wires.append((group_name, color, [(px + 6, y), (mx - 6, y)]))
+    # 電池の ＋ → 1N5819 → VSYS、電池の − → − の列
+    xn, xc = 470, 410                       # 抵抗とコンデンサの縦の線
+    wires.append(("bat", POWER, [(bx - 4, by + 18), (xn, by + 18), (xn, y_vsys), (px + 6, y_vsys)]))
+    wires.append(("bat", GND, [(bx - 4, by + 40), (520, by + 40), (520, y_end - 30), (bus_g, y_end - 30)]))
+    dx = 330                                # ダイオード（帯は VSYS の側＝左）
+    extra["diode"] = [f'<rect x="{dx - 18}" y="{y_vsys - 8}" width="36" height="16" rx="4" fill="#15181d"/>',
+                      f'<rect x="{dx - 18}" y="{y_vsys - 8}" width="7" height="16" fill="#c9ced6"/>',
+                      text(dx, y_vsys - 14, "1N5819", 11, "middle", 700)]
+    extra["signs"] = [text(bx - 10, by + 14, "＋", 13, "end", 700, POWER), text(bx - 10, by + 52, "−", 13, "end", 700)]
+    # 100kΩ 2本で半分にして GP26 へ。0.1µF も GP26 と GND の間
+    wires.append(("adc", POWER, [(xn, y_vsys), (xn, y_vsys + 10)]))
+    wires.append(("adc", ADC, [(xn, y_vsys + 10), (xn, y_adc)]))
+    wires.append(("adc", ADC, [(xn, y_adc), (px + 6, y_adc)]))
+    wires.append(("adc", GND, [(xn, y_adc), (xn, y_end - 30)]))
+    wires.append(("adc", ADC, [(xc, y_adc), (xc, y_adc + 20)]))
+    wires.append(("adc", GND, [(xc, y_adc + 36), (xc, y_end - 30)]))
+    dots += [((xn, y_vsys), POWER, "adc"), ((xn, y_adc), ADC, "adc"), ((xn, y_end - 30), GND, "adc"),
+             ((xc, y_adc), ADC, "adc"), ((xc, y_end - 30), GND, "adc")]
+    extra["parts_adc"] = (resistor_v(xn, y_vsys, y_adc, "100kΩ") + resistor_v(xn, y_adc, y_end - 30, "100kΩ") +
+                          [f'<rect x="{xc - 9}" y="{y_adc + 18}" width="18" height="20" rx="4" fill="#e8a33d"/>',
+                           text(xc - 14, y_adc + 32, "0.1µF", 11, "end", 700)])
+    return parts, wires, extra, dots
 
-    for color, pts in wires:
+
+def collar_wiring():
+    parts, wires, extra, dots = collar_layout()
+    b = list(parts)
+    for _, color, pts in wires:
         b += halo(path_d(pts), color)
-    for (x, y), color in dots:
+    for (x, y), color, _ in dots:
         b.append(f'<circle cx="{x}" cy="{y}" r="5" fill="{color}"/>')
-    b += b2
-    return svg(800, y_end + 10, "首輪の配線（第1段）", b)
+    for v in extra.values():
+        b += v
+    return svg(800, 650, "首輪の配線（第1段）", b)
 
 
 def collar_sch():
@@ -284,29 +290,38 @@ RAK_ROWS = [("3V3（36番）", "3V3", "J4-9・足24", POWER), ("GND（38番）",
             ("GP10（14番）", "RST", "J4-3・足22", "#8a8f98")]
 
 
-def rak_wiring():
-    b = []
+def rak_layout():
+    """RAK3172 の配線図の部品と線（動画でも使う）。名前: pwr（3V3・GND）、uart（RX・TX）、rst"""
+    parts, wires = [], []
     px, rx = 200, 520
     ys = [96 + i * 44 for i in range(5)]
-    b += [f'<rect x="30" y="60" width="{px - 30}" height="{ys[-1] - 60 + 36}" rx="8" fill="{PICO}"/>',
-          text(70, (60 + ys[-1] + 36) / 2 - 4, "ピコ", 16, "middle", 700, "#ffffff"),
-          text(70, (60 + ys[-1] + 36) / 2 + 16, "Pico 2 W", 12, "middle", 700, "#d8f0de")]
-    b += [f'<rect x="{rx}" y="60" width="240" height="{ys[-1] - 60 + 36}" rx="8" fill="#20304f"/>',
-          f'<rect x="{rx + 130}" y="110" width="80" height="80" rx="4" fill="#c9ced6"/>',
-          text(rx + 170, 146, "RAK3172", 12, "middle", 700),
-          text(rx + 170, 216, "RAK3272S", 12, "middle", 700, "#ffffff"),
-          f'<circle cx="{rx + 200}" cy="120" r="7" fill="#e0a800"/>']
-    # アンテナ
-    b += [f'<path d="M{rx + 200} 120 C {rx + 230} 110, {rx + 250} 80, {rx + 262} 64" stroke="#3a3f47" stroke-width="3" fill="none"/>',
-          f'<rect x="{rx + 256}" y="20" width="12" height="46" rx="5" fill="#2b2f36"/>',
-          text(rx + 252, 32, "アンテナ", 12, "end", 700)]
-    for (pico, rak, where, color), y in zip(RAK_ROWS, ys):
-        b += [text(px - 10, y + 4, pico, 12, "end", 700, "#ffffff"), pin_dot(px, y)]
-        b += halo(path_d([(px + 6, y), (rx - 6, y)]), color)
-        b += [pin_dot(rx, y), text(rx + 12, y + 4, rak, 12, "start", 700, "#ffffff"),
-              text(rx - 10, y - 8, where, 10, "end", 400, SUB)]
-    b.append(text(360, ys[-1] + 70, "TX と RX はたすきに（ピコの TX → RAK3172 の RX）。RAK3172 は 3.6V まで", 12, "middle", 400, SUB))
-    return svg(800, ys[-1] + 92, "RAK3172 の配線（首輪のピコも、基地局の Pico 2 W も同じ）", b)
+    parts += [f'<rect x="30" y="60" width="{px - 30}" height="{ys[-1] - 60 + 36}" rx="8" fill="{PICO}"/>',
+              text(70, (60 + ys[-1] + 36) / 2 - 4, "ピコ", 16, "middle", 700, "#ffffff"),
+              text(70, (60 + ys[-1] + 36) / 2 + 16, "Pico 2 W", 12, "middle", 700, "#d8f0de")]
+    parts += [f'<rect x="{rx}" y="60" width="240" height="{ys[-1] - 60 + 36}" rx="8" fill="#20304f"/>',
+              f'<rect x="{rx + 130}" y="110" width="80" height="80" rx="4" fill="#c9ced6"/>',
+              text(rx + 170, 146, "RAK3172", 12, "middle", 700),
+              text(rx + 170, 216, "RAK3272S", 12, "middle", 700, "#ffffff"),
+              f'<circle cx="{rx + 200}" cy="120" r="7" fill="#e0a800"/>']
+    ant = [f'<path d="M{rx + 200} 120 C {rx + 230} 110, {rx + 250} 80, {rx + 262} 64" stroke="#3a3f47" stroke-width="3" fill="none"/>',
+           f'<rect x="{rx + 256}" y="20" width="12" height="46" rx="5" fill="#2b2f36"/>',
+           text(rx + 252, 32, "アンテナ", 12, "end", 700)]
+    names = ["pwr", "pwr", "uart", "uart", "rst"]
+    for (pico, rak, where, color), y, name in zip(RAK_ROWS, ys, names):
+        parts += [text(px - 10, y + 4, pico, 12, "end", 700, "#ffffff"), pin_dot(px, y),
+                  pin_dot(rx, y), text(rx + 12, y + 4, rak, 12, "start", 700, "#ffffff"), text(rx - 10, y - 8, where, 10, "end", 400, SUB)]
+        wires.append((name, color, [(px + 6, y), (rx - 6, y)]))
+    note = text(360, ys[-1] + 70, "TX と RX はたすきに（ピコの TX → RAK3172 の RX）。RAK3172 は 3.6V まで", 12, "middle", 400, SUB)
+    return parts, wires, {"ant": ant, "note": [note]}, ys[-1]
+
+
+def rak_wiring():
+    parts, wires, extra, y_last = rak_layout()
+    b = list(parts) + extra["ant"]
+    for _, color, pts in wires:
+        b += halo(path_d(pts), color)
+    b += extra["note"]
+    return svg(800, y_last + 92, "RAK3172 の配線（首輪のピコも、基地局の Pico 2 W も同じ）", b)
 
 
 def rak_sch():
