@@ -1,0 +1,21 @@
+[
+  {"part": {"ja": "第1部 会社を作る", "en": "Part 1: Starting a company"}, "file": "01-what.md", "title": {"ja": "1. 会社とは", "en": "1. What is a company?"}},
+  {"part": {"ja": "第1部 会社を作る", "en": "Part 1: Starting a company"}, "file": "02-types.md", "title": {"ja": "2. 株式会社・合同会社・有限会社", "en": "2. Stock companies, LLCs and yugen kaisha"}},
+  {"part": {"ja": "第1部 会社を作る", "en": "Part 1: Starting a company"}, "file": "03-setup.md", "title": {"ja": "3. 株式会社を作る手順", "en": "3. How to set up a stock company"}},
+  {"part": {"ja": "第1部 会社を作る", "en": "Part 1: Starting a company"}, "file": "04-shares.md", "title": {"ja": "4. 株と役員", "en": "4. Shares and directors"}},
+  {"part": {"ja": "第2部 お金と決算", "en": "Part 2: Money and the year-end"}, "file": "05-books.md", "title": {"ja": "5. 帳簿をつける", "en": "5. Keeping the books"}},
+  {"part": {"ja": "第2部 お金と決算", "en": "Part 2: Money and the year-end"}, "file": "06-statements.md", "title": {"ja": "6. 決算書を読む", "en": "6. Reading financial statements"}},
+  {"part": {"ja": "第2部 お金と決算", "en": "Part 2: Money and the year-end"}, "file": "07-closing.md", "title": {"ja": "7. 決算と申告", "en": "7. Closing the year and filing returns"}},
+  {"part": {"ja": "第2部 お金と決算", "en": "Part 2: Money and the year-end"}, "file": "08-tax.md", "title": {"ja": "8. 税金", "en": "8. Taxes"}},
+  {"part": {"ja": "第3部 人を雇う", "en": "Part 3: Hiring people"}, "file": "09-hire.md", "title": {"ja": "9. 人を雇う", "en": "9. Hiring people"}},
+  {"part": {"ja": "第3部 人を雇う", "en": "Part 3: Hiring people"}, "file": "10-payroll.md", "title": {"ja": "10. 給料と社会保険・労働保険", "en": "10. Pay, social insurance and labour insurance"}},
+  {"part": {"ja": "第4部 守る・集める", "en": "Part 4: Protecting and raising money"}, "file": "11-insurance.md", "title": {"ja": "11. 会社の保険と共済", "en": "11. Business insurance and mutual aid"}},
+  {"part": {"ja": "第4部 守る・集める", "en": "Part 4: Protecting and raising money"}, "file": "12-funding.md", "title": {"ja": "12. お金を集める", "en": "12. Raising money"}},
+  {"part": {"ja": "第5部 製品を売る", "en": "Part 5: Selling products"}, "file": "13-product-law.md", "title": {"ja": "13. 製品を売るときの法律", "en": "13. Laws for selling products"}},
+  {"part": {"ja": "第5部 製品を売る", "en": "Part 5: Selling products"}, "file": "14-contracts-ip.md", "title": {"ja": "14. 契約と知的財産", "en": "14. Contracts and intellectual property"}},
+  {"part": {"ja": "第6部 海外へ", "en": "Part 6: Going abroad"}, "file": "15-overseas.md", "title": {"ja": "15. 海外に支所を作る", "en": "15. Setting up an office abroad"}},
+  {"part": {"ja": "第7部 毎年の手続き", "en": "Part 7: The yearly routine"}, "file": "16-calendar.md", "title": {"ja": "16. 毎年の手続きの暦", "en": "16. The yearly calendar of tasks"}},
+  {"part": {"ja": "付録", "en": "Appendix"}, "file": "a-words.md", "title": {"ja": "付録A. 用語集（日本語・英語）", "en": "Appendix A. Glossary (English and Japanese)"}},
+  {"part": {"ja": "付録", "en": "Appendix"}, "file": "b-sources.md", "title": {"ja": "付録B. 出典", "en": "Appendix B. Sources"}},
+  {"part": {"ja": "付録", "en": "Appendix"}, "file": "c-photos.md", "title": {"ja": "付録C. 写真の出典", "en": "Appendix C. Photo credits"}}
+]

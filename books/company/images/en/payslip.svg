@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 236" font-family="system-ui, sans-serif" font-size="12">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#52514e"/></marker></defs>
+<rect width="830" height="236" rx="10" fill="#ffffff"/>
+<text x="138.0" y="85.0" font-size="13" text-anchor="end" fill="#1f1f1d" font-weight="700">Worker's pay</text>
+<rect x="150.0" y="60.0" width="467.2" height="38.0" rx="0" fill="#2a78d6" opacity="0.75"/>
+<text x="383.6" y="84.0" font-size="12" text-anchor="middle" fill="#1f1f1d" font-weight="700">Take-home about 249,500 yen</text>
+<rect x="617.2" y="60.0" width="82.7" height="38.0" rx="0" fill="#eb6834" opacity="0.6"/>
+<text x="658.5" y="52.0" font-size="11.5" text-anchor="middle" fill="#52514e">Insurance 44,100</text>
+<rect x="699.8" y="60.0" width="11.8" height="38.0" rx="0" fill="#eda100" opacity="0.8"/>
+<text x="705.8" y="118.0" font-size="11.5" text-anchor="middle" fill="#52514e">Income tax 6,300</text>
+<text x="138.0" y="181.0" font-size="13" text-anchor="end" fill="#1f1f1d" font-weight="700">Company pays</text>
+<rect x="150.0" y="156.0" width="561.7" height="38.0" rx="0" fill="#d9d8d3" opacity="0.9"/>
+<text x="430.8" y="180.0" font-size="12" text-anchor="middle" fill="#1f1f1d" font-weight="700">Pay 300,000 yen</text>
+<rect x="711.7" y="156.0" width="88.3" height="38.0" rx="0" fill="#1baf7a" opacity="0.7"/>
+<text x="755.8" y="148.0" font-size="11.5" text-anchor="middle" fill="#52514e">Company premiums 47,200</text>
+<text x="150.0" y="30.0" font-size="11.5" text-anchor="start" fill="#8a8984">300,000 yen a month, under 40, no dependants, Kyokai Kenpo average rates (FY2026)</text>
+</svg>

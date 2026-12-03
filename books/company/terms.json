@@ -1,0 +1,1511 @@
+[
+ {
+  "ja": "法人",
+  "yomi": "ほうじん",
+  "en": "legal person",
+  "mean_ja": "法律が「人」として扱うもの。会社など（1章）",
+  "mean_en": "Something the law treats as a person, such as a company (Ch. 1)",
+  "match_ja": [
+   "法人"
+  ],
+  "match_en": [
+   "legal person"
+  ]
+ },
+ {
+  "ja": "有限責任",
+  "yomi": "ゆうげんせきにん",
+  "en": "limited liability",
+  "mean_ja": "出資したお金がなくなるだけで、それ以上は払わない責任（1章）",
+  "mean_en": "Liability limited to losing the money invested (Ch. 1)",
+  "match_ja": [
+   "有限責任"
+  ],
+  "match_en": [
+   "limited liability"
+  ]
+ },
+ {
+  "ja": "無限責任",
+  "yomi": "むげんせきにん",
+  "en": "unlimited liability",
+  "mean_ja": "会社の借金を、自分の財産で全部払う責任（1章）",
+  "mean_en": "Liability to pay all the company's debts from your own property (Ch. 1)",
+  "match_ja": [
+   "無限責任"
+  ],
+  "match_en": [
+   "unlimited liability"
+  ]
+ },
+ {
+  "ja": "法人成り",
+  "yomi": "ほうじんなり",
+  "en": "incorporation of a sole proprietorship",
+  "mean_ja": "個人事業を会社にすること（1章）",
+  "mean_en": "Turning a sole proprietorship into a company (Ch. 1)",
+  "match_ja": [
+   "法人成り"
+  ],
+  "match_en": [
+   "incorporation of a sole proprietorship"
+  ]
+ },
+ {
+  "ja": "株式会社",
+  "yomi": "かぶしきがいしゃ",
+  "en": "stock company",
+  "mean_ja": "株を持つ株主と、経営する取締役を分けられる会社（2章）",
+  "mean_en": "A company that can separate shareholders who own shares from directors who run it (Ch. 2)",
+  "match_ja": [
+   "株式会社"
+  ],
+  "match_en": [
+   "stock company"
+  ]
+ },
+ {
+  "ja": "合同会社",
+  "yomi": "ごうどうがいしゃ",
+  "en": "limited liability company / LLC",
+  "mean_ja": "出資した社員がそのまま経営する会社。2006年にできた（2章）",
+  "mean_en": "A company run by the members who invested. Created in 2006 (Ch. 2)",
+  "match_ja": [
+   "合同会社"
+  ],
+  "match_en": [
+   "limited liability company",
+   "LLC"
+  ]
+ },
+ {
+  "ja": "特例有限会社",
+  "yomi": "とくれいゆうげんがいしゃ",
+  "en": "special limited company",
+  "mean_ja": "2006年より前にできた有限会社。株式会社の一種として残っている（2章）",
+  "mean_en": "A yugen kaisha formed before 2006, remaining as a kind of stock company (Ch. 2)",
+  "match_ja": [
+   "特例有限会社"
+  ],
+  "match_en": [
+   "special limited company"
+  ]
+ },
+ {
+  "ja": "組織変更",
+  "yomi": "そしきへんこう",
+  "en": "entity conversion",
+  "mean_ja": "合同会社を株式会社に変えるなど、会社の種類を変えること（2章）",
+  "mean_en": "Changing the type of company, e.g. an LLC into a stock company (Ch. 2)",
+  "match_ja": [
+   "組織変更"
+  ],
+  "match_en": [
+   "entity conversion"
+  ]
+ },
+ {
+  "ja": "定款",
+  "yomi": "ていかん",
+  "en": "articles of incorporation",
+  "mean_ja": "会社のいちばん大事な決まり（3章）",
+  "mean_en": "The company's most important rules (Ch. 3)",
+  "match_ja": [
+   "定款"
+  ],
+  "match_en": [
+   "articles of incorporation"
+  ]
+ },
+ {
+  "ja": "電子定款",
+  "yomi": "でんしていかん",
+  "en": "electronic articles of incorporation",
+  "mean_ja": "PDF にして電子署名した定款。印紙がいらない（3章）",
+  "mean_en": "Articles made as a PDF and signed electronically. No revenue stamp needed (Ch. 3)",
+  "match_ja": [
+   "電子定款"
+  ],
+  "match_en": [
+   "electronic articles of incorporation"
+  ]
+ },
+ {
+  "ja": "公証人",
+  "yomi": "こうしょうにん",
+  "en": "notary",
+  "mean_ja": "株式会社の定款を認証する人。公証役場にいる（3章）",
+  "mean_en": "The person who certifies a stock company's articles. Works at a notary office (Ch. 3)",
+  "match_ja": [
+   "公証人"
+  ],
+  "match_en": [
+   "notary"
+  ]
+ },
+ {
+  "ja": "登記",
+  "yomi": "とうき",
+  "en": "registration",
+  "mean_ja": "会社のことを法務局の登記簿にのせること（3章）",
+  "mean_en": "Entering company details in the register at the Legal Affairs Bureau (Ch. 3)",
+  "match_ja": [
+   "登記"
+  ],
+  "match_en": [
+   "registration"
+  ]
+ },
+ {
+  "ja": "法務局",
+  "yomi": "ほうむきょく",
+  "en": "Legal Affairs Bureau",
+  "mean_ja": "登記をする国の役所（3章）",
+  "mean_en": "The government office that handles registration (Ch. 3)",
+  "match_ja": [
+   "法務局"
+  ],
+  "match_en": [
+   "Legal Affairs Bureau"
+  ]
+ },
+ {
+  "ja": "登録免許税",
+  "yomi": "とうろくめんきょぜい",
+  "en": "registration and licence tax",
+  "mean_ja": "登記のときに払う税金（3章）",
+  "mean_en": "The tax paid when registering (Ch. 3)",
+  "match_ja": [
+   "登録免許税"
+  ],
+  "match_en": [
+   "registration and licence tax"
+  ]
+ },
+ {
+  "ja": "発起人",
+  "yomi": "ほっきにん",
+  "en": "promoter",
+  "mean_ja": "株式会社を作る人。最初の株を引き受ける（3章）",
+  "mean_en": "A person who founds a stock company and takes the first shares (Ch. 3)",
+  "match_ja": [
+   "発起人"
+  ],
+  "match_en": [
+   "promoter"
+  ]
+ },
+ {
+  "ja": "商号",
+  "yomi": "しょうごう",
+  "en": "trade name",
+  "mean_ja": "会社の名前（3章）",
+  "mean_en": "The company's name (Ch. 3)",
+  "match_ja": [
+   "商号"
+  ],
+  "match_en": [
+   "trade name"
+  ]
+ },
+ {
+  "ja": "代表印",
+  "yomi": "だいひょういん",
+  "en": "registered company seal",
+  "mean_ja": "法務局に届ける会社の実印（3章）",
+  "mean_en": "The company's registered seal, filed with the Legal Affairs Bureau (Ch. 3)",
+  "match_ja": [
+   "代表印"
+  ],
+  "match_en": [
+   "registered company seal"
+  ]
+ },
+ {
+  "ja": "株主",
+  "yomi": "かぶぬし",
+  "en": "shareholder",
+  "mean_ja": "株を持つ、会社の持ち主（4章）",
+  "mean_en": "A person who holds shares; an owner of the company (Ch. 4)",
+  "match_ja": [
+   "株主"
+  ],
+  "match_en": [
+   "shareholder"
+  ]
+ },
+ {
+  "ja": "取締役",
+  "yomi": "とりしまりやく",
+  "en": "director",
+  "mean_ja": "株主総会で選ばれて、会社を経営する人（4章）",
+  "mean_en": "A person chosen at the shareholders' meeting to run the company (Ch. 4)",
+  "match_ja": [
+   "取締役"
+  ],
+  "match_en": [
+   "director"
+  ]
+ },
+ {
+  "ja": "代表取締役",
+  "yomi": "だいひょうとりしまりやく",
+  "en": "representative director",
+  "mean_ja": "会社を代表する取締役（4章）",
+  "mean_en": "The director who represents the company (Ch. 4)",
+  "match_ja": [
+   "代表取締役"
+  ],
+  "match_en": [
+   "representative director"
+  ]
+ },
+ {
+  "ja": "株主総会",
+  "yomi": "かぶぬしそうかい",
+  "en": "shareholders' meeting",
+  "mean_ja": "株主が会社の大事なことを決める会議（4章）",
+  "mean_en": "The meeting where shareholders decide important matters (Ch. 4)",
+  "match_ja": [
+   "株主総会"
+  ],
+  "match_en": [
+   "shareholders' meeting"
+  ]
+ },
+ {
+  "ja": "普通決議",
+  "yomi": "ふつうけつぎ",
+  "en": "ordinary resolution",
+  "mean_ja": "議決権の過半数で決めること。役員を選ぶなど（4章）",
+  "mean_en": "A decision by a majority of votes, e.g. choosing officers (Ch. 4)",
+  "match_ja": [
+   "普通決議"
+  ],
+  "match_en": [
+   "ordinary resolution"
+  ]
+ },
+ {
+  "ja": "特別決議",
+  "yomi": "とくべつけつぎ",
+  "en": "special resolution",
+  "mean_ja": "議決権の3分の2以上で決めること。定款を変えるなど（4章）",
+  "mean_en": "A decision by two-thirds or more of votes, e.g. changing the articles (Ch. 4)",
+  "match_ja": [
+   "特別決議"
+  ],
+  "match_en": [
+   "special resolution"
+  ]
+ },
+ {
+  "ja": "非公開会社",
+  "yomi": "ひこうかいがいしゃ",
+  "en": "private company with share transfer restrictions",
+  "mean_ja": "株を売るのに会社の承認がいる会社（4章）",
+  "mean_en": "A company where selling shares needs the company's approval (Ch. 4)",
+  "match_ja": [
+   "非公開会社"
+  ],
+  "match_en": [
+   "private company with share transfer restrictions"
+  ]
+ },
+ {
+  "ja": "創業者間契約",
+  "yomi": "そうぎょうしゃかんけいやく",
+  "en": "founders' agreement",
+  "mean_ja": "創業者どうしで、辞めるとき・意見が割れたときなどを決めた契約（4章）",
+  "mean_en": "A contract between founders on leaving, disagreements, etc. (Ch. 4)",
+  "match_ja": [
+   "創業者間契約"
+  ],
+  "match_en": [
+   "founders' agreement"
+  ]
+ },
+ {
+  "ja": "ベスティング",
+  "yomi": "",
+  "en": "vesting",
+  "mean_ja": "株が時間をかけて少しずつ自分のものになる仕組み（4章）",
+  "mean_en": "Shares becoming yours little by little over time (Ch. 4)",
+  "match_ja": [
+   "ベスティング"
+  ],
+  "match_en": [
+   "vesting"
+  ]
+ },
+ {
+  "ja": "発行可能株式総数",
+  "yomi": "はっこうかのうかぶしきそうすう",
+  "en": "authorized shares",
+  "mean_ja": "会社が出せる株の数の上限（4章）",
+  "mean_en": "The maximum number of shares the company may issue (Ch. 4)",
+  "match_ja": [
+   "発行可能株式総数"
+  ],
+  "match_en": [
+   "authorized shares"
+  ]
+ },
+ {
+  "ja": "増資",
+  "yomi": "ぞうし",
+  "en": "capital increase",
+  "mean_ja": "新しく株を出して資本金を増やすこと（4章）",
+  "mean_en": "Issuing new shares to increase capital (Ch. 4)",
+  "match_ja": [
+   "増資"
+  ],
+  "match_en": [
+   "capital increase"
+  ]
+ },
+ {
+  "ja": "利益相反取引",
+  "yomi": "りえきそうはんとりひき",
+  "en": "conflict-of-interest transaction",
+  "mean_ja": "役員と会社のあいだの取引。株主総会などの承認がいる（4章）",
+  "mean_en": "A deal between a director and the company. Needs approval at the shareholders' meeting etc. (Ch. 4)",
+  "match_ja": [
+   "利益相反取引"
+  ],
+  "match_en": [
+   "conflict-of-interest transaction"
+  ]
+ },
+ {
+  "ja": "複式簿記",
+  "yomi": "ふくしきぼき",
+  "en": "double-entry bookkeeping",
+  "mean_ja": "1つの取引を左と右に同じ金額で書く帳簿のつけ方（5章）",
+  "mean_en": "Bookkeeping that writes each transaction on left and right with the same amount (Ch. 5)",
+  "match_ja": [
+   "複式簿記"
+  ],
+  "match_en": [
+   "double-entry bookkeeping"
+  ]
+ },
+ {
+  "ja": "仕訳",
+  "yomi": "しわけ",
+  "en": "journal entry",
+  "mean_ja": "取引を借方と貸方に分けて書くこと（5章）",
+  "mean_en": "Writing a transaction split into debit and credit (Ch. 5)",
+  "match_ja": [
+   "仕訳"
+  ],
+  "match_en": [
+   "journal entry"
+  ]
+ },
+ {
+  "ja": "借方",
+  "yomi": "かりかた",
+  "en": "debit",
+  "mean_ja": "仕訳の左側（5章）",
+  "mean_en": "The left side of a journal entry (Ch. 5)",
+  "match_ja": [
+   "借方"
+  ],
+  "match_en": [
+   "debit"
+  ]
+ },
+ {
+  "ja": "貸方",
+  "yomi": "かしかた",
+  "en": "credit",
+  "mean_ja": "仕訳の右側（5章）",
+  "mean_en": "The right side of a journal entry (Ch. 5)",
+  "match_ja": [
+   "貸方"
+  ],
+  "match_en": [
+   "credit"
+  ]
+ },
+ {
+  "ja": "勘定科目",
+  "yomi": "かんじょうかもく",
+  "en": "account",
+  "mean_ja": "仕訳に使う、お金の種類の名前（5章）",
+  "mean_en": "The name of a kind of money used in journal entries (Ch. 5)",
+  "match_ja": [
+   "勘定科目"
+  ],
+  "match_en": [
+   "account"
+  ]
+ },
+ {
+  "ja": "売掛金",
+  "yomi": "うりかけきん",
+  "en": "accounts receivable",
+  "mean_ja": "売ったが、まだもらっていないお金（5章）",
+  "mean_en": "Money for sales not yet received (Ch. 5)",
+  "match_ja": [
+   "売掛金"
+  ],
+  "match_en": [
+   "accounts receivable"
+  ]
+ },
+ {
+  "ja": "買掛金",
+  "yomi": "かいかけきん",
+  "en": "accounts payable",
+  "mean_ja": "材料を買ったが、まだ払っていないお金（5章）",
+  "mean_en": "Money for materials bought but not yet paid (Ch. 5)",
+  "match_ja": [
+   "買掛金"
+  ],
+  "match_en": [
+   "accounts payable"
+  ]
+ },
+ {
+  "ja": "預り金",
+  "yomi": "あずかりきん",
+  "en": "withholdings payable",
+  "mean_ja": "給料から預かった税金・保険料（5章）",
+  "mean_en": "Taxes and premiums held back from pay (Ch. 5)",
+  "match_ja": [
+   "預り金"
+  ],
+  "match_en": [
+   "withholdings payable"
+  ]
+ },
+ {
+  "ja": "試算表",
+  "yomi": "しさんひょう",
+  "en": "trial balance",
+  "mean_ja": "月ごとの決算書のようなまとめ（5章）",
+  "mean_en": "A monthly summary like a set of financial statements (Ch. 5)",
+  "match_ja": [
+   "試算表"
+  ],
+  "match_en": [
+   "trial balance"
+  ]
+ },
+ {
+  "ja": "電子帳簿保存法",
+  "yomi": "でんしちょうぼほぞんほう",
+  "en": "Electronic Books Maintenance Act",
+  "mean_ja": "電子で受け取った請求書などをデータのまま残す決まり（5章）",
+  "mean_en": "Rules to keep invoices etc. received electronically as data (Ch. 5)",
+  "match_ja": [
+   "電子帳簿保存法"
+  ],
+  "match_en": [
+   "Electronic Books Maintenance Act"
+  ]
+ },
+ {
+  "ja": "損益計算書",
+  "yomi": "そんえきけいさんしょ",
+  "en": "income statement",
+  "mean_ja": "1年間の売上・費用・利益（6章）",
+  "mean_en": "Sales, costs and profit for the year (Ch. 6)",
+  "match_ja": [
+   "損益計算書"
+  ],
+  "match_en": [
+   "income statement"
+  ]
+ },
+ {
+  "ja": "貸借対照表",
+  "yomi": "たいしゃくたいしょうひょう",
+  "en": "balance sheet",
+  "mean_ja": "年の終わりの資産・負債・純資産（6章）",
+  "mean_en": "Assets, liabilities and net assets at year-end (Ch. 6)",
+  "match_ja": [
+   "貸借対照表"
+  ],
+  "match_en": [
+   "balance sheet"
+  ]
+ },
+ {
+  "ja": "キャッシュフロー計算書",
+  "yomi": "",
+  "en": "cash flow statement",
+  "mean_ja": "1年間の現金の増え減り（6章）",
+  "mean_en": "How cash increased and decreased during the year (Ch. 6)",
+  "match_ja": [
+   "キャッシュフロー計算書"
+  ],
+  "match_en": [
+   "cash flow statement"
+  ]
+ },
+ {
+  "ja": "売上総利益",
+  "yomi": "うりあげそうりえき",
+  "en": "gross profit",
+  "mean_ja": "売上から売上原価を引いた利益。粗利（6章）",
+  "mean_en": "Sales minus cost of sales (Ch. 6)",
+  "match_ja": [
+   "売上総利益"
+  ],
+  "match_en": [
+   "gross profit"
+  ]
+ },
+ {
+  "ja": "営業利益",
+  "yomi": "えいぎょうりえき",
+  "en": "operating profit",
+  "mean_ja": "本業でもうけた利益（6章）",
+  "mean_en": "Profit from the main business (Ch. 6)",
+  "match_ja": [
+   "営業利益"
+  ],
+  "match_en": [
+   "operating profit"
+  ]
+ },
+ {
+  "ja": "経常利益",
+  "yomi": "けいじょうりえき",
+  "en": "ordinary profit",
+  "mean_ja": "利息なども入れた、ふだんの活動の利益（6章）",
+  "mean_en": "Profit from usual activities, including interest (Ch. 6)",
+  "match_ja": [
+   "経常利益"
+  ],
+  "match_en": [
+   "ordinary profit"
+  ]
+ },
+ {
+  "ja": "当期純利益",
+  "yomi": "とうきじゅんりえき",
+  "en": "net income",
+  "mean_ja": "税金を引いたあと、最後に残る利益（6章）",
+  "mean_en": "The profit finally left after tax (Ch. 6)",
+  "match_ja": [
+   "当期純利益"
+  ],
+  "match_en": [
+   "net income"
+  ]
+ },
+ {
+  "ja": "純資産",
+  "yomi": "じゅんしさん",
+  "en": "net assets",
+  "mean_ja": "資産から負債を引いたもの。資本金と利益の積み上げ（6章）",
+  "mean_en": "Assets minus liabilities: capital plus accumulated profit (Ch. 6)",
+  "match_ja": [
+   "純資産"
+  ],
+  "match_en": [
+   "net assets"
+  ]
+ },
+ {
+  "ja": "自己資本比率",
+  "yomi": "じこしほんひりつ",
+  "en": "equity ratio",
+  "mean_ja": "純資産 ÷ 資産の合計（6章）",
+  "mean_en": "Net assets ÷ total assets (Ch. 6)",
+  "match_ja": [
+   "自己資本比率"
+  ],
+  "match_en": [
+   "equity ratio"
+  ]
+ },
+ {
+  "ja": "債務超過",
+  "yomi": "さいむちょうか",
+  "en": "insolvency",
+  "mean_ja": "負債が資産より多い状態（6章）",
+  "mean_en": "When liabilities exceed assets (Ch. 6)",
+  "match_ja": [
+   "債務超過"
+  ],
+  "match_en": [
+   "insolvency"
+  ]
+ },
+ {
+  "ja": "黒字倒産",
+  "yomi": "くろじとうさん",
+  "en": "bankruptcy despite profits",
+  "mean_ja": "利益は出ているのに、支払いのお金が足りずにつぶれること（6章）",
+  "mean_en": "Going under for lack of cash even though profitable (Ch. 6)",
+  "match_ja": [
+   "黒字倒産"
+  ],
+  "match_en": [
+   "bankruptcy despite profits"
+  ]
+ },
+ {
+  "ja": "減価償却",
+  "yomi": "げんかしょうきゃく",
+  "en": "depreciation",
+  "mean_ja": "長く使うものの代金を、何年かに分けて費用にすること（7章）",
+  "mean_en": "Spreading the cost of long-lived items over several years as expenses (Ch. 7)",
+  "match_ja": [
+   "減価償却"
+  ],
+  "match_en": [
+   "depreciation"
+  ]
+ },
+ {
+  "ja": "耐用年数",
+  "yomi": "たいようねんすう",
+  "en": "useful life",
+  "mean_ja": "減価償却で分ける年数（7章）",
+  "mean_en": "The number of years used for depreciation (Ch. 7)",
+  "match_ja": [
+   "耐用年数"
+  ],
+  "match_en": [
+   "useful life"
+  ]
+ },
+ {
+  "ja": "決算公告",
+  "yomi": "けっさんこうこく",
+  "en": "public notice of financial statements",
+  "mean_ja": "株式会社が貸借対照表を公に知らせること（7章）",
+  "mean_en": "A stock company publicly announcing its balance sheet (Ch. 7)",
+  "match_ja": [
+   "決算公告"
+  ],
+  "match_en": [
+   "public notice of financial statements"
+  ]
+ },
+ {
+  "ja": "法人税",
+  "yomi": "ほうじんぜい",
+  "en": "corporate tax",
+  "mean_ja": "会社の利益にかかる国の税金（8章）",
+  "mean_en": "The national tax on a company's profit (Ch. 8)",
+  "match_ja": [
+   "法人税"
+  ],
+  "match_en": [
+   "corporate tax"
+  ]
+ },
+ {
+  "ja": "実効税率",
+  "yomi": "じっこうぜいりつ",
+  "en": "effective tax rate",
+  "mean_ja": "利益にかかる税金を全部合わせた割合（8章）",
+  "mean_en": "All taxes on profit combined, as a percentage (Ch. 8)",
+  "match_ja": [
+   "実効税率"
+  ],
+  "match_en": [
+   "effective tax rate"
+  ]
+ },
+ {
+  "ja": "均等割",
+  "yomi": "きんとうわり",
+  "en": "per capita levy",
+  "mean_ja": "赤字でもかかる住民税の決まった額（8章）",
+  "mean_en": "The fixed amount of resident tax charged even with a loss (Ch. 8)",
+  "match_ja": [
+   "均等割"
+  ],
+  "match_en": [
+   "per capita levy"
+  ]
+ },
+ {
+  "ja": "青色申告",
+  "yomi": "あおいろしんこく",
+  "en": "blue form tax return",
+  "mean_ja": "届け出て、赤字の持ち越しなどの特典を受ける申告（8章）",
+  "mean_en": "A tax return, filed by notice, with benefits like carrying losses forward (Ch. 8)",
+  "match_ja": [
+   "青色申告"
+  ],
+  "match_en": [
+   "blue form tax return"
+  ]
+ },
+ {
+  "ja": "欠損金",
+  "yomi": "けっそんきん",
+  "en": "tax loss",
+  "mean_ja": "税金の計算の上での赤字（8章）",
+  "mean_en": "A loss in the tax calculation (Ch. 8)",
+  "match_ja": [
+   "欠損金"
+  ],
+  "match_en": [
+   "tax loss"
+  ]
+ },
+ {
+  "ja": "定期同額給与",
+  "yomi": "ていきどうがくきゅうよ",
+  "en": "fixed monthly director's pay",
+  "mean_ja": "毎月同じ額で、費用として認められる役員報酬（8章）",
+  "mean_en": "Directors' pay of the same amount each month, accepted as an expense (Ch. 8)",
+  "match_ja": [
+   "定期同額給与"
+  ],
+  "match_en": [
+   "fixed monthly director's pay"
+  ]
+ },
+ {
+  "ja": "消費税",
+  "yomi": "しょうひぜい",
+  "en": "consumption tax",
+  "mean_ja": "売り買いにかかる税金。会社が預かって納める（8章）",
+  "mean_en": "Tax on buying and selling. The company collects and pays it (Ch. 8)",
+  "match_ja": [
+   "消費税"
+  ],
+  "match_en": [
+   "consumption tax"
+  ]
+ },
+ {
+  "ja": "免税事業者",
+  "yomi": "めんぜいじぎょうしゃ",
+  "en": "tax-exempt business",
+  "mean_ja": "消費税を納めなくてよい事業者（8章）",
+  "mean_en": "A business that need not pay consumption tax (Ch. 8)",
+  "match_ja": [
+   "免税事業者"
+  ],
+  "match_en": [
+   "tax-exempt business"
+  ]
+ },
+ {
+  "ja": "インボイス",
+  "yomi": "",
+  "en": "qualified invoice",
+  "mean_ja": "登録番号の入った請求書（8章）",
+  "mean_en": "An invoice with a registration number (Ch. 8)",
+  "match_ja": [
+   "インボイス"
+  ],
+  "match_en": [
+   "qualified invoice"
+  ]
+ },
+ {
+  "ja": "簡易課税",
+  "yomi": "かんいかぜい",
+  "en": "simplified tax method",
+  "mean_ja": "業種ごとの割合で消費税を計算する方法（8章）",
+  "mean_en": "Calculating consumption tax with a set rate for each industry (Ch. 8)",
+  "match_ja": [
+   "簡易課税"
+  ],
+  "match_en": [
+   "simplified tax method"
+  ]
+ },
+ {
+  "ja": "源泉徴収",
+  "yomi": "げんせんちょうしゅう",
+  "en": "withholding",
+  "mean_ja": "給料などから所得税を引いて、会社が代わりに納めること（8章）",
+  "mean_en": "Taking income tax off pay etc. and the company paying it on the person's behalf (Ch. 8)",
+  "match_ja": [
+   "源泉徴収"
+  ],
+  "match_en": [
+   "withholding"
+  ]
+ },
+ {
+  "ja": "納期の特例",
+  "yomi": "のうきのとくれい",
+  "en": "semi-annual payment of withholding tax",
+  "mean_ja": "源泉所得税を半年ごとに納める特例（8章）",
+  "mean_en": "A rule allowing withholding tax to be paid every six months (Ch. 8)",
+  "match_ja": [
+   "納期の特例"
+  ],
+  "match_en": [
+   "semi-annual payment of withholding tax"
+  ]
+ },
+ {
+  "ja": "労働条件通知書",
+  "yomi": "ろうどうじょうけんつうちしょ",
+  "en": "notice of working conditions",
+  "mean_ja": "雇うときに、時間・場所・給料などを書いて渡す書類（9章）",
+  "mean_en": "The paper stating hours, place, pay etc. given when hiring (Ch. 9)",
+  "match_ja": [
+   "労働条件通知書"
+  ],
+  "match_en": [
+   "notice of working conditions"
+  ]
+ },
+ {
+  "ja": "最低賃金",
+  "yomi": "さいていちんぎん",
+  "en": "minimum wage",
+  "mean_ja": "都道府県ごとの、時給の最低の額（9章）",
+  "mean_en": "The minimum hourly wage set for each prefecture (Ch. 9)",
+  "match_ja": [
+   "最低賃金"
+  ],
+  "match_en": [
+   "minimum wage"
+  ]
+ },
+ {
+  "ja": "36協定",
+  "yomi": "さぶろくきょうてい",
+  "en": "Article 36 agreement",
+  "mean_ja": "残業をさせるために労働基準監督署に出す協定（9章）",
+  "mean_en": "The agreement filed with the Labour Standards Inspection Office to allow overtime (Ch. 9)",
+  "match_ja": [],
+  "match_en": [
+   "Article 36 agreement"
+  ]
+ },
+ {
+  "ja": "年次有給休暇",
+  "yomi": "ねんじゆうきゅうきゅうか",
+  "en": "annual paid leave",
+  "mean_ja": "給料をもらって休める日（9章）",
+  "mean_en": "Days off with pay (Ch. 9)",
+  "match_ja": [
+   "年次有給休暇"
+  ],
+  "match_en": [
+   "annual paid leave"
+  ]
+ },
+ {
+  "ja": "就業規則",
+  "yomi": "しゅうぎょうきそく",
+  "en": "work rules",
+  "mean_ja": "会社の働き方の決まり（9章）",
+  "mean_en": "The company's rules on working (Ch. 9)",
+  "match_ja": [
+   "就業規則"
+  ],
+  "match_en": [
+   "work rules"
+  ]
+ },
+ {
+  "ja": "無期転換",
+  "yomi": "むきてんかん",
+  "en": "conversion to an open-ended contract",
+  "mean_ja": "期間のある契約が5年を超えたとき、申し出で期間のない契約にすること（9章）",
+  "mean_en": "Turning a fixed-term contract into an open-ended one on request after 5 years (Ch. 9)",
+  "match_ja": [
+   "無期転換"
+  ],
+  "match_en": [
+   "conversion to an open-ended contract"
+  ]
+ },
+ {
+  "ja": "業務委託",
+  "yomi": "ぎょうむいたく",
+  "en": "outsourcing contract",
+  "mean_ja": "仕事を外の人・会社に頼む契約（9章）",
+  "mean_en": "A contract ordering work from an outside person or company (Ch. 9)",
+  "match_ja": [
+   "業務委託"
+  ],
+  "match_en": [
+   "outsourcing contract"
+  ]
+ },
+ {
+  "ja": "フリーランス法",
+  "yomi": "ふりーらんすほう",
+  "en": "Freelance Act",
+  "mean_ja": "個人に仕事を頼むときの決まり（9章）",
+  "mean_en": "Rules for ordering work from individuals (Ch. 9)",
+  "match_ja": [
+   "フリーランス法"
+  ],
+  "match_en": [
+   "Freelance Act"
+  ]
+ },
+ {
+  "ja": "社会保険",
+  "yomi": "しゃかいほけん",
+  "en": "social insurance",
+  "mean_ja": "健康保険と厚生年金（10章）",
+  "mean_en": "Health insurance and Employees' Pension (Ch. 10)",
+  "match_ja": [
+   "社会保険"
+  ],
+  "match_en": [
+   "social insurance"
+  ]
+ },
+ {
+  "ja": "労働保険",
+  "yomi": "ろうどうほけん",
+  "en": "labour insurance",
+  "mean_ja": "雇用保険と労災保険（10章）",
+  "mean_en": "Employment insurance and workers' accident insurance (Ch. 10)",
+  "match_ja": [
+   "労働保険"
+  ],
+  "match_en": [
+   "labour insurance"
+  ]
+ },
+ {
+  "ja": "標準報酬月額",
+  "yomi": "ひょうじゅんほうしゅうげつがく",
+  "en": "standard monthly remuneration",
+  "mean_ja": "給料を区切りの額に当てはめたもの。保険料の計算に使う（10章）",
+  "mean_en": "Pay fitted to a set band, used to calculate premiums (Ch. 10)",
+  "match_ja": [
+   "標準報酬月額"
+  ],
+  "match_en": [
+   "standard monthly remuneration"
+  ]
+ },
+ {
+  "ja": "算定基礎届",
+  "yomi": "さんていきそとどけ",
+  "en": "annual remuneration report",
+  "mean_ja": "4〜6月の給料から標準報酬月額を決める届（10章）",
+  "mean_en": "The report that sets standard monthly remuneration from April–June pay (Ch. 10)",
+  "match_ja": [
+   "算定基礎届"
+  ],
+  "match_en": [
+   "annual remuneration report"
+  ]
+ },
+ {
+  "ja": "年度更新",
+  "yomi": "ねんどこうしん",
+  "en": "annual labour insurance declaration",
+  "mean_ja": "労働保険料の精算と、次の年度の概算の申告（10章）",
+  "mean_en": "Settling labour insurance premiums and declaring the next year's estimate (Ch. 10)",
+  "match_ja": [
+   "年度更新"
+  ],
+  "match_en": [
+   "annual labour insurance declaration"
+  ]
+ },
+ {
+  "ja": "年末調整",
+  "yomi": "ねんまつちょうせい",
+  "en": "year-end tax adjustment",
+  "mean_ja": "12月に1年分の所得税を計算し直すこと（10章）",
+  "mean_en": "Recalculating the year's income tax in December (Ch. 10)",
+  "match_ja": [
+   "年末調整"
+  ],
+  "match_en": [
+   "year-end tax adjustment"
+  ]
+ },
+ {
+  "ja": "特別徴収",
+  "yomi": "とくべつちょうしゅう",
+  "en": "payroll deduction of resident tax",
+  "mean_ja": "住民税を会社が給料から引いて納めること（10章）",
+  "mean_en": "The company taking resident tax from pay and paying it (Ch. 10)",
+  "match_ja": [
+   "特別徴収"
+  ],
+  "match_en": [
+   "payroll deduction of resident tax"
+  ]
+ },
+ {
+  "ja": "生産物賠償責任保険（PL 保険）",
+  "yomi": "せいさんぶつばいしょうせきにんほけん",
+  "en": "product liability insurance",
+  "mean_ja": "製品の事故の賠償を払う保険（11章）",
+  "mean_en": "Insurance that pays damages for product accidents (Ch. 11)",
+  "match_ja": [
+   "生産物賠償責任保険",
+   "PL 保険"
+  ],
+  "match_en": [
+   "product liability insurance"
+  ]
+ },
+ {
+  "ja": "小規模企業共済",
+  "yomi": "しょうきぼきぎょうきょうさい",
+  "en": "Small Enterprise Mutual Aid",
+  "mean_ja": "小さな会社の役員の退職金の共済（11章）",
+  "mean_en": "A mutual aid scheme for retirement money of small company directors (Ch. 11)",
+  "match_ja": [
+   "小規模企業共済"
+  ],
+  "match_en": [
+   "Small Enterprise Mutual Aid"
+  ]
+ },
+ {
+  "ja": "経営セーフティ共済",
+  "yomi": "けいえいせーふてぃきょうさい",
+  "en": "Business Safety Mutual Aid",
+  "mean_ja": "取引先がつぶれたときに借りられる共済（11章）",
+  "mean_en": "A mutual aid scheme that lets you borrow when a customer goes bankrupt (Ch. 11)",
+  "match_ja": [
+   "経営セーフティ共済"
+  ],
+  "match_en": [
+   "Business Safety Mutual Aid"
+  ]
+ },
+ {
+  "ja": "特別加入",
+  "yomi": "とくべつかにゅう",
+  "en": "special enrolment",
+  "mean_ja": "役員なども労災保険に入れる仕組み（11章）",
+  "mean_en": "A way for directors and others to join workers' accident insurance (Ch. 11)",
+  "match_ja": [
+   "特別加入"
+  ],
+  "match_en": [
+   "special enrolment"
+  ]
+ },
+ {
+  "ja": "日本政策金融公庫",
+  "yomi": "にっぽんせいさくきんゆうこうこ",
+  "en": "Japan Finance Corporation",
+  "mean_ja": "新しい会社にも貸してくれる国の金融機関（12章）",
+  "mean_en": "A government-owned lender that also lends to new companies (Ch. 12)",
+  "match_ja": [
+   "日本政策金融公庫"
+  ],
+  "match_en": [
+   "Japan Finance Corporation"
+  ]
+ },
+ {
+  "ja": "信用保証協会",
+  "yomi": "しんようほしょうきょうかい",
+  "en": "credit guarantee corporation",
+  "mean_ja": "銀行の融資を保証してくれる公的な機関（12章）",
+  "mean_en": "A public body that guarantees bank loans (Ch. 12)",
+  "match_ja": [
+   "信用保証協会"
+  ],
+  "match_en": [
+   "credit guarantee corporation"
+  ]
+ },
+ {
+  "ja": "経営者保証",
+  "yomi": "けいえいしゃほしょう",
+  "en": "personal guarantee",
+  "mean_ja": "社長が個人で会社の借金の保証人になること（12章）",
+  "mean_en": "The president personally guaranteeing the company's debts (Ch. 12)",
+  "match_ja": [
+   "経営者保証"
+  ],
+  "match_en": [
+   "personal guarantee"
+  ]
+ },
+ {
+  "ja": "交付決定",
+  "yomi": "こうふけってい",
+  "en": "grant decision",
+  "mean_ja": "補助金を出すと決めること。これより前の支払いは対象外（12章）",
+  "mean_en": "The decision to pay a subsidy. Payments before it are not covered (Ch. 12)",
+  "match_ja": [
+   "交付決定"
+  ],
+  "match_en": [
+   "grant decision"
+  ]
+ },
+ {
+  "ja": "プレマネー",
+  "yomi": "",
+  "en": "pre-money valuation",
+  "mean_ja": "出資を受ける前の会社の値段（12章）",
+  "mean_en": "The company's value before receiving investment (Ch. 12)",
+  "match_ja": [
+   "プレマネー"
+  ],
+  "match_en": [
+   "pre-money valuation"
+  ]
+ },
+ {
+  "ja": "希薄化",
+  "yomi": "きはくか",
+  "en": "dilution",
+  "mean_ja": "株が増えて、持ち分の割合が減ること（12章）",
+  "mean_en": "Your percentage falling as shares increase (Ch. 12)",
+  "match_ja": [
+   "希薄化"
+  ],
+  "match_en": [
+   "dilution"
+  ]
+ },
+ {
+  "ja": "優先株",
+  "yomi": "ゆうせんかぶ",
+  "en": "preferred share",
+  "mean_ja": "先にお金を受け取れるなどの条件がついた株（12章）",
+  "mean_en": "Shares with conditions such as being paid first (Ch. 12)",
+  "match_ja": [
+   "優先株"
+  ],
+  "match_en": [
+   "preferred share"
+  ]
+ },
+ {
+  "ja": "ストックオプション",
+  "yomi": "",
+  "en": "stock option",
+  "mean_ja": "決まった値段で株を買える権利（12章）",
+  "mean_en": "The right to buy shares at a set price (Ch. 12)",
+  "match_ja": [
+   "ストックオプション"
+  ],
+  "match_en": [
+   "stock option"
+  ]
+ },
+ {
+  "ja": "事業計画書",
+  "yomi": "じぎょうけいかくしょ",
+  "en": "business plan",
+  "mean_ja": "何を・だれに・どう売り、お金をどうするかの計画（12章）",
+  "mean_en": "A plan of what you sell, to whom, how, and how money will flow (Ch. 12)",
+  "match_ja": [
+   "事業計画書"
+  ],
+  "match_en": [
+   "business plan"
+  ]
+ },
+ {
+  "ja": "製造物責任法",
+  "yomi": "せいぞうぶつせきにんほう",
+  "en": "Product Liability Act",
+  "mean_ja": "製品の欠陥による損害を、作った会社が賠償する法律。PL 法（13章）",
+  "mean_en": "The law making makers pay for damage caused by product defects. PL Act (Ch. 13)",
+  "match_ja": [
+   "製造物責任法"
+  ],
+  "match_en": [
+   "Product Liability Act"
+  ]
+ },
+ {
+  "ja": "技適",
+  "yomi": "ぎてき",
+  "en": "technical conformity certification",
+  "mean_ja": "無線の機器が電波法の基準に合っている証明（13章）",
+  "mean_en": "Certification that a radio device meets Radio Act standards (Ch. 13)",
+  "match_ja": [
+   "技適"
+  ],
+  "match_en": [
+   "technical conformity certification"
+  ]
+ },
+ {
+  "ja": "PSE マーク",
+  "yomi": "",
+  "en": "PSE mark",
+  "mean_ja": "電気用品安全法の基準に合っている印（13章）",
+  "mean_en": "The mark showing a product meets the Electrical Appliances and Materials Safety Act (Ch. 13)",
+  "match_ja": [
+   "PSE マーク"
+  ],
+  "match_en": [
+   "PSE mark"
+  ]
+ },
+ {
+  "ja": "特定商取引法",
+  "yomi": "とくていしょうとりひきほう",
+  "en": "Act on Specified Commercial Transactions",
+  "mean_ja": "ネット通販などの表示と解約の決まり（13章）",
+  "mean_en": "Rules on displays and cancellation for online selling etc. (Ch. 13)",
+  "match_ja": [
+   "特定商取引法"
+  ],
+  "match_en": [
+   "Act on Specified Commercial Transactions"
+  ]
+ },
+ {
+  "ja": "景品表示法",
+  "yomi": "けいひんひょうじほう",
+  "en": "Act against Misleading Representations",
+  "mean_ja": "実際よりよく見せる広告を禁じる法律（13章）",
+  "mean_en": "The law banning ads that make things look better than they are (Ch. 13)",
+  "match_ja": [
+   "景品表示法"
+  ],
+  "match_en": [
+   "Act against Misleading Representations"
+  ]
+ },
+ {
+  "ja": "契約不適合責任",
+  "yomi": "けいやくふてきごうせきにん",
+  "en": "liability for non-conformity",
+  "mean_ja": "約束とちがう物を渡したときの、直す・代わりを渡すなどの責任（13章）",
+  "mean_en": "The responsibility to repair or replace when delivering something different from what was promised (Ch. 13)",
+  "match_ja": [
+   "契約不適合責任"
+  ],
+  "match_en": [
+   "liability for non-conformity"
+  ]
+ },
+ {
+  "ja": "秘密保持契約",
+  "yomi": "ひみつほじけいやく",
+  "en": "non-disclosure agreement / NDA",
+  "mean_ja": "相手から聞いた秘密を守る約束（14章）",
+  "mean_en": "A promise to keep the other side's secrets (Ch. 14)",
+  "match_ja": [
+   "秘密保持契約"
+  ],
+  "match_en": [
+   "non-disclosure agreement",
+   "NDA"
+  ]
+ },
+ {
+  "ja": "検収",
+  "yomi": "けんしゅう",
+  "en": "acceptance inspection",
+  "mean_ja": "受け取った物を確かめて、受け取ったと認めること（14章）",
+  "mean_en": "Checking delivered goods and confirming receipt (Ch. 14)",
+  "match_ja": [
+   "検収"
+  ],
+  "match_en": [
+   "acceptance inspection"
+  ]
+ },
+ {
+  "ja": "特許",
+  "yomi": "とっきょ",
+  "en": "patent",
+  "mean_ja": "発明を出願から20年守る権利（14章）",
+  "mean_en": "A right protecting an invention for 20 years from filing (Ch. 14)",
+  "match_ja": [
+   "特許"
+  ],
+  "match_en": [
+   "patent"
+  ]
+ },
+ {
+  "ja": "新規性",
+  "yomi": "しんきせい",
+  "en": "novelty",
+  "mean_ja": "まだ世の中に知られていないこと（14章）",
+  "mean_en": "Not yet being known to the world (Ch. 14)",
+  "match_ja": [
+   "新規性"
+  ],
+  "match_en": [
+   "novelty"
+  ]
+ },
+ {
+  "ja": "請求項",
+  "yomi": "せいきゅうこう",
+  "en": "claim",
+  "mean_ja": "特許で守ってほしい範囲を書いたもの（14章）",
+  "mean_en": "The written scope you want a patent to protect (Ch. 14)",
+  "match_ja": [
+   "請求項"
+  ],
+  "match_en": [
+   "claim"
+  ]
+ },
+ {
+  "ja": "職務発明",
+  "yomi": "しょくむはつめい",
+  "en": "employee invention",
+  "mean_ja": "役員や社員が仕事で生んだ発明（14章）",
+  "mean_en": "An invention made at work by a director or employee (Ch. 14)",
+  "match_ja": [
+   "職務発明"
+  ],
+  "match_en": [
+   "employee invention"
+  ]
+ },
+ {
+  "ja": "商標",
+  "yomi": "しょうひょう",
+  "en": "trademark",
+  "mean_ja": "会社・製品の名前やロゴを守る権利（14章）",
+  "mean_en": "A right protecting company and product names and logos (Ch. 14)",
+  "match_ja": [
+   "商標"
+  ],
+  "match_en": [
+   "trademark"
+  ]
+ },
+ {
+  "ja": "営業秘密",
+  "yomi": "えいぎょうひみつ",
+  "en": "trade secret",
+  "mean_ja": "秘密として管理している、作り方・データなど（14章）",
+  "mean_en": "Production methods, data etc. managed as secret (Ch. 14)",
+  "match_ja": [
+   "営業秘密"
+  ],
+  "match_en": [
+   "trade secret"
+  ]
+ },
+ {
+  "ja": "代理店",
+  "yomi": "だいりてん",
+  "en": "sales agent",
+  "mean_ja": "こちらの代わりに売って手数料をもらう会社（15章）",
+  "mean_en": "A company that sells on your behalf for a commission (Ch. 15)",
+  "match_ja": [
+   "代理店"
+  ],
+  "match_en": [
+   "sales agent"
+  ]
+ },
+ {
+  "ja": "販売店",
+  "yomi": "はんばいてん",
+  "en": "distributor",
+  "mean_ja": "こちらから買って売り直す会社（15章）",
+  "mean_en": "A company that buys from you and resells (Ch. 15)",
+  "match_ja": [
+   "販売店"
+  ],
+  "match_en": [
+   "distributor"
+  ]
+ },
+ {
+  "ja": "駐在員事務所",
+  "yomi": "ちゅうざいいんじむしょ",
+  "en": "representative office",
+  "mean_ja": "調べもの・連絡だけの海外の拠点（15章）",
+  "mean_en": "An overseas post for research and liaison only (Ch. 15)",
+  "match_ja": [
+   "駐在員事務所"
+  ],
+  "match_en": [
+   "representative office"
+  ]
+ },
+ {
+  "ja": "現地法人",
+  "yomi": "げんちほうじん",
+  "en": "local subsidiary",
+  "mean_ja": "現地の法律で作る別の会社（15章）",
+  "mean_en": "A separate company set up under local law (Ch. 15)",
+  "match_ja": [
+   "現地法人"
+  ],
+  "match_en": [
+   "local subsidiary"
+  ]
+ },
+ {
+  "ja": "二重課税",
+  "yomi": "にじゅうかぜい",
+  "en": "double taxation",
+  "mean_ja": "同じ利益に2つの国で税金がかかること（15章）",
+  "mean_en": "The same profit being taxed in two countries (Ch. 15)",
+  "match_ja": [
+   "二重課税"
+  ],
+  "match_en": [
+   "double taxation"
+  ]
+ },
+ {
+  "ja": "租税条約",
+  "yomi": "そぜいじょうやく",
+  "en": "tax treaty",
+  "mean_ja": "国どうしの、税金のとり方の約束（15章）",
+  "mean_en": "An agreement between countries on how to tax (Ch. 15)",
+  "match_ja": [
+   "租税条約"
+  ],
+  "match_en": [
+   "tax treaty"
+  ]
+ },
+ {
+  "ja": "外国税額控除",
+  "yomi": "がいこくぜいがくこうじょ",
+  "en": "foreign tax credit",
+  "mean_ja": "海外で払った税金を日本の税金から引く仕組み（15章）",
+  "mean_en": "Deducting tax paid abroad from Japanese tax (Ch. 15)",
+  "match_ja": [
+   "外国税額控除"
+  ],
+  "match_en": [
+   "foreign tax credit"
+  ]
+ },
+ {
+  "ja": "移転価格税制",
+  "yomi": "いてんかかくぜいせい",
+  "en": "transfer pricing rules",
+  "mean_ja": "グループの会社どうしの取引を、他人どうしの値段にさせる仕組み（15章）",
+  "mean_en": "Rules making deals between group companies use prices as between strangers (Ch. 15)",
+  "match_ja": [
+   "移転価格税制"
+  ],
+  "match_en": [
+   "transfer pricing rules"
+  ]
+ },
+ {
+  "ja": "該非判定",
+  "yomi": "がいひはんてい",
+  "en": "export control classification",
+  "mean_ja": "輸出する物が規制にあたるかを確かめること（15章）",
+  "mean_en": "Checking whether goods to be exported are controlled (Ch. 15)",
+  "match_ja": [
+   "該非判定"
+  ],
+  "match_en": [
+   "export control classification"
+  ]
+ }
+]

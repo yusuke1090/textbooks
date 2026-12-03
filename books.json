@@ -313,6 +313,28 @@
     }
   },
   {
+    "id": "company",
+    "icon": "🏢",
+    "group": "仕事",
+    "langs": [
+      "ja",
+      "en"
+    ],
+    "title": {
+      "ja": "会社の教科書",
+      "en": "Company Textbook"
+    },
+    "desc": {
+      "ja": "株式会社・合同会社・有限会社のちがいと作り方、株と役員、帳簿と決算書、税金、人を雇う・給料と社会保険、会社の保険、お金を集める、製品を売るときの法律と特許、海外に支所を作る、毎年の手続きの暦。",
+      "en": "Stock companies, LLCs and yugen kaisha and how to set one up, shares and directors, books and financial statements, taxes, hiring, pay and social insurance, business insurance, raising money, product laws and patents, offices abroad, and the yearly calendar."
+    },
+    "note": {
+      "ja": "税率・保険料率・制度は 2026年12月に調べたもので、毎年変わります。使う前に付録B の出典で確かめてください。",
+      "en": "Tax rates, premium rates and schemes were researched in December 2026 and change every year. Check the sources in Appendix B before using them."
+    },
+    "terms": "terms.json"
+  },
+  {
     "id": "religion",
     "icon": "🛐",
     "group": "文化",

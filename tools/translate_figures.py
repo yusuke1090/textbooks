@@ -10,6 +10,7 @@
 - images/ の SVG で日本語があるものを、images/en/ に同じ名前で書き出す（日本語がない図は作らない）。
   英語の章（en/*.md）からは images/en/<名前>.svg を使う。
 - 図を作り直したら（make_*_figures.py）、これも動かし直す。
+- images/en/ の図が `<!-- native-en -->` で始まるときは、図のスクリプトが英語の図を直接作ったものなので、上書きしない。
 - 訳がない文字があると、一覧を出して止まる。
 """
 import html
@@ -64,6 +65,9 @@ def main():
     out = book / "images" / "en"
     out.mkdir(exist_ok=True)
     for p in svgs:
+        dst = out / p.name
+        if dst.exists() and dst.read_text(encoding="utf-8").startswith("<!-- native-en -->"):
+            continue                       # 図を作るスクリプトが英語の図を直接作ったもの
         svg = SEG.sub(repl, p.read_text(encoding="utf-8"))
         svg = svg.replace("'Noto Sans JP', 'Hiragino Sans', ", "")
         (out / p.name).write_text(svg, encoding="utf-8")

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 262" font-family="system-ui, sans-serif" font-size="12">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#52514e"/></marker></defs>
+<rect width="830" height="262" rx="10" fill="#ffffff"/>
+<rect x="40.0" y="110.0" width="750.0" height="34.0" rx="6" fill="#d9d8d3" opacity="0.6"/>
+<rect x="290.0" y="110.0" width="125.0" height="34.0" rx="0" fill="#eda100" opacity="0.35"/>
+<rect x="415.0" y="110.0" width="125.0" height="34.0" rx="0" fill="#2a78d6" opacity="0.3"/>
+<rect x="540.0" y="110.0" width="250.0" height="34.0" rx="0" fill="#1baf7a" opacity="0.4"/>
+<line x1="40.0" y1="104.0" x2="40.0" y2="150.0" stroke="#52514e" stroke-width="1.2"/>
+<text x="40.0" y="168.0" font-size="12" text-anchor="middle" fill="#1f1f1d" font-weight="700">0%</text>
+<line x1="290.0" y1="104.0" x2="290.0" y2="150.0" stroke="#52514e" stroke-width="1.2"/>
+<text x="290.0" y="168.0" font-size="12" text-anchor="middle" fill="#1f1f1d" font-weight="700">One-third</text>
+<line x1="415.0" y1="104.0" x2="415.0" y2="150.0" stroke="#52514e" stroke-width="1.2"/>
+<text x="415.0" y="168.0" font-size="12" text-anchor="middle" fill="#1f1f1d" font-weight="700">50%</text>
+<line x1="540.0" y1="104.0" x2="540.0" y2="150.0" stroke="#52514e" stroke-width="1.2"/>
+<text x="540.0" y="168.0" font-size="12" text-anchor="middle" fill="#1f1f1d" font-weight="700">Two-thirds</text>
+<line x1="790.0" y1="104.0" x2="790.0" y2="150.0" stroke="#52514e" stroke-width="1.2"/>
+<text x="790.0" y="168.0" font-size="12" text-anchor="middle" fill="#1f1f1d" font-weight="700">100%</text>
+<text x="298.0" y="48.0" font-size="12.5" text-anchor="start" fill="#eda100" font-weight="700">Over one-third</text>
+<text x="298.0" y="64.0" font-size="11.5" text-anchor="start" fill="#52514e">Can block special resolutions</text>
+<text x="423.0" y="22.0" font-size="12.5" text-anchor="start" fill="#2a78d6" font-weight="700">Over 50%</text>
+<text x="423.0" y="38.0" font-size="11.5" text-anchor="start" fill="#52514e">Choose officers alone (ordinary resolution)</text>
+<text x="548.0" y="74.0" font-size="12.5" text-anchor="start" fill="#1baf7a" font-weight="700">Two-thirds or more</text>
+<text x="548.0" y="90.0" font-size="11.5" text-anchor="start" fill="#52514e">Change articles alone (special resolution)</text>
+<text x="40.0" y="192.0" font-size="12" text-anchor="start" fill="#1f1f1d" font-weight="700">If two founders hold 50% each</text>
+<rect x="40.0" y="200.0" width="374.0" height="26.0" rx="4" fill="#2a78d6" opacity="0.25" stroke="#2a78d6" stroke-width="1.2"/>
+<rect x="416.0" y="200.0" width="374.0" height="26.0" rx="4" fill="#eb6834" opacity="0.25" stroke="#eb6834" stroke-width="1.2"/>
+<text x="227.5" y="218.0" font-size="12" text-anchor="middle" fill="#1f1f1d" font-weight="700">Aoki 50%</text>
+<text x="602.5" y="218.0" font-size="12" text-anchor="middle" fill="#1f1f1d" font-weight="700">Kimura 50%</text>
+<text x="40.0" y="246.0" font-size="12" text-anchor="start" fill="#52514e">Neither has over 50%, so if they disagree nothing is decided (deadlock)</text>
+</svg>

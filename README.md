@@ -13,6 +13,7 @@
 | [🐙 GitHub の教科書](https://yusuke1090.github.io/textbooks/?b=github) | git と GitHub の使い方。設定・SSH キー・ふだんの記録・戻し方・ブランチ・ラズパイからのクローン・VS Code での操作（9章と付録） | 日本語・English |
 | [🌍 アフリカの教科書](https://yusuke1090.github.io/textbooks/?b=africa) | アフリカの歴史・食べ物・文化・トレンドと、タンザニア・ケニア・マラウイの農業・酪農・IoT の会社・参入するなら（9章と付録、写真60枚） | 日本語・English |
 | [🇬🇧 イギリスの教科書](https://yusuke1090.github.io/textbooks/?b=uk) | イギリスの歴史・食べ物・文化・トレンドと、農業・酪農・アグリテックの会社・参入するなら（9章と付録、写真55枚） | 日本語・English |
+| [🏢 会社の教科書](https://yusuke1090.github.io/textbooks/?b=company) | 株式会社・合同会社・有限会社と作り方、株と役員、帳簿と決算書、税金、人を雇う・給料と社会保険、会社の保険、お金を集める、製品の法律と特許、海外に支所を作る、毎年の手続きの暦（16章と付録、図9枚と写真16枚） | 日本語・English |
 | [🛐 宗教の教科書](https://yusuke1090.github.io/textbooks/?b=religion) | 国ごとに多い宗教と、ユダヤ教・キリスト教・イスラム教・ヒンドゥー教・仏教・シク教・ジャイナ教・儒教・道教・神道の考え方・歴史・行事・暮らしの決まり（12章と付録、写真74枚） | 日本語・English |
 | [🗣️ スワヒリ語の教科書](https://yusuke1090.github.io/textbooks/?b=swahili) | 発音・あいさつ・数、名詞のクラスと動詞の形、市場・移動・畑・牛と酪農・仕事の場面の言葉と会話（17章と2,020語の単語帳と付録、写真37枚、練習と答えつき） | 日本語 |
 | [🎓 IELTS の教科書（バンド7）](https://yusuke1090.github.io/textbooks/?b=ielts) | IELTS アカデミックのバンド7 のための単語帳（2,017語、わからない単語にチェックして見直せる）と、Writing・Reading・Speaking・Listening の解き方・模範解答（5章、図1枚、🔊 の読み上げつき） | 日本語・English |
@@ -176,6 +177,14 @@ tools/            図や用語の一覧を作るスクリプト
 
 - 2026-11-14 に、アフリカの教科書と同じ形（国のこと → 農業と酪農 → 参入するなら）で作った。数字・政治・会社の状況は、そのときにウェブで調べたもの。出典は付録B（`b-sources.md`）
 - 写真は `photos.json` に並べ、`python3 tools/fetch_photos.py uk` で Wikimedia Commons から取ってくる。付録C（`c-photos.md`、写真の出典）もこれで作り直す
+
+### 🏢 会社の教科書（books/company）
+
+- 2026-12-03 に作った。第1部 会社を作る（1〜4章）、第2部 お金と決算（5〜8章）、第3部 人を雇う（9〜10章）、第4部 保険とお金を集める（11〜12章）、第5部 製品を売る（13〜14章）、第6部 海外（15章）、第7部 毎年の手続きの暦（16章）。本棚の分野は「仕事」
+- 全体を「2人で牧場の機械の株式会社を作る」架空の例の会社（6月決算）で通す。数字は説明のために作ったもの
+- 税率・保険料率・最低賃金・手数料は 2026年12月に調べたもの。出典は付録B（`b-sources.md`）。毎年変わるので、直すときは出典も一緒に直す
+- 図9枚は `python3 tools/make_company_figures.py`（暦の図だけは英語の図も直接作る）、そのあと `python3 tools/translate_figures.py company`。写真は `photos.json` と `python3 tools/fetch_photos.py company`
+- 本文の用語の説明は、付録A から `python3 tools/make_terms.py company`
 
 ### 🛐 宗教の教科書（books/religion）
 
