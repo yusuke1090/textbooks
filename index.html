@@ -422,11 +422,11 @@ li > .sticky-bar { margin-top: 4px; }
 .td-map svg { display: block; width: 100%; }
 .td-map .land { fill: color-mix(in srgb, var(--accent) 20%, var(--panel)); }
 .td-map .lake { fill: color-mix(in srgb, #4a90c8 16%, var(--panel)); }
-.td-map .rt { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 4; opacity: .7; }
+.td-map .rt { fill: none; stroke: #fff; stroke-width: 1.5; stroke-dasharray: 3 4; opacity: .6; }   /* 道・町・国境・国の名前は、衛星写真の上で見えるように白 */
 .td-map .went { fill: none; stroke: #e8a317; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.td-map .st { fill: var(--muted); }
-.td-map .st.v { fill: #e8a317; }
-.td-map .st.n { fill: var(--panel); stroke: #e8a317; stroke-width: 2; }
+.td-map .st { fill: #fff; opacity: .85; }
+.td-map .st.v { fill: #e8a317; opacity: 1; }
+.td-map .st.n { fill: var(--panel); stroke: #e8a317; stroke-width: 2; opacity: 1; }
 .td-map .me { fill: #e8a317; stroke: #fff; stroke-width: 2; }
 .td-map .ring { fill: #e8a317; transform-box: fill-box; transform-origin: center; animation: tdPulse 2s ease-out infinite; }
 @keyframes tdPulse { from { transform: scale(1); opacity: .5; } to { transform: scale(3); opacity: 0; } }
@@ -441,8 +441,8 @@ li > .sticky-bar { margin-top: 4px; }
 @keyframes tdFo { 50% { transform: scale(1.7); } }
 @media (prefers-reduced-motion: reduce) { .td-map circle.fo { animation: none; } }
 .td-map .hj { fill: transparent; cursor: pointer; }
-.td-map .bd { fill: none; stroke: var(--muted); stroke-width: .8; opacity: .45; }   /* 国境（寄って見るときだけ） */
-.td-map text.cn { fill: var(--muted); stroke: none; font-weight: 600; letter-spacing: .2em; opacity: .75; }
+.td-map .bd { fill: none; stroke: #fff; stroke-width: .8; opacity: .4; }   /* 国境（寄って見るときだけ） */
+.td-map text.cn { fill: #fff; stroke: #000; stroke-opacity: .3; font-weight: 600; letter-spacing: .2em; opacity: .75; }
 /* 目標に届いた日にもらった写真の旗（地図とアルバム）: ポールの先に金の玉、写真は金のふちで少しなびく */
 .td-map .pin { cursor: pointer; }
 .fl-pole { stroke: var(--text); stroke-linecap: round; }
@@ -451,6 +451,7 @@ li > .sticky-bar { margin-top: 4px; }
 .td-map .pin:hover .fl-fr { fill: #fff; }
 .td-zoom { position: absolute; right: 8px; bottom: 8px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; color: var(--text);
   background: color-mix(in srgb, var(--panel) 88%, transparent); border: 0; border-radius: 999px; cursor: pointer; }
+.td-src { position: absolute; left: 6px; bottom: 3px; font-size: 9px; color: #fff; opacity: .7; text-shadow: 0 0 2px #000; pointer-events: none; }   /* 衛星写真の出典 */
 .td-next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; margin-top: 6px; font-size: 12.5px; }
 .td-next span { color: var(--muted); }
 /* 行き先のカード（着いた町と次の町）: 写真に町と国の名前。下を路線図のように線でつなぎ、進んだところは金、まだの道は点線、今いるところに金の点（地図と同じ） */
@@ -678,6 +679,38 @@ li > .sticky-bar { margin-top: 4px; }
     let c = 0;
     for (const k of Object.keys(days).sort()) { c += days[k]; if (c >= sec) return k; }
     return null;
+  }
+  // 衛星写真（Esri World Imagery）のタイル。地図の座標（x = 経度、y = メルカトルの高さを度で）はそのままタイルの位置になる（ズーム z のタイルは 360 / 2^z 度の正方形）
+  // 見ている所の細かいタイルの下に、粗いタイルを広めに敷く（動かしたときや、読みこむまでのすき間うめ）。読めないときは、下の陸と湖の絵が見える
+  const SAT = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/";
+  function satTiles(L, T, w, h, k) {
+    const z = Math.min(17, Math.max(2, Math.round(Math.log2(k * Math.min(devicePixelRatio || 1, 2) * 360 / 256))));
+    const layer = (z, m, c) => {   // m: まわりに何枚 多く
+      const n = 2 ** z, s = 360 / n, o = s / 256, at = (a) => Math.floor((a + 180) / s);   // o: タイルのすき間が見えないように 1px 重ねる
+      let t = "";
+      for (let j = Math.max(0, at(T) - m); j <= Math.min(n - 1, at(T + h) + m); j++)
+        for (let i = Math.max(0, at(L) - m); i <= Math.min(n - 1, at(L + w) + m); i++)
+          t += `<image href="${SAT}${z}/${j}/${i}" x="${i * s - 180}" y="${j * s - 180}" width="${s + o}" height="${s + o}"/>`;
+      return `<g${c ? ` class="${c}"` : ""}>${t}</g>`;
+    };
+    return `<g class="sat">${layer(Math.max(1, z - 3), 1)}${layer(z, 0, "fine")}</g>`;
+  }
+  function keepTiles(old, nu) {   // 地図を描き直すとき、読みこんだタイルは使い回す。新しいタイルがそろうまで、前のタイルも下に残す（ちらつかないように）
+    const had = new Map([...old.querySelectorAll(".sat image")].map((im) => [im.getAttribute("href"), im]));
+    const fine = nu.querySelector(".sat .fine"), fresh = [];
+    if (!fine) return;
+    nu.querySelectorAll(".sat image").forEach((im) => {
+      const o = had.get(im.getAttribute("href"));
+      if (o) { im.replaceWith(o); had.delete(im.getAttribute("href")); } else fresh.push(im);
+    });
+    if (!fresh.length || !had.size) return;
+    const prev = document.createElementNS(fine.namespaceURI, "g");
+    prev.append(...had.values());
+    fine.before(prev);
+    let left = fresh.length;
+    const done = () => { if (--left <= 0) prev.remove(); };
+    fresh.forEach((im) => { im.addEventListener("load", done, { once: true }); im.addEventListener("error", done, { once: true }); });
+    setTimeout(() => prev.remove(), 8000);
   }
   function tripPos(sec) {   // sec 秒 勉強したときの、地図の上の位置
     const p = tripAt(sec), A = trip.stops[p.i], B = trip.stops[p.i + 1];
@@ -954,10 +987,10 @@ li > .sticky-bar { margin-top: 4px; }
         });
         if (!at) continue;
         used.push([at[0] - tw / 2, at[1] - 9 / k, at[0] + tw / 2, at[1] + 9 / k]);
-        names += `<text class="cn" x="${at[0]}" y="${at[1]}" dy=".35em" text-anchor="middle" font-size="${13 / k}">${esc(c.ja)}</text>`;
+        names += `<text class="cn" x="${at[0]}" y="${at[1]}" dy=".35em" text-anchor="middle" font-size="${13 / k}" style="stroke-width:${2.5 / k}">${esc(c.ja)}</text>`;
       }
       return `<svg viewBox="${L} ${v.cy - h / 2} ${w} ${h}" height="${H}" role="img" aria-label="${esc(A.ja)}から${esc(B.ja)}へ">`
-        + `<path class="land" d="${trip.land}"/><path class="lake" d="${trip.lakes}"/>`
+        + `<path class="land" d="${trip.land}"/><path class="lake" d="${trip.lakes}"/>` + satTiles(L, T, w, h, k)
         + (zoom && trip.borders ? `<path class="bd" d="${trip.borders}" vector-effect="non-scaling-stroke"/>` + names : "")
         + `<polyline class="rt" points="${pts(last ? S : S.slice(0, -1))}" vector-effect="non-scaling-stroke"/>`
         + went + foot + dots
@@ -994,11 +1027,11 @@ li > .sticky-bar { margin-top: 4px; }
       + (months.length > 2 ? `<button type="button" class="td-more">${diaryOpen ? "閉じる" : "もっと見る"}</button>` : "") + `</div>` : "";
     const zl = () => (tripZoom || tripView ? "🌏 全体" : "🔍 大きく");
     box.innerHTML = `<div class="td-trip-h"><b>🌏 教科書をめぐる世界一周${p.lap ? `（${p.lap + 1}周目）` : ""}</b><span>${p.i} / ${N}町</span></div>`
-      + `<div class="td-map">${mapSvg()}<button type="button" class="td-zoom">${zl()}</button></div>`
+      + `<div class="td-map">${mapSvg()}<span class="td-src">© Esri, Maxar, Earthstar Geographics</span><button type="button" class="td-zoom">${zl()}</button></div>`
       + `<div class="td-next"><b>🚗 ${esc(B.ja)}まで あと ${fmtLeft(p.left)}</b>${last ? "" : `<span>ゴールの東京まで あと ${fmtLeft((p.lap + 1) * trip.total - total)}</span>`}</div>`
       + `<div class="td-towns">${towns}</div>${diary}`;
     const mapEl = box.querySelector(".td-map"), zb = mapEl.querySelector(".td-zoom");
-    const redraw = () => { const old = mapEl.querySelector("svg"); old.insertAdjacentHTML("afterend", mapSvg()); old.remove(); zb.textContent = zl(); };
+    const redraw = () => { const old = mapEl.querySelector("svg"); old.insertAdjacentHTML("afterend", mapSvg()); keepTiles(old, old.nextElementSibling); old.remove(); zb.textContent = zl(); };
     // 「全体」で旅の全体に戻す。全体のときは「大きく」で今の町と次の町に寄る
     zb.onclick = () => { if (tripZoom || tripView) { tripZoom = false; tripView = null; } else tripZoom = true; tripFocus = null; selCard(); redraw(); };
     // 町の絵はがき（着いた町）か、まだの町はあと何時間で着くか
