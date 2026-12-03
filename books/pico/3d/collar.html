@@ -70,17 +70,17 @@ const PARTS = {
   pico: ["ピコ", "25Hz の加速度を読む。第1段は microSD に記録、第2段は2秒ごとに判定", "Pico", "Reads acceleration at 25 Hz. Logs to microSD in stage 1, classifies every 2 s in stage 2"],
   imu: ["MPU-6050（GY-521）", "加速度と角速度。どの首輪でも、x の矢印を牛の前に向ける", "MPU-6050 (GY-521)", "Acceleration and rotation. On every collar, the x arrow points to the cow's head"],
   sd: ["microSD のモジュール", "第1段で生データを記録する（1日で約 100MB）", "microSD module", "Logs the raw data in stage 1 (about 100 MB a day)"],
-  rak: ["RAK3172（第2段）", "LoRa 920MHz。1分ごとに 12バイトを基地局へ送る", "RAK3172 (stage 2)", "LoRa at 920 MHz. Sends 12 bytes to the base station every minute"],
+  rak: ["RAK3172（第2段）", "LoRa 920MHz。5分ごとに、直近3回分の合計（20バイト）を基地局へ送る", "RAK3172 (stage 2)", "LoRa at 920 MHz. Every 5 minutes sends the latest three totals (20 bytes) to the base station"],
   antenna: ["920MHz のアンテナ（第2段）", "ふたの裏に貼る。外に出さないので、牛にかじられない", "920 MHz antenna (stage 2)", "Stuck under the lid, inside, where no cow can chew it"],
   pillar: ["牛舎の柱", "基地局は、牛舎の真ん中あたりの柱に付ける", "Barn post", "Put the base station on a post near the middle of the barn"],
-  base: ["基地局（Pico 2 W と RAK3172）", "首輪の電波を受けて、Wi-Fi で PC に渡す。床から 3m", "Base station (Pico 2 W and RAK3172)", "Receives the collars and passes the data to the PC over Wi-Fi. 3 m above the floor"],
+  base: ["基地局（Pico 2 W と RAK3172）", "牛舎1棟に1つ。数百頭の首輪の電波を受けて、牛舎の Wi-Fi で PC に渡す。床から 3m", "Base station (Pico 2 W and RAK3172)", "One per barn. Receives hundreds of collars and passes the data to the PC over the barn's Wi-Fi. 3 m above the floor"],
   baseant: ["基地局のアンテナ", "縦に立てる。金属の屋根や梁から 30cm 以上はなす", "Base station antenna", "Upright, at least 30 cm from the metal roof and beams"],
   strap: ["ステンレスのバンド", "基地局の箱を柱に止める", "Stainless bands", "Hold the case to the post"],
   gland: ["ケーブルグランド", "USB の線を通す口。下に向けて、水が入らないように", "Cable gland", "Where the USB cable enters. Faces down so no water gets in"],
   usb: ["USB の線と AC アダプター", "水のかからないコンセントへ。箱の手前で一度下に垂らす", "USB cable and adapter", "To a dry outlet. The cable dips below the case before going in"],
   fence: ["飼槽の柵", "頭を入れてえさを食べる。箱は首の上なので当たりにくい", "Feed fence", "The cow reaches through to eat. The case on top of the neck rarely hits it"],
   feed: ["えさ", "採食のとき、首を下げて食べる", "Feed", "The cow lowers its head to eat"],
-  radio: ["電波（LoRa 920MHz）", "本当は1分に1回、約0.04秒だけ。ここでは速くして見せている", "Radio (LoRa 920 MHz)", "Really once a minute for about 0.04 s; sped up here"],
+  radio: ["電波（LoRa 920MHz）", "本当は5分に1回、約0.06秒だけ。ここでは速くして見せている", "Radio (LoRa 920 MHz)", "Really once every 5 minutes for about 0.06 s; sped up here"],
 };
 
 const $ = (id) => document.getElementById(id);

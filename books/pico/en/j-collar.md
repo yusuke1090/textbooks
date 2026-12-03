@@ -2,14 +2,14 @@
 
 ![A cow wearing a collar (New Zealand)](images/h-collar.jpg)
 
-We build a collar whose acceleration sensor (IMU) on the cow's neck tells resting, eating, ruminating and walking apart. Every minute it sends the result by LoRa radio to a base station in the barn. We also cover how to protect the sensor inside from rain, manure, knocks against the fences and curious cows.
+We build a collar whose acceleration sensor (IMU) on the cow's neck tells resting, eating, ruminating and walking apart. Every 5 minutes it sends the result by LoRa radio to a base station in the barn. There is one base station per free-stall barn: it receives the hundreds of cows in that barn and gathers them on one PC over the barn's Wi-Fi. We also cover how to protect the sensor inside from rain, manure, knocks against the fences and curious cows.
 
 We build it in two stages.
 
 | Stage | What the collar does | Base station |
 | --- | --- | --- |
 | Stage 1 | Logs raw acceleration and rotation to a microSD card. You match it with video, label it, and build the model | Not needed |
-| Stage 2 | Classifies the behaviour every 2 s and sends the one-minute totals by LoRa (RAK3172) | A Pico 2 W and a RAK3172. Passes what it receives to the PC over Wi-Fi |
+| Stage 2 | Classifies the behaviour every 2 s and sends the 5-minute totals by LoRa (RAK3172) | A Pico 2 W and a RAK3172. Passes what it receives to the PC over Wi-Fi |
 
 > What actually happened: a prototype built like stage 1 (raw IMU data to SD) was worn on a person's neck, and the log could tell chewing gum, not chewing, lying down, sitting and walking around apart (November 2026). Chewing shows up in the neck's acceleration.
 
@@ -25,8 +25,8 @@ Collar (on top of the neck)              Base station (barn post, 3 m up)       
 
 | Where | What it does | Power |
 | --- | --- | --- |
-| Collar | Measures acceleration at 25 Hz. Classifies every 2 s and sends the one-minute totals (12 bytes) | 3 AA lithium batteries |
-| Base station | Receives the collars, turns each packet into one line of text and sends it over Wi-Fi. The PC stores and shows it | USB AC adapter |
+| Collar | Measures acceleration at 25 Hz. Classifies every 2 s and sends the 5-minute totals (20 bytes) | 3 AA lithium batteries |
+| Base station | One per barn. Receives every collar in that barn, turns each packet into one line of text and sends it over Wi-Fi. The PC stores and shows it | USB AC adapter |
 | PC | `receiver.py` from Appendix H keeps a CSV per cow per day, which you can view on a phone | — |
 
 The collar classifies on board and sends only the results because sending raw acceleration would keep the radio on much longer, and the battery would not last (Chapter 18).
@@ -830,12 +830,33 @@ In the 920 MHz band you may transmit without a licence if you follow the rules (
 | Use a module with Japanese certification (giteki) | The Japan version of the RAK3172 (AS923-1 Japan) |
 | At most 20 mW (13 dBm) | `LORA_POWER` is `13` |
 | Use a defined channel frequency | 924.6 MHz (channel 44) |
-| Limits on each transmission and on the total per hour | 12 bytes at spreading factor 7 take about 0.04 s. Once a minute, so about 2.5 s an hour |
+| Limits on each transmission and on the total per hour | 20 bytes at spreading factor 7 take about 0.06 s. Once every 5 minutes, so about 0.7 s an hour |
 | Listen for other signals before sending (carrier sense) | See the caution below |
 
-> **Caution**: The RAK3172's Japanese certification was obtained in LoRaWAN form (with listen-before-talk, LBT). Whether it listens before sending in this appendix's P2P mode (talking directly to the base station) is not in the official documentation (as of December 2026; RAK's forum says "LBT is LoRaWAN only"). Before using it in a barn for a long time, ask the seller whether P2P meets Japan's rules. If not, make the base station a LoRaWAN gateway and send by LoRaWAN, or switch to the E220-900T22S(JP)R2, which listens before sending by itself. The 12-byte data format stays the same.
+> **Caution**: The RAK3172's Japanese certification was obtained in LoRaWAN form (with listen-before-talk, LBT). Whether it listens before sending in this appendix's P2P mode (talking directly to the base station) is not in the official documentation (as of December 2026; RAK's forum says "LBT is LoRaWAN only"). Before using it in a barn for a long time, ask the seller whether P2P meets Japan's rules. If not, make the base station a LoRaWAN gateway and send by LoRaWAN, or switch to the E220-900T22S(JP)R2, which listens before sending by itself. The 20-byte data format stays the same.
 
 - Certification is granted with particular antennas. Use an antenna listed in the certification papers, or one with the same or lower gain (dBi)
+
+### One base station for hundreds of cows
+
+There is one base station per free-stall barn, receiving every collar of the hundreds of cows in it. All collars use the same frequency, so when two send at the same moment their signals collide and neither arrives. So the collars send like this.
+
+| Trick | Why |
+| --- | --- |
+| Send 5-minute totals instead of one-minute ones | A fifth as many sends, so fewer collisions. The battery lasts longer too |
+| Put the latest three (now, 5 min ago, 10 min ago) in every packet | A collision is made up by the next packet. Data is lost only after three collisions in a row |
+| Send at a random moment, 0–60 s late, each time | Two cows that happen to send at the same moment do not keep colliding |
+
+Data lost, simulated on a PC (0.06 s per packet, collar clocks off by up to ±2%, any overlap loses both, 24 hours).
+
+| Cows per base station | Without the tricks (every minute, no delay) | As in this appendix |
+| --- | --- | --- |
+| 100 | 13% | 0.03% |
+| 200 | 24% | 0.05% |
+| 300 | 34% | 0.2% |
+| 500 | 50% | 0.5% |
+
+Heat and illness candidates are judged on hourly totals (Chapter 18), so 5 minutes is fine enough. For more than 500 cows in one barn, or many barns together, add base stations or use a LoRaWAN gateway, which handles thousands ("Making it a product").
 
 ### Connect the RAK3172
 
@@ -996,32 +1017,40 @@ inline bool rak_send(const uint8_t* data, int n) {
     return false;
 }
 
-// ---------- collar -> base station data (12 bytes, the same layout as cow-monitor) ----------
-// 0-1 "CW", 2 version (1), 3-4 cow number, 5-6 sequence number, 7-10 seconds of rest, eat, walk, rum, 11 battery (%)
+// ---------- collar -> base station data (20 bytes, version 2) ----------
+// Sends 5-minute totals, with the latest three (now, 5 min ago, 10 min ago), so a lost packet is made up by the next
+// 0-1 "CW", 2 version (2), 3-4 cow number, 5-6 sequence number (up by one every 5 min), 7 battery (%),
+// 8-19 three blocks x windows of rest, eat, walk, rum (each window is 2 s; 150 in 5 min)
+constexpr int PACKET_LEN = 20;
+
 struct CowPacket {
     uint16_t cow, seq;
-    uint8_t sec[4];                    // rest, eat, walk, rum
     uint8_t battery;
+    uint8_t win[3][4];                 // [0] now, [1] 5 min ago, [2] 10 min ago. rest, eat, walk, rum
 };
 
-inline void packet_encode(const CowPacket& p, uint8_t d[12]) {
+inline void packet_encode(const CowPacket& p, uint8_t d[PACKET_LEN]) {
     d[0] = 'C';
     d[1] = 'W';
-    d[2] = 1;
+    d[2] = 2;
     d[3] = p.cow & 0xFF;
     d[4] = p.cow >> 8;
     d[5] = p.seq & 0xFF;
     d[6] = p.seq >> 8;
-    for (int i = 0; i < 4; i++) d[7 + i] = p.sec[i];
-    d[11] = p.battery;
+    d[7] = p.battery;
+    for (int b = 0; b < 3; b++) {
+        for (int i = 0; i < 4; i++) d[8 + b * 4 + i] = p.win[b][i];
+    }
 }
 
 inline bool packet_decode(const uint8_t* d, int n, CowPacket& p) {
-    if (n != 12 || d[0] != 'C' || d[1] != 'W' || d[2] != 1) return false;   // ignore other devices' packets
+    if (n != PACKET_LEN || d[0] != 'C' || d[1] != 'W' || d[2] != 2) return false;   // ignore other devices' packets
     p.cow = d[3] | (d[4] << 8);
     p.seq = d[5] | (d[6] << 8);
-    for (int i = 0; i < 4; i++) p.sec[i] = d[7 + i];
-    p.battery = d[11];
+    p.battery = d[7];
+    for (int b = 0; b < 3; b++) {
+        for (int i = 0; i < 4; i++) p.win[b][i] = d[8 + b * 4 + i];
+    }
     return true;
 }
 ```
@@ -1034,7 +1063,7 @@ inline bool packet_decode(const uint8_t* d, int n, CowPacket& p) {
 | `AT+NWM=0` | P2P instead of LoRaWAN. If this changes the mode, the RAK3172 reboots |
 | `AT+P2P=...` | frequency:spreading factor:bandwidth:coding rate:preamble:power |
 | `AT+PSEND=...` | Sends hex text. `+EVT:TXP2P DONE` comes when it has gone |
-| `CowPacket` | The 12 bytes the collar sends. The same layout as cow-monitor (the prototype receiver) |
+| `CowPacket` | The 20 bytes the collar sends: 5-minute totals for the latest three blocks (version 2, extending cow-monitor's one-minute 12-byte layout) |
 
 Make `cowbase.cpp` the following program and write it. It sends a fixed list of AT commands and prints every reply.
 
@@ -1111,8 +1140,6 @@ Make `cowbase.cpp` the following program and write it.
 #include "wifi_udp.h"
 #include "rak3172.h"
 
-const char* NAMES[4] = {"rest", "eat", "walk", "rum"};
-
 // turn hex text ("4357...") back into bytes
 int hex_to_bytes(const char* hex, uint8_t* out, int max) {
     int n = 0;
@@ -1124,22 +1151,21 @@ int hex_to_bytes(const char* hex, uint8_t* out, int max) {
     return n;
 }
 
-// remember each cow's last sequence number to count gaps
+// remember, for each cow, the last sequence number passed to the PC (up to 1024 cows)
 struct Seen { uint16_t cow, seq; bool used; };
-Seen seen[64];
+Seen seen[1024];
 
-int missed(uint16_t cow, uint16_t seq) {
+Seen* find(uint16_t cow) {
     for (Seen& s : seen) {
-        if (s.used && s.cow == cow) {
-            int gap = (uint16_t)(seq - s.seq) - 1;   // 0 if it follows the last one
-            s.seq = seq;
-            return gap > 0 && gap < 1000 ? gap : 0;
+        if (s.used && s.cow == cow) return &s;
+    }
+    for (Seen& s : seen) {
+        if (!s.used) {
+            s = {cow, 0, false};
+            return &s;
         }
     }
-    for (Seen& s : seen) {
-        if (!s.used) { s = {cow, seq, true}; break; }
-    }
-    return 0;
+    return nullptr;
 }
 
 // if Wi-Fi dropped, start reconnecting without waiting (at most every 30 s)
@@ -1166,6 +1192,15 @@ void udp_line(const char* s) {
     cyw43_arch_lwip_end();
 }
 
+// send block b of the three (0 now, 1 five min ago, 2 ten min ago) to the PC as an Appendix H line
+void forward(const CowPacket& p, int b, int rssi, int snr) {
+    char out[200];
+    snprintf(out, sizeof out, "cow,%u,seq=%u,ago=%d,rest=%u,eat=%u,walk=%u,rum=%u,bat=%u,rssi=%d,snr=%d\n",
+             p.cow, (uint16_t)(p.seq - b), b * 5, p.win[b][0] * 2, p.win[b][1] * 2, p.win[b][2] * 2, p.win[b][3] * 2,
+             p.battery, rssi, snr);
+    if (wifi_ok()) udp_line(out);
+}
+
 int main() {
     stdio_init_all();
     sleep_ms(3000);
@@ -1177,7 +1212,7 @@ int main() {
     rak_cmd("AT+PRECV=65534");         // keep receiving
     printf("Receiving\n");
     watchdog_enable(8000, true);       // restart if stuck for 8 s (Chapter 17)
-    char line[600], hex[600], out[200];
+    char line[600], hex[600];
     uint8_t data[300];
     while (true) {
         watchdog_update();
@@ -1193,13 +1228,19 @@ int main() {
             printf("Other packet %d bytes  RSSI %d\n", n, rssi);
             continue;
         }
-        int gap = missed(p.cow, p.seq);
-        printf("cow %u  seq %u  %s %u  %s %u  %s %u  %s %u s  battery %u%%  RSSI %d  SNR %d%s\n",
-               p.cow, p.seq, NAMES[0], p.sec[0], NAMES[1], p.sec[1], NAMES[2], p.sec[2], NAMES[3], p.sec[3],
-               p.battery, rssi, snr, gap ? "  <- missed one before" : "");
-        snprintf(out, sizeof out, "cow,%u,seq=%u,rest=%u,eat=%u,walk=%u,rum=%u,bat=%u,rssi=%d,snr=%d\n",
-                 p.cow, p.seq, p.sec[0], p.sec[1], p.sec[2], p.sec[3], p.battery, rssi, snr);
-        if (wifi_ok()) udp_line(out);
+        Seen* s = find(p.cow);
+        uint16_t gap = s && s->used ? (uint16_t)(p.seq - s->seq) : 0;   // how far on from the last block passed on
+        if (s && s->used && gap == 0) continue;                          // the same packet arrived twice
+        bool restart = gap >= 1000;                                      // the collar restarted and its sequence number went back to 0
+        int oldest = (s && s->used && !restart) ? (gap < 3 ? gap - 1 : 2) : 0;   // the oldest block not yet passed on
+        for (int b = oldest; b >= 0; b--) forward(p, b, rssi, snr);
+        if (s) *s = {p.cow, p.seq, true};
+        printf("cow %u  seq %u  rest %u eat %u walk %u rum %u s  battery %u%%  RSSI %d  SNR %d", p.cow, p.seq,
+               p.win[0][0] * 2, p.win[0][1] * 2, p.win[0][2] * 2, p.win[0][3] * 2, p.battery, rssi, snr);
+        if (gap >= 2 && gap <= 3) printf("  <- the previous %u did not arrive (made up by this one)", gap - 1);
+        if (gap > 3 && !restart) printf("  <- lost %u blocks (%u min)", gap - 3, (gap - 3) * 5);
+        if (restart) printf("  <- the collar restarted");
+        printf("\n");
         cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, 1);   // blink the LED for each packet
         sleep_ms(30);
         cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, 0);
@@ -1211,8 +1252,9 @@ int main() {
 | --- | --- |
 | `AT+PRECV=65534` | Keep receiving |
 | `sscanf(line, "+EVT:RXP2P:%d:%d:%599s", ...)` | Splits the received event `+EVT:RXP2P:signal strength:SNR:hex contents` |
-| `packet_decode()` | Only 12 bytes starting with `CW` count as a collar. Other devices' packets are ignored |
-| `missed()` | Remembers each cow's sequence number and reports gaps |
+| `packet_decode()` | Only 20 bytes starting with `CW` and version 2 count as a collar. Other devices' packets are ignored |
+| `find()` | Remembers, for each cow, the last sequence number passed to the PC (up to 1024 cows) |
+| `oldest` and `forward()` | Passes on only blocks not yet sent, oldest first. If the previous packet did not arrive, the 5- and 10-minute-old blocks in this one fill the gap (`ago=5`, `ago=10`) |
 | `wifi_ok()` | If Wi-Fi dropped, starts reconnecting without waiting. Lines until it reconnects do not reach the PC (they still appear on USB) |
 | `watchdog_enable(8000, true)` | Restarts by itself if stuck for 8 s (Chapter 17) |
 
@@ -1228,7 +1270,7 @@ There is no collar yet, so this is success.
 1. With **New C/C++ Project**, make Name `cowcollar` and Board type **Pico**
 2. Copy stage 1's `imu.h` and the `rak3172.h` above
 3. Make `features.h` and `model.h` (contents below). If you have a `model.h` built from your own data, use that
-4. Add `hardware_i2c`, `hardware_adc` and `hardware_uart` to `target_link_libraries` in `CMakeLists.txt`
+4. Add `pico_rand`, `hardware_i2c`, `hardware_adc` and `hardware_uart` to `target_link_libraries` in `CMakeLists.txt`
 5. Wire the RAK3172 to the collar's Pico (table above; the IMU and battery stay as in stage 1; take the card out of the microSD module)
 6. First make `cowcollar.cpp` the same `rak_check.cpp` as the base station and check you see `Switch to P2P: OK`
 
@@ -1286,6 +1328,7 @@ Even with the placeholder `model.h` you can check that packets reach the base st
 #include <cstdio>
 #include <cstring>
 #include "pico/stdlib.h"
+#include "pico/rand.h"
 #include "hardware/adc.h"
 #include "hardware/clocks.h"
 #include "hardware/watchdog.h"
@@ -1295,7 +1338,7 @@ Even with the placeholder `model.h` you can check that packets reach the base st
 #include "rak3172.h"
 
 const uint16_t COW = 1;                // cow number: change it for each collar
-const int WINDOWS_PER_SEND = 30;       // 2 s x 30 = send every minute (3 = every 6 s when testing the range)
+const int WINDOWS_PER_BLOCK = 150;     // 2 s x 150 = send every 5 min (3 = every 6 s when testing the range)
 constexpr uint LED = 25;
 constexpr uint BAT = 26;               // GP26: half the battery voltage
 const char* LABELS[4] = {"rest", "eat", "walk", "rum"};   // order sent (rest, eat, walk, ruminate)
@@ -1333,8 +1376,11 @@ int main() {
     watchdog_enable(8000, true);
     printf("Collar for cow %u: running\n", COW);
 
-    CowPacket p = {COW, 0, {0, 0, 0, 0}, 0};
+    CowPacket p = {COW, 0, 0, {}};
+    uint8_t now_win[4] = {};           // windows of each behaviour in the current 5 min
     int filled = 0, windows = 0;
+    bool waiting = false;              // waiting to send
+    absolute_time_t send_at = nil_time;
     while (true) {
         sleep_ms(1000);                // the FIFO holds about 7 s, so reading every second is plenty
         watchdog_update();
@@ -1354,18 +1400,27 @@ int main() {
             make_features(xs, ys, zs, fe);
             const char* label = predict(fe);
             for (int i = 0; i < 4; i++) {
-                if (strcmp(label, LABELS[i]) == 0) p.sec[i] += 2;
+                if (strcmp(label, LABELS[i]) == 0) now_win[i]++;
             }
-            if (++windows < WINDOWS_PER_SEND) continue;
-            windows = 0;               // a minute has passed: send
+            if (++windows < WINDOWS_PER_BLOCK) continue;
+            windows = 0;               // 5 min passed: shift the three blocks and put this one in [0]
+            memmove(p.win[1], p.win[0], sizeof p.win[0] * 2);
+            memcpy(p.win[0], now_win, sizeof now_win);
+            memset(now_win, 0, sizeof now_win);
+            // send at a random moment so we do not keep colliding with another collar (0-60 s for 5-minute blocks)
+            uint32_t jitter = get_rand_32() % (WINDOWS_PER_BLOCK * 2000 / 5 + 1);
+            send_at = make_timeout_time_ms(jitter);
+            waiting = true;
+        }
+        if (waiting && time_reached(send_at)) {
+            waiting = false;
             p.battery = battery_percent();
-            uint8_t d[12];
+            uint8_t d[PACKET_LEN];
             packet_encode(p, d);
-            bool ok = rak_send(d, 12);
+            bool ok = rak_send(d, PACKET_LEN);
             printf("%s seq %u  rest %u eat %u walk %u rum %u s  battery %u%%\n", ok ? "Sent" : "Send failed", p.seq,
-                   p.sec[0], p.sec[1], p.sec[2], p.sec[3], p.battery);
+                   p.win[0][0] * 2, p.win[0][1] * 2, p.win[0][2] * 2, p.win[0][3] * 2, p.battery);
             p.seq++;
-            memset(p.sec, 0, sizeof p.sec);
             gpio_put(LED, 1);
             sleep_ms(20);
             gpio_put(LED, 0);
@@ -1381,40 +1436,44 @@ int main() {
 | `imu_begin(false)` | Turns rotation off and stores only acceleration in the FIFO (6 bytes per sample, about 6.8 s) |
 | `AT+LPM=1` | The RAK3172 sleeps (about 2 µA) after each command and wakes on the next `AT` |
 | `predict(fe)` | The classifier in `model.h`. Returns `rest`, `eat`, `walk` or `rum` |
-| `p.sec[i] += 2` | Adds the window's 2 s to that behaviour |
-| `WINDOWS_PER_SEND` | 30 for every minute. Only when testing the range, 3 (every 6 s) |
+| `now_win[i]++` | Counts the 2 s window for that behaviour (doubled into seconds when sent) |
+| `WINDOWS_PER_BLOCK` | 150 for every 5 minutes. Only when testing the range, 3 (every 6 s) |
+| `p.win` | The latest three blocks. Every 5 minutes they shift along and the new one goes in `[0]` |
+| `get_rand_32()` | Picks a random sending moment (`pico_rand`): 0–60 s for 5-minute blocks |
 | `watchdog_enable(8000, true)` | Restarts by itself if stuck |
 
 The collar's Serial Monitor:
 
 ```text
 Collar for cow 1: running
-Sent seq 0  rest 52 eat 8 walk 0 rum 0 s  battery 92%
-Sent seq 1  rest 60 eat 0 walk 0 rum 0 s  battery 92%
+Sent seq 0  rest 252 eat 48 walk 0 rum 0 s  battery 92%
+Sent seq 1  rest 300 eat 0 walk 0 rum 0 s  battery 92%
+Sent seq 2  rest 280 eat 0 walk 0 rum 20 s  battery 92%
 ```
 
 The base station's Serial Monitor:
 
 ```text
-cow 1  seq 0  rest 52  eat 8  walk 0  rum 0 s  battery 92%  RSSI -41  SNR 9
-cow 1  seq 1  rest 60  eat 0  walk 0  rum 0 s  battery 92%  RSSI -42  SNR 10
+cow 1  seq 0  rest 252 eat 48 walk 0 rum 0 s  battery 92%  RSSI -41  SNR 9
+cow 1  seq 2  rest 280 eat 0 walk 0 rum 20 s  battery 92%  RSSI -43  SNR 8  <- the previous 1 did not arrive (made up by this one)
 ```
 
-On the PC, the `receiver.py` page shows a `cow,1` line and `~/barn-data/cow-1-date.csv` gains a line a minute. The collar's seconds always add up to 60 (less if a result matches none of the four names).
+Here seq 1 collided and did not arrive, but its block (5 minutes ago) came inside seq 2. On the PC, the `receiver.py` page shows a `cow,1` line and `~/barn-data/cow-1-date.csv` gains a line every 5 minutes. A line with `ago=5` is a block from 5 minutes earlier, made up by the next packet. The collar's seconds always add up to 300 (less if a result matches none of the four names).
 
 | What you see | Cause and fix |
 | --- | --- |
 | `Send failed` on the collar | The collar's RAK3172 wiring or antenna. Check again with `rak_check.cpp` |
 | The collar says `Sent` but nothing appears at the base station | `LORA_...` differs between collar and base station. Compare the two `rak3172.h` files |
 | `Other packet ...` at the base station | Another device uses the same frequency. Nothing to worry about. If there are many, change `LORA_FREQ` on both |
-| `<- missed one before` at the base station | The packet did not arrive. See "Check the range" below |
+| `<- the previous 1 did not arrive` at the base station | A collision or a weak signal. Now and then is fine (the next packet made it up) |
+| `<- lost ... blocks (... min)` at the base station | Three in a row did not arrive. If one cow shows it often, see "Check the range" below |
 | Nothing reaches the PC (but it appears on the base station's USB) | The PC's IP address in `wifi_udp.h`, or the PC's firewall (UDP port 5005) |
 
 ### Check the range
 
 With the base station where you plan to put it, check that the collar is heard from everywhere in the barn. Metal fences and cows' bodies weaken the signal.
 
-1. Set the collar's `WINDOWS_PER_SEND` to `3` and write it (sends every 6 s; only while testing)
+1. Set the collar's `WINDOWS_PER_BLOCK` to `3` and write it (sends every 6 s; only while testing)
 2. Put the base station in its planned place and watch it on a laptop's Serial Monitor
 3. Hold the collar at the height of a cow's neck (1.2–1.5 m) and walk to the far end of the barn, behind the fences and into the herd. Note the RSSI and SNR at each place
 
@@ -1424,7 +1483,7 @@ With the base station where you plan to put it, check that the collar is heard f
 | −5 to 0 | Arrives, but a cow's body or a door can drop packets |
 | Below −5 | Drops often. Put the base station higher and nearer the middle. If that is not enough, set `LORA_SF` to `9` on both (sending takes about 3.5 times as long) |
 
-When you are done, set `WINDOWS_PER_SEND` back to `30` and write it.
+When you are done, set `WINDOWS_PER_BLOCK` back to `150` and write it.
 
 ### Mount the base station in the barn
 
@@ -1449,7 +1508,7 @@ As in Chapter 17, put a multimeter between the battery and the diode and measure
 1. Switch the battery box off
 2. Move the multimeter's red lead to the **mA** socket and set the dial to DC mA
 3. Disconnect battery + from the 1N5819, connect the red lead to battery + and the black lead to the 1N5819
-4. Switch on, watch for a minute, and note the usual number and the number while sending
+4. Switch on, watch for about 6 minutes, and note the usual number and the number while sending (once every 5 minutes)
 
 ```text
 Battery life (hours) = battery capacity (mAh) ÷ usual current (mA)
@@ -1482,7 +1541,8 @@ Even when cutting costs, keep the waterproofing, stainless screws, a lead-free w
 - Flip the case three times at the start of the video to match video and log times. Write behaviour times in `labels.csv` and make Chapter 16-style `features.csv` with `make_features.py`
 - Build the model from your own data and test it on a cow not used for training. The PC and the collar must compute the features the same way
 - Put the collar in an IP67 case whose only hole is the vent. Desiccant, conformal coating, stainless screws. Fix the IMU firmly and keep its direction the same. A counterweight keeps the case on top of the neck
-- In stage 2, the collar classifies every 2 s and sends 12 bytes of one-minute totals by RAK3172 P2P, at 13 dBm (20 mW)
+- In stage 2, the collar classifies every 2 s and sends 20 bytes holding the latest three 5-minute totals, at a random moment 0–60 s late, by RAK3172 P2P at 13 dBm (20 mW)
+- One base station per barn receives hundreds of cows. Even with 500, about 0.5% of the data is lost
 - The base station is a Pico 2 W and a RAK3172. It turns packets into Appendix H's lines and sends them to the PC over Wi-Fi. Mount it 3 m up on a post near the middle
 - Ask the seller whether P2P meets Japan's rules (listen before sending)
 
@@ -1509,9 +1569,9 @@ Q: What is the power limit in mW for Japan's specified low-power radio in the 92
 A: 20 | 20mW | 20 mW
 E: 20 mW is 13 dBm. `LORA_POWER` is 13.
 
-Q: How many bytes does the collar send to the base station each minute?
-A: 12 | 12 bytes
-E: `CW`, version, cow number, sequence number, seconds of the four behaviours and battery make 12 bytes. At spreading factor 7 they take about 0.04 s to send.
+Q: How many bytes does the collar send to the base station every 5 minutes?
+A: 20 | 20 bytes
+E: `CW`, version, cow number, sequence number and battery, plus the windows of the four behaviours for the latest three blocks, make 20 bytes. At spreading factor 7 they take about 0.06 s to send.
 
 Q: Which metal must the collar's counterweight never be made of?
 A: lead

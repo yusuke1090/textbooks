@@ -2,14 +2,14 @@
 
 ![首輪を付けた牛（ニュージーランド）](images/h-collar.jpg)
 
-牛の首に付けた加速度センサー（IMU）で、休息・採食・反すう・歩行を見分ける首輪を作ります。1分ごとの結果を、牛舎の基地局へ LoRa の電波で送ります。雨・ふん尿・柵へのぶつかり・牛のいたずらから、中のセンサーを守る作り方も書きます。
+牛の首に付けた加速度センサー（IMU）で、休息・採食・反すう・歩行を見分ける首輪を作ります。5分ごとの結果を、牛舎の基地局へ LoRa の電波で送ります。基地局はフリーストール牛舎1棟に1つで、その牛舎の数百頭を受け、牛舎の Wi-Fi で1台の PC にまとめます。雨・ふん尿・柵へのぶつかり・牛のいたずらから、中のセンサーを守る作り方も書きます。
 
 2つの段に分けて作ります。
 
 | 段 | 首輪がすること | 基地局 |
 | --- | --- | --- |
 | 第1段 | 加速度と角速度の生データを microSD に記録する。動画と合わせて正解を付け、判定のモデルを作る | いらない |
-| 第2段 | 2秒ごとに行動を判定し、1分の合計を LoRa（RAK3172）で送る | Pico 2 W と RAK3172。受けたものを Wi-Fi で PC に渡す |
+| 第2段 | 2秒ごとに行動を判定し、5分の合計を LoRa（RAK3172）で送る | Pico 2 W と RAK3172。受けたものを Wi-Fi で PC に渡す |
 
 > 実際にあった例: 第1段と同じ形（IMU の生データを SD に記録）の試作を人の首に付けて、ガムを噛んでいる・噛んでいない・寝転がっている・座っている・歩き回っている を、記録から見分けられました（2026年11月）。噛む動きは首の加速度に出ます。
 
@@ -25,8 +25,8 @@
 
 | 場所 | すること | 電源 |
 | --- | --- | --- |
-| 首輪 | 25Hz で加速度を測る。2秒ごとに判定し、1分の合計（12バイト）を送る | 単3 リチウム乾電池 3本 |
-| 基地局 | 首輪の電波を受けて、1行の文字にして Wi-Fi で送る。保存と画面は PC | USB の AC アダプター |
+| 首輪 | 25Hz で加速度を測る。2秒ごとに判定し、5分の合計（20バイト）を送る | 単3 リチウム乾電池 3本 |
+| 基地局 | 牛舎1棟に1つ。その牛舎の全部の首輪の電波を受けて、1行の文字にして Wi-Fi で送る。保存と画面は PC | USB の AC アダプター |
 | PC | 付録H の `receiver.py` で、牛ごと・日ごとの CSV に残し、スマホで見る | — |
 
 首輪の中で判定して結果だけを送るのは、加速度をそのまま送ると電波を出す時間が長くなり、電池がもたないためです（18章）。
@@ -830,12 +830,33 @@ walk: 29 窓（1.0 分）
 | 技適の付いたモジュールを使う | RAK3172 の日本向け（AS923-1 Japan） |
 | 出力は 20mW（13dBm）まで | `LORA_POWER` を `13` |
 | 決まったチャンネルの周波数を使う | 924.6MHz（44チャンネル） |
-| 1回に送る時間と、1時間の合計に上限がある | 12バイトを拡散率 7 で送ると約 0.04秒。1分に1回なので、1時間で約 2.5秒 |
+| 1回に送る時間と、1時間の合計に上限がある | 20バイトを拡散率 7 で送ると約 0.06秒。5分に1回なので、1時間で約 0.7秒 |
 | 送る前に、ほかの電波がないかを聞く（キャリアセンス） | 下の注意 |
 
-> **注意**: RAK3172 の日本の認証は、LoRaWAN の形（送る前に聞く LBT 付き）で取られています。この付録の P2P（基地局と直接やりとりする形）で送るときに、送る前に聞く働きがあるかは、公式の説明にありません（2026年12月時点。RAK の掲示板では「LBT は LoRaWAN だけ」と書かれています）。牛舎で長く使う前に、販売元に「P2P で日本の決まりを満たすか」を確かめてください。満たさないときは、基地局を LoRaWAN のゲートウェイにして LoRaWAN で送るか、送る前に聞く働きを中に持つ E220-900T22S(JP)R2 に替えます。送るデータの形（12バイト）は、そのまま使えます。
+> **注意**: RAK3172 の日本の認証は、LoRaWAN の形（送る前に聞く LBT 付き）で取られています。この付録の P2P（基地局と直接やりとりする形）で送るときに、送る前に聞く働きがあるかは、公式の説明にありません（2026年12月時点。RAK の掲示板では「LBT は LoRaWAN だけ」と書かれています）。牛舎で長く使う前に、販売元に「P2P で日本の決まりを満たすか」を確かめてください。満たさないときは、基地局を LoRaWAN のゲートウェイにして LoRaWAN で送るか、送る前に聞く働きを中に持つ E220-900T22S(JP)R2 に替えます。送るデータの形（20バイト）は、そのまま使えます。
 
 - 技適は、決まったアンテナと組み合わせて取られています。認証の書類にあるアンテナか、同じ利得（dBi）以下のものを使います
+
+### 1つの基地局で数百頭を受ける
+
+基地局は、フリーストール牛舎1棟に1つ置き、その牛舎の数百頭の首輪を全部受けます。全部の首輪が同じ周波数を使うので、2頭が同時に送ると電波がぶつかって、どちらも届きません。そこで、首輪は次のように送ります。
+
+| 工夫 | なぜ |
+| --- | --- |
+| 1分ごとではなく、5分ごとの合計を送る | 送る回数が5分の1になり、ぶつかりにくい。電池も長くもつ |
+| 毎回、直近3回分（今回・5分前・10分前）を入れる | 1回ぶつかっても、次の回で補える。なくすのは3回続けてぶつかったときだけ |
+| 送る時刻を、毎回でたらめに 0〜60秒ずらす | たまたま同じ時刻に送る2頭が、毎回ぶつかり続けない |
+
+PC で試算した、なくすデータの割合です（1回 0.06秒。首輪の時計のずれ ±2%。少しでも重なれば両方届かないとして、24時間分）。
+
+| 1つの基地局の頭数 | 工夫なし（1分ごと・ずらさない） | この付録の送り方 |
+| --- | --- | --- |
+| 100頭 | 13% | 0.03% |
+| 200頭 | 24% | 0.05% |
+| 300頭 | 34% | 0.2% |
+| 500頭 | 50% | 0.5% |
+
+発情や病気の候補は1時間ごとの合計で見るので（18章）、5分ごとで足ります。1棟で 500頭をこえるときや、何棟もまとめるときは、基地局を増やすか、何千台も受けられる LoRaWAN のゲートウェイにします（「売る物にするとき」）。
 
 ### RAK3172 をつなぐ
 
@@ -996,32 +1017,40 @@ inline bool rak_send(const uint8_t* data, int n) {
     return false;
 }
 
-// ---------- 首輪 → 基地局 のデータ（12バイト。cow-monitor と同じ形）----------
-// 0〜1 "CW"、2 版(1)、3〜4 牛の番号、5〜6 通し番号、7〜10 休息・採食・歩行・反すうの秒数、11 電池(%)
+// ---------- 首輪 → 基地局 のデータ（20バイト、版2）----------
+// 5分ごとの合計を、直近3回分（今回・5分前・10分前）入れて送る。1回届かなくても、次の回で補える
+// 0〜1 "CW"、2 版(2)、3〜4 牛の番号、5〜6 通し番号（5分ごとに1つ増える）、7 電池(%)、
+// 8〜19 3回分 × 休息・採食・歩行・反すうの窓の数（1つの窓が2秒。5分で150）
+constexpr int PACKET_LEN = 20;
+
 struct CowPacket {
     uint16_t cow, seq;
-    uint8_t sec[4];                    // rest, eat, walk, rum
     uint8_t battery;
+    uint8_t win[3][4];                 // [0] が今回、[1] が5分前、[2] が10分前。rest, eat, walk, rum
 };
 
-inline void packet_encode(const CowPacket& p, uint8_t d[12]) {
+inline void packet_encode(const CowPacket& p, uint8_t d[PACKET_LEN]) {
     d[0] = 'C';
     d[1] = 'W';
-    d[2] = 1;
+    d[2] = 2;
     d[3] = p.cow & 0xFF;
     d[4] = p.cow >> 8;
     d[5] = p.seq & 0xFF;
     d[6] = p.seq >> 8;
-    for (int i = 0; i < 4; i++) d[7 + i] = p.sec[i];
-    d[11] = p.battery;
+    d[7] = p.battery;
+    for (int b = 0; b < 3; b++) {
+        for (int i = 0; i < 4; i++) d[8 + b * 4 + i] = p.win[b][i];
+    }
 }
 
 inline bool packet_decode(const uint8_t* d, int n, CowPacket& p) {
-    if (n != 12 || d[0] != 'C' || d[1] != 'W' || d[2] != 1) return false;   // ほかの機械の電波は捨てる
+    if (n != PACKET_LEN || d[0] != 'C' || d[1] != 'W' || d[2] != 2) return false;   // ほかの機械の電波は捨てる
     p.cow = d[3] | (d[4] << 8);
     p.seq = d[5] | (d[6] << 8);
-    for (int i = 0; i < 4; i++) p.sec[i] = d[7 + i];
-    p.battery = d[11];
+    p.battery = d[7];
+    for (int b = 0; b < 3; b++) {
+        for (int i = 0; i < 4; i++) p.win[b][i] = d[8 + b * 4 + i];
+    }
     return true;
 }
 ```
@@ -1034,7 +1063,7 @@ inline bool packet_decode(const uint8_t* d, int n, CowPacket& p) {
 | `AT+NWM=0` | LoRaWAN ではなく P2P にする。変わったときは、RAK3172 がやり直して起き上がる |
 | `AT+P2P=…` | 周波数:拡散率:帯域:誤り訂正:プリアンブル:出力 |
 | `AT+PSEND=…` | 16進の文字で送る。送り終わると `+EVT:TXP2P DONE` が来る |
-| `CowPacket` | 首輪が送る 12バイト。cow-monitor（試作の受信機）と同じ形 |
+| `CowPacket` | 首輪が送る 20バイト。5分ごとの合計を、直近3回分入れる（cow-monitor の 1分・12バイトの形を広げた版2） |
 
 `cowbase.cpp` の中身を次のプログラムにして書き込みます。決まった AT 命令を順に送り、返事を全部出します。
 
@@ -1111,8 +1140,6 @@ OK
 #include "wifi_udp.h"
 #include "rak3172.h"
 
-const char* NAMES[4] = {"休", "食", "歩", "反"};
-
 // 16進の文字（"4357…"）をバイトにもどす
 int hex_to_bytes(const char* hex, uint8_t* out, int max) {
     int n = 0;
@@ -1124,22 +1151,21 @@ int hex_to_bytes(const char* hex, uint8_t* out, int max) {
     return n;
 }
 
-// 牛ごとに、前の通し番号を覚えて、抜けを数える
+// 牛ごとに、PC へ送り終わった通し番号を覚える（1024頭まで）
 struct Seen { uint16_t cow, seq; bool used; };
-Seen seen[64];
+Seen seen[1024];
 
-int missed(uint16_t cow, uint16_t seq) {
+Seen* find(uint16_t cow) {
     for (Seen& s : seen) {
-        if (s.used && s.cow == cow) {
-            int gap = (uint16_t)(seq - s.seq) - 1;   // 1つ前の次なら 0
-            s.seq = seq;
-            return gap > 0 && gap < 1000 ? gap : 0;
+        if (s.used && s.cow == cow) return &s;
+    }
+    for (Seen& s : seen) {
+        if (!s.used) {
+            s = {cow, 0, false};
+            return &s;
         }
     }
-    for (Seen& s : seen) {
-        if (!s.used) { s = {cow, seq, true}; break; }
-    }
-    return 0;
+    return nullptr;
 }
 
 // Wi-Fi が切れていたら、待たずにつなぎ直しを始める（30秒に1回まで）
@@ -1166,6 +1192,15 @@ void udp_line(const char* s) {
     cyw43_arch_lwip_end();
 }
 
+// 3回分のうち b 番目（0 が今回、1 が5分前、2 が10分前）を、付録H の1行にして PC へ送る
+void forward(const CowPacket& p, int b, int rssi, int snr) {
+    char out[200];
+    snprintf(out, sizeof out, "cow,%u,seq=%u,ago=%d,rest=%u,eat=%u,walk=%u,rum=%u,bat=%u,rssi=%d,snr=%d\n",
+             p.cow, (uint16_t)(p.seq - b), b * 5, p.win[b][0] * 2, p.win[b][1] * 2, p.win[b][2] * 2, p.win[b][3] * 2,
+             p.battery, rssi, snr);
+    if (wifi_ok()) udp_line(out);
+}
+
 int main() {
     stdio_init_all();
     sleep_ms(3000);
@@ -1177,7 +1212,7 @@ int main() {
     rak_cmd("AT+PRECV=65534");         // ずっと受ける
     printf("受け始めた\n");
     watchdog_enable(8000, true);       // 8秒止まったら、やり直す（17章）
-    char line[600], hex[600], out[200];
+    char line[600], hex[600];
     uint8_t data[300];
     while (true) {
         watchdog_update();
@@ -1193,13 +1228,19 @@ int main() {
             printf("ほかの電波 %d バイト  RSSI %d\n", n, rssi);
             continue;
         }
-        int gap = missed(p.cow, p.seq);
-        printf("牛 %u  通し番号 %u  %s %u  %s %u  %s %u  %s %u 秒  電池 %u%%  RSSI %d  SNR %d%s\n",
-               p.cow, p.seq, NAMES[0], p.sec[0], NAMES[1], p.sec[1], NAMES[2], p.sec[2], NAMES[3], p.sec[3],
-               p.battery, rssi, snr, gap ? "  ← 前のが抜けた" : "");
-        snprintf(out, sizeof out, "cow,%u,seq=%u,rest=%u,eat=%u,walk=%u,rum=%u,bat=%u,rssi=%d,snr=%d\n",
-                 p.cow, p.seq, p.sec[0], p.sec[1], p.sec[2], p.sec[3], p.battery, rssi, snr);
-        if (wifi_ok()) udp_line(out);
+        Seen* s = find(p.cow);
+        uint16_t gap = s && s->used ? (uint16_t)(p.seq - s->seq) : 0;   // 前に送り終わった回から、いくつ進んだか
+        if (s && s->used && gap == 0) continue;                          // 同じものが2回届いた
+        bool restart = gap >= 1000;                                      // 首輪がやり直して、通し番号が 0 にもどった
+        int oldest = (s && s->used && !restart) ? (gap < 3 ? gap - 1 : 2) : 0;   // まだ送っていない、一番古い分
+        for (int b = oldest; b >= 0; b--) forward(p, b, rssi, snr);
+        if (s) *s = {p.cow, p.seq, true};
+        printf("牛 %u  通し番号 %u  休 %u 食 %u 歩 %u 反 %u 秒  電池 %u%%  RSSI %d  SNR %d", p.cow, p.seq,
+               p.win[0][0] * 2, p.win[0][1] * 2, p.win[0][2] * 2, p.win[0][3] * 2, p.battery, rssi, snr);
+        if (gap >= 2 && gap <= 3) printf("  ← 前の %u 回が届かなかった（この回で補った）", gap - 1);
+        if (gap > 3 && !restart) printf("  ← %u 回分（%u 分）なくした", gap - 3, (gap - 3) * 5);
+        if (restart) printf("  ← 首輪がやり直した");
+        printf("\n");
         cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, 1);   // 受けるたびに LED を光らせる
         sleep_ms(30);
         cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, 0);
@@ -1211,8 +1252,9 @@ int main() {
 | --- | --- |
 | `AT+PRECV=65534` | ずっと受け続ける |
 | `sscanf(line, "+EVT:RXP2P:%d:%d:%599s", …)` | 受けた知らせ `+EVT:RXP2P:電波の強さ:SNR:16進の中身` を分ける |
-| `packet_decode()` | 頭が `CW` の12バイトだけを首輪のものとする。ほかの機械の電波は捨てる |
-| `missed()` | 牛ごとに通し番号を覚えて、抜けがあれば知らせる |
+| `packet_decode()` | 頭が `CW`・版2 の20バイトだけを首輪のものとする。ほかの機械の電波は捨てる |
+| `find()` | 牛ごとに、PC へ送り終わった通し番号を覚える（1024頭まで） |
+| `oldest` と `forward()` | まだ PC に送っていない回だけを、古い順に送る。前の回が届かなかったときは、この回に入っている5分前・10分前の分で補う（`ago=5`・`ago=10`） |
 | `wifi_ok()` | Wi-Fi が切れていたら、待たずにつなぎ直しを始める。つながるまでの分は PC に届かない（USB には出る） |
 | `watchdog_enable(8000, true)` | 8秒止まったら、ひとりでにやり直す（17章） |
 
@@ -1228,7 +1270,7 @@ Wi-Fi: つながった
 1. **New C/C++ Project** で、Name を `cowcollar`、Board type を **Pico** にして作る
 2. 第1段の `imu.h` と、上の `rak3172.h` をコピーする
 3. `features.h` と `model.h` を作る（中身は下）。`model.h` は、自分のデータで作った物があればそれを入れる
-4. `CMakeLists.txt` の `target_link_libraries` に `hardware_i2c`・`hardware_adc`・`hardware_uart` を足す
+4. `CMakeLists.txt` の `target_link_libraries` に `pico_rand`・`hardware_i2c`・`hardware_adc`・`hardware_uart` を足す
 5. RAK3172 を首輪のピコにつなぐ（上の表。IMU と電池は第1段のまま。microSD のカードは抜いておく）
 6. 先に、基地局と同じ `rak_check.cpp` の中身を `cowcollar.cpp` にして書き込み、`P2P にする: OK` が出るのを確かめる
 
@@ -1286,6 +1328,7 @@ inline const char* predict(const float* f) {
 #include <cstdio>
 #include <cstring>
 #include "pico/stdlib.h"
+#include "pico/rand.h"
 #include "hardware/adc.h"
 #include "hardware/clocks.h"
 #include "hardware/watchdog.h"
@@ -1295,7 +1338,7 @@ inline const char* predict(const float* f) {
 #include "rak3172.h"
 
 const uint16_t COW = 1;                // 牛の番号。首輪ごとに変えて書き込む
-const int WINDOWS_PER_SEND = 30;       // 2秒 × 30 = 1分ごとに送る（届くかを試すときは 3 = 6秒ごと）
+const int WINDOWS_PER_BLOCK = 150;     // 2秒 × 150 = 5分ごとに送る（届くかを試すときは 3 = 6秒ごと）
 constexpr uint LED = 25;
 constexpr uint BAT = 26;               // GP26: 電池の電圧の半分
 const char* LABELS[4] = {"rest", "eat", "walk", "rum"};   // 送る順（休息・採食・歩行・反すう）
@@ -1333,8 +1376,11 @@ int main() {
     watchdog_enable(8000, true);
     printf("牛 %u の首輪: 動き始めた\n", COW);
 
-    CowPacket p = {COW, 0, {0, 0, 0, 0}, 0};
+    CowPacket p = {COW, 0, 0, {}};
+    uint8_t now_win[4] = {};           // 今の5分の、行動ごとの窓の数
     int filled = 0, windows = 0;
+    bool waiting = false;              // 送るのを待っている
+    absolute_time_t send_at = nil_time;
     while (true) {
         sleep_ms(1000);                // FIFO は約7秒分ためられるので、1秒ごとに読めば足りる
         watchdog_update();
@@ -1354,18 +1400,27 @@ int main() {
             make_features(xs, ys, zs, fe);
             const char* label = predict(fe);
             for (int i = 0; i < 4; i++) {
-                if (strcmp(label, LABELS[i]) == 0) p.sec[i] += 2;
+                if (strcmp(label, LABELS[i]) == 0) now_win[i]++;
             }
-            if (++windows < WINDOWS_PER_SEND) continue;
-            windows = 0;               // 1分たった: 送る
+            if (++windows < WINDOWS_PER_BLOCK) continue;
+            windows = 0;               // 5分たった: 3回分を1つずつずらして、今回を [0] に入れる
+            memmove(p.win[1], p.win[0], sizeof p.win[0] * 2);
+            memcpy(p.win[0], now_win, sizeof now_win);
+            memset(now_win, 0, sizeof now_win);
+            // ほかの首輪とぶつかり続けないように、送る時刻をでたらめにずらす（5分の首輪なら 0〜60秒）
+            uint32_t jitter = get_rand_32() % (WINDOWS_PER_BLOCK * 2000 / 5 + 1);
+            send_at = make_timeout_time_ms(jitter);
+            waiting = true;
+        }
+        if (waiting && time_reached(send_at)) {
+            waiting = false;
             p.battery = battery_percent();
-            uint8_t d[12];
+            uint8_t d[PACKET_LEN];
             packet_encode(p, d);
-            bool ok = rak_send(d, 12);
+            bool ok = rak_send(d, PACKET_LEN);
             printf("%s 通し番号 %u  休 %u 食 %u 歩 %u 反 %u 秒  電池 %u%%\n", ok ? "送った" : "送れなかった", p.seq,
-                   p.sec[0], p.sec[1], p.sec[2], p.sec[3], p.battery);
+                   p.win[0][0] * 2, p.win[0][1] * 2, p.win[0][2] * 2, p.win[0][3] * 2, p.battery);
             p.seq++;
-            memset(p.sec, 0, sizeof p.sec);
             gpio_put(LED, 1);
             sleep_ms(20);
             gpio_put(LED, 0);
@@ -1381,40 +1436,44 @@ int main() {
 | `imu_begin(false)` | 角速度を止めて、加速度だけを FIFO にためる（1回 6バイト、約 6.8秒分） |
 | `AT+LPM=1` | 命令が終わるたびに、RAK3172 が眠る（約 2µA）。次の `AT` で起きる |
 | `predict(fe)` | `model.h` の判定。`rest`・`eat`・`walk`・`rum` のどれかを返す |
-| `p.sec[i] += 2` | 2秒の窓ごとに、その行動の秒数を足す |
-| `WINDOWS_PER_SEND` | 30 で1分ごと。届くかを試すときだけ 3（6秒ごと）にする |
+| `now_win[i]++` | 2秒の窓ごとに、その行動の窓の数を足す（送るときに2倍して秒にする） |
+| `WINDOWS_PER_BLOCK` | 150 で5分ごと。届くかを試すときだけ 3（6秒ごと）にする |
+| `p.win` | 直近3回分。5分たつと1つずつずらし、今回を `[0]` に入れる |
+| `get_rand_32()` | 送る時刻をでたらめにずらす（`pico_rand`）。5分ごとなら 0〜60秒 |
 | `watchdog_enable(8000, true)` | 止まったら、ひとりでにやり直す |
 
 首輪の Serial Monitor:
 
 ```text
 牛 1 の首輪: 動き始めた
-送った 通し番号 0  休 52 食 8 歩 0 反 0 秒  電池 92%
-送った 通し番号 1  休 60 食 0 歩 0 反 0 秒  電池 92%
+送った 通し番号 0  休 252 食 48 歩 0 反 0 秒  電池 92%
+送った 通し番号 1  休 300 食 0 歩 0 反 0 秒  電池 92%
+送った 通し番号 2  休 280 食 0 歩 0 反 20 秒  電池 92%
 ```
 
 基地局の Serial Monitor:
 
 ```text
-牛 1  通し番号 0  休 52  食 8  歩 0  反 0 秒  電池 92%  RSSI -41  SNR 9
-牛 1  通し番号 1  休 60  食 0  歩 0  反 0 秒  電池 92%  RSSI -42  SNR 10
+牛 1  通し番号 0  休 252 食 48 歩 0 反 0 秒  電池 92%  RSSI -41  SNR 9
+牛 1  通し番号 2  休 280 食 0 歩 0 反 20 秒  電池 92%  RSSI -43  SNR 8  ← 前の 1 回が届かなかった（この回で補った）
 ```
 
-PC の `receiver.py` の画面には `cow,1` の行が出て、`~/barn-data/cow-1-日付.csv` に1分ごとの行が増えます。首輪の秒数の合計は、いつも 60 です（4つのどれにも当てはまらない判定が出たときは、それより少なくなります）。
+この例では、通し番号 1 がぶつかって届きませんでしたが、2 の中に入っていた 1 の分（5分前）で補われています。PC の `receiver.py` の画面には `cow,1` の行が出て、`~/barn-data/cow-1-日付.csv` に5分ごとの行が増えます。`ago=5` の行は、次の回で補った5分前の分です。首輪の秒数の合計は、いつも 300 です（4つのどれにも当てはまらない判定が出たときは、それより少なくなります）。
 
 | 出たもの | 原因と直し方 |
 | --- | --- |
 | 首輪で `送れなかった` | 首輪の RAK3172 の配線か、アンテナ。`rak_check.cpp` で確かめ直す |
 | 首輪は `送った` なのに、基地局に何も出ない | 首輪と基地局の `LORA_…` が違う。2つの `rak3172.h` を見くらべる |
 | 基地局で `ほかの電波 …` | ほかの機械が同じ周波数を使っている。気にしなくてよい。多いときは `LORA_FREQ` を両方とも変える |
-| 基地局で `← 前のが抜けた` | 電波が届かなかった。下の「届くかを確かめる」 |
+| 基地局で `← 前の 1 回が届かなかった` | ぶつかったか、電波が弱い。ときどきなら気にしなくてよい（次の回で補っている） |
+| 基地局で `← … 回分（… 分）なくした` | 3回続けて届かなかった。同じ牛で多いときは、下の「届くかを確かめる」 |
 | PC に届かない（基地局の USB には出る） | `wifi_udp.h` の PC の IP アドレスか、PC のファイアウォール（UDP の 5005 番） |
 
 ### 届くかを確かめる
 
 基地局の予定の場所で、首輪の電波が牛舎の全部の場所から届くかを測ります。金属の柵や牛の体で、電波は弱くなります。
 
-1. 首輪の `WINDOWS_PER_SEND` を `3` にして書き込む（6秒ごとに送る。試す間だけにする）
+1. 首輪の `WINDOWS_PER_BLOCK` を `3` にして書き込む（6秒ごとに送る。試す間だけにする）
 2. 基地局を予定の場所に置き、ノート PC の Serial Monitor で見る
 3. 首輪を牛の首の高さ（1.2〜1.5m）に持って、牛舎の一番遠い所・柵の向こう・牛の群れの中を歩く。場所ごとに RSSI と SNR を書き留める
 
@@ -1424,7 +1483,7 @@ PC の `receiver.py` の画面には `cow,1` の行が出て、`~/barn-data/cow-
 | −5〜0 | 届くが、牛の体や扉で落ちることがある |
 | −5 より下 | 落ちやすい。基地局を高く・真ん中に寄せる。それでもだめなら、`LORA_SF` を両方とも `9` にする（送る時間は約 3.5倍） |
 
-終わったら `WINDOWS_PER_SEND` を `30` に戻して書き込みます。
+終わったら `WINDOWS_PER_BLOCK` を `150` に戻して書き込みます。
 
 ### 基地局を牛舎に付ける
 
@@ -1449,7 +1508,7 @@ PC の `receiver.py` の画面には `cow,1` の行が出て、`~/barn-data/cow-
 1. 電池ボックスのスイッチを切る
 2. テスターの赤い線を **mA** の穴に差しかえ、ダイヤルを直流の mA にする
 3. 電池の ＋ と 1N5819 の間を外し、テスターの赤を電池の ＋、黒を 1N5819 につなぐ
-4. スイッチを入れ、1分見て、一番多く出る数（ふだん）と、送るときの数を書き留める
+4. スイッチを入れ、6分ほど見て、一番多く出る数（ふだん）と、送るとき（5分に1回）の数を書き留める
 
 ```text
 電池の持ち（時間） ＝ 電池の容量（mAh） ÷ ふだんの電流（mA）
@@ -1482,7 +1541,8 @@ PC の `receiver.py` の画面には `cow,1` の行が出て、`~/barn-data/cow-
 - 動画の最初に箱を3回裏返して、動画と記録の時刻を合わせる。`labels.csv` に行動の時間を書き、`make_features.py` で16章と同じ形の `features.csv` にする
 - モデルは自分のデータで作り、学習に使っていない牛で確かめる。PC と首輪の特徴量は、必ず同じ計算にする
 - 首輪は IP67 のケースに入れ、穴は通気ベントだけ。乾燥剤・防湿コーティング・ステンレスのねじ。IMU は固く止め、向きをそろえる。おもりで箱を首の上に保つ
-- 第2段は、2秒ごとに判定し、1分の合計 12バイトを RAK3172 の P2P で送る。出力は 13dBm（20mW）
+- 第2段は、2秒ごとに判定し、5分の合計を直近3回分入れた 20バイトにして、0〜60秒でたらめにずらして RAK3172 の P2P で送る。出力は 13dBm（20mW）
+- 基地局は牛舎1棟に1つで、数百頭を受ける。500頭でも、なくすデータは約 0.5%
 - 基地局は Pico 2 W と RAK3172。受けたものを付録H と同じ1行にして Wi-Fi で PC に送る。高さ 3m の真ん中の柱に付ける
 - P2P で日本の決まり（送る前に聞く）を満たすかは、販売元に確かめる
 
@@ -1509,9 +1569,9 @@ Q: 日本の特定小電力で、920MHz 帯の出力の上限は何 mW ですか
 A: 20 | 20mW
 E: 20mW は 13dBm です。`LORA_POWER` を 13 にしています。
 
-Q: 首輪が1分ごとに基地局へ送るデータは何バイトですか。
-A: 12 | 12バイト
-E: `CW`・版・牛の番号・通し番号・4つの行動の秒数・電池で 12バイトです。拡散率 7 なら約 0.04秒で送れます。
+Q: 首輪が5分ごとに基地局へ送るデータは何バイトですか。
+A: 20 | 20バイト
+E: `CW`・版・牛の番号・通し番号・電池と、直近3回分の4つの行動の窓の数で 20バイトです。拡散率 7 なら約 0.06秒で送れます。
 
 Q: 首輪のおもりに使ってはいけない金属は何ですか。
 A: 鉛 | なまり
