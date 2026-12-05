@@ -1,6 +1,6 @@
 # 1. データベースとは
 
-この教科書では、[database](https://github.com/yusuke1090/database) のリポジトリを使って、牧場・畑・カラス撃退器のデータを PostgreSQL にためながら、データベースの使い方と考え方を学びます。例は全部、リポジトリの試しのデータ（`db/seeds/sample.sql`）で実際に動かした結果です。
+この教科書では、[database](https://github.com/maziwa-lab/database) のリポジトリを使って、牧場・畑・カラス撃退器のデータを PostgreSQL にためながら、データベースの使い方と考え方を学びます。例は全部、リポジトリの試しのデータ（`db/seeds/sample.sql`）で実際に動かした結果です。
 
 ## なぜデータベースを使うか
 

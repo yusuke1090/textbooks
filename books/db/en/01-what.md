@@ -1,6 +1,6 @@
 # 1. What is a database?
 
-In this textbook you use the [database](https://github.com/yusuke1090/database) repository to store data from farms, fields and a crow repeller in PostgreSQL, and learn how to use and think about databases along the way. Every example is the real result of running it on the repository's sample data (`db/seeds/sample.sql`). The sample data is written in Japanese, so some outputs contain Japanese names and notes.
+In this textbook you use the [database](https://github.com/maziwa-lab/database) repository to store data from farms, fields and a crow repeller in PostgreSQL, and learn how to use and think about databases along the way. Every example is the real result of running it on the repository's sample data (`db/seeds/sample.sql`). The sample data is written in Japanese, so some outputs contain Japanese names and notes.
 
 ## Why use a database?
 

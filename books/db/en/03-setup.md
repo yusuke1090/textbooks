@@ -5,7 +5,7 @@ You run PostgreSQL inside Docker on your own PC (Ubuntu), create the tables from
 ## 1. Get the repository
 
 ```bash
-git clone https://github.com/yusuke1090/database.git ~/apps/database
+git clone https://github.com/maziwa-lab/database.git ~/apps/database
 cd ~/apps/database
 ```
 

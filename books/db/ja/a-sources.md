@@ -7,7 +7,7 @@ AWS の料金・設定は 2026年12月に調べたものです。作るときは
 - [PostgreSQL 17 の文書](https://www.postgresql.org/docs/17/)（SQL・索引・ウィンドウ関数・行レベルセキュリティ・pg_dump）
 - [dbmate](https://github.com/amacneil/dbmate)（マイグレーションの道具）
 - [DBeaver](https://dbeaver.io/)（データベースを見る道具）
-- [database のリポジトリ](https://github.com/yusuke1090/database)（非公開）
+- [database のリポジトリ](https://github.com/maziwa-lab/database)（非公開）
 
 ## AWS
 
