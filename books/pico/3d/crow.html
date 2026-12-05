@@ -56,7 +56,8 @@ const PARTS = {
   clamp: ["スーパークランプ", "手すりを挟んで、下のつまみのねじで締める", "Super clamp", "Grips the handrail; tighten the screw below", ["挟める幅 15〜50mm", "Grips 15–50 mm"]],
   ballhead: ["ミニ自由雲台", "箱の向きを変えて、つまみで止める。箱の底にナットで付ける", "Mini ball head", "Sets the box's direction and locks with the knob. Bolted to the box bottom", ["ねじ 1/4 インチ", "1/4-inch screw"]],
   box: ["箱（ふた付き）", "中にブレッドボードと、降圧・MOSFET のモジュール。前の面にカメラの窓", "Box with lid", "Holds the breadboard and the buck and MOSFET modules. Camera window in front", "150 × 100 × 70 mm"],
-  pico: ["ピコ（ブレッドボード）", "カメラが見つけた場所を首振りの角度にして、水を出す", "Pico (on the breadboard)", "Turns the spot the camera found into pan and tilt angles, then fires the water", "51 × 21 mm"],
+  breadboard: ["ブレッドボード", "ピコと線を差してつなぐ。はんだ付けしない", "Breadboard", "Holds the Pico and the wires, no soldering", ["約 82 × 55 × 8.5 mm", "About 82 × 55 × 8.5 mm"]],
+  pico: ["ピコ", "カメラが見つけた場所を首振りの角度にして、水を出す", "Pico", "Turns the spot the camera found into pan and tilt angles, then fires the water", "51 × 21 mm"],
   buck: ["降圧モジュール（LM2596）", "12V から、サーボとピコの 5V を作る", "Buck module (LM2596)", "Makes 5 V for the servos and the Pico from 12 V", ["約 43 × 21 × 14 mm", "About 43 × 21 × 14 mm"]],
   mosfet: ["MOSFET モジュール", "GP22 の合図で 12V のポンプを入れたり切ったりする。水を出す間は赤く光る", "MOSFET module", "Switches the 12 V pump on GP22's signal. Lights red while spraying", ["約 34 × 17 × 12 mm", "About 34 × 17 × 12 mm"]],
   cap: ["電解コンデンサ 470µF", "サーボが動き出すときの、5V の落ち込みをならす", "Capacitor 470 µF", "Smooths the 5 V dip when the servos start", ["直径 約 10mm・高さ 約 13mm", "About 10 mm across, 13 mm tall"]],
@@ -66,10 +67,11 @@ const PARTS = {
   tilt: ["首振り・上下（サーボ GP7）", "MG90S で上下に向く", "Tilt (servo on GP7)", "An MG90S points it up and down", ["サーボ 約 22.8 × 12.2 × 28.5 mm", "Servo about 22.8 × 12.2 × 28.5 mm"]],
   nozzle: ["ノズル", "チューブの先。上下のサーボの台に結束バンドで止める", "Nozzle", "The end of the tube, zip-tied to the tilt plate", ["穴 1〜2mm", "1–2 mm hole"]],
   cam1: ["カメラ OV7670（第1段）", "前の写真とくらべて、動いた所を見つける。18本の線でピコへ", "OV7670 camera (stage 1)", "Finds what moved by comparing frames. 18 wires to the Pico", ["約 35 × 34 mm", "About 35 × 34 mm"]],
-  cam2: ["AI カメラ（第2段）", "Grove Vision AI V2 と OV5647。カラスと人の枠を、3本の線（I2C）でピコへ送る", "AI camera (stage 2)", "Grove Vision AI V2 with an OV5647. Sends crow and person boxes to the Pico over 3 wires (I2C)", ["AI の基板 約 40 × 20 mm・カメラ 約 25 × 24 mm", "AI board about 40 × 20 mm, camera about 25 × 24 mm"]],
+  cam2: ["カメラ OV5647（第2段）", "AI の基板と帯の線でつなぐ。前の窓から外を見る", "OV5647 camera (stage 2)", "Joined to the AI board by a ribbon cable. Looks out of the front window", ["約 25 × 24 mm", "About 25 × 24 mm"]],
+  ai: ["AI の基板（第2段）", "Grove Vision AI V2。カラスと人の枠を、3本の線（I2C）でピコへ送る", "AI board (stage 2)", "Grove Vision AI V2. Sends crow and person boxes to the Pico over 3 wires (I2C)", ["約 40 × 20 mm", "About 40 × 20 mm"]],
   usb: ["USB-C のケーブル（第2段）", "AI カメラの電源。部屋の USB の充電器へ", "USB-C cable (stage 2)", "Powers the AI camera from a USB charger indoors"],
   pump: ["ポンプ（RS-385、12V）", "ペットボトルの水を吸って、ノズルへ押し出す", "Pump (RS-385, 12 V)", "Draws water from the bottle and pushes it to the nozzle", ["約 90 × 40 × 35 mm", "About 90 × 40 × 35 mm"]],
-  bottle: ["2L のペットボトル", "水を入れておく。吸う口のチューブを底まで入れる", "2 L bottle", "Holds the water. The suction tube reaches the bottom", ["直径 約 10cm・高さ 約 31cm", "About 10 cm across, 31 cm tall"]],
+  bottle: ["2L のペットボトル", "水を入れておく。吸う口のチューブを底まで入れる", "2 L bottle", "Holds the water. The suction tube reaches the bottom", ["直径 約 105mm・高さ 約 310mm", "About 105 mm across, 310 mm tall"]],
   hose: ["チューブ", "手すりに結束バンドで止めて、ノズルまで通す", "Tube", "Zip-tied along the railing up to the nozzle", ["内径 8mm・長さ 2m", "8 mm inside, 2 m long"]],
   pumpcable: ["ポンプの線", "MOSFET モジュールの OUT＋・OUT− へ", "Pump wires", "To the MOSFET module's OUT+ and OUT−"],
   wire: ["落下防止ワイヤー", "クランプが外れても、箱が下に落ちない", "Safety wire", "Keeps the box from falling if the clamp slips"],
@@ -220,7 +222,7 @@ let led;   // MOSFET モジュールの LED（水を出す間は赤く光る）
   mesh(BOX(0.7, 0.1, 0.7), mat(0x3b3d42), p, -2.3, BT + 0.97, 8.4);
   mesh(RB(0.75, 0.32, 0.9, 0.1), mat(0xc0c4c8, { metalness: 0.7, roughness: 0.3 }), p, -4.95, BT + 1.06, 8.4);
   bb.add(tag(p, "pico"));
-  inner.add(tag(bb, "pico"));
+  inner.add(tag(bb, "breadboard"));
   const cap = new THREE.Group();
   mesh(CYL(0.5, 1.3, "y", 20), mat(0x23306b, { roughness: 0.4 }), cap, 0.8, BT + 0.65, 6.3);
   mesh(CYL(0.48, 0.05, "y", 20), alu, cap, 0.8, BT + 1.32, 6.3);
@@ -276,12 +278,12 @@ const lensM = mat(0x111111, { roughness: 0.3 }), glass = mat(0x223344, { roughne
   mesh(BOX(1.0, 1.0, 0.5), lensM, c, WIN.x, WIN.y + 0.25, zb + 0.3);
   mesh(CYL(0.5, 0.8, "z", 20), lensM, c, WIN.x, WIN.y + 0.25, zb + 0.95);
   mesh(CYL(0.36, 0.05, "z", 20), glass, c, WIN.x, WIN.y + 0.25, zb + 1.36);
-  mesh(RB(4.0, 0.14, 2.6, 0.05), mat(0x1b1d22, { roughness: 0.5 }), c, -3.6, FY + 0.45, 13.0);
-  mesh(BOX(1.4, 0.3, 0.5), mat(0xf2f2ee), c, -2.0, FY + 0.65, 13.0);
-  mesh(BOX(0.4, 0.3, 0.9), mat(0xc0c4c8, { metalness: 0.7, roughness: 0.3 }), c, -5.45, FY + 0.65, 13.0);
-  for (const z of [11.95, 14.05]) mesh(BOX(3.0, 0.2, 0.25), mat(0x111111), c, -3.6, FY + 0.62, z);
+  mesh(RB(4.0, 0.14, 2.6, 0.05), mat(0x1b1d22, { roughness: 0.5 }), c, -3.6, FY + 0.45, 13.0, "ai");
+  mesh(BOX(1.4, 0.3, 0.5), mat(0xf2f2ee), c, -2.0, FY + 0.65, 13.0, "ai");
+  mesh(BOX(0.4, 0.3, 0.9), mat(0xc0c4c8, { metalness: 0.7, roughness: 0.3 }), c, -5.45, FY + 0.65, 13.0, "ai");
+  for (const z of [11.95, 14.05]) mesh(BOX(3.0, 0.2, 0.25), mat(0x111111), c, -3.6, FY + 0.62, z, "ai");
   tube([[WIN.x, WIN.y - 1.2, zb - 0.1], [WIN.x - 0.5, FY + 1.0, zb - 0.4], [0.2, FY + 1.6, 13.3], [-1.6, FY + 0.7, 13.0]], 0.1, mat(0xc98a2b, { roughness: 0.6 }), c, "cam2", 30);
-  for (const [k, col] of [[0, 0x3aa357], [1, 0xf2c230], [2, 0x222222]]) tube([[-4.6 + k * 0.5, FY + 0.7, 11.95], [-4.4 + k * 0.5, BT + 1.2, 11.2], [-5.4 + k * 0.4, BT + 0.05, 10.7]], 0.055, mat(col, { roughness: 0.5 }), c, "cam2", 24);
+  for (const [k, col] of [[0, 0x3aa357], [1, 0xf2c230], [2, 0x222222]]) tube([[-4.6 + k * 0.5, FY + 0.7, 11.95], [-4.4 + k * 0.5, BT + 1.2, 11.2], [-5.4 + k * 0.4, BT + 0.05, 10.7]], 0.055, mat(col, { roughness: 0.5 }), c, "ai", 24);
   stage2.add(tag(c, "cam2"));
   cam2G = c;
   tube([[-5.6, FY + 0.65, 13.0], [-7.0, FY + 0.7, 13.0], [-9.5, 112, 13], [-10.5, 95, 11], [-10, 30, 10], [-8, 3, 14], [-2, 0.3, 40], [25, 0.3, 120], [40, 0.3, 176]], 0.2, mat(0xf2f2ee, { roughness: 0.5 }), stage2, "usb", 160);
@@ -458,27 +460,74 @@ function setLayers(k) { layers.forEach((l) => { l.o.position.copy(l.home).add(V(
 const dims = new THREE.Group();
 dims.visible = false;
 scene.add(dims);
-function dim(a, b, off, text) {
-  const m = new THREE.LineBasicMaterial({ color: 0x3b4450 });
+function dim(a, b, off, text, g = dims, front = false, r = 0.1) {   // front: ほかの物にかくれず、いつも見える。r: 端の点の大きさ
+  const m = new THREE.LineBasicMaterial({ color: 0x3b4450, depthTest: !front });
   const A = a.clone().add(off), B2 = b.clone().add(off);
-  dims.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, A, B2, b]), m));
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, A, B2, b]), m);
+  line.renderOrder = front ? 9 : 0;
+  g.add(line);
   for (const p of [A, B2]) {
-    const tick = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: 0x3b4450 }));
+    const tick = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), new THREE.MeshBasicMaterial({ color: 0x3b4450, depthTest: !front }));
     tick.position.copy(p);
-    dims.add(tick);
+    tick.renderOrder = line.renderOrder;
+    g.add(tick);
   }
   const el = document.createElement("div");
   el.className = "dim";
   el.textContent = text;
   const lb = new CSS2DObject(el);
   lb.position.copy(A.clone().add(B2).multiplyScalar(0.5));
-  dims.add(lb);
+  g.add(lb);
 }
 {
   const x0 = -B.w / 2, x1 = B.w / 2, z0 = B.z - B.d / 2, z1 = B.z + B.d / 2, y0 = B.y0, y1 = B.y0 + B.h;
   dim(V(x0, y0, z1), V(x1, y0, z1), V(0, -1.5, 2.5), "150 mm");
   dim(V(x1, y0, z0), V(x1, y0, z1), V(2.5, -1.5, 0), "100 mm");
   dim(V(x1, y0, z1), V(x1, y1, z1), V(2, 0, 2), "70 mm");
+}
+
+// ---------- 押した部品の寸法を、その部品のまわりに線で出す（mm。長い辺から順に当てる）----------
+const DIMS = { box: [150, 100, 70], breadboard: [82, 55, 8.5], pico: [51, 21], buck: [43, 21, 14], mosfet: [34, 17, 12], cap: [13, 10],
+  cam1: [35, 34], cam2: [25, 24], ai: [40, 20], pump: [90, 40, 35], bottle: [310, 105] };
+let pdims = null;
+function clearPartDims() {
+  if (!pdims) return;
+  pdims.traverse((o) => { if (o.isCSS2DObject) o.element.remove(); });
+  pdims.removeFromParent();
+  pdims = null;
+}
+function partDims(hit, zoom = true) {
+  clearPartDims();
+  const mm = DIMS[hit.part];
+  if (!mm || (exploded && hit.part === "box")) return;   // 分解のときは、箱の寸法がもう出ている
+  const frame = hit.obj.parent;   // 部品の入っている組の向きで測る（動いても一緒に動く）
+  frame.updateWorldMatrix(true, true);
+  const inv = frame.matrixWorld.clone().invert(), lo = V(Infinity, Infinity, Infinity), hi = V(-Infinity, -Infinity, -Infinity), m = new THREE.Matrix4(), p = V(0, 0, 0);
+  scene.traverse((o) => {
+    if (!o.isMesh || o.userData.part !== hit.part || !shown(o) || o.geometry.type === "TubeGeometry" || o === lid) return;   // 線とふたは入れない
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    const b = o.geometry.boundingBox;
+    m.multiplyMatrices(inv, o.matrixWorld);
+    for (let i = 0; i < 8; i++) { p.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(m); lo.min(p); hi.max(p); }
+  });
+  const size = V(0, 0, 0).subVectors(hi, lo), mid = V(0, 0, 0).addVectors(lo, hi).multiplyScalar(0.5), c = cam.position.clone().applyMatrix4(inv);
+  const label = [null, null, null], order = [0, 1, 2].sort((a, b) => size.getComponent(b) - size.getComponent(a));
+  [...mm].sort((a, b) => b - a).forEach((v, i) => { label[order[i]] = v + " mm"; });
+  const sx = c.x > mid.x ? 1 : -1, sz = c.z > mid.z ? 1 : -1, X = sx > 0 ? hi.x : lo.x, Z = sz > 0 ? hi.z : lo.z;   // 見ている側の辺に出す
+  const o = Math.max(0.4, 0.14 * Math.max(size.x, size.y, size.z)), r = Math.min(0.1, o * 0.08);
+  pdims = new THREE.Group();
+  if (label[0]) dim(V(lo.x, lo.y, Z), V(hi.x, lo.y, Z), V(0, -o * 0.4, sz * o), label[0], pdims, true, r);
+  if (label[2]) dim(V(X, lo.y, lo.z), V(X, lo.y, hi.z), V(sx * o, -o * 0.4, 0), label[2], pdims, true, r);
+  if (label[1]) dim(V(X, lo.y, Z), V(X, hi.y, Z), V(sx * o * 0.7, 0, sz * o * 0.7), label[1], pdims, true, r);
+  frame.add(pdims);
+  // 小さく見えているときは、その部品に寄る（数字が重ならないように）
+  const ctr = mid.clone().applyMatrix4(frame.matrixWorld), diag = size.length(), fit = 2 * Math.tan((cam.fov * Math.PI) / 360);
+  if (zoom && (diag / (cam.position.distanceTo(ctr) * fit)) * innerHeight < 150) {
+    const d = Math.max(controls.minDistance, diag / (0.35 * fit)), dir = cam.position.clone().sub(controls.target).normalize();
+    tween = { at: performance.now(), p0: cam.position.clone(), t0: controls.target.clone(), p1: ctr.clone().add(dir.multiplyScalar(d)), t1: ctr };
+    viewName = "part";
+    $("view").textContent = T.whole;
+  }
 }
 
 // ---------- 動き: 見張る → カラスへ向く → 水 → カラスが逃げる → 戻る ----------
@@ -544,6 +593,7 @@ function setExplode(on) {
   $("explode").classList.toggle("on", on);
   if (on) { if (playing) setPlaying(false); goView("explode"); }
   else if (viewName === "explode") goView("near");
+  if (picked) partDims(picked, false);
   dirty = true;
 }
 function setPlaying(on) {
@@ -573,8 +623,9 @@ function glow(part, on) {
 function pick(hit) {
   if (picked) glow(picked.part, false);
   picked = hit;
-  if (!hit) { info.hidden = true; dirty = true; return; }
+  if (!hit) { clearPartDims(); info.hidden = true; dirty = true; return; }
   glow(hit.part, true);
+  partDims(hit);
   const p = PARTS[hit.part], n = EN ? p[2] : p[0], d = EN ? p[3] : p[1], sz = Array.isArray(p[4]) ? p[4][EN ? 1 : 0] : p[4];
   info.className = "";
   info.hidden = false;

@@ -360,25 +360,72 @@ let picoLed;
 const dims = new THREE.Group();
 dims.visible = false;
 box.add(dims);
-function dim(a, b, off, text) {
-  const m = new THREE.LineBasicMaterial({ color: 0x3b4450 });
+function dim(a, b, off, text, g = dims, front = false, r = 0.08) {   // front: ほかの物にかくれず、いつも見える。r: 端の点の大きさ
+  const m = new THREE.LineBasicMaterial({ color: 0x3b4450, depthTest: !front });
   const A = a.clone().add(off), B = b.clone().add(off);
-  dims.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, A, B, b]), m));
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, A, B, b]), m);
+  line.renderOrder = front ? 9 : 0;
+  g.add(line);
   for (const p of [A, B]) {
-    const tick = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshBasicMaterial({ color: 0x3b4450 }));
+    const tick = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), new THREE.MeshBasicMaterial({ color: 0x3b4450, depthTest: !front }));
     tick.position.copy(p);
-    dims.add(tick);
+    tick.renderOrder = line.renderOrder;
+    g.add(tick);
   }
   const el = document.createElement("div");
   el.className = "dim";
   el.textContent = text;
   const lb = new CSS2DObject(el);
   lb.position.copy(A.clone().add(B).multiplyScalar(0.5));
-  dims.add(lb);
+  g.add(lb);
 }
 dim(V(-BX / 2, 0, -BZ / 2), V(BX / 2, 0, -BZ / 2), V(0, 0, -2.2), "100 mm");
 dim(V(BX / 2, 0, -BZ / 2), V(BX / 2, 0, BZ / 2), V(2.2, 0, 0), "68 mm");
 dim(V(-BX / 2, 0, -BZ / 2), V(-BX / 2, BY, -BZ / 2), V(-1.6, 0, -1.6), "50 mm");
+
+// ---------- 押した部品の寸法を、その部品のまわりに線で出す（mm。長い辺から順に当てる）----------
+const DIMS = { shell: [100, 68, 50], lid: [100, 68], board: [72, 47.5], pico: [51, 21], imu: [21, 16], sd: [21, 18], rak: [15.5, 15],
+  base: [150, 100, 70], baseant: [200] };
+let pdims = null;
+function clearPartDims() {
+  if (!pdims) return;
+  pdims.traverse((o) => { if (o.isCSS2DObject) o.element.remove(); });
+  pdims.removeFromParent();
+  pdims = null;
+}
+function partDims(hit, zoom = true) {
+  clearPartDims();
+  const mm = DIMS[hit.part];
+  if (!mm || (exploded && hit.part === "shell")) return;   // 分解のときは、箱の寸法がもう出ている
+  const frame = hit.obj.parent;   // 部品の入っている組の向きで測る（牛と一緒に動いても、線も一緒に動く）
+  frame.updateWorldMatrix(true, true);
+  const inv = frame.matrixWorld.clone().invert(), lo = V(Infinity, Infinity, Infinity), hi = V(-Infinity, -Infinity, -Infinity), m = new THREE.Matrix4(), p = V(0, 0, 0);
+  scene.traverse((o) => {
+    if (!o.isMesh || o.userData.part !== hit.part || !shown(o) || o.geometry.type === "TubeGeometry") return;   // 線は入れない
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    const b = o.geometry.boundingBox;
+    m.multiplyMatrices(inv, o.matrixWorld);
+    for (let i = 0; i < 8; i++) { p.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(m); lo.min(p); hi.max(p); }
+  });
+  const size = V(0, 0, 0).subVectors(hi, lo), mid = V(0, 0, 0).addVectors(lo, hi).multiplyScalar(0.5), c = cam.position.clone().applyMatrix4(inv);
+  const label = [null, null, null], order = [0, 1, 2].sort((a, b) => size.getComponent(b) - size.getComponent(a));
+  [...mm].sort((a, b) => b - a).forEach((v, i) => { label[order[i]] = v + " mm"; });
+  const sx = c.x > mid.x ? 1 : -1, sz = c.z > mid.z ? 1 : -1, X = sx > 0 ? hi.x : lo.x, Z = sz > 0 ? hi.z : lo.z;   // 見ている側の辺に出す
+  const o = Math.max(0.3, 0.14 * Math.max(size.x, size.y, size.z)), r = Math.min(0.08, o * 0.08);
+  pdims = new THREE.Group();
+  if (label[0]) dim(V(lo.x, lo.y, Z), V(hi.x, lo.y, Z), V(0, -o * 0.4, sz * o), label[0], pdims, true, r);
+  if (label[2]) dim(V(X, lo.y, lo.z), V(X, lo.y, hi.z), V(sx * o, -o * 0.4, 0), label[2], pdims, true, r);
+  if (label[1]) dim(V(X, lo.y, Z), V(X, hi.y, Z), V(sx * o * 0.7, 0, sz * o * 0.7), label[1], pdims, true, r);
+  frame.add(pdims);
+  // 小さく見えているときは、その部品に寄る（数字が重ならないように）
+  const ctr = mid.clone().applyMatrix4(frame.matrixWorld), diag = size.length(), fit = 2 * Math.tan((cam.fov * Math.PI) / 360);
+  if (zoom && (diag / (cam.position.distanceTo(ctr) * fit)) * innerHeight < 150) {
+    const d = Math.max(controls.minDistance, diag / (0.35 * fit)), dir = cam.position.clone().sub(controls.target).normalize();
+    tween = { at: performance.now(), p0: cam.position.clone(), t0: controls.target.clone(), p1: ctr.clone().add(dir.multiplyScalar(d)), t1: ctr };
+    viewName = "part";
+    $("view").textContent = T.whole;
+  }
+}
 
 // ---------- 基地局: 柱の +z の面、高さ 3m ----------
 const baseG = new THREE.Group();
@@ -530,6 +577,7 @@ function setExplode(on) {
   $("explode").classList.toggle("on", on);
   if (on) { if (playing) setPlaying(false); setPose(0); goView("explode"); }
   else if (viewName === "explode") goView("near");
+  if (picked) partDims(picked, false);
   dirty = true;
 }
 $("s1").textContent = T.s1; $("s2").textContent = T.s2; $("explode").textContent = T.explode; $("play").textContent = T.play; $("view").textContent = T.whole;
@@ -551,8 +599,9 @@ function glow(part, on) {
 function pick(hit) {
   if (picked) glow(picked.part, false);
   picked = hit;
-  if (!hit) { info.hidden = true; dirty = true; return; }
+  if (!hit) { clearPartDims(); info.hidden = true; dirty = true; return; }
   glow(hit.part, true);
+  partDims(hit);
   const p = PARTS[hit.part], n = EN ? p[2] : p[0], d = EN ? p[3] : p[1], sz = Array.isArray(p[4]) ? p[4][EN ? 1 : 0] : p[4];
   info.className = "";
   info.hidden = false;
