@@ -384,8 +384,10 @@ dim(V(BX / 2, 0, -BZ / 2), V(BX / 2, 0, BZ / 2), V(2.2, 0, 0), "68 mm");
 dim(V(-BX / 2, 0, -BZ / 2), V(-BX / 2, BY, -BZ / 2), V(-1.6, 0, -1.6), "50 mm");
 
 // ---------- 押した部品の寸法を、その部品のまわりに線で出す（mm。長い辺から順に当てる）----------
+// one: 同じ名前の物がいくつもあるときは、1つだけ測る（スペーサーは押した1本、電池は1本）
+const isCell = (o) => o.geometry.type === "CylinderGeometry";
 const DIMS = { shell: [100, 68, 50], lid: [100, 68], board: [72, 47.5], pico: [51, 21], imu: [21, 16], sd: [21, 18], rak: [15.5, 15],
-  base: [150, 100, 70], baseant: [200] };
+  base: [150, 100, 70], baseant: [200], spacer: { mm: [20], one: () => true }, battery: { mm: [50.5, 14.5], one: isCell } };
 let pdims = null;
 function clearPartDims() {
   if (!pdims) return;
@@ -395,13 +397,19 @@ function clearPartDims() {
 }
 function partDims(hit, zoom = true) {
   clearPartDims();
-  const mm = DIMS[hit.part];
-  if (!mm || (exploded && hit.part === "shell")) return;   // 分解のときは、箱の寸法がもう出ている
-  const frame = hit.obj.parent;   // 部品の入っている組の向きで測る（牛と一緒に動いても、線も一緒に動く）
+  const spec = DIMS[hit.part];
+  if (!spec || (exploded && hit.part === "shell")) return;   // 分解のときは、箱の寸法がもう出ている
+  const mm = spec.mm || spec;
+  let only = null;
+  if (spec.one) {
+    if (spec.one(hit.obj)) only = hit.obj;
+    else scene.traverse((o) => { if (!only && o.isMesh && o.userData.part === hit.part && spec.one(o)) only = o; });
+  }
+  const frame = (only || hit.obj).parent;   // 部品の入っている組の向きで測る（牛と一緒に動いても、線も一緒に動く）
   frame.updateWorldMatrix(true, true);
   const inv = frame.matrixWorld.clone().invert(), lo = V(Infinity, Infinity, Infinity), hi = V(-Infinity, -Infinity, -Infinity), m = new THREE.Matrix4(), p = V(0, 0, 0);
   scene.traverse((o) => {
-    if (!o.isMesh || o.userData.part !== hit.part || !shown(o) || o.geometry.type === "TubeGeometry") return;   // 線は入れない
+    if (!o.isMesh || o.userData.part !== hit.part || !shown(o) || o.geometry.type === "TubeGeometry" || (only && o !== only)) return;   // 線は入れない
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
     const b = o.geometry.boundingBox;
     m.multiplyMatrices(inv, o.matrixWorld);
@@ -420,7 +428,12 @@ function partDims(hit, zoom = true) {
   // 小さく見えているときは、その部品に寄る（数字が重ならないように）
   const ctr = mid.clone().applyMatrix4(frame.matrixWorld), diag = size.length(), fit = 2 * Math.tan((cam.fov * Math.PI) / 360);
   if (zoom && (diag / (cam.position.distanceTo(ctr) * fit)) * innerHeight < 150) {
-    const d = Math.max(controls.minDistance, diag / (0.35 * fit)), dir = cam.position.clone().sub(controls.target).normalize();
+    const dir = cam.position.clone().sub(controls.target).normalize();
+    let d = Math.max(controls.minDistance, diag / (0.35 * fit));
+    // 箱の中の部品に寄るときも、カメラは箱の外に置く（中に入ると、壁や電池で見えなくなる）
+    const bx = new THREE.Box3().setFromObject(layers[0]);   // 箱（ケース）
+    const sph = bx.getBoundingSphere(new THREE.Sphere()), v = ctr.clone().sub(sph.center), R = sph.radius + 1;
+    if (v.length() < R) { const k = v.dot(dir); d = Math.max(d, -k + Math.sqrt(k * k - v.lengthSq() + R * R)); }
     tween = { at: performance.now(), p0: cam.position.clone(), t0: controls.target.clone(), p1: ctr.clone().add(dir.multiplyScalar(d)), t1: ctr };
     viewName = "part";
     $("view").textContent = T.whole;

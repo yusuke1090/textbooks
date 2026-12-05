@@ -523,7 +523,13 @@ function partDims(hit, zoom = true) {
   // 小さく見えているときは、その部品に寄る（数字が重ならないように）
   const ctr = mid.clone().applyMatrix4(frame.matrixWorld), diag = size.length(), fit = 2 * Math.tan((cam.fov * Math.PI) / 360);
   if (zoom && (diag / (cam.position.distanceTo(ctr) * fit)) * innerHeight < 150) {
-    const d = Math.max(controls.minDistance, diag / (0.35 * fit)), dir = cam.position.clone().sub(controls.target).normalize();
+    const dir = cam.position.clone().sub(controls.target).normalize();
+    let d = Math.max(controls.minDistance, diag / (0.35 * fit));
+    // 箱の中の部品に寄るときも、カメラは箱の外に置く（中に入ると、壁や電池で見えなくなる）
+    const bx = new THREE.Box3();
+    boxG.children.forEach((w) => { if (w !== lid) bx.expandByObject(w); });   // 箱（ふたは除く）
+    const sph = bx.getBoundingSphere(new THREE.Sphere()), v = ctr.clone().sub(sph.center), R = sph.radius + 1;
+    if (v.length() < R) { const k = v.dot(dir); d = Math.max(d, -k + Math.sqrt(k * k - v.lengthSq() + R * R)); }
     tween = { at: performance.now(), p0: cam.position.clone(), t0: controls.target.clone(), p1: ctr.clone().add(dir.multiplyScalar(d)), t1: ctr };
     viewName = "part";
     $("view").textContent = T.whole;
