@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ピコの教科書の付録I（カラス撃退のシステムを作る）の動画を作る（使い方は tools/video.py）。
+"""ピコの教科書の付録H（カラス撃退のシステムを作る）の動画を作る（使い方は tools/video.py）。
 
     .venv/bin/python tools/make_camera_videos.py [名前 …]                # 動画を作る
     .venv/bin/python tools/make_camera_videos.py --still フォルダ 名前 5 20   # その秒のコマを PNG にして見る

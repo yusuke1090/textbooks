@@ -1,4 +1,4 @@
-# Appendix J. Building a cow behaviour sensor
+# Appendix I. Building a cow behaviour sensor
 
 ![A cow wearing a collar (New Zealand)](images/h-collar.jpg)
 
@@ -19,7 +19,7 @@ We build it in two stages.
 
 ```text
 Collar (on top of the neck)              Base station (barn post, 3 m up)        Home/office
- MPU-6050 → Pico → RAK3172  ── LoRa 920 MHz ──→ RAK3172 → Pico 2 W  ── Wi-Fi ──→ PC (receiver.py from Appendix H)
+ MPU-6050 → Pico → RAK3172  ── LoRa 920 MHz ──→ RAK3172 → Pico 2 W  ── Wi-Fi ──→ PC (receiver.py)
  (stage 1 logs to microSD)
 ```
 
@@ -27,7 +27,7 @@ Collar (on top of the neck)              Base station (barn post, 3 m up)       
 | --- | --- | --- |
 | Collar | Measures acceleration at 25 Hz. Classifies every 2 s and sends the 5-minute totals (20 bytes) | 3 AA lithium batteries |
 | Base station | One per barn. Receives every collar in that barn, turns each packet into one line of text and sends it over Wi-Fi. The PC stores and shows it | USB AC adapter |
-| PC | `receiver.py` from Appendix H keeps a CSV per cow per day, which you can view on a phone | — |
+| PC | `receiver.py` (below) keeps a CSV per cow per day, which you can view on a phone | — |
 
 The collar classifies on board and sends only the results because sending raw acceleration would keep the radio on much longer, and the battery would not last (Chapter 18).
 
@@ -37,7 +37,7 @@ The collar classifies on board and sends only the results because sending raw ac
 
 | Bought | Item | How many | Where to buy | Notes |
 | --- | --- | --- | --- | --- |
-| [buy:cow-pico] | Pico | 1 | [Amazon](https://www.amazon.co.jp/s?k=Raspberry+Pi+Pico) · [AliExpress](https://www.aliexpress.com/w/wholesale-raspberry-pi-pico-rp2040.html) | A second one, apart from Appendix I. No wireless needed |
+| [buy:cow-pico] | Pico | 1 | [Amazon](https://www.amazon.co.jp/s?k=Raspberry+Pi+Pico) · [AliExpress](https://www.aliexpress.com/w/wholesale-raspberry-pi-pico-rp2040.html) | A second one, apart from Appendix H. No wireless needed |
 | [buy:cow-gy521] | MPU-6050 module (GY-521) | 1 | [Amazon](https://www.amazon.co.jp/s?k=GY-521+MPU-6050) · [AliExpress](https://www.aliexpress.com/w/wholesale-gy-521-mpu6050.html) | The same as in Chapter 11. Measures acceleration and rotation |
 | [buy:cow-sdmod] | microSD module (3.3 V, SPI) | 1 | [Amazon](https://www.amazon.co.jp/s?k=microSD+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB+SPI+3.3V) · [AliExpress](https://www.aliexpress.com/w/wholesale-micro-sd-card-module-spi-3.3v.html) | The small 6-pin kind. Avoid the bigger 5 V kind (with a regulator and a 74LVC125): it draws a few mA even while idle |
 | [buy:cow-sdcard] | microSD card (8–32 GB, high endurance) | 2 | [Amazon](https://www.amazon.co.jp/s?k=microSD+32GB+%E9%AB%98%E8%80%90%E4%B9%85) · [AliExpress](https://www.aliexpress.com/w/wholesale-high-endurance-microsd-32gb.html) | About 100 MB a day. Swap the two |
@@ -86,7 +86,7 @@ The collar classifies on board and sends only the results because sending raw ac
 ### Create the project
 
 1. Press the Pico icon on the left of VS Code and press **New C/C++ Project** (Chapter 4)
-2. Set it up as in "Create the project" in Appendix I, but with Name `cowlog` (this makes `~/dev/cowlog`)
+2. Set it up as in "Create the project" in Appendix H, but with Name `cowlog` (this makes `~/dev/cowlog`)
 3. Press **Create**. Success if `cowlog.cpp` and `CMakeLists.txt` appear on the left
 4. In the VS Code terminal, download the SD card library [no-OS-FatFS](https://github.com/carlk3/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico) into the project
 
@@ -288,7 +288,7 @@ Success if it says `25 per second` and z is about 1.00 on the desk (the numbers 
 
 | What you see | Cause and fix |
 | --- | --- |
-| `MPU-6050 not found` over and over | Check SDA (pin 6) and SCL (pin 7) are not swapped, and VCC and GND. Also check the Pico's legs go all the way into the breadboard (what actually happened in Appendix I) |
+| `MPU-6050 not found` over and over | Check SDA (pin 6) and SCL (pin 7) are not swapped, and VCC and GND. Also check the Pico's legs go all the way into the breadboard (what actually happened in Appendix H) |
 | Sometimes `24 per second` or `26 per second` | Normal. Reading and measuring times drift a little |
 | `FIFO empty` | The MPU-6050 is not measuring. Unplug and replug USB |
 
@@ -395,7 +395,7 @@ Success if you see `Succeeded` and the `moo` you wrote comes back.
 | 100 kΩ (first) | Between battery + and GP26 (pin 31) |
 | 100 kΩ (second) and 0.1 µF | Between GP26 (pin 31) and GND |
 
-- The 1N5819 keeps USB's 5 V and the battery from clashing, even with USB plugged in (as in Appendix I)
+- The 1N5819 keeps USB's 5 V and the battery from clashing, even with USB plugged in (as in Appendix H)
 - The battery voltage (about 5.4 V for three new AA lithium cells) is above the ADC's 3.3 V limit, so two 100 kΩ resistors halve it for GP26. The program doubles it back
 - Pico-compatible boards may not have Chapter 17's GP29 (one third of VSYS), so we use GP26
 
@@ -886,8 +886,8 @@ Heat and illness candidates are judged on hourly totals (Chapter 18), so 5 minut
 
 Stage 2 has two projects: `cowcollar` for the collar and `cowbase` for the base station. Building the base station first lets you check the collar's packets straight away.
 
-1. With **New C/C++ Project**, make Name `cowbase`, Board type **Pico 2 W** and **Pico wireless options** **Background lwIP** (as in Appendix H)
-2. Make `rak3172.h` in the same folder (contents below). Also copy Appendix H's `wifi_udp.h` and change the Wi-Fi name, password and the PC's IP address
+1. With **New C/C++ Project**, make Name `cowbase`, Board type **Pico 2 W** and **Pico wireless options** **Background lwIP**
+2. Make `rak3172.h` in the same folder (contents below)
 3. Add `hardware_uart` to `target_link_libraries` in `CMakeLists.txt`
 4. Wire the RAK3172 to the Pico 2 W as in the table above
 
@@ -1133,7 +1133,37 @@ Check the collar's Pico and RAK3172 with the same program too (after making `cow
 
 ### The base station program
 
-The base station receives the collars and turns each packet into the same kind of line as Appendix H (`cow,cow number,name=value,...`), sent to the PC over Wi-Fi. Run Appendix H's `receiver.py` on the PC.
+The base station receives the collars, turns each packet into one line (`cow,cow number,name=value,...`) and sends it to the PC over Wi-Fi.
+
+Create `wifi_udp.h` in the `cowbase` folder with the contents below. Change the Wi-Fi name, password and the PC's IP address.
+
+```cpp
+#pragma once
+// Send one line at a time from the base station (Pico 2 W) to receiver.py on the PC
+#include "pico/cyw43_arch.h"
+#include "lwip/pbuf.h"
+#include "lwip/udp.h"
+
+#define WIFI_SSID     "barn Wi-Fi name"
+#define WIFI_PASSWORD "Wi-Fi password"
+#define RECEIVER_IP   "192.168.1.10"      // the PC's IP address (run hostname -I on it)
+constexpr uint16_t RECEIVER_PORT = 5005;
+
+inline udp_pcb* udp_out = nullptr;
+inline ip_addr_t receiver;
+
+// Call once at the start of main(). Returns true when connected to Wi-Fi (waits up to 30 s)
+inline bool wifi_begin() {
+    if (cyw43_arch_init()) return false;
+    cyw43_arch_enable_sta_mode();
+    ipaddr_aton(RECEIVER_IP, &receiver);
+    udp_out = udp_new();
+    return cyw43_arch_wifi_connect_timeout_ms(WIFI_SSID, WIFI_PASSWORD, CYW43_AUTH_WPA2_AES_PSK, 30000) == 0;
+}
+```
+
+- It sends with **UDP**, a simple way to send that does not check whether the data arrived
+- Do not put this file, which contains your password, on GitHub
 
 Make `cowbase.cpp` the following program and write it.
 
@@ -1197,7 +1227,7 @@ void udp_line(const char* s) {
     cyw43_arch_lwip_end();
 }
 
-// send block b of the three (0 now, 1 five min ago, 2 ten min ago) to the PC as an Appendix H line
+// send block b of the three (0 now, 1 five min ago, 2 ten min ago) to the PC as one line
 void forward(const CowPacket& p, int b, int rssi, int snr) {
     char out[200];
     snprintf(out, sizeof out, "cow,%u,seq=%u,ago=%d,rest=%u,eat=%u,walk=%u,rum=%u,bat=%u,rssi=%d,snr=%d\n",
@@ -1269,6 +1299,70 @@ Receiving
 ```
 
 There is no collar yet, so this is success.
+
+### Receiving on the PC
+
+Run the following `receiver.py` on the PC. It saves the lines in one CSV per cow per day and lets you see the latest values in your phone's browser.
+
+```python
+# receiver.py  - usage: python3 receiver.py (run it on the PC, then open http://<PC's IP address>:8000 on your phone)
+# Lines from the base station look like: cow,cow number,name=value,... (e.g. cow,1,seq=0,ago=0,rest=252,eat=48,walk=0,rum=0,bat=92,rssi=-41,snr=9)
+import datetime
+import html
+import socket
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+DATA = Path.home() / "barn-data"      # folder for the CSV files (cow-number-date.csv)
+latest = {}                            # "cow,1" → (time received, ["seq=0", ...])
+
+
+def listen():
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.bind(("", 5005))
+    while True:
+        msg, _ = sock.recvfrom(1024)
+        parts = msg.decode(errors="replace").strip().split(",")
+        if len(parts) < 3:
+            continue
+        now = datetime.datetime.now()
+        latest[",".join(parts[:2])] = (now, parts[2:])
+        DATA.mkdir(exist_ok=True)
+        with open(DATA / f"{parts[0]}-{parts[1]}-{now:%Y-%m-%d}.csv", "a") as f:
+            f.write(f"{now:%H:%M:%S}," + ",".join(parts[2:]) + "\n")
+
+
+class Page(BaseHTTPRequestHandler):
+    def do_GET(self):
+        rows = ""
+        for key, (t, values) in sorted(latest.items()):
+            rows += f"<tr><td>{html.escape(key)}</td><td>{t:%H:%M}</td><td>{html.escape(' '.join(values))}</td></tr>"
+        body = ("<meta charset='utf-8'><meta name='viewport' content='width=device-width'>"
+                "<meta http-equiv='refresh' content='60'><h3>Barn</h3>"
+                f"<table border='1' cellpadding='4'>{rows}</table>").encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):      # do not log every page view
+        pass
+
+
+threading.Thread(target=listen, daemon=True).start()
+print("Listening (UDP port 5005). Page: http://<this PC's IP address>:8000", flush=True)
+ThreadingHTTPServer(("", 8000), Page).serve_forever()
+```
+
+```text
+Listening (UDP port 5005). Page: http://<this PC's IP address>:8000
+```
+
+If you see this and the page on your phone shows "Barn", it works. The table appears once lines from a collar arrive. Each CSV is created when a line arrives, as `~/barn-data/cow-<cow number>-<date>.csv`.
+
+- If your phone cannot open the page, open TCP port 8000 in the PC's firewall
+- Press Ctrl+C to stop it. To keep it running all the time, make it a systemd service
 
 ### The collar program
 
@@ -1548,7 +1642,7 @@ Even when cutting costs, keep the waterproofing, stainless screws, a lead-free w
 - Put the collar in an IP67 case whose only hole is the vent. Desiccant, conformal coating, stainless screws. Fix the IMU firmly and keep its direction the same. A counterweight keeps the case on top of the neck
 - In stage 2, the collar classifies every 2 s and sends 20 bytes holding the latest three 5-minute totals, at a random moment 0–60 s late, by RAK3172 P2P at 13 dBm (20 mW)
 - One base station per barn receives hundreds of cows. Even with 500, about 0.5% of the data is lost
-- The base station is a Pico 2 W and a RAK3172. It turns packets into Appendix H's lines and sends them to the PC over Wi-Fi. Mount it 3 m up on a post near the middle
+- The base station is a Pico 2 W and a RAK3172. It turns packets into lines and sends them to the PC's `receiver.py` over Wi-Fi. Mount it 3 m up on a post near the middle
 - Ask the seller whether P2P meets Japan's rules (listen before sending)
 
 ## Exercises

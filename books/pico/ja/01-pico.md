@@ -104,7 +104,7 @@ OS がないので、電源を入れるとすぐに自分のプログラムが�
 | Raspberry Pi AI カメラ | ソニーの IMX500（イメージセンサーの中に AI の回路がある） | ラズパイにつなぐと、カメラの中で物を見分ける |
 | AI HAT+ | Hailo-8L（13 TOPS）か Hailo-8（26 TOPS） | ラズパイ5 に重ねる |
 | AI HAT+ 2 | Hailo-10H（40 TOPS）とメモリ 8GB | ラズパイ5 に重ねる。文章を作る AI（生成 AI）も動かせる |
-| Grove Vision AI V2（Seeed。ラズパイではない） | Arm Ethos-U55 | マイコンだけで物を見分ける（付録I） |
+| Grove Vision AI V2（Seeed。ラズパイではない） | Arm Ethos-U55 | マイコンだけで物を見分ける（付録H） |
 
 ![ラズパイ5 に、NPU（Hailo-8L）を載せた板を重ねたもの（AI キット）](images/pi-ai-hat.jpg)
 
@@ -132,7 +132,7 @@ AI の計算は、「かけ算して足す」をとても多くくり返しま�
 | Grove Vision AI V2 | ○（Cortex-M55） | − | ○（Ethos-U55） |
 | スマホ | ○ | ○ | ○ |
 
-ピコだけでカメラの AI が回らないのは、CPU が遅くメモリが少ないうえに、NPU がないからです。付録I では、NPU の付いたマイコン（Grove Vision AI V2）に見分けてもらい、ピコは動かす役にします。
+ピコだけでカメラの AI が回らないのは、CPU が遅くメモリが少ないうえに、NPU がないからです。付録H では、NPU の付いたマイコン（Grove Vision AI V2）に見分けてもらい、ピコは動かす役にします。
 
 ## ボードの各部
 

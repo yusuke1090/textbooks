@@ -26,7 +26,6 @@
   {"part": {"ja": "付録", "en": "Appendix"}, "file": "e-micropython.md", "title": {"ja": "付録E. MicroPython で手早く試す", "en": "Appendix E. Quick tests with MicroPython"}},
   {"part": {"ja": "付録", "en": "Appendix"}, "file": "f-photos.md", "title": {"ja": "付録F. 写真の出典", "en": "Appendix F. Photo credits"}},
   {"part": {"ja": "付録", "en": "Appendix"}, "file": "g-xmas.md", "title": {"ja": "付録G. クリスマスのイルミネーションを作る", "en": "Appendix G. Making Christmas lights"}},
-  {"part": {"ja": "付録", "en": "Appendix"}, "file": "h-board.md", "title": {"ja": "付録H. 伝言板のアイデアをピコで作る", "en": "Appendix H. Building the message-board ideas with the Pico"}},
-  {"part": {"ja": "付録", "en": "Appendix"}, "file": "i-camera.md", "title": {"ja": "付録I. カラス撃退のシステムを作る", "en": "Appendix I. Building a crow-chasing system"}},
-  {"part": {"ja": "付録", "en": "Appendix"}, "file": "j-collar.md", "title": {"ja": "付録J. 牛の行動モニタリングセンサーを作る", "en": "Appendix J. Building a cow behaviour sensor"}}
+  {"part": {"ja": "付録", "en": "Appendix"}, "file": "i-camera.md", "title": {"ja": "付録H. カラス撃退のシステムを作る", "en": "Appendix H. Building a crow-chasing system"}},
+  {"part": {"ja": "付録", "en": "Appendix"}, "file": "j-collar.md", "title": {"ja": "付録I. 牛の行動モニタリングセンサーを作る", "en": "Appendix I. Building a cow behaviour sensor"}}
 ]

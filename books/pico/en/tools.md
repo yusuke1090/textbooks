@@ -78,7 +78,7 @@ There are three types, one for each combination of ends.
 | Type | What it connects |
 | --- | --- |
 | Male–male | Breadboard holes to each other. The most common (the LED in Chapter 7) |
-| Male–female | The breadboard to a module with pins sticking out (the camera in Appendix I) |
+| Male–female | The breadboard to a module with pins sticking out (the camera in Appendix H) |
 | Female–female | Pins directly to each other. Connects the Pico and a sensor without a breadboard |
 
 ![Male–male](images/jumper-wires.jpg)

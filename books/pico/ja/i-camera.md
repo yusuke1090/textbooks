@@ -1,4 +1,4 @@
-# 付録I. カラス撃退のシステムを作る
+# 付録H. カラス撃退のシステムを作る
 
 ![ハシブトガラス（大阪）](images/h-crow.jpg)
 
@@ -42,7 +42,7 @@
 | [buy:bottle] | 2L のペットボトル | 1本 | — | 水を入れる |
 | [buy:adapter] | AC アダプター 12V 2A と、DC ジャックのねじ端子 | 1組 | [Amazon](https://www.amazon.co.jp/s?k=AC%E3%82%A2%E3%83%80%E3%83%97%E3%82%BF%E3%83%BC+12V+2A+PSE+DC%E3%82%B8%E3%83%A3%E3%83%83%E3%82%AF+%E7%AB%AF%E5%AD%90%E5%8F%B0) · [AliExpress](https://ja.aliexpress.com/w/wholesale-dc-female-jack-screw-terminal-5.5x2.1.html) | ポンプとサーボの電源。PSE マークのあるもの |
 | [buy:lm2596] | DC-DC 降圧モジュール（LM2596） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=LM2596+%E9%99%8D%E5%9C%A7+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://ja.aliexpress.com/w/wholesale-lm2596-step-down-module.html) | 12V から、サーボとピコの 5V を作る。200円くらい |
-| [buy:mosfet] | MOSFET モジュール（D4184 など） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=D4184+MOSFET+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://ja.aliexpress.com/w/wholesale-d4184-mosfet-module.html) | 付録H と同じ。**3.3V** の合図で動くもの |
+| [buy:mosfet] | MOSFET モジュール（D4184 など） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=D4184+MOSFET+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://ja.aliexpress.com/w/wholesale-d4184-mosfet-module.html) | **3.3V** の合図で動くもの |
 | [buy:1n4007] | ダイオード 1N4007 | 1本 | [Amazon](https://www.amazon.co.jp/s?k=1N4007+%E3%83%80%E3%82%A4%E3%82%AA%E3%83%BC%E3%83%89) · [AliExpress](https://ja.aliexpress.com/w/wholesale-1n4007-diode.html) | ポンプの横に付ける。止めたときに出る逆向きの電気からピコを守る |
 | [buy:1n5819] | ショットキーダイオード 1N5819 | 1本 | [Amazon](https://www.amazon.co.jp/s?k=1N5819+%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88%E3%82%AD%E3%83%BC%E3%83%80%E3%82%A4%E3%82%AA%E3%83%BC%E3%83%89) · [AliExpress](https://ja.aliexpress.com/w/wholesale-1n5819-schottky-diode.html) | 5V からピコの VSYS へ。PC の USB とつないだままでも、電気がぶつからない |
 | [buy:cap470] | 電解コンデンサ 470µF 16V | 1個 | [Amazon](https://www.amazon.co.jp/s?k=%E9%9B%BB%E8%A7%A3%E3%82%B3%E3%83%B3%E3%83%87%E3%83%B3%E3%82%B5+470uF+16V) · [AliExpress](https://ja.aliexpress.com/w/wholesale-470uf-16v-electrolytic-capacitor.html) | 5V の ＋ と − の列の間に。サーボが動き出すときの電圧の落ち込みをならす |

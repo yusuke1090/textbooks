@@ -585,7 +585,7 @@
   "startswith": "Checks whether text starts with some text (Python).",
   "encode": "Turns text into bytes (Python). Used before sending or writing.",
   "datetime": "The date and time module (Python). datetime.datetime.now() gives the current time.",
-  "#include <PicoCamera.h>": "The PicoCamera camera library (Appendix I). git clone it into the project and add add_subdirectory(PicoCamera) and pico_camera to CMakeLists.txt.",
+  "#include <PicoCamera.h>": "The PicoCamera camera library (Appendix H). git clone it into the project and add add_subdirectory(PicoCamera) and pico_camera to CMakeLists.txt.",
   "add_subdirectory": "Also reads the CMakeLists.txt in another folder and builds the library in it (CMakeLists.txt).",
   "pico_camera": "The name of the PicoCamera library (add it to target_link_libraries in CMakeLists.txt).",
   "camera_config_t": "A type holding the camera settings (PicoCamera). Fill in the GP numbers, picture format, size and so on, and pass it to pico_camera_init().",
@@ -674,7 +674,7 @@
   "$ .venv/bin/activate": "The file that turns on the virtual environment. Load it with source",
   "$ g++ --version": "Shows the g++ version",
 
-  "f_mount": "Makes an SD card usable (FatFs). In f_mount(&fs, \"\", 1), the 1 means read it straight away. Returns FR_OK on success (Appendix J).",
+  "f_mount": "Makes an SD card usable (FatFs). In f_mount(&fs, \"\", 1), the 1 means read it straight away. Returns FR_OK on success (Appendix I).",
   "f_open": "Opens a file (FatFs). FA_WRITE to write, FA_READ to read, FA_CREATE_NEW to make a new one, FA_CREATE_ALWAYS to replace it.",
   "f_close": "Closes a file (FatFs). Closing makes sure what you wrote is on the card.",
   "f_write": "Writes bytes to a file (FatFs). f_write(&file, data, number of bytes, &bytes written).",

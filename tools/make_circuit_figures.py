@@ -8,9 +8,9 @@
 - books/pico/images/button-sch.svg      7章 外付けのボタン（button-breadboard.svg の下）
 - books/pico/images/pot-sch.svg         8章 ボリューム（pot-breadboard.svg の下）
 - books/pico/images/xmas-sch.svg        付録G イルミネーション（xmas-breadboard.svg の下）
-- books/pico/images/camera-sch.svg      付録I カメラとピコ（camera-wiring.svg の下）
-- books/pico/images/aim-sch.svg         付録I 首振りと水（aim-wiring.svg の下）
-- books/pico/images/ai-sch.svg          付録I AI カメラとピコ（ai-wiring.svg の下）
+- books/pico/images/camera-sch.svg      付録H カメラとピコ（camera-wiring.svg の下）
+- books/pico/images/aim-sch.svg         付録H 首振りと水（aim-wiring.svg の下）
+- books/pico/images/ai-sch.svg          付録H AI カメラとピコ（ai-wiring.svg の下）
 作り直したら python3 tools/translate_figures.py pico で英語の図も作り直す。
 """
 from make_xmas_figures import OUT, INK, SUB, text, line, svg

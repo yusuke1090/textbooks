@@ -98,7 +98,7 @@ while (true) {
 | CPU | Arm Cortex-M0+、2コア、133MHz | Xtensa LX7、2コア、240MHz | RISC-V、1コア、160MHz |
 | メモリ | 264KB | 512KB（8MB の PSRAM 付きの基板が多い） | 400KB |
 | Wi-Fi・Bluetooth | なし（Pico W はあり） | あり | あり |
-| カメラ | 専用の口はない。PIO で受ける（付録I） | 専用の口がある。カメラ付きの基板が多い | つなげない |
+| カメラ | 専用の口はない。PIO で受ける（付録H） | 専用の口がある。カメラ付きの基板が多い | つなげない |
 | 使える GP の数 | 26本 | 多い（基板による） | 少ない（基板による。11〜15本） |
 | プログラムの書き方 | Pico SDK（C++）、MicroPython | ESP-IDF（C / C++）、Arduino、MicroPython | ESP32-S3 と同じ |
 

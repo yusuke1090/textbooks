@@ -154,8 +154,8 @@ tools/            図や用語の一覧を作るスクリプト
 - コードの言葉の説明は `glossary.json`（キーの書き方は Pico Studio の README の「ガイドの書き方」）
 - 2章（開発器具と使い方）は、2026-11-30 にもとの7章「道具の使い方」をまとめたもの（8章から先は1つずつ繰り上がった）。ジャンパーワイヤーとテスター（写真の UNI-T UT33B）の図は `python3 tools/make_tester_figures.py`、はんだ付けとテスターの動画は `.venv/bin/python tools/make_pico_videos.py` で作る
 - 付録G（クリスマスのイルミネーション）の図2枚は `python3 tools/make_xmas_figures.py` で作る
-- 付録I（カラス撃退）の図は `tools/make_camera_figures.py`・`make_circuit_figures.py`、動画（camera-wiring・servo-wiring・pump-wiring）は `.venv/bin/python tools/make_camera_videos.py`。New C/C++ Project の番号付きの画像は `python3 tools/make_project_shot.py スクショ.png books/pico/images/crow-new-project.png`（Location のユーザー名は灰色で隠す）
-- 付録H（伝言板のアイデアをピコで作る）は、スマート農業News の伝言板（#1〜#6）ごとの作り方と買う物。`wifi_udp.h` は ```` ```cpp ````（Pico 2 W 用）なので `build_guide_cpp.py` の対象外。直したら board を pico2_w にした別のプロジェクトでビルドを確かめる。伝言板に新しいアイデアが増えたら、ここに節を足す
+- 付録H（カラス撃退）の図は `tools/make_camera_figures.py`・`make_circuit_figures.py`、動画（camera-wiring・servo-wiring・pump-wiring）は `.venv/bin/python tools/make_camera_videos.py`。New C/C++ Project の番号付きの画像は `python3 tools/make_project_shot.py スクショ.png books/pico/images/crow-new-project.png`（Location のユーザー名は灰色で隠す）
+- 付録I（牛の首輪）の基地局の `wifi_udp.h`・`cowbase.cpp` は ```` ```cpp ````（Pico 2 W 用）なので `build_guide_cpp.py` の対象外。直したら board を pico2_w にした別のプロジェクト（Background lwIP）でビルドを確かめる
 
 ### 🚁 ROS 2 と ArduPilot の教科書（books/ros）
 

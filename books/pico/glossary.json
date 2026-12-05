@@ -603,7 +603,7 @@
   "startswith": "文字が、ある文字で始まっているかを調べる（Python）。",
   "encode": "文字をバイトにする（Python）。送ったり書き込んだりする前に使う。",
   "datetime": "日付と時刻のモジュール（Python）。datetime.datetime.now() で今の時刻。",
-  "#include <PicoCamera.h>": "カメラのライブラリ PicoCamera（付録I）。プロジェクトの中に git clone し、CMakeLists.txt に add_subdirectory(PicoCamera) と pico_camera を足すと使える。",
+  "#include <PicoCamera.h>": "カメラのライブラリ PicoCamera（付録H）。プロジェクトの中に git clone し、CMakeLists.txt に add_subdirectory(PicoCamera) と pico_camera を足すと使える。",
   "add_subdirectory": "別のフォルダの CMakeLists.txt も読んで、その中のライブラリをビルドする（CMakeLists.txt）。",
   "pico_camera": "PicoCamera のライブラリの名前（CMakeLists.txt の target_link_libraries に足す）。",
   "camera_config_t": "カメラの設定をまとめた型（PicoCamera）。つないだ GP の番号・写真の形式・大きさなどを入れて、pico_camera_init() に渡す。",
@@ -693,7 +693,7 @@
   "$ .venv/bin/activate": "仮想環境を有効にするファイル。source で読み込む",
   "$ g++ --version": "g++ のバージョンを表示する",
 
-  "f_mount": "SD カードを使えるようにする（FatFs）。f_mount(&fs, \"\", 1) の 1 は「すぐ読みに行く」。戻り値が FR_OK なら成功（付録J）。",
+  "f_mount": "SD カードを使えるようにする（FatFs）。f_mount(&fs, \"\", 1) の 1 は「すぐ読みに行く」。戻り値が FR_OK なら成功（付録I）。",
   "f_open": "ファイルを開く（FatFs）。FA_WRITE は書く、FA_READ は読む、FA_CREATE_NEW は新しく作る、FA_CREATE_ALWAYS は作り直す。",
   "f_close": "ファイルを閉じる（FatFs）。閉じると、書いた分がカードに残る。",
   "f_write": "ファイルにバイトの並びを書く（FatFs）。f_write(&file, データ, バイト数, &書けた数)。",

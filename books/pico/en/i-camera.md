@@ -1,4 +1,4 @@
-# Appendix I. Building a crow-chasing system
+# Appendix H. Building a crow-chasing system
 
 ![Large-billed crow (Osaka)](images/h-crow.jpg)
 
@@ -42,7 +42,7 @@ The Pico alone cannot run an AI that recognises crows (it has only 264 KB of mem
 | [buy:bottle] | 2 L plastic bottle | 1 | — | Holds the water |
 | [buy:adapter] | 12 V 2 A AC adapter and a DC jack screw terminal | 1 set | [Amazon](https://www.amazon.co.jp/s?k=AC%E3%82%A2%E3%83%80%E3%83%97%E3%82%BF%E3%83%BC+12V+2A+PSE+DC%E3%82%B8%E3%83%A3%E3%83%83%E3%82%AF+%E7%AB%AF%E5%AD%90%E5%8F%B0) · [AliExpress](https://www.aliexpress.com/w/wholesale-dc-female-jack-screw-terminal-5.5x2.1.html) | Power for the pump and servos. Choose one with the PSE mark |
 | [buy:lm2596] | DC-DC step-down module (LM2596) | 1 | [Amazon](https://www.amazon.co.jp/s?k=LM2596+%E9%99%8D%E5%9C%A7+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-lm2596-step-down-module.html) | Makes the 5 V for the servos and the Pico from 12 V. About 200 yen |
-| [buy:mosfet] | MOSFET module (D4184 or similar) | 1 | [Amazon](https://www.amazon.co.jp/s?k=D4184+MOSFET+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-d4184-mosfet-module.html) | The same as Appendix H. One that works with a **3.3 V** signal |
+| [buy:mosfet] | MOSFET module (D4184 or similar) | 1 | [Amazon](https://www.amazon.co.jp/s?k=D4184+MOSFET+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-d4184-mosfet-module.html) | One that works with a **3.3 V** signal |
 | [buy:1n4007] | Diode 1N4007 | 1 | [Amazon](https://www.amazon.co.jp/s?k=1N4007+%E3%83%80%E3%82%A4%E3%82%AA%E3%83%BC%E3%83%89) · [AliExpress](https://www.aliexpress.com/w/wholesale-1n4007-diode.html) | Goes beside the pump. Protects the Pico from the reverse voltage when the pump stops |
 | [buy:1n5819] | Schottky diode 1N5819 | 1 | [Amazon](https://www.amazon.co.jp/s?k=1N5819+%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88%E3%82%AD%E3%83%BC%E3%83%80%E3%82%A4%E3%82%AA%E3%83%BC%E3%83%89) · [AliExpress](https://www.aliexpress.com/w/wholesale-1n5819-schottky-diode.html) | From 5 V into the Pico's VSYS. Even with the PC's USB still connected, the two supplies do not fight |
 | [buy:cap470] | Electrolytic capacitor 470 µF 16 V | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E9%9B%BB%E8%A7%A3%E3%82%B3%E3%83%B3%E3%83%87%E3%83%B3%E3%82%B5+470uF+16V) · [AliExpress](https://www.aliexpress.com/w/wholesale-470uf-16v-electrolytic-capacitor.html) | Between the 5 V + and − rails. Smooths the voltage dip when the servos start moving |

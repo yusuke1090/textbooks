@@ -1,4 +1,4 @@
-# 付録J. 牛の行動モニタリングセンサーを作る
+# 付録I. 牛の行動モニタリングセンサーを作る
 
 ![首輪を付けた牛（ニュージーランド）](images/h-collar.jpg)
 
@@ -19,7 +19,7 @@
 
 ```text
 首輪（牛の首の上）                       基地局（牛舎の柱、高さ 3m）         家・事務所
- MPU-6050 → ピコ → RAK3172  ── LoRa 920MHz ──→ RAK3172 → Pico 2 W  ── Wi-Fi ──→ PC（付録H の receiver.py）
+ MPU-6050 → ピコ → RAK3172  ── LoRa 920MHz ──→ RAK3172 → Pico 2 W  ── Wi-Fi ──→ PC（receiver.py）
  （第1段は microSD に記録）
 ```
 
@@ -27,7 +27,7 @@
 | --- | --- | --- |
 | 首輪 | 25Hz で加速度を測る。2秒ごとに判定し、5分の合計（20バイト）を送る | 単3 リチウム乾電池 3本 |
 | 基地局 | 牛舎1棟に1つ。その牛舎の全部の首輪の電波を受けて、1行の文字にして Wi-Fi で送る。保存と画面は PC | USB の AC アダプター |
-| PC | 付録H の `receiver.py` で、牛ごと・日ごとの CSV に残し、スマホで見る | — |
+| PC | `receiver.py`（下）で、牛ごと・日ごとの CSV に残し、スマホで見る | — |
 
 首輪の中で判定して結果だけを送るのは、加速度をそのまま送ると電波を出す時間が長くなり、電池がもたないためです（18章）。
 
@@ -37,7 +37,7 @@
 
 | 購入済 | もの | 数 | 買う所 | メモ |
 | --- | --- | --- | --- | --- |
-| [buy:cow-pico] | ピコ | 1枚 | [Amazon](https://www.amazon.co.jp/s?k=Raspberry+Pi+Pico) · [AliExpress](https://ja.aliexpress.com/w/wholesale-raspberry-pi-pico-rp2040.html) | 付録I とは別に1枚。無線はいらない |
+| [buy:cow-pico] | ピコ | 1枚 | [Amazon](https://www.amazon.co.jp/s?k=Raspberry+Pi+Pico) · [AliExpress](https://ja.aliexpress.com/w/wholesale-raspberry-pi-pico-rp2040.html) | 付録H とは別に1枚。無線はいらない |
 | [buy:cow-gy521] | MPU-6050 のモジュール（GY-521） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=GY-521+MPU-6050) · [AliExpress](https://ja.aliexpress.com/w/wholesale-gy-521-mpu6050.html) | 11章と同じ物。加速度と角速度を測る |
 | [buy:cow-sdmod] | microSD のモジュール（3.3V 用・SPI） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=microSD+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB+SPI+3.3V) · [AliExpress](https://ja.aliexpress.com/w/wholesale-micro-sd-card-module-spi-3.3v.html) | 6本足の小さい物。5V 用の大きい物（レギュレーターと 74LVC125 が載っている）は、待っている間も数 mA 使うので選ばない |
 | [buy:cow-sdcard] | microSD カード（8〜32GB・高耐久） | 2枚 | [Amazon](https://www.amazon.co.jp/s?k=microSD+32GB+%E9%AB%98%E8%80%90%E4%B9%85) · [AliExpress](https://ja.aliexpress.com/w/wholesale-high-endurance-microsd-32gb.html) | 1日で約 100MB。2枚を入れかえて使う |
@@ -86,7 +86,7 @@
 ### プロジェクトを作る
 
 1. VS Code の左のピコのアイコンを押し、**New C/C++ Project** を押す（4章）
-2. 付録I の「プロジェクトを作る」と同じに設定する。ただし Name は `cowlog` にする（`~/dev/cowlog` ができる）
+2. 付録H の「プロジェクトを作る」と同じに設定する。ただし Name は `cowlog` にする（`~/dev/cowlog` ができる）
 3. **Create** を押し、左に `cowlog.cpp` と `CMakeLists.txt` が出れば成功
 4. VS Code のターミナルで、SD カードのライブラリ [no-OS-FatFS](https://github.com/carlk3/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico) をプロジェクトの中にダウンロードする
 
@@ -288,7 +288,7 @@ MPU-6050 が見つかった
 
 | 出たもの | 原因と直し方 |
 | --- | --- |
-| `MPU-6050 が見つからない` がくり返し出る | SDA（6番）と SCL（7番）の入れ違い、VCC・GND を確かめる。ピコの足がブレッドボードの奥まで入っているかも見る（付録I の実際にあった例） |
+| `MPU-6050 が見つからない` がくり返し出る | SDA（6番）と SCL（7番）の入れ違い、VCC・GND を確かめる。ピコの足がブレッドボードの奥まで入っているかも見る（付録H の実際にあった例） |
 | `1秒で 24 回` や `26 回` がときどき出る | 正常。読む時刻と測る時刻が少しずれるため |
 | `FIFO が空` | MPU-6050 が測っていない。USB を抜いて差し直す |
 
@@ -395,7 +395,7 @@ TEST.TXT: moo 3012
 | 100kΩ（1本目） | 電池の ＋ と GP26（31番）の間 |
 | 100kΩ（2本目）と 0.1µF | GP26（31番）と GND の間 |
 
-- 1N5819 は、USB をつないだままでも、USB の 5V と電池がぶつからないようにします（付録I と同じ）
+- 1N5819 は、USB をつないだままでも、USB の 5V と電池がぶつからないようにします（付録H と同じ）
 - 電池の電圧（新しい単3 リチウム 3本で約 5.4V）は、ピコの ADC の上限 3.3V より高いので、100kΩ 2本で半分にして GP26 で測ります。プログラムで2倍に戻します
 - ピコ互換のボードでは、17章の GP29（VSYS の 3分の1）がないことがあるので、GP26 を使います
 
@@ -886,8 +886,8 @@ PC で試算した、なくすデータの割合です（1回 0.06秒。首輪�
 
 第2段は、首輪のプロジェクト `cowcollar` と、基地局のプロジェクト `cowbase` の2つを作ります。先に基地局を作ると、首輪から送ったものをすぐ確かめられます。
 
-1. **New C/C++ Project** で、Name を `cowbase`、Board type を **Pico 2 W**、**Pico wireless options** を **Background lwIP** にして作る（付録H と同じ）
-2. 同じフォルダに `rak3172.h` を作る（中身は下）。付録H の `wifi_udp.h` もコピーし、Wi-Fi の名前・パスワード・PC の IP アドレスに書きかえる
+1. **New C/C++ Project** で、Name を `cowbase`、Board type を **Pico 2 W**、**Pico wireless options** を **Background lwIP** にして作る
+2. 同じフォルダに `rak3172.h` を作る（中身は下）
 3. `CMakeLists.txt` の `target_link_libraries` に `hardware_uart` を足す
 4. RAK3172 を、上の表のとおりに Pico 2 W につなぐ
 
@@ -1133,7 +1133,37 @@ OK
 
 ### 基地局のプログラム
 
-基地局は、首輪の電波を受けて、付録H と同じ1行（`cow,牛の番号,名前=値,…`）にして Wi-Fi で PC に送ります。PC では付録H の `receiver.py` を動かしておきます。
+基地局は、首輪の電波を受けて1行（`cow,牛の番号,名前=値,…`）にし、Wi-Fi で PC に送ります。
+
+`cowbase` のフォルダに `wifi_udp.h` を作り、次の中身にします。Wi-Fi の名前・パスワード・PC の IP アドレスを書きかえます。
+
+```cpp
+#pragma once
+// 基地局（Pico 2 W）から、PC の receiver.py へ1行ずつ送る
+#include "pico/cyw43_arch.h"
+#include "lwip/pbuf.h"
+#include "lwip/udp.h"
+
+#define WIFI_SSID     "牛舎の Wi-Fi の名前"
+#define WIFI_PASSWORD "Wi-Fi のパスワード"
+#define RECEIVER_IP   "192.168.1.10"      // PC の IP アドレス（PC で hostname -I）
+constexpr uint16_t RECEIVER_PORT = 5005;
+
+inline udp_pcb* udp_out = nullptr;
+inline ip_addr_t receiver;
+
+// main() の最初に1回呼ぶ。Wi-Fi につながれば true（30秒待つ）
+inline bool wifi_begin() {
+    if (cyw43_arch_init()) return false;
+    cyw43_arch_enable_sta_mode();
+    ipaddr_aton(RECEIVER_IP, &receiver);
+    udp_out = udp_new();
+    return cyw43_arch_wifi_connect_timeout_ms(WIFI_SSID, WIFI_PASSWORD, CYW43_AUTH_WPA2_AES_PSK, 30000) == 0;
+}
+```
+
+- 送り方は **UDP** です。届いたかを確かめない、かんたんな送り方です
+- パスワードを書いたこのファイルは、GitHub に上げないでください
 
 `cowbase.cpp` の中身を次のプログラムにして書き込みます。
 
@@ -1197,7 +1227,7 @@ void udp_line(const char* s) {
     cyw43_arch_lwip_end();
 }
 
-// 3回分のうち b 番目（0 が今回、1 が5分前、2 が10分前）を、付録H の1行にして PC へ送る
+// 3回分のうち b 番目（0 が今回、1 が5分前、2 が10分前）を、1行にして PC へ送る
 void forward(const CowPacket& p, int b, int rssi, int snr) {
     char out[200];
     snprintf(out, sizeof out, "cow,%u,seq=%u,ago=%d,rest=%u,eat=%u,walk=%u,rum=%u,bat=%u,rssi=%d,snr=%d\n",
@@ -1269,6 +1299,70 @@ Wi-Fi: つながった
 ```
 
 まだ首輪がないので、ここまで出れば成功です。
+
+### PC で受ける
+
+PC で次の `receiver.py` を動かします。届いた行を牛ごと・日ごとの CSV に残し、スマホのブラウザで最新の値を見られるようにします。
+
+```python
+# receiver.py  ― 使い方: python3 receiver.py（PC で動かし、スマホで http://PC の IP アドレス:8000 を開く）
+# 基地局から届く行の形: cow,牛の番号,名前=値,…（例: cow,1,seq=0,ago=0,rest=252,eat=48,walk=0,rum=0,bat=92,rssi=-41,snr=9）
+import datetime
+import html
+import socket
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+DATA = Path.home() / "barn-data"      # CSV を置くフォルダ（cow-牛の番号-日付.csv）
+latest = {}                            # "cow,1" → (届いた時刻, ["seq=0", ...])
+
+
+def listen():
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.bind(("", 5005))
+    while True:
+        msg, _ = sock.recvfrom(1024)
+        parts = msg.decode(errors="replace").strip().split(",")
+        if len(parts) < 3:
+            continue
+        now = datetime.datetime.now()
+        latest[",".join(parts[:2])] = (now, parts[2:])
+        DATA.mkdir(exist_ok=True)
+        with open(DATA / f"{parts[0]}-{parts[1]}-{now:%Y-%m-%d}.csv", "a") as f:
+            f.write(f"{now:%H:%M:%S}," + ",".join(parts[2:]) + "\n")
+
+
+class Page(BaseHTTPRequestHandler):
+    def do_GET(self):
+        rows = ""
+        for key, (t, values) in sorted(latest.items()):
+            rows += f"<tr><td>{html.escape(key)}</td><td>{t:%H:%M}</td><td>{html.escape(' '.join(values))}</td></tr>"
+        body = ("<meta charset='utf-8'><meta name='viewport' content='width=device-width'>"
+                "<meta http-equiv='refresh' content='60'><h3>牛舎</h3>"
+                f"<table border='1' cellpadding='4'>{rows}</table>").encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):      # 画面を開くたびのログは出さない
+        pass
+
+
+threading.Thread(target=listen, daemon=True).start()
+print("受けている（UDP の 5005 番）。画面は http://この PC の IP アドレス:8000", flush=True)
+ThreadingHTTPServer(("", 8000), Page).serve_forever()
+```
+
+```text
+受けている（UDP の 5005 番）。画面は http://この PC の IP アドレス:8000
+```
+
+これが出て、スマホで開いた画面に「牛舎」と出れば成功です。表は、首輪の行が届いてから出ます。CSV は、行が届いたときに `~/barn-data/cow-牛の番号-日付.csv` にできます。
+
+- スマホで開けないときは、PC のファイアウォールで TCP の 8000 番を開ける
+- 止めるときは Ctrl+C。ずっと動かすには systemd のサービスにする
 
 ### 首輪のプログラム
 
@@ -1548,7 +1642,7 @@ int main() {
 - 首輪は IP67 のケースに入れ、穴は通気ベントだけ。乾燥剤・防湿コーティング・ステンレスのねじ。IMU は固く止め、向きをそろえる。おもりで箱を首の上に保つ
 - 第2段は、2秒ごとに判定し、5分の合計を直近3回分入れた 20バイトにして、0〜60秒でたらめにずらして RAK3172 の P2P で送る。出力は 13dBm（20mW）
 - 基地局は牛舎1棟に1つで、数百頭を受ける。500頭でも、なくすデータは約 0.5%
-- 基地局は Pico 2 W と RAK3172。受けたものを付録H と同じ1行にして Wi-Fi で PC に送る。高さ 3m の真ん中の柱に付ける
+- 基地局は Pico 2 W と RAK3172。受けたものを1行にして、Wi-Fi で PC の `receiver.py` に送る。高さ 3m の真ん中の柱に付ける
 - P2P で日本の決まり（送る前に聞く）を満たすかは、販売元に確かめる
 
 ## 練習問題

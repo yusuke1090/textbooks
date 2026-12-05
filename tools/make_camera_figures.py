@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ピコの教科書の付録I（カラス撃退のシステムを作る）の図を作る。
+"""ピコの教科書の付録H（カラス撃退のシステムを作る）の図を作る。
 
     python3 tools/make_camera_figures.py
 

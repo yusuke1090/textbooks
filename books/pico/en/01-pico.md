@@ -104,7 +104,7 @@ AI that recognises things in a camera picture is slow on a CPU alone, so you add
 | Raspberry Pi AI Camera | Sony IMX500 (an AI circuit inside the image sensor) | Connected to a Raspberry Pi, it recognises things inside the camera |
 | AI HAT+ | Hailo-8L (13 TOPS) or Hailo-8 (26 TOPS) | Stacked on a Raspberry Pi 5 |
 | AI HAT+ 2 | Hailo-10H (40 TOPS) and 8 GB of memory | Stacked on a Raspberry Pi 5. Can also run AI that writes text (generative AI) |
-| Grove Vision AI V2 (Seeed; not a Raspberry Pi) | Arm Ethos-U55 | Recognises things with microcontrollers alone (Appendix I) |
+| Grove Vision AI V2 (Seeed; not a Raspberry Pi) | Arm Ethos-U55 | Recognises things with microcontrollers alone (Appendix H) |
 
 ![A Raspberry Pi 5 with a board carrying an NPU (Hailo-8L) stacked on top (the AI Kit)](images/pi-ai-hat.jpg)
 
@@ -132,7 +132,7 @@ AI calculations repeat "multiply and add" a huge number of times. An NPU is many
 | Grove Vision AI V2 | ○ (Cortex-M55) | − | ○ (Ethos-U55) |
 | Smartphone | ○ | ○ | ○ |
 
-The Pico alone cannot run camera AI because its CPU is slow, its memory is small, and it has no NPU. In Appendix I a microcontroller with an NPU (the Grove Vision AI V2) does the recognising, and the Pico does the moving.
+The Pico alone cannot run camera AI because its CPU is slow, its memory is small, and it has no NPU. In Appendix H a microcontroller with an NPU (the Grove Vision AI V2) does the recognising, and the Pico does the moving.
 
 ## The parts of the board
 
