@@ -13,7 +13,7 @@ We build it in two stages. The pan-tilt and water parts are the same in both sta
 
 ## The overall shape
 
-![The finished system in 3D (drag to turn, tap a part for its name, ▶ Play to watch it spray)](3d/crow.html?en)
+![The finished system in 3D (tap a part for its name and size, 🧩 Exploded to spread out the inside, ▶ Play to watch it spray)](3d/crow.html?en)
 
 ```text
 Camera             finds a crow (in stage 1, anything that moves) and gives its place in the picture

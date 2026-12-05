@@ -9,15 +9,18 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe2ee; font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; touch-action: none; }
-  .ui { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+  .ui { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; z-index: 2; }
   .ui > * { pointer-events: auto; }
   .sp { flex: 1; pointer-events: none; }
   button { font: inherit; font-size: 12.5px; line-height: 1.2; padding: 6px 11px; color: #1e2a1c; background: rgba(255, 255, 255, .9); border: 0; border-radius: 999px; box-shadow: 0 1px 3px rgba(0, 0, 0, .22); cursor: pointer; }
   button.on { color: #fff; background: #2f6f3a; }
   .seg { display: flex; border-radius: 999px; box-shadow: 0 1px 3px rgba(0, 0, 0, .22); overflow: hidden; }
   .seg button { border-radius: 0; box-shadow: none; }
-  #info { position: absolute; left: 8px; bottom: 8px; max-width: min(460px, calc(100% - 16px)); box-sizing: border-box; padding: 7px 12px; color: #eef3ea; background: rgba(20, 26, 19, .8); border-radius: 10px; font-size: 12.5px; line-height: 1.55; pointer-events: none; }
+  #info { position: absolute; left: 8px; bottom: 8px; max-width: min(460px, calc(100% - 16px)); box-sizing: border-box; padding: 7px 12px; color: #eef3ea; background: rgba(20, 26, 19, .8); border-radius: 10px; font-size: 12.5px; line-height: 1.55; pointer-events: none; z-index: 2; }
   #info b { font-size: 13.5px; margin-right: 8px; }
+  #info .size { display: block; margin-top: 2px; color: #ffe2a8; }
+  .dim { font-size: 11px; font-weight: 700; color: #3b4450; background: rgba(255, 255, 255, .85); padding: 0 4px; border-radius: 4px; white-space: nowrap; }
+  #labels { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
   #info.hint { color: #c9d4c3; }
   #err { position: absolute; inset: 0; display: none; place-items: center; padding: 20px; text-align: center; font-size: 14px; color: #333; }
 </style>
@@ -27,6 +30,7 @@
 <div class="ui">
   <div class="seg"><button type="button" id="s2" class="on"></button><button type="button" id="s1"></button></div>
   <button type="button" id="inside"></button>
+  <button type="button" id="explode"></button>
   <button type="button" id="play"></button>
   <span class="sp"></span>
   <button type="button" id="view"></button>
@@ -39,37 +43,38 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 
 const EN = new URLSearchParams(location.search).has("en");
 if (EN) { document.documentElement.lang = "en"; document.title = "Crow-chasing system (3D)"; }
 const T = EN
-  ? { s2: "Stage 2 · AI", s1: "Stage 1", inside: "📦 Inside", play: "▶ Play", stop: "■ Stop", whole: "🏠 Whole", near: "🔍 Device", hint: "Drag to turn · tap a part for its name" }
-  : { s2: "第2段 AI", s1: "第1段", inside: "📦 箱の中", play: "▶ 動かす", stop: "■ 止める", whole: "🏠 全体", near: "🔍 装置", hint: "ドラッグで回す・部品を押すと名前" };
-// 部品: [名前, 役目]（日本語・英語）
+  ? { s2: "Stage 2 · AI", s1: "Stage 1", inside: "📦 Inside", explode: "🧩 Exploded", play: "▶ Play", stop: "■ Stop", whole: "🏠 Whole", near: "🔍 Device", hint: "Drag to turn · tap a part for its name and size" }
+  : { s2: "第2段 AI", s1: "第1段", inside: "📦 箱の中", explode: "🧩 分解", play: "▶ 動かす", stop: "■ 止める", whole: "🏠 全体", near: "🔍 装置", hint: "ドラッグで回す・部品を押すと名前と寸法" };
+// 部品: [名前, 役目]（日本語・英語）、5つ目は寸法（[日本語, 英語] か、どちらも同じ文字）
 const PARTS = {
-  rail: ["手すり", "ベランダの手すり。クランプで挟んで付ける。カラスもよくとまる", "Handrail", "The balcony handrail. The clamp grips it, and crows like to perch on it"],
-  clamp: ["スーパークランプ", "手すりを挟んで、下のつまみのねじで締める", "Super clamp", "Grips the handrail; tighten the screw below"],
-  ballhead: ["ミニ自由雲台", "箱の向きを変えて、つまみで止める。箱の底にナットで付ける", "Mini ball head", "Sets the box's direction and locks with the knob. Bolted to the box bottom"],
-  box: ["箱（ふた付き）", "中にブレッドボードと、降圧・MOSFET のモジュール。前の面にカメラの窓", "Box with lid", "Holds the breadboard and the buck and MOSFET modules. Camera window in front"],
-  pico: ["ピコ（ブレッドボード）", "カメラが見つけた場所を首振りの角度にして、水を出す", "Pico (on the breadboard)", "Turns the spot the camera found into pan and tilt angles, then fires the water"],
-  buck: ["降圧モジュール（LM2596）", "12V から、サーボとピコの 5V を作る", "Buck module (LM2596)", "Makes 5 V for the servos and the Pico from 12 V"],
-  mosfet: ["MOSFET モジュール", "GP22 の合図で 12V のポンプを入れたり切ったりする。水を出す間は赤く光る", "MOSFET module", "Switches the 12 V pump on GP22's signal. Lights red while spraying"],
-  cap: ["電解コンデンサ 470µF", "サーボが動き出すときの、5V の落ち込みをならす", "Capacitor 470 µF", "Smooths the 5 V dip when the servos start"],
-  jack: ["DC ジャックのねじ端子", "AC アダプターの 12V が入る所", "DC jack terminal", "Where the adapter's 12 V comes in"],
-  jumpers: ["ジャンパーワイヤー", "ブレッドボードと、モジュール・サーボをつなぐ", "Jumper wires", "Connect the breadboard to the modules and servos"],
-  pan: ["首振り・左右（サーボ GP6）", "MG90S で左右に回る", "Pan (servo on GP6)", "An MG90S turns it left and right"],
-  tilt: ["首振り・上下（サーボ GP7）", "MG90S で上下に向く", "Tilt (servo on GP7)", "An MG90S points it up and down"],
-  nozzle: ["ノズル", "チューブの先。上下のサーボの台に結束バンドで止める", "Nozzle", "The end of the tube, zip-tied to the tilt plate"],
-  cam1: ["カメラ OV7670（第1段）", "前の写真とくらべて、動いた所を見つける。18本の線でピコへ", "OV7670 camera (stage 1)", "Finds what moved by comparing frames. 18 wires to the Pico"],
-  cam2: ["AI カメラ（第2段）", "Grove Vision AI V2 と OV5647。カラスと人の枠を、3本の線（I2C）でピコへ送る", "AI camera (stage 2)", "Grove Vision AI V2 with an OV5647. Sends crow and person boxes to the Pico over 3 wires (I2C)"],
+  rail: ["手すり", "ベランダの手すり。クランプで挟んで付ける。カラスもよくとまる", "Handrail", "The balcony handrail. The clamp grips it, and crows like to perch on it", ["太さ 50mm・高さ 1,080mm（この 3D）", "50 mm thick, 1,080 mm high (in this 3D)"]],
+  clamp: ["スーパークランプ", "手すりを挟んで、下のつまみのねじで締める", "Super clamp", "Grips the handrail; tighten the screw below", ["挟める幅 15〜50mm", "Grips 15–50 mm"]],
+  ballhead: ["ミニ自由雲台", "箱の向きを変えて、つまみで止める。箱の底にナットで付ける", "Mini ball head", "Sets the box's direction and locks with the knob. Bolted to the box bottom", ["ねじ 1/4 インチ", "1/4-inch screw"]],
+  box: ["箱（ふた付き）", "中にブレッドボードと、降圧・MOSFET のモジュール。前の面にカメラの窓", "Box with lid", "Holds the breadboard and the buck and MOSFET modules. Camera window in front", "150 × 100 × 70 mm"],
+  pico: ["ピコ（ブレッドボード）", "カメラが見つけた場所を首振りの角度にして、水を出す", "Pico (on the breadboard)", "Turns the spot the camera found into pan and tilt angles, then fires the water", "51 × 21 mm"],
+  buck: ["降圧モジュール（LM2596）", "12V から、サーボとピコの 5V を作る", "Buck module (LM2596)", "Makes 5 V for the servos and the Pico from 12 V", ["約 43 × 21 × 14 mm", "About 43 × 21 × 14 mm"]],
+  mosfet: ["MOSFET モジュール", "GP22 の合図で 12V のポンプを入れたり切ったりする。水を出す間は赤く光る", "MOSFET module", "Switches the 12 V pump on GP22's signal. Lights red while spraying", ["約 34 × 17 × 12 mm", "About 34 × 17 × 12 mm"]],
+  cap: ["電解コンデンサ 470µF", "サーボが動き出すときの、5V の落ち込みをならす", "Capacitor 470 µF", "Smooths the 5 V dip when the servos start", ["直径 約 10mm・高さ 約 13mm", "About 10 mm across, 13 mm tall"]],
+  jack: ["DC ジャックのねじ端子", "AC アダプターの 12V が入る所", "DC jack terminal", "Where the adapter's 12 V comes in", ["プラグ 5.5 × 2.1 mm 用", "For a 5.5 × 2.1 mm plug"]],
+  jumpers: ["ジャンパーワイヤー", "ブレッドボードと、モジュール・サーボをつなぐ", "Jumper wires", "Connect the breadboard to the modules and servos", ["長さ 10〜20cm", "10–20 cm long"]],
+  pan: ["首振り・左右（サーボ GP6）", "MG90S で左右に回る", "Pan (servo on GP6)", "An MG90S turns it left and right", ["サーボ 約 22.8 × 12.2 × 28.5 mm", "Servo about 22.8 × 12.2 × 28.5 mm"]],
+  tilt: ["首振り・上下（サーボ GP7）", "MG90S で上下に向く", "Tilt (servo on GP7)", "An MG90S points it up and down", ["サーボ 約 22.8 × 12.2 × 28.5 mm", "Servo about 22.8 × 12.2 × 28.5 mm"]],
+  nozzle: ["ノズル", "チューブの先。上下のサーボの台に結束バンドで止める", "Nozzle", "The end of the tube, zip-tied to the tilt plate", ["穴 1〜2mm", "1–2 mm hole"]],
+  cam1: ["カメラ OV7670（第1段）", "前の写真とくらべて、動いた所を見つける。18本の線でピコへ", "OV7670 camera (stage 1)", "Finds what moved by comparing frames. 18 wires to the Pico", ["約 35 × 34 mm", "About 35 × 34 mm"]],
+  cam2: ["AI カメラ（第2段）", "Grove Vision AI V2 と OV5647。カラスと人の枠を、3本の線（I2C）でピコへ送る", "AI camera (stage 2)", "Grove Vision AI V2 with an OV5647. Sends crow and person boxes to the Pico over 3 wires (I2C)", ["AI の基板 約 40 × 20 mm・カメラ 約 25 × 24 mm", "AI board about 40 × 20 mm, camera about 25 × 24 mm"]],
   usb: ["USB-C のケーブル（第2段）", "AI カメラの電源。部屋の USB の充電器へ", "USB-C cable (stage 2)", "Powers the AI camera from a USB charger indoors"],
-  pump: ["ポンプ（RS-385、12V）", "ペットボトルの水を吸って、ノズルへ押し出す", "Pump (RS-385, 12 V)", "Draws water from the bottle and pushes it to the nozzle"],
-  bottle: ["2L のペットボトル", "水を入れておく。吸う口のチューブを底まで入れる", "2 L bottle", "Holds the water. The suction tube reaches the bottom"],
-  hose: ["チューブ（内径 8mm）", "手すりに結束バンドで止めて、ノズルまで通す", "Tube (8 mm inside)", "Zip-tied along the railing up to the nozzle"],
+  pump: ["ポンプ（RS-385、12V）", "ペットボトルの水を吸って、ノズルへ押し出す", "Pump (RS-385, 12 V)", "Draws water from the bottle and pushes it to the nozzle", ["約 90 × 40 × 35 mm", "About 90 × 40 × 35 mm"]],
+  bottle: ["2L のペットボトル", "水を入れておく。吸う口のチューブを底まで入れる", "2 L bottle", "Holds the water. The suction tube reaches the bottom", ["直径 約 10cm・高さ 約 31cm", "About 10 cm across, 31 cm tall"]],
+  hose: ["チューブ", "手すりに結束バンドで止めて、ノズルまで通す", "Tube", "Zip-tied along the railing up to the nozzle", ["内径 8mm・長さ 2m", "8 mm inside, 2 m long"]],
   pumpcable: ["ポンプの線", "MOSFET モジュールの OUT＋・OUT− へ", "Pump wires", "To the MOSFET module's OUT+ and OUT−"],
   wire: ["落下防止ワイヤー", "クランプが外れても、箱が下に落ちない", "Safety wire", "Keeps the box from falling if the clamp slips"],
-  adapter: ["AC アダプター 12V 2A", "部屋のコンセントへ。線は雨のかからない所を通す", "AC adapter 12 V 2 A", "Plugs in indoors. Keep the cord out of the rain"],
-  crow: ["カラス", "手すりにとまったカラスに水をかけて、追い払う（傷つけない）", "Crow", "Sprayed with water to chase it off from the rail (never harmed)"],
+  adapter: ["AC アダプター 12V 2A", "部屋のコンセントへ。線は雨のかからない所を通す", "AC adapter 12 V 2 A", "Plugs in indoors. Keep the cord out of the rain", ["プラグ 5.5 × 2.1 mm", "5.5 × 2.1 mm plug"]],
+  crow: ["カラス", "手すりにとまったカラスに水をかけて、追い払う（傷つけない）", "Crow", "Sprayed with water to chase it off from the rail (never harmed)", ["全長 約 57cm（ハシブトガラス）", "About 57 cm long (jungle crow)"]],
   water: ["水", "本当は 0.3秒だけ。ここでは、ゆっくりにして見せている", "Water", "Really just 0.3 s; shown here in slow motion"],
 };
 
@@ -79,6 +84,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
+const labels = new CSS2DRenderer();   // 分解のときの寸法の文字
+labels.domElement.id = "labels";
+document.body.append(labels.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xcfe2ee);
 scene.fog = new THREE.Fog(0xcfe2ee, 500, 1100);
@@ -179,6 +187,7 @@ const FY = B.y0 + B.t, LID_TOP = B.y0 + B.h + 0.6;
 const WIN = { x: 3, y: 116, s: 2.6 };
 const boxMats = [mat(0xeef2f4, { roughness: 0.5, transparent: true, opacity: 0.96 }), mat(0xdde5ea, { roughness: 0.5, transparent: true, opacity: 0.96 })];
 const boxG = new THREE.Group();
+let lid;
 {
   const m = boxMats[0], { y0, w, h, d, t } = B, yc = y0 + h / 2, zf = B.z + d / 2 - t / 2;
   mesh(BOX(w, t, d), m, boxG, 0, y0 + t / 2, B.z);
@@ -190,7 +199,7 @@ const boxG = new THREE.Group();
   mesh(BOX(w / 2 - wr, h, t), m, boxG, (wr + w / 2) / 2, yc, zf);
   mesh(BOX(WIN.s, y0 + h - wt, t), m, boxG, WIN.x, (wt + y0 + h) / 2, zf);
   mesh(BOX(WIN.s, wb - y0, t), m, boxG, WIN.x, (y0 + wb) / 2, zf);
-  mesh(RB(w + 0.4, 0.6, d + 0.4, 0.2), boxMats[1], boxG, 0, y0 + h + 0.3, B.z);
+  lid = mesh(RB(w + 0.4, 0.6, d + 0.4, 0.2), boxMats[1], boxG, 0, y0 + h + 0.3, B.z);
   scene.add(tag(boxG, "box"));
 }
 
@@ -247,6 +256,7 @@ let led;   // MOSFET モジュールの LED（水を出す間は赤く光る）
 // ---------- 第1段のカメラ OV7670 と、第2段の AI カメラ（Grove Vision AI V2 ＋ OV5647）----------
 const stage1 = new THREE.Group(), stage2 = new THREE.Group();
 scene.add(stage1, stage2);
+let cam1G, cam2G;
 const lensM = mat(0x111111, { roughness: 0.3 }), glass = mat(0x223344, { roughness: 0.05, metalness: 0.6 });
 {
   const c = new THREE.Group(), zb = B.z + B.d / 2 - B.t - 0.6;
@@ -258,6 +268,7 @@ const lensM = mat(0x111111, { roughness: 0.3 }), glass = mat(0x223344, { roughne
   const cols = [0xd23b3b, 0x222222, 0xf2c230, 0x3aa357, 0x2f62c8, 0xeeeeee, 0x8e44ad, 0xf08a24];
   cols.forEach((col, k) => tube([[WIN.x - 0.9 + k * 0.26, WIN.y - 1.6, zb - 0.35], [WIN.x - 1 + k * 0.3, FY + 2.6, zb - 2.6], [-3.6 + k * 0.32, BT + 0.05, 10.6]], 0.055, mat(col, { roughness: 0.5 }), c, "cam1", 30));
   stage1.add(tag(c, "cam1"));
+  cam1G = c;
 }
 {
   const c = new THREE.Group(), zb = B.z + B.d / 2 - B.t - 0.45;
@@ -272,17 +283,20 @@ const lensM = mat(0x111111, { roughness: 0.3 }), glass = mat(0x223344, { roughne
   tube([[WIN.x, WIN.y - 1.2, zb - 0.1], [WIN.x - 0.5, FY + 1.0, zb - 0.4], [0.2, FY + 1.6, 13.3], [-1.6, FY + 0.7, 13.0]], 0.1, mat(0xc98a2b, { roughness: 0.6 }), c, "cam2", 30);
   for (const [k, col] of [[0, 0x3aa357], [1, 0xf2c230], [2, 0x222222]]) tube([[-4.6 + k * 0.5, FY + 0.7, 11.95], [-4.4 + k * 0.5, BT + 1.2, 11.2], [-5.4 + k * 0.4, BT + 0.05, 10.7]], 0.055, mat(col, { roughness: 0.5 }), c, "cam2", 24);
   stage2.add(tag(c, "cam2"));
+  cam2G = c;
   tube([[-5.6, FY + 0.65, 13.0], [-7.0, FY + 0.7, 13.0], [-9.5, 112, 13], [-10.5, 95, 11], [-10, 30, 10], [-8, 3, 14], [-2, 0.3, 40], [25, 0.3, 120], [40, 0.3, 176]], 0.2, mat(0xf2f2ee, { roughness: 0.5 }), stage2, "usb", 160);
 }
 
 // ---------- 首振り（ふたの上）: 左右の台（GP6）の上に、上下の台（GP7）とノズル ----------
 const PX = -3, PZ = 10.5;
 const panG = new THREE.Group(), tiltG = new THREE.Group();
+let panBase;
 {
   const g = new THREE.Group(), blk = mat(0x24272d, { roughness: 0.55 }), navy = mat(0x22345c, { roughness: 0.45 });
   mesh(RB(3.4, 3.0, 3.4, 0.25), blk, g, PX, LID_TOP + 1.5, PZ);
   mesh(CYL(1.1, 0.3, "y", 24), mat(0xf2f2ee), g, PX, LID_TOP + 3.15, PZ);
   scene.add(tag(g, "pan"));
+  panBase = g;
   panG.position.set(PX, LID_TOP + 3.3, PZ);
   mesh(BOX(3.6, 0.3, 2.4), blk, panG, 0, 0.15, 0, "pan");
   mesh(BOX(0.3, 3.3, 2.4), blk, panG, -1.65, 1.95, 0, "pan");
@@ -437,6 +451,36 @@ const AIM = (() => {
 })();
 const REST = { pan: 0, tilt: 0.12 };
 
+// ---------- 分解: 箱はそのまま、中の部品・ふた・首振りを上へ離す（cm）----------
+const layers = [[inner, 11], [cam1G, 11], [cam2G, 11], [lid, 15], [panBase, 19], [panG, 22]].map(([o, d]) => ({ o, d, home: o.position.clone() }));
+function setLayers(k) { layers.forEach((l) => { l.o.position.copy(l.home).add(V(0, l.d * k, 0)); }); }
+// 寸法（分解のとき）: 箱 150・100・70mm
+const dims = new THREE.Group();
+dims.visible = false;
+scene.add(dims);
+function dim(a, b, off, text) {
+  const m = new THREE.LineBasicMaterial({ color: 0x3b4450 });
+  const A = a.clone().add(off), B2 = b.clone().add(off);
+  dims.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, A, B2, b]), m));
+  for (const p of [A, B2]) {
+    const tick = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: 0x3b4450 }));
+    tick.position.copy(p);
+    dims.add(tick);
+  }
+  const el = document.createElement("div");
+  el.className = "dim";
+  el.textContent = text;
+  const lb = new CSS2DObject(el);
+  lb.position.copy(A.clone().add(B2).multiplyScalar(0.5));
+  dims.add(lb);
+}
+{
+  const x0 = -B.w / 2, x1 = B.w / 2, z0 = B.z - B.d / 2, z1 = B.z + B.d / 2, y0 = B.y0, y1 = B.y0 + B.h;
+  dim(V(x0, y0, z1), V(x1, y0, z1), V(0, -1.5, 2.5), "150 mm");
+  dim(V(x1, y0, z0), V(x1, y0, z1), V(2.5, -1.5, 0), "100 mm");
+  dim(V(x1, y0, z1), V(x1, y1, z1), V(2, 0, 2), "70 mm");
+}
+
 // ---------- 動き: 見張る → カラスへ向く → 水 → カラスが逃げる → 戻る ----------
 const CYCLE = 11;
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -464,18 +508,18 @@ function pose(t) {
 function still() { setAim(AIM.pan, AIM.tilt); placeCrow(0); foldWings(); led.material.emissive.setHex(0); pumpG.position.y = 0; buildHose(); }
 
 // ---------- 見る所: 装置に寄る・ベランダの全体 ----------
-const VIEWS = { near: { p: V(36, 137, 54), t: V(-2, 116, 9) }, whole: { p: V(130, 190, 250), t: V(-20, 70, 50) } };
+const VIEWS = { near: { p: V(36, 137, 54), t: V(-2, 116, 9) }, whole: { p: V(130, 190, 250), t: V(-20, 70, 50) }, explode: { p: V(47, 155, 69), t: V(-1, 130, 10) } };
 let viewName = "near", tween = null;
 cam.position.copy(VIEWS.near.p);
 controls.target.copy(VIEWS.near.t);
 function goView(name) {
   viewName = name;
   tween = { at: performance.now(), p0: cam.position.clone(), t0: controls.target.clone(), p1: VIEWS[name].p, t1: VIEWS[name].t };
-  $("view").textContent = name === "near" ? T.whole : T.near;
+  $("view").textContent = name === "whole" ? T.near : T.whole;
 }
 
 // ---------- ボタン ----------
-let stage = 2, seeIn = false, dirty = true;
+let stage = 2, seeIn = false, exploded = false, explodeAt = 0, exAnim = false, dirty = true;
 function setStage(n) {
   stage = n;
   stage1.visible = n === 1;
@@ -489,21 +533,33 @@ function setInside(on) {
   seeIn = on;
   boxMats.forEach((m) => { m.opacity = on ? 0.14 : 0.96; m.depthWrite = !on; m.needsUpdate = true; });
   $("inside").classList.toggle("on", on);
-  if (on && viewName !== "near") goView("near");
+  if (on && viewName === "whole") goView("near");
   dirty = true;
 }
-$("s1").textContent = T.s1; $("s2").textContent = T.s2; $("inside").textContent = T.inside; $("play").textContent = T.play; $("view").textContent = T.whole;
+function setExplode(on) {
+  exploded = on;
+  explodeAt = performance.now();
+  exAnim = true;
+  dims.visible = on;
+  $("explode").classList.toggle("on", on);
+  if (on) { if (playing) setPlaying(false); goView("explode"); }
+  else if (viewName === "explode") goView("near");
+  dirty = true;
+}
+function setPlaying(on) {
+  playing = on;
+  $("play").textContent = on ? T.stop : T.play;
+  $("play").classList.toggle("on", on);
+  if (on) { playAt = performance.now(); if (exploded) setExplode(false); if (viewName !== "whole") goView("whole"); } else still();
+  dirty = true;
+}
+$("s1").textContent = T.s1; $("s2").textContent = T.s2; $("inside").textContent = T.inside; $("explode").textContent = T.explode; $("play").textContent = T.play; $("view").textContent = T.whole;
 $("s1").onclick = () => setStage(1);
 $("s2").onclick = () => setStage(2);
 $("inside").onclick = () => setInside(!seeIn);
-$("view").onclick = () => goView(viewName === "near" ? "whole" : "near");
-$("play").onclick = () => {
-  playing = !playing;
-  $("play").textContent = playing ? T.stop : T.play;
-  $("play").classList.toggle("on", playing);
-  if (playing) { playAt = performance.now(); if (viewName === "near") goView("whole"); } else still();
-  dirty = true;
-};
+$("explode").onclick = () => setExplode(!exploded);
+$("view").onclick = () => { if (exploded) setExplode(false); goView(viewName === "whole" ? "near" : "whole"); };
+$("play").onclick = () => setPlaying(!playing);
 if (window.top !== window.self) { $("full").hidden = false; $("full").onclick = () => window.open(location.href, "_blank"); }
 
 // ---------- 部品を押すと名前と役目 ----------
@@ -519,13 +575,14 @@ function pick(hit) {
   picked = hit;
   if (!hit) { info.hidden = true; dirty = true; return; }
   glow(hit.part, true);
-  const p = PARTS[hit.part], n = EN ? p[2] : p[0], d = EN ? p[3] : p[1];
+  const p = PARTS[hit.part], n = EN ? p[2] : p[0], d = EN ? p[3] : p[1], sz = Array.isArray(p[4]) ? p[4][EN ? 1 : 0] : p[4];
   info.className = "";
   info.hidden = false;
   info.innerHTML = "";
   const b = document.createElement("b");
   b.textContent = n;
   info.append(b, d);
+  if (sz) { const e = document.createElement("span"); e.className = "size"; e.textContent = "📏 " + sz; info.append(e); }
   dirty = true;
 }
 renderer.domElement.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; if (!picked) info.hidden = true; });   // 説明は、さわったら消す
@@ -541,6 +598,7 @@ renderer.domElement.addEventListener("pointerup", (e) => {
 // ---------- 描く: 動いているときと、回したときだけ ----------
 function resize() {
   renderer.setSize(innerWidth, innerHeight);
+  labels.setSize(innerWidth, innerHeight);
   cam.aspect = innerWidth / innerHeight;
   cam.fov = cam.aspect < 1 ? 52 : 40;
   cam.updateProjectionMatrix();
@@ -564,6 +622,13 @@ function frame(now) {
     dirty = true;
   }
   controls.update();
+  if (exAnim) {
+    const k = Math.min(1, (now - explodeAt) / 600);
+    setLayers(ease(exploded ? k : 1 - k));
+    buildHose();
+    if (k >= 1) exAnim = false;
+    dirty = true;
+  }
   if (playing) {
     const spray = pose(((now - playAt) / 1000) % CYCLE);
     buildHose();
@@ -573,6 +638,7 @@ function frame(now) {
   if (!dirty) return;
   dirty = false;
   renderer.render(scene, cam);
+  labels.render(scene, cam);
 }
 setStage(2);
 still();

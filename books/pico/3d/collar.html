@@ -19,6 +19,7 @@
   .seg button { border-radius: 0; box-shadow: none; }
   #info { position: absolute; left: 8px; bottom: 8px; max-width: min(460px, calc(100% - 16px)); box-sizing: border-box; padding: 7px 12px; color: #eef3ea; background: rgba(20, 26, 19, .8); border-radius: 10px; font-size: 12.5px; line-height: 1.55; pointer-events: none; z-index: 2; }
   #info b { font-size: 13.5px; margin-right: 8px; }
+  #info .size { display: block; margin-top: 2px; color: #ffe2a8; }
   #info.hint { color: #c9d4c3; }
   .dim { font-size: 11px; font-weight: 700; color: #3b4450; background: rgba(255, 255, 255, .85); padding: 0 4px; border-radius: 4px; white-space: nowrap; }
   #labels { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
@@ -47,36 +48,36 @@ import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer
 const EN = new URLSearchParams(location.search).has("en");
 if (EN) { document.documentElement.lang = "en"; document.title = "Cow behaviour sensor (3D)"; }
 const T = EN
-  ? { s2: "Stage 2 · LoRa", s1: "Stage 1 · SD", explode: "🧩 Exploded", play: "▶ Play", stop: "■ Stop", whole: "🐄 Whole", near: "🔍 Collar", hint: "Drag to turn · tap a part for its name",
+  ? { s2: "Stage 2 · LoRa", s1: "Stage 1 · SD", explode: "🧩 Exploded", play: "▶ Play", stop: "■ Stop", whole: "🐄 Whole", near: "🔍 Collar", hint: "Drag to turn · tap a part for its name and size",
       rest: "Resting", eat: "Eating", rum: "Ruminating", sent: "sent to the base station" }
-  : { s2: "第2段 LoRa", s1: "第1段 SD", explode: "🧩 分解", play: "▶ 動かす", stop: "■ 止める", whole: "🐄 全体", near: "🔍 首輪", hint: "ドラッグで回す・部品を押すと名前",
+  : { s2: "第2段 LoRa", s1: "第1段 SD", explode: "🧩 分解", play: "▶ 動かす", stop: "■ 止める", whole: "🐄 全体", near: "🔍 首輪", hint: "ドラッグで回す・部品を押すと名前と寸法",
       rest: "休息", eat: "採食", rum: "反すう", sent: "基地局へ送った" };
-// 部品: [名前, 役目]（日本語・英語）
+// 部品: [名前, 役目]（日本語・英語）、5つ目は寸法（[日本語, 英語] か、どちらも同じ文字）
 const PARTS = {
-  cow: ["牛（ホルスタイン）", "首の動きから、休息・採食・反すう・歩行を見分ける", "Cow (Holstein)", "Its neck movements tell resting, eating, ruminating and walking apart"],
-  collar: ["首輪（ナイロン 50mm 幅）", "耳のすぐうしろ。首と首輪の間に手のひらが平らに入るくらいに締める", "Collar (50 mm nylon)", "Just behind the ears. Tight enough that a flat hand fits between collar and neck"],
-  weight: ["おもり（0.5kg）", "首輪の真下で、箱を首の上に保つ。鉄かステンレス（鉛は使わない）", "Counterweight (0.5 kg)", "Hangs at the bottom so the case stays on top. Steel, never lead"],
-  buckle: ["バックル", "首輪の長さを合わせる", "Buckle", "Sets the collar length"],
-  bolt: ["ステンレスのボルト M4", "箱とおもりを首輪に止める。ナイロンナットでゆるまない", "Stainless M4 bolts", "Fix the case and the weight to the collar. Nylon lock nuts do not shake loose"],
-  shell: ["防水ケース（IP67）", "100×68×50mm。穴は通気ベントだけ。線もスイッチも外に出さない", "Waterproof case (IP67)", "100 × 68 × 50 mm. The vent is its only hole: no wires or switch outside"],
-  lid: ["透明のふた", "中の LED が見える。ねじは対角に少しずつ締める", "Clear lid", "Lets you see the LED. Tighten the screws a little at a time, corner to corner"],
+  cow: ["牛（ホルスタイン）", "首の動きから、休息・採食・反すう・歩行を見分ける", "Cow (Holstein)", "Its neck movements tell resting, eating, ruminating and walking apart", ["体重 600〜700kg", "600–700 kg"]],
+  collar: ["首輪（ナイロン）", "耳のすぐうしろ。首と首輪の間に手のひらが平らに入るくらいに締める", "Collar (nylon)", "Just behind the ears. Tight enough that a flat hand fits between collar and neck", ["幅 50mm", "50 mm wide"]],
+  weight: ["おもり", "首輪の真下で、箱を首の上に保つ。鉄かステンレス（鉛は使わない）", "Counterweight", "Hangs at the bottom so the case stays on top. Steel, never lead", ["重さ 0.5kg", "0.5 kg"]],
+  buckle: ["バックル", "首輪の長さを合わせる", "Buckle", "Sets the collar length", ["幅 50mm", "50 mm wide"]],
+  bolt: ["ステンレスのボルト", "箱とおもりを首輪に止める。ナイロンナットでゆるまない", "Stainless bolts", "Fix the case and the weight to the collar. Nylon lock nuts do not shake loose", "M4 × 20 mm"],
+  shell: ["防水ケース（IP67）", "穴は通気ベントだけ。線もスイッチも外に出さない", "Waterproof case (IP67)", "The vent is its only hole: no wires or switch outside", "100 × 68 × 50 mm"],
+  lid: ["透明のふた", "中の LED が見える。ねじは対角に少しずつ締める", "Clear lid", "Lets you see the LED. Tighten the screws a little at a time, corner to corner", "100 × 68 mm"],
   gasket: ["パッキン", "ふたと箱のすき間をふさぐゴムの輪", "Gasket", "The rubber ring that seals the lid"],
   screw: ["ふたのねじ（ステンレス）", "アンモニアでさびない", "Lid screws (stainless)", "Do not rust in ammonia"],
-  vent: ["通気ベント（M12）", "水を通さず空気だけ通す膜。中と外の気圧をそろえ、パッキンから水を吸い込まない。下向きの面に付ける", "Vent (M12)", "A membrane that passes air but not water, so the case never sucks water in past the gasket. On the downward face"],
-  desiccant: ["乾燥剤", "中の湿気を吸う。ふたを開けるたびに新しくする", "Desiccant", "Soaks up moisture. Replace it each time you open the lid"],
-  battery: ["単3 リチウム乾電池×3", "電池ボックスごと両面テープとスポンジで止め、カタカタさせない", "3 × AA lithium", "Taped down with foam so the box never rattles"],
-  board: ["ユニバーサル基板", "部品をはんだ付けし、防湿コーティングを塗る", "Perfboard", "Parts soldered on, then conformal-coated"],
-  spacer: ["スペーサー（M3・20mm）", "基板を電池ボックスの上で、箱の底に固く止める。IMU がガタつかない", "Standoffs (M3, 20 mm)", "Hold the board firmly to the case floor above the batteries, so the IMU cannot wobble"],
-  pico: ["ピコ", "25Hz の加速度を読む。第1段は microSD に記録、第2段は2秒ごとに判定", "Pico", "Reads acceleration at 25 Hz. Logs to microSD in stage 1, classifies every 2 s in stage 2"],
-  imu: ["MPU-6050（GY-521）", "加速度と角速度。どの首輪でも、x の矢印を牛の前に向ける", "MPU-6050 (GY-521)", "Acceleration and rotation. On every collar, the x arrow points to the cow's head"],
-  sd: ["microSD のモジュール", "第1段で生データを記録する（1日で約 100MB）", "microSD module", "Logs the raw data in stage 1 (about 100 MB a day)"],
-  rak: ["RAK3172（第2段）", "LoRa 920MHz。5分ごとに、直近3回分の合計（20バイト）を基地局へ送る", "RAK3172 (stage 2)", "LoRa at 920 MHz. Every 5 minutes sends the latest three totals (20 bytes) to the base station"],
+  vent: ["通気ベント", "水を通さず空気だけ通す膜。中と外の気圧をそろえ、パッキンから水を吸い込まない。下向きの面に付ける", "Vent", "A membrane that passes air but not water, so the case never sucks water in past the gasket. On the downward face", ["ねじ M12", "M12 thread"]],
+  desiccant: ["乾燥剤", "中の湿気を吸う。ふたを開けるたびに新しくする", "Desiccant", "Soaks up moisture. Replace it each time you open the lid", ["5g の小袋", "5 g sachet"]],
+  battery: ["単3 リチウム乾電池×3", "電池ボックスごと両面テープとスポンジで止め、カタカタさせない", "3 × AA lithium", "Taped down with foam so the box never rattles", ["1本 直径 14.5mm・長さ 50.5mm", "Each 14.5 mm across, 50.5 mm long"]],
+  board: ["ユニバーサル基板", "部品をはんだ付けし、防湿コーティングを塗る", "Perfboard", "Parts soldered on, then conformal-coated", "72 × 47.5 mm"],
+  spacer: ["スペーサー", "基板を電池ボックスの上で、箱の底に固く止める。IMU がガタつかない", "Standoffs", "Hold the board firmly to the case floor above the batteries, so the IMU cannot wobble", ["M3・長さ 20mm", "M3, 20 mm long"]],
+  pico: ["ピコ", "25Hz の加速度を読む。第1段は microSD に記録、第2段は2秒ごとに判定", "Pico", "Reads acceleration at 25 Hz. Logs to microSD in stage 1, classifies every 2 s in stage 2", "51 × 21 mm"],
+  imu: ["MPU-6050（GY-521）", "加速度と角速度。どの首輪でも、x の矢印を牛の前に向ける", "MPU-6050 (GY-521)", "Acceleration and rotation. On every collar, the x arrow points to the cow's head", ["約 21 × 16 mm", "About 21 × 16 mm"]],
+  sd: ["microSD のモジュール", "第1段で生データを記録する（1日で約 100MB）", "microSD module", "Logs the raw data in stage 1 (about 100 MB a day)", ["約 21 × 18 mm", "About 21 × 18 mm"]],
+  rak: ["RAK3172（第2段）", "LoRa 920MHz。5分ごとに、直近3回分の合計（20バイト）を基地局へ送る", "RAK3172 (stage 2)", "LoRa at 920 MHz. Every 5 minutes sends the latest three totals (20 bytes) to the base station", "15 × 15.5 mm"],
   antenna: ["920MHz のアンテナ（第2段）", "ふたの裏に貼る。外に出さないので、牛にかじられない", "920 MHz antenna (stage 2)", "Stuck under the lid, inside, where no cow can chew it"],
   pillar: ["牛舎の柱", "基地局は、牛舎の真ん中あたりの柱に付ける", "Barn post", "Put the base station on a post near the middle of the barn"],
-  base: ["基地局（Pico 2 W と RAK3172）", "牛舎1棟に1つ。数百頭の首輪の電波を受けて、牛舎の Wi-Fi で PC に渡す。床から 3m", "Base station (Pico 2 W and RAK3172)", "One per barn. Receives hundreds of collars and passes the data to the PC over the barn's Wi-Fi. 3 m above the floor"],
-  baseant: ["基地局のアンテナ", "縦に立てる。金属の屋根や梁から 30cm 以上はなす", "Base station antenna", "Upright, at least 30 cm from the metal roof and beams"],
+  base: ["基地局（Pico 2 W と RAK3172）", "牛舎1棟に1つ。数百頭の首輪の電波を受けて、牛舎の Wi-Fi で PC に渡す", "Base station (Pico 2 W and RAK3172)", "One per barn. Receives hundreds of collars and passes the data to the PC over the barn's Wi-Fi", ["150 × 100 × 70 mm・床から 3m", "150 × 100 × 70 mm, 3 m above the floor"]],
+  baseant: ["基地局のアンテナ", "縦に立てる。金属の屋根や梁から 30cm 以上はなす", "Base station antenna", "Upright, at least 30 cm from the metal roof and beams", ["長さ 約 20cm", "About 20 cm long"]],
   strap: ["ステンレスのバンド", "基地局の箱を柱に止める", "Stainless bands", "Hold the case to the post"],
-  gland: ["ケーブルグランド", "USB の線を通す口。下に向けて、水が入らないように", "Cable gland", "Where the USB cable enters. Faces down so no water gets in"],
+  gland: ["ケーブルグランド", "USB の線を通す口。下に向けて、水が入らないように", "Cable gland", "Where the USB cable enters. Faces down so no water gets in", ["PG7（線の太さ 3〜6.5mm）", "PG7 (3–6.5 mm cable)"]],
   usb: ["USB の線と AC アダプター", "水のかからないコンセントへ。箱の手前で一度下に垂らす", "USB cable and adapter", "To a dry outlet. The cable dips below the case before going in"],
   fence: ["飼槽の柵", "頭を入れてえさを食べる。箱は首の上なので当たりにくい", "Feed fence", "The cow reaches through to eat. The case on top of the neck rarely hits it"],
   feed: ["えさ", "採食のとき、首を下げて食べる", "Feed", "The cow lowers its head to eat"],
@@ -552,13 +553,14 @@ function pick(hit) {
   picked = hit;
   if (!hit) { info.hidden = true; dirty = true; return; }
   glow(hit.part, true);
-  const p = PARTS[hit.part], n = EN ? p[2] : p[0], d = EN ? p[3] : p[1];
+  const p = PARTS[hit.part], n = EN ? p[2] : p[0], d = EN ? p[3] : p[1], sz = Array.isArray(p[4]) ? p[4][EN ? 1 : 0] : p[4];
   info.className = "";
   info.hidden = false;
   info.innerHTML = "";
   const b = document.createElement("b");
   b.textContent = n;
   info.append(b, d);
+  if (sz) { const e = document.createElement("span"); e.className = "size"; e.textContent = "📏 " + sz; info.append(e); }
   dirty = true;
 }
 renderer.domElement.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; if (!picked && !playing) info.hidden = true; });

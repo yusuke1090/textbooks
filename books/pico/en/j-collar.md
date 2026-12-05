@@ -15,7 +15,7 @@ We build it in two stages.
 
 ## The whole system
 
-![The finished system in 3D (tap a part for its name)](3d/collar.html?en)
+![The finished system in 3D (tap a part for its name and size, 🧩 Exploded to spread out the inside)](3d/collar.html?en)
 
 ```text
 Collar (on top of the neck)              Base station (barn post, 3 m up)        Home/office
