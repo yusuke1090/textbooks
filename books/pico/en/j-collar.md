@@ -648,7 +648,7 @@ A cow's neck is a harsher place than a balcony. Here is how to protect the parts
 | Bottom | 3 × AA battery box | Double-sided tape, foam in the gaps. It must not rattle when you shake it |
 | Middle | Perfboard (Pico, GY-521, microSD, stage 2's RAK3172) | Four M3 standoffs into the threaded bosses in the case floor |
 | Under the lid | 920 MHz antenna (stage 2) | Double-sided tape, at least 1 cm from the batteries and metal |
-| Gaps | 5 g desiccant | Replace each time you open the lid |
+| Between the batteries and the board | 5 g desiccant (a 60 × 50 mm sachet) | Slide it in flat. Its ends stick out past the board, so you can pull it out. Replace it each time you open the lid |
 | Side (facing down) | Vent | A 12 mm hole and the nut. On the downward face, out of the rain |
 
 ### Let the IMU measure correctly
@@ -665,7 +665,7 @@ A cow's neck is a harsher place than a balcony. Here is how to protect the parts
 3. Plug the Pico in and check logging works again
 4. Mask the microSD slot, pin sockets and battery contacts with tape and paint the board with conformal coating. Let it dry for a day
 5. Drill a 12 mm hole in the case's downward face and fit the vent. Drill two 4 mm holes for the collar bolts (on the centre line of the floor)
-6. Tape the battery box to the case floor, then screw the board on its standoffs. Add the desiccant
+6. Tape the battery box to the case floor, then screw the board on its standoffs. Slide the desiccant in flat between the batteries and the board
 7. Put the batteries in and switch on. When the LED blinks every 10 s, close the lid. Tighten the lid screws a little at a time, corner to corner, so the gasket squeezes evenly
 8. Fix the case and the counterweight to the collar with stainless bolts, large washers and nylon lock nuts
 

@@ -207,6 +207,9 @@ def collar_case():
         b.append(f'<circle cx="{cx}" cy="{cy}" r="{2.5 * k}" fill="#ffffff" stroke="{SUB}" stroke-width="1.5"/>')   # ふたのねじ穴
     # 電池ボックス（基板の下。点線）
     b.append(f'<rect x="{ox + 21 * k}" y="{oy + 10.5 * k}" width="{58 * k}" height="{47 * k}" rx="6" fill="none" stroke="{SUB}" stroke-width="1.5" stroke-dasharray="6 4"/>')
+    # 乾燥剤 60×50（電池と基板の間。はしが基板の外に出る）
+    b += [f'<rect x="{ox + 25 * k}" y="{oy + 4 * k}" width="{50 * k}" height="{60 * k}" rx="6" fill="#ffffff" stroke="{SUB}" stroke-width="1.5"/>',
+          text(ox + 34 * k, oy + 8.6 * k, "乾燥剤", 10, "middle", 700, SUB)]
     # 基板（72×47.5）
     bx0, by0 = ox + 14 * k, oy + 10.25 * k
     b.append(f'<rect x="{bx0}" y="{by0}" width="{72 * k}" height="{47.5 * k}" rx="4" fill="#d9c08a" fill-opacity="0.85" stroke="#9c8350"/>')
@@ -228,9 +231,6 @@ def collar_case():
     # RAK3172（第2段、点線）
     b += [f'<rect x="{bx0 + 51 * k}" y="{by0 + 27 * k}" width="{18 * k}" height="{18 * k}" rx="3" fill="#ffffff" stroke="#7b4fd6" stroke-width="2" stroke-dasharray="5 3"/>',
           text(bx0 + 60 * k, by0 + 35 * k, "RAK", 11, "middle", 700, "#7b4fd6"), text(bx0 + 60 * k, by0 + 41 * k, "3172", 11, "middle", 700, "#7b4fd6")]
-    # 乾燥剤
-    b += [f'<rect x="{ox + 88 * k}" y="{oy + 14 * k}" width="{8 * k}" height="{40 * k}" rx="4" fill="#ffffff" stroke="{SUB}"/>',
-          text(ox + 92 * k, oy + 36 * k, "乾燥剤", 10, "middle", 700, SUB, ) .replace('<text', '<text writing-mode="tb"')]
     # 通気ベント（下向きの面＝図の手前の辺）
     b += [f'<rect x="{ox + 70 * k}" y="{oy + D_ - 2}" width="{12 * k}" height="{4 * k}" rx="3" fill="#8a8f98"/>',
           text(ox + 76 * k, oy + D_ + 4 * k + 16, "通気ベント（M12）", 11, "middle", 700)]
@@ -269,6 +269,10 @@ def collar_case():
     # 電池ボックス（底）
     b += [f'<rect x="{ox + 21 * k}" y="{floor - 16 * k}" width="{58 * k}" height="{16 * k}" rx="4" fill="#3a3f47"/>',
           text(ox + 50 * k, floor - 6 * k, "電池ボックス", 11, "middle", 700, "#ffffff")]
+    # 乾燥剤（電池ボックスの上 16mm と基板の下 20mm の間）
+    b += [f'<rect x="{ox + 25 * k}" y="{floor - 19.3 * k}" width="{50 * k}" height="{2.6 * k}" rx="4" fill="#ffffff" stroke="{SUB}" stroke-width="1.5"/>',
+          line(ox + 75 * k, floor - 18 * k, ox + W_ + 8, floor - 7 * k, SUB, 1),
+          text(ox + W_ + 12, floor - 7 * k + 4, "乾燥剤 5g（電池と基板の間）", 11, "start", 700, SUB)]
     # スペーサーと基板
     board_y = floor - 21.6 * k                  # スペーサー 20mm ＋ 基板 1.6mm
     for sx in (17.5, 82.5):

@@ -836,5 +836,6 @@
  "記録のプログラムを書き込む。行が 250 ずつ増え、電池の電圧が出れば成功": "Write the logging program. Success if rows go up by 250 and the battery voltage shows",
  "記録を始めた: LOG001.CSV": "Logging to LOG001.CSV",
  "電池 5.21V  あふれ 0 回": "battery 5.21 V  overflows 0",
- "首輪の部品を、1つつなぐたびに確かめながらつなぐ": "Connect the collar parts one at a time, checking after each"
+ "首輪の部品を、1つつなぐたびに確かめながらつなぐ": "Connect the collar parts one at a time, checking after each",
+ "乾燥剤 5g（電池と基板の間）": "5 g desiccant (between the batteries and the board)"
 }

@@ -52,7 +52,7 @@ const T = EN
   : { s2: "第2段 AI", s1: "第1段", inside: "📦 箱の中", explode: "🧩 分解", play: "▶ 動かす", stop: "■ 止める", whole: "🏠 全体", near: "🔍 装置", hint: "ドラッグで回す・部品を押すと名前と寸法" };
 // 部品: [名前, 役目]（日本語・英語）、5つ目は寸法（[日本語, 英語] か、どちらも同じ文字）
 const PARTS = {
-  rail: ["手すり", "ベランダの手すり。クランプで挟んで付ける。カラスもよくとまる", "Handrail", "The balcony handrail. The clamp grips it, and crows like to perch on it", ["太さ 50mm・高さ 1,080mm（この 3D）", "50 mm thick, 1,080 mm high (in this 3D)"]],
+  rail: ["手すり", "ベランダの手すり。クランプで挟んで付ける。カラスもよくとまる", "Handrail", "The balcony handrail. The clamp grips it, and crows like to perch on it", ["太さ 50mm・床から上まで 1,105mm（この 3D）", "50 mm thick, 1,105 mm from the floor to the top (in this 3D)"]],
   clamp: ["スーパークランプ", "手すりを挟んで、下のつまみのねじで締める", "Super clamp", "Grips the handrail; tighten the screw below", ["挟める幅 15〜50mm", "Grips 15–50 mm"]],
   ballhead: ["ミニ自由雲台", "箱の向きを変えて、つまみで止める。箱の底にナットで付ける", "Mini ball head", "Sets the box's direction and locks with the knob. Bolted to the box bottom", ["ねじ 1/4 インチ", "1/4-inch screw"]],
   box: ["箱（ふた付き）", "中にブレッドボードと、降圧・MOSFET のモジュール。前の面にカメラの窓", "Box with lid", "Holds the breadboard and the buck and MOSFET modules. Camera window in front", "150 × 100 × 70 mm"],
@@ -72,7 +72,7 @@ const PARTS = {
   usb: ["USB-C のケーブル（第2段）", "AI カメラの電源。部屋の USB の充電器へ", "USB-C cable (stage 2)", "Powers the AI camera from a USB charger indoors"],
   pump: ["ポンプ（RS-385、12V）", "ペットボトルの水を吸って、ノズルへ押し出す", "Pump (RS-385, 12 V)", "Draws water from the bottle and pushes it to the nozzle", ["約 90 × 40 × 35 mm", "About 90 × 40 × 35 mm"]],
   bottle: ["2L のペットボトル", "水を入れておく。吸う口のチューブを底まで入れる", "2 L bottle", "Holds the water. The suction tube reaches the bottom", ["直径 約 105mm・高さ 約 310mm", "About 105 mm across, 310 mm tall"]],
-  hose: ["チューブ", "手すりに結束バンドで止めて、ノズルまで通す", "Tube", "Zip-tied along the railing up to the nozzle", ["内径 8mm・長さ 2m", "8 mm inside, 2 m long"]],
+  hose: ["チューブ", "手すりに結束バンドで止めて、ノズルまで通す", "Tube", "Zip-tied along the railing up to the nozzle", ["内径 8mm・外径 約 12mm・長さ 2m", "8 mm inside, about 12 mm outside, 2 m long"]],
   pumpcable: ["ポンプの線", "MOSFET モジュールの OUT＋・OUT− へ", "Pump wires", "To the MOSFET module's OUT+ and OUT−"],
   wire: ["落下防止ワイヤー", "クランプが外れても、箱が下に落ちない", "Safety wire", "Keeps the box from falling if the clamp slips"],
   adapter: ["AC アダプター 12V 2A", "部屋のコンセントへ。線は雨のかからない所を通す", "AC adapter 12 V 2 A", "Plugs in indoors. Keep the cord out of the rain", ["プラグ 5.5 × 2.1 mm", "5.5 × 2.1 mm plug"]],
@@ -293,10 +293,24 @@ const lensM = mat(0x111111, { roughness: 0.3 }), glass = mat(0x223344, { roughne
 const PX = -3, PZ = 10.5;
 const panG = new THREE.Group(), tiltG = new THREE.Group();
 let panBase;
+// サーボ MG90S（22.8 × 12.2 × 28.5 mm）: 原点は底の、出力軸の真下。+y が軸、x が長い辺
+function servo(m) {
+  const s = new THREE.Group();
+  for (const o of [mesh(RB(2.28, 2.27, 1.22, 0.08), m, s, -0.57, 1.135, 0),
+    mesh(CYL(0.6, 0.4, "y", 24), m, s, 0, 2.47, 0),                    // 軸のまわりの出っぱり
+    mesh(CYL(0.32, 0.3, "y", 20), m, s, -0.75, 2.42, 0),
+    mesh(CYL(0.24, 0.18, "y", 16), mat(0xd8d2c4, { metalness: 0.6, roughness: 0.35 }), s, 0, 2.76, 0)]) o.userData.servo = true;   // 軸
+  mesh(BOX(3.22, 0.25, 1.22), m, s, -0.57, 1.72, 0);                    // ねじで止める耳
+  return s;
+}
 {
   const g = new THREE.Group(), blk = mat(0x24272d, { roughness: 0.55 }), navy = mat(0x22345c, { roughness: 0.45 });
-  mesh(RB(3.4, 3.0, 3.4, 0.25), blk, g, PX, LID_TOP + 1.5, PZ);
-  mesh(CYL(1.1, 0.3, "y", 24), mat(0xf2f2ee), g, PX, LID_TOP + 3.15, PZ);
+  mesh(BOX(3.5, 0.3, 1.9), blk, g, PX - 0.57, LID_TOP + 0.15, PZ);     // 台
+  for (const x of [-1.945, 0.805]) mesh(BOX(0.45, 1.6, 1.22), blk, g, PX + x, LID_TOP + 1.1, PZ);   // 耳を止める柱
+  const sv = servo(navy);
+  sv.position.set(PX, LID_TOP + 0.3, PZ);
+  g.add(sv);
+  mesh(CYL(1.0, 0.15, "y", 24), mat(0xf2f2ee), g, PX, LID_TOP + 3.225, PZ);   // ホーン（上の台を回す）
   scene.add(tag(g, "pan"));
   panBase = g;
   panG.position.set(PX, LID_TOP + 3.3, PZ);
@@ -306,14 +320,18 @@ let panBase;
   scene.add(panG);
   tiltG.position.set(0, 2.4, 0);
   panG.add(tiltG);
-  mesh(RB(2.7, 1.25, 2.3, 0.15), navy, tiltG, 0, 0, 0, "tilt");
-  mesh(BOX(2.8, 0.3, 3.8), blk, tiltG, 0, 0.95, 0.4, "tilt");
+  const tsv = servo(navy);            // 上下のサーボ: 軸は +x（右の腕のホーン）、長い辺は z
+  tsv.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 1), V(1, 0, 0), V(0, 1, 0)));
+  tsv.position.set(-1.5, 0, 0);
+  tiltG.add(tag(tsv, "tilt"));
+  mesh(CYL(0.9, 0.15, "x", 24), mat(0xf2f2ee), panG, 1.425, 2.4, 0, "tilt");   // ホーン（右の腕に止める）
+  mesh(BOX(2.8, 0.3, 3.8), blk, tiltG, 0, 0.76, 0.4, "tilt");           // ノズルの台
   const steel = mat(0xb8bec4, { metalness: 0.8, roughness: 0.25 });
-  mesh(CYL(0.22, 5.0, "z", 16), steel, tiltG, 0, 1.35, 1.6, "nozzle");
-  mesh(CYL(0.12, 0.6, "z", 16, 0.3), mat(0xc9a24a, { metalness: 0.8, roughness: 0.3 }), tiltG, 0, 1.35, 4.4, "nozzle");
-  for (const z of [0.2, 2.4]) { const tie = mesh(new THREE.TorusGeometry(0.42, 0.08, 8, 20), mat(0xf4f4f0), tiltG, 0, 1.15, z, "nozzle"); tie.scale.set(1, 1.3, 1); }
+  mesh(CYL(0.22, 5.0, "z", 16), steel, tiltG, 0, 1.13, 1.6, "nozzle");
+  mesh(CYL(0.12, 0.6, "z", 16, 0.3), mat(0xc9a24a, { metalness: 0.8, roughness: 0.3 }), tiltG, 0, 1.13, 4.4, "nozzle");
+  for (const z of [0.2, 2.4]) { const tie = mesh(new THREE.TorusGeometry(0.42, 0.08, 8, 20), mat(0xf4f4f0), tiltG, 0, 0.93, z, "nozzle"); tie.scale.set(1, 1.3, 1); }
 }
-const NOZ_TIP = V(0, 1.35, 4.7), HOSE_A = V(0, 1.35, 0.3), HOSE_B = V(0, 1.35, -2.2);
+const NOZ_TIP = V(0, 1.13, 4.7), HOSE_A = V(0, 1.13, 0.3), HOSE_B = V(0, 1.13, -2.2);
 
 // ---------- 床: ポンプとペットボトル、チューブ、線 ----------
 const PUMP = V(-24, 0, 16), BOTTLE = V(-38, 0, 22);
@@ -335,8 +353,8 @@ const pumpG = new THREE.Group();
   mesh(CYL(1.65, 1.5, "y", 24), mat(0x2f62c8, { roughness: 0.4 }), bot, 0, 31.6, 0);
   scene.add(tag(bot, "bottle"));
 }
-const hoseM = mat(0xbcd8e6, { roughness: 0.45 });
-tube([[PUMP.x, 5, PUMP.z + 0.75], [PUMP.x, 9, PUMP.z + 1.5], [-31, 38, 20], [BOTTLE.x, 35, BOTTLE.z], [BOTTLE.x, 20, BOTTLE.z], [BOTTLE.x, 1.5, BOTTLE.z]], 0.55, hoseM, scene, "hose", 80);
+const hoseM = mat(0xbcd8e6, { roughness: 0.45 }), R_HOSE = 0.6;   // 外径 12mm
+tube([[PUMP.x, 5, PUMP.z + 0.75], [PUMP.x, 9, PUMP.z + 1.5], [-31, 38, 20], [BOTTLE.x, 35, BOTTLE.z], [BOTTLE.x, 20, BOTTLE.z], [BOTTLE.x, 1.5, BOTTLE.z]], R_HOSE, hoseM, scene, "hose", 80);
 // 出す口からノズルへ: 手すりの柱を上り、手すりに沿って箱のうしろへ。ノズルに近い所は首振りに合わせて作り直す
 const HOSE_FIXED = [[-8.8, 117, 4.4], [-9.2, 112.5, 3.6], [-11, 109, 3.1], [-14.5, 107, 2.4], [-16.5, 101, 1.7], [-16.5, 60, 1.6], [-16.5, 16, 1.7], [-18.5, 7, 6], [-23, 6.5, 13], [PUMP.x, 5, PUMP.z - 0.75]].map((p) => V(...p));
 let hose = null;
@@ -344,7 +362,7 @@ function buildHose() {
   tiltG.updateWorldMatrix(true, false);
   const a = tiltG.localToWorld(HOSE_A.clone()), b = tiltG.localToWorld(HOSE_B.clone());
   const pts = [a, b, V(-5.5, LID_TOP + 3.2, 6.2), ...HOSE_FIXED];
-  const geo = new THREE.TubeGeometry(curve(pts), 220, 0.55, 8, false);
+  const geo = new THREE.TubeGeometry(curve(pts), 220, R_HOSE, 8, false);
   if (hose) { hose.geometry.dispose(); hose.geometry = geo; } else { hose = new THREE.Mesh(geo, hoseM); hose.castShadow = true; hose.userData.part = "hose"; scene.add(hose); }
 }
 for (const [x, y, z, ry] of [[-16.5, 40, 0.8, 0], [-16.5, 85, 0.8, 0], [-12.5, 108, 1.4, 1]]) {   // 結束バンド（柱と手すりにチューブを止める）
@@ -487,8 +505,11 @@ function dim(a, b, off, text, g = dims, front = false, r = 0.1) {   // front: �
 }
 
 // ---------- 押した部品の寸法を、その部品のまわりに線で出す（mm。長い辺から順に当てる）----------
+// pick: その部品のうち、測る物（首振りはサーボだけ。台や金具は入れない）。custom: 自分で線を引く（手すり・チューブ）
+const SERVO = { mm: [28.5, 22.8, 12.2], pick: (o) => o.userData.servo };
 const DIMS = { box: [150, 100, 70], breadboard: [82, 55, 8.5], pico: [51, 21], buck: [43, 21, 14], mosfet: [34, 17, 12], cap: [13, 10],
-  cam1: [35, 34], cam2: [25, 24], ai: [40, 20], pump: [90, 40, 35], bottle: [310, 105] };
+  cam1: [35, 34], cam2: [25, 24], ai: [40, 20], pump: [90, 40, 35], bottle: [310, 105], pan: SERVO, tilt: SERVO,
+  rail: { custom: railDims }, hose: { custom: hoseDims } };
 let pdims = null;
 function clearPartDims() {
   if (!pdims) return;
@@ -498,13 +519,35 @@ function clearPartDims() {
 }
 function partDims(hit, zoom = true) {
   clearPartDims();
-  const mm = DIMS[hit.part];
-  if (!mm || (exploded && hit.part === "box")) return;   // 分解のときは、箱の寸法がもう出ている
-  const frame = hit.obj.parent;   // 部品の入っている組の向きで測る（動いても一緒に動く）
+  const spec = DIMS[hit.part];
+  if (!spec || (exploded && hit.part === "box")) return;   // 分解のときは、箱の寸法がもう出ている
+  pdims = new THREE.Group();
+  const { frame, lo, hi, whole, side } = (spec.custom || boxDims)(hit, spec);
+  frame.add(pdims);
+  // 小さく見えているときは、その部品に寄る（数字が重ならないように）。whole: 線の全体が見えるところまで引く（手すりの高さ）
+  const size = V(0, 0, 0).subVectors(hi, lo), mid = V(0, 0, 0).addVectors(lo, hi).multiplyScalar(0.5);
+  const ctr = mid.clone().applyMatrix4(frame.matrixWorld), diag = size.length(), fit = 2 * Math.tan((cam.fov * Math.PI) / 360);
+  if (zoom && (whole || (diag / (cam.position.distanceTo(ctr) * fit)) * innerHeight < 150)) {
+    const dir = side || cam.position.clone().sub(hit.point || controls.target).normalize();   // 押した所から今のカメラへ（そこは見えている）
+    let d = whole ? diag / (0.75 * fit * Math.min(1, cam.aspect)) : Math.max(controls.minDistance, diag / (0.35 * fit));
+    // 箱の中の部品に寄るときも、カメラは箱の外に置く（中に入ると、壁や電池で見えなくなる）
+    const bx = new THREE.Box3();
+    boxG.children.forEach((w) => { if (w !== lid) bx.expandByObject(w); });   // 箱（ふたは除く）
+    const sph = bx.getBoundingSphere(new THREE.Sphere()), v = ctr.clone().sub(sph.center), R = sph.radius + 1;
+    if (v.length() < R) { const k = v.dot(dir); d = Math.max(d, -k + Math.sqrt(k * k - v.lengthSq() + R * R)); }
+    tween = { at: performance.now(), p0: cam.position.clone(), t0: controls.target.clone(), p1: ctr.clone().add(dir.multiplyScalar(d)), t1: ctr };
+    viewName = "part";
+    $("view").textContent = T.whole;
+  }
+}
+// 箱の形の部品: 組の向きで外の大きさを測り、長い辺から順に mm を当てる
+function boxDims(hit, spec) {
+  const mm = spec.mm || spec, keep = spec.pick || (() => true), ms = [];
+  scene.traverse((o) => { if (o.isMesh && o.userData.part === hit.part && shown(o) && o.geometry.type !== "TubeGeometry" && o !== lid && keep(o)) ms.push(o); });   // 線とふたは入れない
+  const frame = spec.pick ? ms[0].parent : hit.obj.parent;   // 部品の入っている組の向きで測る（動いても一緒に動く）
   frame.updateWorldMatrix(true, true);
   const inv = frame.matrixWorld.clone().invert(), lo = V(Infinity, Infinity, Infinity), hi = V(-Infinity, -Infinity, -Infinity), m = new THREE.Matrix4(), p = V(0, 0, 0);
-  scene.traverse((o) => {
-    if (!o.isMesh || o.userData.part !== hit.part || !shown(o) || o.geometry.type === "TubeGeometry" || o === lid) return;   // 線とふたは入れない
+  ms.forEach((o) => {
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
     const b = o.geometry.boundingBox;
     m.multiplyMatrices(inv, o.matrixWorld);
@@ -515,25 +558,29 @@ function partDims(hit, zoom = true) {
   [...mm].sort((a, b) => b - a).forEach((v, i) => { label[order[i]] = v + " mm"; });
   const sx = c.x > mid.x ? 1 : -1, sz = c.z > mid.z ? 1 : -1, X = sx > 0 ? hi.x : lo.x, Z = sz > 0 ? hi.z : lo.z;   // 見ている側の辺に出す
   const o = Math.max(0.4, 0.14 * Math.max(size.x, size.y, size.z)), r = Math.min(0.1, o * 0.08);
-  pdims = new THREE.Group();
   if (label[0]) dim(V(lo.x, lo.y, Z), V(hi.x, lo.y, Z), V(0, -o * 0.4, sz * o), label[0], pdims, true, r);
   if (label[2]) dim(V(X, lo.y, lo.z), V(X, lo.y, hi.z), V(sx * o, -o * 0.4, 0), label[2], pdims, true, r);
   if (label[1]) dim(V(X, lo.y, Z), V(X, hi.y, Z), V(sx * o * 0.7, 0, sz * o * 0.7), label[1], pdims, true, r);
-  frame.add(pdims);
-  // 小さく見えているときは、その部品に寄る（数字が重ならないように）
-  const ctr = mid.clone().applyMatrix4(frame.matrixWorld), diag = size.length(), fit = 2 * Math.tan((cam.fov * Math.PI) / 360);
-  if (zoom && (diag / (cam.position.distanceTo(ctr) * fit)) * innerHeight < 150) {
-    const dir = cam.position.clone().sub(controls.target).normalize();
-    let d = Math.max(controls.minDistance, diag / (0.35 * fit));
-    // 箱の中の部品に寄るときも、カメラは箱の外に置く（中に入ると、壁や電池で見えなくなる）
-    const bx = new THREE.Box3();
-    boxG.children.forEach((w) => { if (w !== lid) bx.expandByObject(w); });   // 箱（ふたは除く）
-    const sph = bx.getBoundingSphere(new THREE.Sphere()), v = ctr.clone().sub(sph.center), R = sph.radius + 1;
-    if (v.length() < R) { const k = v.dot(dir); d = Math.max(d, -k + Math.sqrt(k * k - v.lengthSq() + R * R)); }
-    tween = { at: performance.now(), p0: cam.position.clone(), t0: controls.target.clone(), p1: ctr.clone().add(dir.multiplyScalar(d)), t1: ctr };
-    viewName = "part";
-    $("view").textContent = T.whole;
-  }
+  return { frame, lo, hi };
+}
+// 手すり: 押した所の上の棒に、太さ（50mm）と、床から上までの高さ
+function railDims(hit) {
+  const q = hit.point || V(30, RAIL_Y, 0), front = Math.abs(q.z) < Math.abs(q.x - SIDE_X);
+  const c = front ? V(THREE.MathUtils.clamp(q.x, SIDE_X + 8, 165), 0, 0) : V(SIDE_X, 0, THREE.MathUtils.clamp(q.z, 8, 175));
+  const n = front ? V(0, 0, cam.position.z > 0 ? 1 : -1) : V(cam.position.x > SIDE_X ? 1 : -1, 0, 0);   // 見ている側へ出す
+  const at = (y) => c.clone().setY(y);
+  dim(at(RAIL_Y - 2.5), at(RAIL_Y + 2.5), n.clone().multiplyScalar(5), "50 mm", pdims, true, 0.2);
+  dim(at(0), at(RAIL_Y + 2.5), n.clone().multiplyScalar(12), "1,105 mm", pdims, true, 0.4);
+  return { frame: scene, lo: at(0).addScalar(-3), hi: at(RAIL_Y + 2.5).addScalar(3), whole: true, side: n.clone().add(V(front ? 0.5 : 0, 0.3, front ? 0 : 0.5)).normalize() };
+}
+// チューブ: 押した所で、太さ（外径）を横切る線
+function hoseDims(hit) {
+  const t = hit.obj.geometry.type === "TubeGeometry" ? hit.obj : hose, path = t.geometry.parameters.path, q = hit.point || path.getPointAt(0.5);   // 結束バンドを押したら、近くのチューブ
+  let u = 0, best = Infinity;
+  for (let i = 0; i <= 400; i++) { const d = path.getPointAt(i / 400).distanceToSquared(q); if (d < best) { best = d; u = i / 400; } }
+  const c = path.getPointAt(u), along = path.getTangentAt(u), across = V(0, 0, 0).crossVectors(along, cam.position.clone().sub(c)).normalize();
+  dim(c.clone().addScaledVector(across, -R_HOSE), c.clone().addScaledVector(across, R_HOSE), along.clone().multiplyScalar(2.5), "12 mm", pdims, true, 0.06);
+  return { frame: scene, lo: c.clone().addScalar(-2), hi: c.clone().addScalar(2) };
 }
 
 // ---------- 動き: 見張る → カラスへ向く → 水 → カラスが逃げる → 戻る ----------
@@ -649,7 +696,7 @@ renderer.domElement.addEventListener("pointerup", (e) => {
   ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, cam);
   const hit = ray.intersectObjects(scene.children, true).find((h) => h.object.userData.part && shown(h.object) && !(seeIn && h.object.userData.part === "box"));
-  pick(hit ? { part: hit.object.userData.part, obj: hit.object } : null);
+  pick(hit ? { part: hit.object.userData.part, obj: hit.object, point: hit.point } : null);
 });
 
 // ---------- 描く: 動いているときと、回したときだけ ----------

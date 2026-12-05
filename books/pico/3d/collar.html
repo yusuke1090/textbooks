@@ -56,15 +56,15 @@ const T = EN
 const PARTS = {
   cow: ["牛（ホルスタイン）", "首の動きから、休息・採食・反すう・歩行を見分ける", "Cow (Holstein)", "Its neck movements tell resting, eating, ruminating and walking apart", ["体重 600〜700kg", "600–700 kg"]],
   collar: ["首輪（ナイロン）", "耳のすぐうしろ。首と首輪の間に手のひらが平らに入るくらいに締める", "Collar (nylon)", "Just behind the ears. Tight enough that a flat hand fits between collar and neck", ["幅 50mm", "50 mm wide"]],
-  weight: ["おもり", "首輪の真下で、箱を首の上に保つ。鉄かステンレス（鉛は使わない）", "Counterweight", "Hangs at the bottom so the case stays on top. Steel, never lead", ["重さ 0.5kg", "0.5 kg"]],
+  weight: ["おもり", "首輪の真下で、箱を首の上に保つ。鉄かステンレス（鉛は使わない）", "Counterweight", "Hangs at the bottom so the case stays on top. Steel, never lead", ["鉄の板 130 × 80 × 6 mm・約 0.5kg", "Steel plate 130 × 80 × 6 mm, about 0.5 kg"]],
   buckle: ["バックル", "首輪の長さを合わせる", "Buckle", "Sets the collar length", ["幅 50mm", "50 mm wide"]],
-  bolt: ["ステンレスのボルト", "箱とおもりを首輪に止める。ナイロンナットでゆるまない", "Stainless bolts", "Fix the case and the weight to the collar. Nylon lock nuts do not shake loose", "M4 × 20 mm"],
+  bolt: ["ステンレスのボルト", "箱とおもりを首輪に止める。首の側に大きいワッシャーとナイロンナット（ゆるまない）", "Stainless bolts", "Fix the case and the weight to the collar. Large washer and nylon lock nut (never shakes loose) on the neck side", "M4 × 20 mm"],
   shell: ["防水ケース（IP67）", "穴は通気ベントだけ。線もスイッチも外に出さない", "Waterproof case (IP67)", "The vent is its only hole: no wires or switch outside", "100 × 68 × 50 mm"],
   lid: ["透明のふた", "中の LED が見える。ねじは対角に少しずつ締める", "Clear lid", "Lets you see the LED. Tighten the screws a little at a time, corner to corner", "100 × 68 mm"],
   gasket: ["パッキン", "ふたと箱のすき間をふさぐゴムの輪", "Gasket", "The rubber ring that seals the lid"],
   screw: ["ふたのねじ（ステンレス）", "アンモニアでさびない", "Lid screws (stainless)", "Do not rust in ammonia"],
-  vent: ["通気ベント", "水を通さず空気だけ通す膜。中と外の気圧をそろえ、パッキンから水を吸い込まない。下向きの面に付ける", "Vent", "A membrane that passes air but not water, so the case never sucks water in past the gasket. On the downward face", ["ねじ M12", "M12 thread"]],
-  desiccant: ["乾燥剤", "中の湿気を吸う。ふたを開けるたびに新しくする", "Desiccant", "Soaks up moisture. Replace it each time you open the lid", ["5g の小袋", "5 g sachet"]],
+  vent: ["通気ベント", "水を通さず空気だけ通す膜。中と外の気圧をそろえ、パッキンから水を吸い込まない。下向きの面に付ける", "Vent", "A membrane that passes air but not water, so the case never sucks water in past the gasket. On the downward face", ["M12・直径 16mm・高さ 13mm", "M12, 16 mm across, 13 mm tall"]],
+  desiccant: ["乾燥剤", "中の湿気を吸う。電池と基板の間に平らに差し込み、ふたを開けるたびに新しくする", "Desiccant", "Soaks up moisture. Slide it flat between the batteries and the board, and replace it each time you open the lid", ["5g の小袋 60 × 50 mm", "5 g sachet, 60 × 50 mm"]],
   battery: ["単3 リチウム乾電池×3", "電池ボックスごと両面テープとスポンジで止め、カタカタさせない", "3 × AA lithium", "Taped down with foam so the box never rattles", ["1本 直径 14.5mm・長さ 50.5mm", "Each 14.5 mm across, 50.5 mm long"]],
   board: ["ユニバーサル基板", "部品をはんだ付けし、防湿コーティングを塗る", "Perfboard", "Parts soldered on, then conformal-coated", "72 × 47.5 mm"],
   spacer: ["スペーサー", "基板を電池ボックスの上で、箱の底に固く止める。IMU がガタつかない", "Standoffs", "Hold the board firmly to the case floor above the batteries, so the IMU cannot wobble", ["M3・長さ 20mm", "M3, 20 mm long"]],
@@ -235,6 +235,17 @@ const NECK_LEN = 64, COLLAR_X = 54, R_COLLAR = 19.6;
   scene.add(tag(cowG, "cow"));
 }
 
+// ステンレスのボルト M4×20: 原点は頭の下の面、+y へ軸。首の側に大きいワッシャーとナイロンナット
+function bolt(washAt) {   // washAt: 頭の下から、首輪の首の側の面まで
+  const g = new THREE.Group(), nylon = mat(0xf2f2ee, { roughness: 0.8 });
+  mesh(CYL(0.404, 0.28, "y", 6), galv, g, 0, -0.14, 0);                     // 六角の頭（7mm）
+  mesh(CYL(0.2, 2.0, "y", 12), galv, g, 0, 1.0, 0).userData.shank = true;    // 軸（4mm・20mm）
+  mesh(CYL(0.6, 0.08, "y", 20), galv, g, 0, washAt + 0.04, 0);              // 大きいワッシャー（12mm）
+  mesh(CYL(0.404, 0.35, "y", 6), galv, g, 0, washAt + 0.255, 0);            // ナット
+  mesh(CYL(0.33, 0.15, "y", 16), nylon, g, 0, washAt + 0.505, 0);           // ナットのナイロン
+  return tag(g, "bolt");
+}
+
 // ---------- 首輪: 首の軸（neckG の x）に直角な輪。箱は首の上で少し左（−z）、おもりは真下 ----------
 const TILT = 0.35;                    // 箱を左へ寄せる角度（約20°）
 const collarG = new THREE.Group();
@@ -242,20 +253,24 @@ collarG.position.set(COLLAR_X, 0, 0);
 neckG.add(collarG);
 {
   const nylon = mat(0x2f5a3a, { roughness: 0.85 });
-  const ring = new THREE.TorusGeometry(R_COLLAR, 0.55, 10, 96);
+  const ring = new THREE.TorusGeometry(R_COLLAR, 0.22, 10, 96);
   ring.rotateY(Math.PI / 2);
   const r = mesh(ring, nylon, collarG, 0, 0, 0, "collar");
-  r.scale.set(4.5, 1.15, 1);          // 5cm 幅の平たい帯（首の断面に合わせて少し縦長）
+  r.scale.set(11.25, 1.15, 1);        // 幅 5cm・厚さ 5mm の帯（首の断面に合わせて少し縦長）
   const buckle = new THREE.Group();
   buckle.position.set(0, -6, R_COLLAR * 0.97);
   mesh(RB(6, 4.2, 0.8, 0.3), galv, buckle);
   mesh(RB(4.6, 1.2, 1.1, 0.2), nylon, buckle, 0, 0, 0.5);
   collarG.add(tag(buckle, "buckle"));
-  const wt = new THREE.Group();       // おもり: 真下
-  wt.position.set(0, -R_COLLAR * 1.15 - 1.6, 0);
-  mesh(RB(9, 2.4, 13, 0.6), mat(0x6c7279, { roughness: 0.4, metalness: 0.6 }), wt);
+  const wt = new THREE.Group();       // おもり: 真下。鉄の板 130 × 80 × 6 mm（約 0.5kg）
+  wt.position.set(0, -R_COLLAR * 1.15 - 0.56, 0);
+  mesh(RB(8, 0.6, 13, 0.15), mat(0x6c7279, { roughness: 0.4, metalness: 0.6 }), wt);
   collarG.add(tag(wt, "weight"));
-  for (const z of [-4, 4]) mesh(CYL(0.6, 1, "y", 12), galv, collarG, 0, -R_COLLAR * 1.15 - 3.2, z, "bolt");
+  for (const z of [-3, 3]) {          // 頭はおもりの下、ナットは首の側
+    const b = bolt(-R_COLLAR * 1.15 * Math.sqrt(1 - (z / R_COLLAR) ** 2) + 0.25 - (-R_COLLAR * 1.15 - 0.86));
+    b.position.set(0, -R_COLLAR * 1.15 - 0.86, z);
+    collarG.add(b);
+  }
 }
 
 // ---------- 箱（boxG の中: x が首にそう前、y が首から外、z が首を回る向き）----------
@@ -263,7 +278,7 @@ const boxG = new THREE.Group();       // 首輪の上の傾き
 boxG.rotation.x = -TILT;
 collarG.add(boxG);
 const box = new THREE.Group();        // 箱の底の外側が y = 0
-box.position.set(0, R_COLLAR * 1.15 + 0.7, 0);
+box.position.set(0, R_COLLAR * 1.15 - 0.15, 0);
 boxG.add(box);
 const BX = 10, BY = 5, BZ = 6.8, TH = 0.25, LID = 0.9;
 const shellM = mat(0xe9eef1, { roughness: 0.55 }), lidM = mat(0xdcecf5, { roughness: 0.08, transparent: true, opacity: 0.32, depthWrite: false });
@@ -279,24 +294,34 @@ const layer = (obj, d) => { obj.userData.home = obj.position.clone(); obj.userDa
   mesh(BOX(TH, h, BZ), shellM, sh, -BX / 2 + TH / 2, h / 2, 0);
   for (const [x, z] of [[4.4, 2.8], [-4.4, 2.8], [4.4, -2.8], [-4.4, -2.8]]) mesh(CYL(0.42, h, "y", 12), shellM, sh, x, h / 2, z);   // ねじの柱
   layer(tag(sh, "shell"), 0);
-  const vent = new THREE.Group();     // 左の面（−z）に通気ベント
-  mesh(CYL(0.75, 0.5, "z", 20), mat(0x8d949b, { roughness: 0.5 }), vent, 0, 0, 0);
-  mesh(CYL(0.55, 0.2, "z", 20), mat(0xf4f4f4, { roughness: 0.9 }), vent, 0, 0, -0.32);
-  vent.position.set(2.0, 1.8, -BZ / 2 - 0.25);
+  const vent = new THREE.Group(), vm = mat(0x8d949b, { roughness: 0.5 });   // 左の面（−z）に通気ベント。外へ −z
+  const out = [mesh(CYL(0.72, 0.3, "z", 6), vm, vent, 0, 0, -0.15),          // 六角
+    mesh(CYL(0.8, 0.75, "z", 28), vm, vent, 0, 0, -0.675),                    // かさ（直径 16mm）
+    mesh(CYL(0.8, 0.22, "z", 28, 0.62), vm, vent, 0, 0, -1.16),
+    mesh(CYL(0.45, 0.03, "z", 20), mat(0xf4f4f4, { roughness: 0.9 }), vent, 0, 0, -1.285)];   // 膜。外に 13mm
+  out.forEach((o) => { o.userData.out = true; });
+  mesh(CYL(0.6, 0.95, "z", 20), vm, vent, 0, 0, 0.475);                      // ねじ M12（壁を通る）
+  mesh(CYL(0.8, 0.35, "z", 6), vm, vent, 0, 0, 0.425);                       // 中のナット
+  vent.position.set(2.0, 1.1, -BZ / 2);
   sh.add(tag(vent, "vent"));
-  for (const z of [-3.1, 3.1]) mesh(CYL(0.5, 0.35, "y", 12), galv, sh, 0, 0.25 + 0.17, z, "bolt");   // ボルトの頭（中）
+  for (const z of [-2.75, 2.75]) {    // 箱を首輪に止めるボルト: 頭は箱の中、ナットは首の側
+    const b = bolt(0.97);
+    b.position.set(0, TH, z);
+    b.rotation.x = Math.PI;
+    sh.add(b);
+  }
 }
 let picoLed;
 {
   const bat = new THREE.Group();      // 電池ボックスと電池（底）
   mesh(RB(5.8, 1.6, 4.7, 0.2), mat(0x2a2c30, { roughness: 0.6 }), bat, 0, 0.8, 0);
-  for (const z of [-1.5, 0, 1.5]) mesh(CYL(0.72, 4.9, "x", 20), mat(0xa9b3bd, { roughness: 0.3, metalness: 0.7 }), bat, 0, 1.25, z);
+  for (const z of [-1.5, 0, 1.5]) mesh(CYL(0.72, 4.9, "x", 20), mat(0xa9b3bd, { roughness: 0.3, metalness: 0.7 }), bat, 0, 1.03, z);
   bat.position.y = TH;
   layer(tag(bat, "battery"), 4.5);
-  const des = new THREE.Group();
-  mesh(RB(0.9, 1.0, 3.8, 0.3), mat(0xfafafa, { roughness: 0.95 }), des, 0, 0.5, 0);
-  des.position.set(4.1, TH, 0);
-  layer(tag(des, "desiccant"), 4.5);
+  const des = new THREE.Group();      // 乾燥剤 60 × 50 mm: 電池と基板の間に平らに（はしは基板の外に出て、つまんで出せる）
+  mesh(RB(5.0, 0.23, 6.0, 0.1), mat(0xfafafa, { roughness: 0.95 }), des, 0, 0.115, 0);
+  des.position.set(0, TH + 1.76, 0);
+  layer(tag(des, "desiccant"), 6.5);
   const brd = new THREE.Group();      // 基板（スペーサーの上）と部品
   brd.position.y = TH + 2.0;
   for (const [x, z] of [[3.25, 2.02], [-3.25, 2.02], [3.25, -2.02], [-3.25, -2.02]]) {
@@ -384,10 +409,13 @@ dim(V(BX / 2, 0, -BZ / 2), V(BX / 2, 0, BZ / 2), V(2.2, 0, 0), "68 mm");
 dim(V(-BX / 2, 0, -BZ / 2), V(-BX / 2, BY, -BZ / 2), V(-1.6, 0, -1.6), "50 mm");
 
 // ---------- 押した部品の寸法を、その部品のまわりに線で出す（mm。長い辺から順に当てる）----------
-// one: 同じ名前の物がいくつもあるときは、1つだけ測る（スペーサーは押した1本、電池は1本）
+// one: 同じ名前の物がいくつもあるときは、1つだけ測る（スペーサーは押した1本、電池は1本、ボルトは押した物の軸）
+// pick: その部品のうち、測る物（ベントは箱の外の所）。ax: 長さの順でなく、x・y・z に決めて出す
 const isCell = (o) => o.geometry.type === "CylinderGeometry";
 const DIMS = { shell: [100, 68, 50], lid: [100, 68], board: [72, 47.5], pico: [51, 21], imu: [21, 16], sd: [21, 18], rak: [15.5, 15],
-  base: [150, 100, 70], baseant: [200], spacer: { mm: [20], one: () => true }, battery: { mm: [50.5, 14.5], one: isCell } };
+  base: [150, 100, 70], baseant: [200], spacer: { mm: [20], one: () => true }, battery: { mm: [50.5, 14.5], one: isCell },
+  bolt: { mm: [20, 4], one: (o) => o.userData.shank }, vent: { ax: [16, null, 13], pick: (o) => o.userData.out },
+  desiccant: [60, 50], weight: [130, 80, 6] };
 let pdims = null;
 function clearPartDims() {
   if (!pdims) return;
@@ -399,17 +427,20 @@ function partDims(hit, zoom = true) {
   clearPartDims();
   const spec = DIMS[hit.part];
   if (!spec || (exploded && hit.part === "shell")) return;   // 分解のときは、箱の寸法がもう出ている
-  const mm = spec.mm || spec;
+  const mm = spec.mm || spec, keep = spec.pick || (() => true);
   let only = null;
   if (spec.one) {
     if (spec.one(hit.obj)) only = hit.obj;
-    else scene.traverse((o) => { if (!only && o.isMesh && o.userData.part === hit.part && spec.one(o)) only = o; });
+    else for (const root of [hit.obj.parent, scene]) {   // 押した物と同じ組の中から先にさがす
+      root.traverse((o) => { if (!only && o.isMesh && o.userData.part === hit.part && spec.one(o)) only = o; });
+      if (only) break;
+    }
   }
   const frame = (only || hit.obj).parent;   // 部品の入っている組の向きで測る（牛と一緒に動いても、線も一緒に動く）
   frame.updateWorldMatrix(true, true);
   const inv = frame.matrixWorld.clone().invert(), lo = V(Infinity, Infinity, Infinity), hi = V(-Infinity, -Infinity, -Infinity), m = new THREE.Matrix4(), p = V(0, 0, 0);
   scene.traverse((o) => {
-    if (!o.isMesh || o.userData.part !== hit.part || !shown(o) || o.geometry.type === "TubeGeometry" || (only && o !== only)) return;   // 線は入れない
+    if (!o.isMesh || o.userData.part !== hit.part || !shown(o) || o.geometry.type === "TubeGeometry" || (only && o !== only) || !keep(o)) return;   // 線は入れない
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
     const b = o.geometry.boundingBox;
     m.multiplyMatrices(inv, o.matrixWorld);
@@ -417,7 +448,8 @@ function partDims(hit, zoom = true) {
   });
   const size = V(0, 0, 0).subVectors(hi, lo), mid = V(0, 0, 0).addVectors(lo, hi).multiplyScalar(0.5), c = cam.position.clone().applyMatrix4(inv);
   const label = [null, null, null], order = [0, 1, 2].sort((a, b) => size.getComponent(b) - size.getComponent(a));
-  [...mm].sort((a, b) => b - a).forEach((v, i) => { label[order[i]] = v + " mm"; });
+  if (spec.ax) spec.ax.forEach((v, i) => { label[i] = v && v + " mm"; });
+  else [...mm].sort((a, b) => b - a).forEach((v, i) => { label[order[i]] = v + " mm"; });
   const sx = c.x > mid.x ? 1 : -1, sz = c.z > mid.z ? 1 : -1, X = sx > 0 ? hi.x : lo.x, Z = sz > 0 ? hi.z : lo.z;   // 見ている側の辺に出す
   const o = Math.max(0.3, 0.14 * Math.max(size.x, size.y, size.z)), r = Math.min(0.08, o * 0.08);
   pdims = new THREE.Group();
@@ -428,7 +460,7 @@ function partDims(hit, zoom = true) {
   // 小さく見えているときは、その部品に寄る（数字が重ならないように）
   const ctr = mid.clone().applyMatrix4(frame.matrixWorld), diag = size.length(), fit = 2 * Math.tan((cam.fov * Math.PI) / 360);
   if (zoom && (diag / (cam.position.distanceTo(ctr) * fit)) * innerHeight < 150) {
-    const dir = cam.position.clone().sub(controls.target).normalize();
+    const dir = cam.position.clone().sub(hit.point || controls.target).normalize();   // 押した所から今のカメラへ（そこは見えている）
     let d = Math.max(controls.minDistance, diag / (0.35 * fit));
     // 箱の中の部品に寄るときも、カメラは箱の外に置く（中に入ると、壁や電池で見えなくなる）
     const bx = new THREE.Box3().setFromObject(layers[0]);   // 箱（ケース）
@@ -632,7 +664,7 @@ renderer.domElement.addEventListener("pointerup", (e) => {
   ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, cam);
   const hit = ray.intersectObjects(scene.children, true).find((h) => h.object.userData.part && shown(h.object) && !(h.object.material.opacity < 0.5 && !exploded && h.object.userData.part === "lid"));
-  pick(hit ? { part: hit.object.userData.part, obj: hit.object } : null);
+  pick(hit ? { part: hit.object.userData.part, obj: hit.object, point: hit.point } : null);
 });
 
 // ---------- 描く: 動いているときと、回したときだけ ----------
