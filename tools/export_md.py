@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
 """教科書の章を、製品のリポジトリで読める Markdown に写す（図・写真・動画もいっしょに）。
 
-使い方: python3 tools/export_md.py <本> <出すフォルダ> <章のファイル>...
+使い方: python3 tools/export_md.py <本> <出すフォルダ> [<章のファイル>...]
 例:     python3 tools/export_md.py pico ~/dev/crow/docs i-camera.md
+        python3 tools/export_md.py db ~/apps/database/docs     （章を書かないと、付録でない章を全部）
 
-<出すフォルダ>/作り方.md と、使う図・写真を images/、動画を videos/ に置く。
+<出すフォルダ>/作り方.md と、使う図・写真を images/、動画を videos/ に置く（使わなくなった物は消す）。
 GitHub で読めない物は直す: 購入済の列は消す、3D は教科書のサイトへのリンク、
 動画はファイルへのリンク、練習問題は除く。Commons の写真には撮影者とライセンスを付ける。
-最後に、見出しへのリンク（README の手順に使う）を出す。
+見出しへのリンク（README の手順に使う）を出し、<出すフォルダ>/../README.md の
+作り方.md へのリンクの先の見出しがなければ、知らせて 1 で終わる（写すのは済ませる）。
+各リポジトリの .github/workflows/sync-textbook.yml が毎日これを動かす。
 """
 import json
 import re
 import shutil
 import sys
 import unicodedata
-from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,15 +42,15 @@ def main():
     title = next(b["title"]["ja"] for b in books if b["id"] == book)
     chapters = json.loads((src / "chapters.json").read_text(encoding="utf-8"))
     names = {c["file"]: c["title"]["ja"] for c in chapters}
+    files = files or [f for f, t in names.items() if not t.startswith("付録")]
     credits = {}
     if (src / "photos.json").exists():
         credits = {p["file"]: p for p in json.loads((src / "photos.json").read_text(encoding="utf-8"))}
 
     labels = [names[f].split(" ", 1)[0].rstrip(".") for f in files]
     which = f"{labels[0]}〜{labels[-1]}章" if len(labels) > 1 and all(x.isdigit() for x in labels) else "、".join(labels)
-    cmd = f"python3 tools/export_md.py {book} <このフォルダ> {' '.join(files)}"
-    lines = [f"> 教科書「{title}」の{which} を写したもの（{date.today()}）。"
-             f"教科書を直したら、textbooks で `{cmd}` を動かして写し直す。", ""]
+    lines = [f"> 教科書「{title}」の{which} を写したもの。教科書が変わると毎日 自動で写し直すので、"
+             f"ここではなく教科書（[yusuke1090/textbooks](https://github.com/yusuke1090/textbooks)）を直す。", ""]
     used = set()
     for f in files:
         fence = skip = buy = False
@@ -89,14 +91,27 @@ def main():
     for path in sorted(used):
         (out / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src / path, out / path)
+    for d in ("images", "videos"):
+        for old in (out / d).glob("*") if (out / d).is_dir() else []:
+            if old.is_file() and f"{d}/{old.name}" not in used:
+                old.unlink()
     print(f"{out / '作り方.md'}（{len(lines)}行）、図・写真・動画 {len(used)}個")
 
-    seen, fence = {}, False
-    for line in lines:
+    seen, fence, anchors = {}, False, set()
+    for line in "\n".join(lines).splitlines():
         if line.startswith("```"):
             fence = not fence
-        elif not fence and (m := re.match(r"(#{1,3}) (.+)", line)):
-            print(f"{'  ' * (len(m[1]) - 1)}- [{m[2]}](docs/作り方.md#{slug(m[2], seen)})")
+        elif not fence and (m := re.match(r"(#{1,6}) (.+)", line)):
+            anchors.add(a := slug(m[2], seen))
+            if len(m[1]) <= 3:
+                print(f"{'  ' * (len(m[1]) - 1)}- [{m[2]}](docs/作り方.md#{a})")
+
+    readme = out.parent / "README.md"
+    if readme.exists():
+        bad = [a for a in re.findall(r"\]\(docs/作り方\.md#([^)]+)\)", readme.read_text(encoding="utf-8")) if a not in anchors]
+        if bad:
+            print("README の作り方のリンクの先の見出しがありません: " + "、".join(bad), file=sys.stderr)
+            sys.exit(1)
 
 
 if __name__ == "__main__":
