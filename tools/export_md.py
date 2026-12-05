@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""教科書の章を、製品のリポジトリで読める Markdown に写す（図・写真・動画もいっしょに）。
+
+使い方: python3 tools/export_md.py <本> <出すフォルダ> <章のファイル>...
+例:     python3 tools/export_md.py pico ~/dev/crow/docs i-camera.md
+
+<出すフォルダ>/作り方.md と、使う図・写真を images/、動画を videos/ に置く。
+GitHub で読めない物は直す: 購入済の列は消す、3D は教科書のサイトへのリンク、
+動画はファイルへのリンク、練習問題は除く。Commons の写真には撮影者とライセンスを付ける。
+最後に、見出しへのリンク（README の手順に使う）を出す。
+"""
+import json
+import re
+import shutil
+import sys
+import unicodedata
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = "https://yusuke1090.github.io/textbooks"
+MEDIA = re.compile(r"!\[([^\]]*)\]\(((?:images|videos|3d)/[^)]+)\)")
+
+
+def slug(text, seen):
+    """GitHub が見出しに付ける #リンク と同じ形にする。"""
+    text = re.sub(r"[`*_]", "", text).strip().lower()
+    s = "".join(c for c in text if c in " -" or unicodedata.category(c)[0] in "LMN" or unicodedata.category(c) == "Pc")
+    s = s.replace(" ", "-")
+    n = seen.get(s, 0)
+    seen[s] = n + 1
+    return s if n == 0 else f"{s}-{n}"
+
+
+def main():
+    book, out, files = sys.argv[1], Path(sys.argv[2]).expanduser(), sys.argv[3:]
+    src = ROOT / "books" / book
+    books = json.loads((ROOT / "books.json").read_text(encoding="utf-8"))
+    books = books if isinstance(books, list) else books["books"]
+    title = next(b["title"]["ja"] for b in books if b["id"] == book)
+    chapters = json.loads((src / "chapters.json").read_text(encoding="utf-8"))
+    names = {c["file"]: c["title"]["ja"] for c in chapters}
+    credits = {}
+    if (src / "photos.json").exists():
+        credits = {p["file"]: p for p in json.loads((src / "photos.json").read_text(encoding="utf-8"))}
+
+    labels = [names[f].split(" ", 1)[0].rstrip(".") for f in files]
+    which = f"{labels[0]}〜{labels[-1]}章" if len(labels) > 1 and all(x.isdigit() for x in labels) else "、".join(labels)
+    cmd = f"python3 tools/export_md.py {book} <このフォルダ> {' '.join(files)}"
+    lines = [f"> 教科書「{title}」の{which} を写したもの（{date.today()}）。"
+             f"教科書を直したら、textbooks で `{cmd}` を動かして写し直す。", ""]
+    used = set()
+    for f in files:
+        fence = skip = buy = False
+        for line in (src / "ja" / f).read_text(encoding="utf-8").splitlines():
+            if line.startswith("```"):
+                fence = not fence
+            elif not fence and line.startswith("#"):
+                skip = line.strip() == "## 練習問題"
+            if skip:
+                continue
+            if not fence:
+                if line.startswith("| 購入済 |"):
+                    buy = True
+                if buy:
+                    if line.startswith("|"):
+                        line = "|" + line.split("|", 2)[2]
+                    else:
+                        buy = False
+                m = MEDIA.fullmatch(line.strip())
+                if m:
+                    alt, path = m.groups()
+                    if path.startswith("3d/"):
+                        line = f"[🧊 {alt}]({SITE}/books/{book}/{path})"
+                    else:
+                        used.add(path)
+                        line = f"[▶ {alt}]({path})" if path.startswith("videos/") else line
+                        p = credits.get(Path(path).name)
+                        if p:
+                            line += (f"\n\n<sub>写真: {p['author']}（[{p['license']}]({p['license_url']})）、"
+                                     f"[Wikimedia Commons]({p['page']})</sub>")
+            lines.append(line)
+        while lines and not lines[-1].strip():
+            lines.pop()
+        lines += [""]
+
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "作り方.md").write_text("\n".join(lines), encoding="utf-8")
+    for path in sorted(used):
+        (out / path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src / path, out / path)
+    print(f"{out / '作り方.md'}（{len(lines)}行）、図・写真・動画 {len(used)}個")
+
+    seen, fence = {}, False
+    for line in lines:
+        if line.startswith("```"):
+            fence = not fence
+        elif not fence and (m := re.match(r"(#{1,3}) (.+)", line)):
+            print(f"{'  ' * (len(m[1]) - 1)}- [{m[2]}](docs/作り方.md#{slug(m[2], seen)})")
+
+
+if __name__ == "__main__":
+    main()
