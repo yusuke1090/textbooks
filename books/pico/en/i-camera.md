@@ -26,7 +26,21 @@ Pico               turns the place in the picture into pan-tilt angles
 
 The Pico alone cannot run an AI that recognises crows (it has only 264 KB of memory). In stage 2 an AI camera, whose microcontroller has a chip for AI (an NPU), does the recognising, and the Pico just aims and sprays.
 
+## Building it as two people
+
+If you split it into hardware (circuit and body) and software (AI and programs), two people can work at the same time. Each section and thing to buy is marked with who does it.
+
+[roles]
+
+| Who | What they make | What they buy |
+| --- | --- | --- |
+| [role:hw] | The pan-tilt and water circuit, the camera wiring, fixing it to the handrail | Everything in What you need, plus stage 2's pin headers and jumper wires |
+| [role:sw] | The AI that recognises crows (collect photos, train, and put it in the AI camera) | Stage 2's AI camera and camera, and the USB-C cable and charger |
+| [role:both] | The Pico program (decide together who writes it). Lining up the aim and leaving it on guard | — |
+
 ## What you need
+
+[role:hw]
 
 ### Pan-tilt and water (used in both stages)
 
@@ -71,6 +85,8 @@ When something moves in front of the camera, the nozzle turns to that place and 
 
 ### Making the project
 
+[role:both]
+
 1. In VS Code, click the Pico icon on the left, then **New C/C++ Project** under Quick Access (Chapter 4)
 2. Set up the screen that opens as numbered in the photo
 
@@ -114,6 +130,8 @@ target_link_libraries(crow
 | `pico_camera` | Use the camera library in the `crow` program |
 
 ### Connecting the camera
+
+[role:hw]
 
 ![The image sensor inside a camera (OV7670). It takes in light and turns the brightness of each dot into a number](images/image-sensor.jpg)
 
@@ -160,6 +178,8 @@ If you connect all 18 wires at once and it does not work, you cannot tell which 
 - If you stand the Pico on end (USB at the top) on a half-size breadboard, the left column is pins 1, 2, 3 … 20 from the top and the right column is pins 40, 39, 38 … 21 from the top. Row k holds pin k on the left and pin 41−k on the right
 
 ### Checking the camera
+
+[role:hw]
 
 Connect USB to the PC and add the wires in four rounds. Check with Serial Monitor after each round, and move on only when it works. Always unplug USB before adding wires.
 
@@ -355,6 +375,8 @@ If the brightness is no longer 0, drops when you cover the lens with your hand a
 
 ### Showing the picture on the PC
 
+[role:hw]
+
 The brightness number alone does not tell you whether the camera really sees properly (which way it faces, focus, colour). Send the picture to the PC over USB and show it in a window. After fixing the box to the handrail, you can also use this to check which part of the balcony the camera is looking at.
 
 Replace the contents of `crow.cpp` with this program, then write it with **Compile → Run (USB)**. `camera_config()` is the same as above.
@@ -542,6 +564,8 @@ If you wave your hand in front of the camera and the hand in the window moves to
 
 ### Connecting the pan-tilt
 
+[role:hw]
+
 Once the camera's picture shows in the window on the PC, connect the two pan-tilt servos. The water (the pump) is connected later, in "Connecting the water", after you have checked that the servos turn.
 
 A Pico pin gives only 3.3 V and a tiny current, so it cannot run the servos or the pump directly. The power comes from a 12 V AC adapter and is shared out like this.
@@ -584,6 +608,8 @@ The figures also show the MOSFET module and the pump, which you connect later. H
 - Join the GNDs (Pico, servos, step-down module). If they are not joined, the servos cannot read the signal
 
 ### Checking the pan-tilt
+
+[role:hw]
 
 Replace the contents of `crow.cpp` with the next program. It is this stage's real program: it finds the place that moved, turns the nozzle and sprays. Here you first check that the servos turn with the keys. If a key arrives within 10 seconds of switching on, it starts in "aim" mode; if not, it starts in "guard" mode.
 
@@ -821,6 +847,8 @@ If the two servos turn a little each time you send a key, it worked. It does not
 
 ### Connecting the water
 
+[role:hw]
+
 Once the servos turn, connect the pump. The 12 V pump is run through the MOSFET module. A **MOSFET** is a switch that turns a large current on and off with the Pico's small signal. The figures are the same as in "Connecting the pan-tilt".
 
 | What to connect | Where to |
@@ -861,6 +889,8 @@ If water comes out of the nozzle for 0.3 seconds, it worked. At first, send `f` 
 
 ### Lining up the aim
 
+[role:both]
+
 On the balcony, put two targets (empty cans, for example) where crows come, and line up the aim. Seen from the camera, put target 1 and target 2 apart both sideways and up/down, such as top left and bottom right.
 
 1. Plug the AC adapter into the wall and connect USB to the PC. Open Serial Monitor and send `a` within 10 seconds
@@ -893,6 +923,8 @@ aim pan 95 tilt 88                  ← sent f. The water hit target 1
 | The water does not reach the target | Point the nozzle a little higher. If it still does not reach, make the nozzle hole smaller, or move the camera and the pan-tilt closer to the target |
 
 ### Leaving it on guard
+
+[role:both]
 
 When you have lined up the aim, press `g` to start guarding. When it runs on the AC adapter alone without the PC, it starts guarding by itself 10 seconds after switching on (the Pico's power comes from the step-down module through the 1N5819 diode into VSYS).
 
@@ -930,15 +962,17 @@ Pico                             turns the middle of the crow box into pan-tilt 
 
 ### What to buy
 
-| Bought | Item | How many | Where to buy | Notes |
-| --- | --- | --- | --- | --- |
-| [buy:grove-ai] | Grove Vision AI Module V2 | 1 | [Amazon](https://www.amazon.co.jp/s?k=Grove+Vision+AI+Module+V2) · [AliExpress](https://www.aliexpress.com/w/wholesale-grove-vision-ai-v2.html) | Seeed's AI camera board (camera sold separately). About 2,500–3,500 yen (Switch Science and others) |
-| [buy:ov5647] | OV5647-62 FOV camera (for Raspberry Pi) | 1 | [Amazon](https://www.amazon.co.jp/s?k=OV5647+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A9%E3%82%BA%E3%83%91%E3%82%A4+62%E5%BA%A6) · [AliExpress](https://www.aliexpress.com/w/wholesale-ov5647-62-fov-camera.html) | A camera joined by a ribbon cable. About 8 dollars from Seeed |
-| [buy:header] | Pin headers (1 row, 7 pins) | 2 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | Solder them into the AI camera's XIAO holes |
-| [buy:usbc] | USB-C cable and USB charger (5 V, 1 A or more) | 1 set | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E5%85%85%E9%9B%BB%E5%99%A8+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://www.aliexpress.com/w/wholesale-usb-c-cable-charger-5v.html) | Power for the AI camera. Use the PC while you build it |
-| [buy:jumper-mf] | Male–female jumper wires | 3 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | Join the AI camera to the Pico |
+| Bought | Item | How many | Who | Where to buy | Notes |
+| --- | --- | --- | --- | --- | --- |
+| [buy:grove-ai] | Grove Vision AI Module V2 | 1 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=Grove+Vision+AI+Module+V2) · [AliExpress](https://www.aliexpress.com/w/wholesale-grove-vision-ai-v2.html) | Seeed's AI camera board (camera sold separately). About 2,500–3,500 yen (Switch Science and others) |
+| [buy:ov5647] | OV5647-62 FOV camera (for Raspberry Pi) | 1 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=OV5647+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A9%E3%82%BA%E3%83%91%E3%82%A4+62%E5%BA%A6) · [AliExpress](https://www.aliexpress.com/w/wholesale-ov5647-62-fov-camera.html) | A camera joined by a ribbon cable. About 8 dollars from Seeed |
+| [buy:header] | Pin headers (1 row, 7 pins) | 2 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | Solder them into the AI camera's XIAO holes |
+| [buy:usbc] | USB-C cable and USB charger (5 V, 1 A or more) | 1 set | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E5%85%85%E9%9B%BB%E5%99%A8+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://www.aliexpress.com/w/wholesale-usb-c-cable-charger-5v.html) | Power for the AI camera. Use the PC while you build it |
+| [buy:jumper-mf] | Male–female jumper wires | 3 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | Join the AI camera to the Pico |
 
 ### Getting the AI camera ready
+
+[role:sw]
 
 1. Lift the black latch of the AI camera's ribbon socket, push the camera's ribbon cable all the way in with the gold side facing the board, and close the latch
 2. Solder the pin headers into the XIAO holes on the back of the board (2 rows of 7) (Chapter 2). Use the printing beside the holes to find **D4 (SDA), D5 (SCL) and GND**
@@ -949,6 +983,8 @@ Pico                             turns the middle of the crow box into pan-tilt 
 Do not use the Grove 4-wire socket. Its SDA and SCL work at 5 V, and connecting them to Pico pins can damage the Pico. The SDA and SCL on the XIAO holes are 3.3 V.
 
 ### Collecting crow photos
+
+[role:sw]
 
 You make a model that finds only crows by training it yourself. First, collect photos with the AI camera. Connect the AI camera to the PC with USB-C and close the SenseCraft AI page (only one program can use a port at a time).
 
@@ -1002,6 +1038,8 @@ Point it where crows come on the balcony and run it: photos pile up every 2 seco
 | `No photo arrived` again and again | The AI camera's ribbon cable is loose. Push it back in and plug the USB-C in again |
 
 ### Training and putting it in the AI camera
+
+[role:sw]
 
 Seeed's steps (November 2026) use YOLOv8 from ultralytics 8.2.8. Run this version on Python 3.11.
 
@@ -1061,6 +1099,8 @@ vela --accelerator-config ethos-u55-64 --config vela_config.ini --system-config 
 
 ### Connecting it to the Pico
 
+[role:hw]
+
 Remove the OV7670's 18 wires and connect the AI camera's 3. GP12 and GP13 are the pins the camera's SIOD and SIOC used in stage 1.
 
 ![Wiring the AI camera to the Pico](images/en/ai-wiring.svg)
@@ -1076,6 +1116,8 @@ Remove the OV7670's 18 wires and connect the AI camera's 3. GP12 and GP13 are th
 The AI camera takes its power from USB-C (the PC while you build it, a USB charger on the balcony).
 
 ### The Pico program
+
+[role:both]
 
 1. Make a project with **New C/C++ Project**, set up as in the photo in stage 1's "Making the project". Only ① Name is different: type `crow_ai` (this makes `~/dev/crow_ai`)
 2. Add `hardware_i2c` and `hardware_pwm` to `target_link_libraries` in `CMakeLists.txt`
@@ -1349,6 +1391,8 @@ crow x 101 y 70 confidence 71 (person too)
 
 ## Fixing it to the balcony handrail
 
+[role:hw]
+
 ![How to fix it to the handrail (seen from the side)](images/en/mount.svg)
 
 1. Drill a 6.5 mm hole in the middle of the bottom of the box
@@ -1369,16 +1413,16 @@ crow x 101 y 70 confidence 71 (person too)
 
 The shape in this appendix is for checking how it works on your own balcony. To sell it for cattle barns, change these parts.
 
-| Part | This appendix | Product |
-| --- | --- | --- |
-| Mounting | Clamp and ball head on a handrail | Brackets (U-bolts and so on) on a barn's posts, beams or scaffold pipes. One person can fit it from a stepladder |
-| Look | Servos, tube and wires are outside | The pan-tilt also goes inside one cover. Only two things come out: the power cable and the hose |
-| Pan-tilt | MG90S | Waterproof servos that last years outdoors, or geared motors |
-| Water | PET bottle and pump | A tank or the water supply, with a way to keep it from freezing in winter |
-| Power | AC adapter (indoors) | A waterproof power supply with the PSE mark, from the barn's 100 V |
-| Circuit | Breadboard | One circuit board (drawn in KiCad), with a fuse, protection against wiring the power backwards, and waterproof connectors |
-| Setting the aim | PC Serial Monitor | A phone screen or buttons |
-| AI | Stage 2's Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5 |
+| Part | Who | This appendix | Product |
+| --- | --- | --- | --- |
+| Mounting | [role:hw] | Clamp and ball head on a handrail | Brackets (U-bolts and so on) on a barn's posts, beams or scaffold pipes. One person can fit it from a stepladder |
+| Look | [role:hw] | Servos, tube and wires are outside | The pan-tilt also goes inside one cover. Only two things come out: the power cable and the hose |
+| Pan-tilt | [role:hw] | MG90S | Waterproof servos that last years outdoors, or geared motors |
+| Water | [role:hw] | PET bottle and pump | A tank or the water supply, with a way to keep it from freezing in winter |
+| Power | [role:hw] | AC adapter (indoors) | A waterproof power supply with the PSE mark, from the barn's 100 V |
+| Circuit | [role:hw] | Breadboard | One circuit board (drawn in KiCad), with a fuse, protection against wiring the power backwards, and waterproof connectors |
+| Setting the aim | [role:sw] | PC Serial Monitor | A phone screen or buttons |
+| AI | [role:sw] | Stage 2's Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5 |
 
 In a barn, dust and cobwebs dirty the camera window, ammonia rusts metal, pressure washers spray water on it, and cows lick and chew things. Make the window removable so it can be wiped, use stainless steel screws, and mount it out of the cows' reach.
 

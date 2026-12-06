@@ -196,6 +196,14 @@ main { padding-bottom: 30px; }
 /* 用意するものの「購入済」のチェック（[buy:名前]）。買った行は薄く */
 #body input.buy { width: 18px; height: 18px; margin: 0; vertical-align: middle; accent-color: var(--accent); cursor: pointer; }
 #body tr.bought td:not(:first-child) { opacity: .5; }
+/* 2人で作るときの担当（[role:hw|sw|both]）と、自分の分だけ出す切り替え（[roles]） */
+#body .role { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.7; white-space: nowrap; color: #1d2330; }
+#body .role.r-hw { background: var(--st-blue); } #body .role.r-sw { background: var(--st-green); } #body .role.r-both { background: var(--st-yellow); }
+#body p.role-tag { margin: -2px 0 10px; }
+#body .role-sw { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+#body .role-sw button { padding: 5px 14px; font: inherit; font-size: 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: var(--text); cursor: pointer; }
+#body .role-sw button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+#body .role-off { display: none !important; }
 #body figcaption { margin-top: 7px; font-size: 13px; line-height: 1.6; color: var(--muted); text-align: center; }
 #body figcaption b { color: var(--text); margin-right: 6px; }
 .tbl { overflow-x: auto; margin: 10px 0 14px; -webkit-overflow-scrolling: touch; }
@@ -352,7 +360,7 @@ li > .sticky-bar { margin-top: 4px; }
 #annoPop .sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 2px; }
 #annoPop textarea, #annoPop input[type=text] { font: inherit; font-size: 15px; color: var(--text); background: var(--bg); border: 1px solid var(--border);
   border-radius: 6px; padding: 5px 8px; width: min(320px, calc(100vw - 40px)); }
-#annoPop textarea { resize: vertical; min-height: 64px; }
+#annoPop textarea { resize: both; min-height: 64px; min-width: 200px; max-width: calc(100vw - 40px); max-height: calc(100vh - 140px); }
 #annoPop .kbd { font-size: 11px; color: var(--muted); }
 #annoPop button.sw { width: 26px; height: 26px; padding: 0; border-radius: 50%; background: var(--st); border: 2px solid transparent; }
 #annoPop button.sw.on { border-color: var(--text); }
@@ -756,6 +764,7 @@ li > .sticky-bar { margin-top: 4px; }
           copy: "コピー", copied: "コピーしました",
           fig: "図 ", load: "読み込み中…", loadErr: "読み込めませんでした",
           qz: "問", qzBtn: "回答", qzPh: "答えを入力", qzOk: "⭕ 正解", qzNg: "❌ ちがいます", qzAns: "答え",
+          roleAll: "全部", role_hw: "🔧 ハード担当", role_sw: "💻 ソフト担当", role_both: "🤝 2人",
           lsTitle: "🔊 音声", lsPlay: "▶ 再生", lsStop: "■ 止める", lsSlow: "ゆっくり", lsShow: "スクリプトを見る", lsHide: "スクリプトを隠す",
           lsNone: "この端末では読み上げが使えません",
           wTopics: "☰ 話題", wChk: "✓ 見直す", wHide: "意味を隠す", wQ: "単語・意味で探す", wMark: "あとで見直す（チェック）", wRead: "既読", wReadN: "既読 {n}",
@@ -770,6 +779,7 @@ li > .sticky-bar { margin-top: 4px; }
           copy: "Copy", copied: "Copied",
           fig: "Fig. ", load: "Loading…", loadErr: "Could not load",
           qz: "Q", qzBtn: "Check", qzPh: "Type your answer", qzOk: "⭕ Correct", qzNg: "❌ Not quite", qzAns: "Answer",
+          roleAll: "All", role_hw: "🔧 Hardware", role_sw: "💻 Software", role_both: "🤝 Both",
           lsTitle: "🔊 Audio", lsPlay: "▶ Play", lsStop: "■ Stop", lsSlow: "Slower", lsShow: "Show script", lsHide: "Hide script",
           lsNone: "Speech is not available on this device",
           wTopics: "☰ Topics", wChk: "✓ Review", wHide: "Hide meanings", wQ: "Search words or meanings", wMark: "Mark to review", wRead: "Read", wReadN: "{n} read",
@@ -1394,6 +1404,7 @@ li > .sticky-bar { margin-top: 4px; }
       return `<a href="${esc(ext ? u : url(u))}"${ext ? ' target="_blank" rel="noopener"' : ""}>${tx}</a>`;
     });
     text = text.replace(/\[buy:([\w-]+)\]/g, (_, id) => `<input type="checkbox" class="buy" data-buy="${id}" aria-label="${state.lang === "en" ? "Bought" : "購入済"}">`);
+    text = text.replace(/\[role:(hw|sw|both)\]/g, (_, r) => `<span class="role r-${r}" data-role="${r}">${t("role_" + r)}</span>`);
     text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     return text.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[i])}</code>`);
   }
@@ -1505,6 +1516,13 @@ li > .sticky-bar { margin-top: 4px; }
       if (!line.trim()) { i++; continue; }
       if ((m = line.match(/^(#{1,4})\s+(.*)$/))) { out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); i++; continue; }
       if (/^\s*(---|\*\*\*)\s*$/.test(line)) { out.push("<hr>"); i++; continue; }
+      // 2人で作るとき: 見出しのすぐ下の [role:…] はその節の担当、[roles] は自分の分だけ出す切り替え（applyRoles）
+      if (/^\s*\[role:(hw|sw|both)\]\s*$/.test(line)) { out.push(`<p class="role-tag">${inline(line.trim())}</p>`); i++; continue; }
+      if (/^\s*\[roles\]\s*$/.test(line)) {
+        out.push('<div class="role-sw" data-anno-ui>' + [["", "roleAll"], ["hw", "role_hw"], ["sw", "role_sw"]]
+          .map(([r, k]) => `<button type="button" data-rolesw="${r}" aria-pressed="false">${t(k)}</button>`).join("") + "</div>");
+        i++; continue;
+      }
       if ((m = line.match(/^\s*!\[([^\]]*)\]\(([^)\s]+)\)\s*$/))) {          // 1行だけの画像は、番号と説明の付いた図にする
         if (youtubeId(m[2]) || /\.(mp4|webm)$/i.test(m[2])) { out.push(mediaHtml(m[1], m[2])); i++; continue; }
         if (/\.html(\?|$)/i.test(m[2])) {   // 3D の図: 枠の中で回す。番号は付けない（動画と同じ）
@@ -1726,6 +1744,7 @@ li > .sticky-bar { margin-top: 4px; }
     initWords();
     fillQuizLogs();
     initBuy();
+    applyRoles();
     await renderMath();
     if (seq !== showSeq) return;
     markTerms();
@@ -1999,7 +2018,7 @@ li > .sticky-bar { margin-top: 4px; }
     const which = new Map(list.map((x) => [x.v.toLowerCase(), x.i]));
     const used = new Set();
     const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => n.parentElement.closest("h1,h2,h3,h4,code,pre,a,figcaption,.cb-head,.term,.katex") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+      acceptNode: (n) => n.parentElement.closest("h1,h2,h3,h4,code,pre,a,figcaption,.cb-head,.term,.katex,.role,.role-sw") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
     });
     const nodes = [];
     for (let n; (n = walker.nextNode());) nodes.push(n);
@@ -2023,7 +2042,7 @@ li > .sticky-bar { margin-top: 4px; }
   // 付箋・線・メモ（このブラウザの localStorage に保存。場所は選んだ文字と前後の文字で覚える）
   // =====================================================================
   const COLORS = { yellow: "黄", pink: "ピンク", green: "緑", blue: "青" };
-  const NOTES_KEY = "textbooks-notes";
+  const NOTES_KEY = "textbooks-notes", MEMO_SIZE = "textbooks-memo-size";
   const anno = { items: [], lost: new Set(), pending: null };
   try { anno.items = JSON.parse(store.get(NOTES_KEY, "[]")) || []; } catch (e) { anno.items = []; }
   const pop = $("annoPop");
@@ -2266,16 +2285,34 @@ li > .sticky-bar { margin-top: 4px; }
       <textarea id="annoNote" rows="3" placeholder="メモ（なくてもよい）">${esc(it.note || "")}</textarea>
       <div class="ap-row"><span class="kbd">自動で保存されます</span><span class="grow"></span><button type="button" data-act="close" class="primary">閉じる</button></div>`;
     const note = $("annoNote");
+    // 右下の角で大きさを変えられる。変えた大きさは、この端末で覚えて次から使う
+    let size = null;
+    try { size = JSON.parse(store.get(MEMO_SIZE, "null")); } catch (e) {}
+    if (size) { note.style.width = size.w + "px"; note.style.height = size.h + "px"; }
+    let w0 = 0, h0 = 0, w1 = 0, h1 = 0;   // 開いたときと今の大きさ（窓が隠れている間は 0 なので測らない）
+    const ro = new ResizeObserver(() => {
+      if (!note.offsetWidth) return;
+      if (!w0) { w0 = note.offsetWidth; h0 = note.offsetHeight; }
+      w1 = note.offsetWidth; h1 = note.offsetHeight;
+      const r = pop.getBoundingClientRect();   // 広げて画面の右からはみ出したら、左へずらす
+      if (r.right > innerWidth - 8) pop.style.left = Math.max(8, innerWidth - r.width - 8) + "px";
+    });
+    ro.observe(note);
     let tm = 0;
     note.oninput = () => { it.note = note.value.trim(); saveAnno(); clearTimeout(tm); tm = setTimeout(refreshAnno, 600); };
     pop.onclick = (e) => {
       const b = e.target.closest("button");
       if (!b) return;
       if (b.dataset.color) { it.color = b.dataset.color; saveAnno(); refreshAnno(); pop.querySelectorAll(".sw").forEach((x) => x.classList.toggle("on", x === b)); }
-      else if (b.dataset.act === "del") { pop._onclose = null; closePop(); removeItem(id); refreshAnno(); }
+      else if (b.dataset.act === "del") { pop._onclose = null; ro.disconnect(); closePop(); removeItem(id); refreshAnno(); }
       else if (b.dataset.act === "close") closePop();
     };
-    pop._onclose = () => { clearTimeout(tm); if (fresh && !it.note) removeItem(id); refreshAnno(); };
+    pop._onclose = () => {
+      clearTimeout(tm); ro.disconnect();
+      if (w1 && (w1 !== w0 || h1 !== h0)) store.set(MEMO_SIZE, JSON.stringify({ w: w1, h: h1 }));
+      if (fresh && !it.note) removeItem(id);
+      refreshAnno();
+    };
     placePop(el.getBoundingClientRect(), true);
     if (fresh) note.focus();
   }
@@ -2743,6 +2780,30 @@ li > .sticky-bar { margin-top: 4px; }
     const got = boughtOf();
     body.querySelectorAll("input.buy").forEach((b) => { b.checked = !!got[b.dataset.buy]; b.closest("tr")?.classList.toggle("bought", b.checked); });
   }
+  // 2人で作るとき: 選んだ担当（textbooks-role。""＝全部・hw・sw）でない節と表の行を隠す。🤝 2人 と、印のない所はいつも出す
+  const ROLE_KEY = "textbooks-role";
+  function applyRoles() {
+    const f = store.get(ROLE_KEY, "");
+    body.querySelectorAll(".role-off").forEach((e) => e.classList.remove("role-off"));
+    body.querySelectorAll("[data-rolesw]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rolesw === f)));
+    if (!f) return;
+    const off = (r) => r && r !== f && r !== "both";
+    const level = (e) => (e && /^H[1-4]$/.test(e.tagName) ? +e.tagName[1] : 0);
+    body.querySelectorAll("p.role-tag").forEach((p) => {
+      if (!off(p.querySelector(".role")?.dataset.role)) return;
+      let h = p.previousElementSibling;
+      while (h && !level(h)) h = h.previousElementSibling;
+      if (!h) return;
+      const lv = level(h);
+      for (let e = h; e; e = e.nextElementSibling) {
+        let n = e;
+        while (n && n.classList.contains("sticky-bar")) n = n.nextElementSibling;   // 次の節の付箋は、次の節のもの
+        if (e !== h && level(n) && level(n) <= lv) break;
+        e.classList.add("role-off");
+      }
+    });
+    body.querySelectorAll("tr").forEach((tr) => { if (off(tr.querySelector(".role")?.dataset.role)) tr.classList.add("role-off"); });
+  }
   body.addEventListener("change", (e) => {
     const b = e.target.closest("input.buy");
     if (!b) return;
@@ -2760,6 +2821,8 @@ li > .sticky-bar { margin-top: 4px; }
     if (!getSelection().isCollapsed) return;
     const cp = e.target.closest("[data-copy]");
     if (cp) return copyText(codes[+cp.dataset.copy]);
+    const rs = e.target.closest("[data-rolesw]");
+    if (rs) { store.set(ROLE_KEY, rs.dataset.rolesw); return applyRoles(); }
     const img = e.target.closest("figure img");
     if (img) return openZoom(img);
     const sticky = e.target.closest(".sticky-bar");

@@ -26,7 +26,21 @@
 
 ピコだけでは、カラスを見分ける AI は回りません（メモリが 264KB しかない）。第2段では、AI 用のチップ（NPU）が付いたマイコンの載った AI カメラに見分けてもらい、ピコはねらって水を出す役に回ります。
 
+## 2人で作るとき
+
+ハード（回路・形）とソフト（AI・プログラム）に分けると、2人で同時に進められます。節と買う物には、担当の印を付けています。
+
+[roles]
+
+| 担当 | 作る物 | 買う物 |
+| --- | --- | --- |
+| [role:hw] | 首振りと水の回路、カメラの配線、手すりへの取り付け | 用意するもの（全部）、第2段のピンヘッダーとジャンパーワイヤー |
+| [role:sw] | カラスを見分ける AI（写真を集めて学習し、AI カメラに入れる） | 第2段の AI カメラとカメラ、USB-C のケーブルと充電器 |
+| [role:both] | ピコのプログラム（どちらが書くかは2人で決める）。ねらいを合わせて見張らせる | — |
+
 ## 用意するもの
+
+[role:hw]
 
 ### 首振りと水（2つの段で使う）
 
@@ -71,6 +85,8 @@
 
 ### プロジェクトを作る
 
+[role:both]
+
 1. VS Code の左のピコのアイコンを押し、Quick Access の **New C/C++ Project** を押す（4章）
 2. 開いた画面を、写真の番号のとおりに設定する
 
@@ -114,6 +130,8 @@ target_link_libraries(crow
 | `pico_camera` | カメラのライブラリを `crow` のプログラムで使う |
 
 ### カメラをつなぐ
+
+[role:hw]
 
 ![カメラの中のイメージセンサー（OV7670）。光を受けて、点ごとの明るさを数にする](images/image-sensor.jpg)
 
@@ -160,6 +178,8 @@ target_link_libraries(crow
 - 半分サイズのブレッドボードに、ピコを縦に（USB を上に）差すときは、左の列が上から 1・2・3 … 20番、右の列が上から 40・39・38 … 21番と並びます。行 k の左がピン k、右がピン 41−k です
 
 ### カメラを確かめる
+
+[role:hw]
 
 USB で PC につなぎ、4回に分けて線を足します。1回ごとに Serial Monitor で確かめて、成功してから次へ進みます。線を足すときは、いつも USB を外します。
 
@@ -355,6 +375,8 @@ USB を外して2本を足し、USB を差し直します（書き込み直さ�
 
 ### 写真を PC に映す
 
+[role:hw]
+
 明るさの数だけでは、ちゃんと写っているか（向き・ピント・色）はわかりません。写真を USB で PC に送って、窓に映します。手すりに付けたあと、カメラがベランダのどこを見ているかを確かめるのにも使えます。
 
 `crow.cpp` の中身を次のプログラムに入れかえて、**Compile → Run (USB)** で書き込みます。`camera_config()` は上と同じです。
@@ -542,6 +564,8 @@ s で保存、q で終了
 
 ### 首振りをつなぐ
 
+[role:hw]
+
 PC の窓にカメラの写真が映ったら、首振りのサーボ2つをつなぎます。水（ポンプ）は、サーボが回るのを確かめてから、あとの「水をつなぐ」でつなぎます。
 
 ピコのピンは 3.3V で、ほんの少しの電気しか出せないので、サーボやポンプは直接は回せません。電気は 12V の AC アダプターから取り、次のように分けます。
@@ -584,6 +608,8 @@ PC の窓にカメラの写真が映ったら、首振りのサーボ2つをつ�
 - GND はつなぎます（ピコ・サーボ・降圧モジュール）。つながっていないと、サーボが合図を読めません
 
 ### 首振りを確かめる
+
+[role:hw]
 
 `crow.cpp` の中身を、次のプログラムに入れかえます。動いた所を見つけて、首を振って水を出す、この段の本番のプログラムです。ここではまず、キーでサーボが動くかを確かめます。電源を入れて 10秒のうちにキーが押されると「合わせる」で始まり、押されなければ「見張る」で始まります。
 
@@ -821,6 +847,8 @@ int main() {
 
 ### 水をつなぐ
 
+[role:hw]
+
 サーボが回ったら、ポンプをつなぎます。12V のポンプは、MOSFET モジュールを通して回します。**MOSFET** は、ピコの小さな合図で、大きな電気を入れたり切ったりするスイッチです。図は「首振りをつなぐ」のものと同じです。
 
 | つなぐもの | つなぐ先 |
@@ -861,6 +889,8 @@ int main() {
 
 ### ねらいを合わせる
 
+[role:both]
+
 ベランダで、カラスの来る所に2つの的（空き缶など）を置いて合わせます。的1 と的2 は、カメラから見て左上と右下のように、左右も上下もはなします。
 
 1. AC アダプターをコンセントに差し、USB で PC につなぐ。Serial Monitor を開き、10秒のうちに `a` を送る
@@ -893,6 +923,8 @@ const float X2 = 236, Y2 = 172, PAN2 = 74, TILT2 = 104;    // 的2
 | 水が的に届かない | ノズルを少し上に向ける。それでも届かないときは、ノズルの穴を小さくするか、カメラと首振りを的に近づける |
 
 ### 見張らせる
+
+[role:both]
 
 合わせ終わったら、`g` を押すと見張りを始めます。PC につながずに AC アダプターだけで動かすときは、電源を入れて 10秒たつと、ひとりでに見張りを始めます（ピコの電気は、降圧モジュールからダイオード 1N5819 を通って VSYS に入ります）。
 
@@ -930,15 +962,17 @@ AI カメラ（Grove Vision AI V2）   写真を撮って、学習したカラ�
 
 ### 買う物
 
-| 購入済 | もの | 数 | 買う所 | メモ |
-| --- | --- | --- | --- | --- |
-| [buy:grove-ai] | Grove Vision AI Module V2 | 1個 | [Amazon](https://www.amazon.co.jp/s?k=Grove+Vision+AI+Module+V2) · [AliExpress](https://ja.aliexpress.com/w/wholesale-grove-vision-ai-v2.html) | Seeed の AI カメラの基板（カメラは別）。2,500〜3,500円くらい（スイッチサイエンスなど） |
-| [buy:ov5647] | OV5647-62 FOV のカメラ（ラズパイ用） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=OV5647+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A9%E3%82%BA%E3%83%91%E3%82%A4+62%E5%BA%A6) · [AliExpress](https://ja.aliexpress.com/w/wholesale-ov5647-62-fov-camera.html) | 帯の線でつなぐカメラ。Seeed で 8ドルくらい |
-| [buy:header] | ピンヘッダー（1列・7本） | 2本 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://ja.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | AI カメラの XIAO 用の穴に、はんだ付けする |
-| [buy:usbc] | USB-C のケーブルと USB の充電器（5V 1A 以上） | 1組 | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E5%85%85%E9%9B%BB%E5%99%A8+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://ja.aliexpress.com/w/wholesale-usb-c-cable-charger-5v.html) | AI カメラの電源。作るときは PC につなぐ |
-| [buy:jumper-mf] | オス-メスのジャンパーワイヤー | 3本 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://ja.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | AI カメラとピコをつなぐ |
+| 購入済 | もの | 数 | 担当 | 買う所 | メモ |
+| --- | --- | --- | --- | --- | --- |
+| [buy:grove-ai] | Grove Vision AI Module V2 | 1個 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=Grove+Vision+AI+Module+V2) · [AliExpress](https://ja.aliexpress.com/w/wholesale-grove-vision-ai-v2.html) | Seeed の AI カメラの基板（カメラは別）。2,500〜3,500円くらい（スイッチサイエンスなど） |
+| [buy:ov5647] | OV5647-62 FOV のカメラ（ラズパイ用） | 1個 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=OV5647+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A9%E3%82%BA%E3%83%91%E3%82%A4+62%E5%BA%A6) · [AliExpress](https://ja.aliexpress.com/w/wholesale-ov5647-62-fov-camera.html) | 帯の線でつなぐカメラ。Seeed で 8ドルくらい |
+| [buy:header] | ピンヘッダー（1列・7本） | 2本 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://ja.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | AI カメラの XIAO 用の穴に、はんだ付けする |
+| [buy:usbc] | USB-C のケーブルと USB の充電器（5V 1A 以上） | 1組 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E5%85%85%E9%9B%BB%E5%99%A8+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://ja.aliexpress.com/w/wholesale-usb-c-cable-charger-5v.html) | AI カメラの電源。作るときは PC につなぐ |
+| [buy:jumper-mf] | オス-メスのジャンパーワイヤー | 3本 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://ja.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | AI カメラとピコをつなぐ |
 
 ### AI カメラを用意する
+
+[role:sw]
 
 1. AI カメラの帯の線の差し込み口の、黒いつめを起こし、カメラの帯の線を、金色の面を基板の側に向けて奥まで差す。つめを戻す
 2. 基板の裏の XIAO 用の穴（7つずつ2列）に、ピンヘッダーをはんだ付けする（2章）。穴の横の印字で、**D4（SDA）・D5（SCL）・GND** の場所を確かめておく
@@ -949,6 +983,8 @@ AI カメラ（Grove Vision AI V2）   写真を撮って、学習したカラ�
 Grove の4本の線の口は、使いません。この口の SDA・SCL は 5V で動くので、ピコのピンにつなぐと、ピコが壊れることがあります。XIAO 用の穴の SDA・SCL は 3.3V です。
 
 ### カラスの写真を集める
+
+[role:sw]
 
 カラスだけを見つけるモデルは、自分で学習して作ります。まず、AI カメラで写真を集めます。AI カメラを USB-C で PC につなぎ、SenseCraft AI のページは閉じておきます（同じポートは1つのソフトしか使えない）。
 
@@ -1002,6 +1038,8 @@ with serial.Serial(PORT, 921600, timeout=5) as s:
 | `写真が来なかった` がくり返し出る | AI カメラの帯の線が抜けている。差し直して、USB-C を差し直す |
 
 ### 学習して AI カメラに入れる
+
+[role:sw]
 
 Seeed の手順（2026年11月）は、ultralytics 8.2.8 の YOLOv8 を使います。この版は Python 3.11 で動かします。
 
@@ -1061,6 +1099,8 @@ vela --accelerator-config ethos-u55-64 --config vela_config.ini --system-config 
 
 ### ピコにつなぐ
 
+[role:hw]
+
 OV7670 の 18本の線を外し、AI カメラの3本をつなぎます。GP12・GP13 は、第1段でカメラの SIOD・SIOC に使っていたピンです。
 
 ![AI カメラとピコの配線](images/ai-wiring.svg)
@@ -1076,6 +1116,8 @@ OV7670 の 18本の線を外し、AI カメラの3本をつなぎます。GP12�
 AI カメラの電気は USB-C から取ります（作るときは PC、ベランダでは USB の充電器）。
 
 ### ピコのプログラム
+
+[role:both]
 
 1. **New C/C++ Project** を、第1段の「プロジェクトを作る」の写真のとおりに設定して作る。違うのは ① Name だけで、`crow_ai` と打つ（`~/dev/crow_ai` ができる）
 2. `CMakeLists.txt` の `target_link_libraries` に `hardware_i2c` と `hardware_pwm` を足す
@@ -1349,6 +1391,8 @@ int main() {
 
 ## ベランダの手すりに付ける
 
+[role:hw]
+
 ![手すりへの付け方（横から見た図）](images/mount.svg)
 
 1. 箱の底の真ん中に、ドリルで 6.5mm の穴をあける
@@ -1369,16 +1413,16 @@ int main() {
 
 この付録の形は、家のベランダで仕組みを確かめるためのものです。牛舎で売る物にするときは、次の所を変えます。
 
-| 所 | この付録 | 売る物 |
-| --- | --- | --- |
-| 取り付け | 手すりにクランプと雲台 | 牛舎の柱・梁・単管パイプに金具（U ボルトなど）。脚立の上で1人で付けられる |
-| 見た目 | サーボ・チューブ・線が外に出ている | 首振りもまとめて1つのカバーに入れる。外に出るのは電源とホースの2本だけ |
-| 首振り | MG90S | 屋外で何年も動く防水のサーボか、ギア付きのモーター |
-| 水 | ペットボトルとポンプ | タンクか水道。冬に凍らない工夫 |
-| 電源 | AC アダプター（部屋の中） | 牛舎の 100V から、PSE の付いた防水の電源 |
-| 回路 | ブレッドボード | 1枚の基板（KiCad で描く）。ヒューズ、逆につないでも壊れない保護、防水のコネクタ |
-| ねらいの合わせ方 | PC の Serial Monitor | スマホの画面かボタン |
-| AI | 第2段の Grove Vision AI V2 | 同じ NPU 付きのボード。売る物には録画がいらないので、ラズパイ 5 を使うより1台約2万円安い |
+| 所 | 担当 | この付録 | 売る物 |
+| --- | --- | --- | --- |
+| 取り付け | [role:hw] | 手すりにクランプと雲台 | 牛舎の柱・梁・単管パイプに金具（U ボルトなど）。脚立の上で1人で付けられる |
+| 見た目 | [role:hw] | サーボ・チューブ・線が外に出ている | 首振りもまとめて1つのカバーに入れる。外に出るのは電源とホースの2本だけ |
+| 首振り | [role:hw] | MG90S | 屋外で何年も動く防水のサーボか、ギア付きのモーター |
+| 水 | [role:hw] | ペットボトルとポンプ | タンクか水道。冬に凍らない工夫 |
+| 電源 | [role:hw] | AC アダプター（部屋の中） | 牛舎の 100V から、PSE の付いた防水の電源 |
+| 回路 | [role:hw] | ブレッドボード | 1枚の基板（KiCad で描く）。ヒューズ、逆につないでも壊れない保護、防水のコネクタ |
+| ねらいの合わせ方 | [role:sw] | PC の Serial Monitor | スマホの画面かボタン |
+| AI | [role:sw] | 第2段の Grove Vision AI V2 | 同じ NPU 付きのボード。売る物には録画がいらないので、ラズパイ 5 を使うより1台約2万円安い |
 
 牛舎では、ほこりやクモの巣でカメラの窓が汚れる、アンモニアでさびる、高圧洗浄の水がかかる、牛がなめたりかじったりする、ということも起きます。窓は外して拭ける形にして、ねじはステンレスにし、牛の届かない高さに付けます。
 

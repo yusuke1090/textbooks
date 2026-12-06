@@ -16,7 +16,7 @@ const ls = {
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
 };
 const META = "textbooks-sync-meta", DEV = "textbooks-device", OTHERS = "textbooks-study-others";
-const LOCAL_ONLY = new Set([META, DEV, OTHERS]);
+const LOCAL_ONLY = new Set([META, DEV, OTHERS, "textbooks-memo-size"]);   // メモの窓の大きさは端末ごと
 const syncable = (k) => typeof k === "string" && k.startsWith("textbooks-") && !LOCAL_ONLY.has(k);
 const parse = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch (e) { return d; } };
 const dev = ls.get(DEV) || (() => { const d = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); ls.set(DEV, d); return d; })();

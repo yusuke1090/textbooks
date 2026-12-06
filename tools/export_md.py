@@ -6,7 +6,7 @@
         python3 tools/export_md.py db ~/apps/database/docs     （章を書かないと、付録でない章を全部）
 
 <出すフォルダ>/作り方.md と、使う図・写真を images/、動画を videos/ に置く（使わなくなった物は消す）。
-GitHub で読めない物は直す: 購入済の列は消す、3D は教科書のサイトへのリンク、
+GitHub で読めない物は直す: 購入済の列は消す、担当の印（[role:…]）は文字に、切り替え（[roles]）は除く、3D は教科書のサイトへのリンク、
 動画はファイルへのリンク、練習問題は除く。Commons の写真には撮影者とライセンスを付ける。
 見出しへのリンク（README の手順に使う）を出し、<出すフォルダ>/../README.md の
 作り方.md へのリンクの先の見出しがなければ、知らせて 1 で終わる（写すのは済ませる）。
@@ -22,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://yusuke1090.github.io/textbooks"
 MEDIA = re.compile(r"!\[([^\]]*)\]\(((?:images|videos|3d)/[^)]+)\)")
+ROLES = {"hw": "🔧 ハード担当", "sw": "💻 ソフト担当", "both": "🤝 2人"}   # [role:…]（2人で作るときの担当）
 
 
 def slug(text, seen):
@@ -62,6 +63,9 @@ def main():
             if skip:
                 continue
             if not fence:
+                if line.strip() == "[roles]":
+                    continue
+                line = re.sub(r"\[role:(hw|sw|both)\]", lambda m: ROLES[m[1]], line)
                 if line.startswith("| 購入済 |"):
                     buy = True
                 if buy:
