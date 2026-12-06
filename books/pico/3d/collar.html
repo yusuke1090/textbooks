@@ -6,7 +6,7 @@
 <title>牛の行動モニタリングセンサー（3D）</title>
 <!-- 付録I「牛の行動モニタリングセンサーを作る」の出来上がりの 3D。?en で英語。寸法は cm。
      牛は +x を向く（左は −z）。首輪の箱は首の上で少し左、おもりは真下。箱は 10×6.8×5cm（長い辺が首にそう）。
-     基地局は柱の高さ 3m。中の並びは images/collar-case.svg と同じ -->
+     基地局は柱の高さ 3m。電源は梁から下がる電球の分岐ソケットから取る。中の並びは images/collar-case.svg と同じ -->
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #d9e6ee; font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; touch-action: none; }
@@ -73,12 +73,13 @@ const PARTS = {
   sd: ["microSD のモジュール", "第1段で生データを記録する（1日で約 100MB）", "microSD module", "Logs the raw data in stage 1 (about 100 MB a day)", ["約 21 × 18 mm", "About 21 × 18 mm"]],
   rak: ["RAK3172（第2段）", "LoRa 920MHz。5分ごとに、直近3回分の合計（20バイト）を基地局へ送る", "RAK3172 (stage 2)", "LoRa at 920 MHz. Every 5 minutes sends the latest three totals (20 bytes) to the base station", "15 × 15.5 mm"],
   antenna: ["920MHz のアンテナ（第2段）", "ふたの裏に貼る。外に出さないので、牛にかじられない", "920 MHz antenna (stage 2)", "Stuck under the lid, inside, where no cow can chew it"],
-  pillar: ["牛舎の柱", "基地局は、牛舎の真ん中あたりの柱に付ける", "Barn post", "Put the base station on a post near the middle of the barn"],
+  pillar: ["牛舎の柱と梁", "基地局は、牛舎の真ん中あたりの電球の近くの柱に付ける", "Barn post and beam", "Put the base station on a post near a bulb in the middle of the barn"],
+  lamp: ["天井の電球と分岐ソケット", "電球のソケットに、コンセント付きの分岐ソケットをねじ込んで電源を取る。明かりはプルスイッチで消し、壁のスイッチは入れっぱなし", "Ceiling bulb and branch socket", "A branch socket with an outlet screws into the bulb socket for power. Turn the light off with the pull switch and leave the wall switch on"],
   base: ["基地局（Pico 2 W と RAK3172）", "牛舎1棟に1つ。数百頭の首輪の電波を受けて、牛舎の Wi-Fi で PC に渡す", "Base station (Pico 2 W and RAK3172)", "One per barn. Receives hundreds of collars and passes the data to the PC over the barn's Wi-Fi", ["150 × 100 × 70 mm・床から 3m", "150 × 100 × 70 mm, 3 m above the floor"]],
   baseant: ["基地局のアンテナ", "縦に立てる。金属の屋根や梁から 30cm 以上はなす", "Base station antenna", "Upright, at least 30 cm from the metal roof and beams", ["長さ 約 20cm", "About 20 cm long"]],
   strap: ["ステンレスのバンド", "基地局の箱を柱に止める", "Stainless bands", "Hold the case to the post"],
   gland: ["ケーブルグランド", "USB の線を通す口。下に向けて、水が入らないように", "Cable gland", "Where the USB cable enters. Faces down so no water gets in", ["PG7（線の太さ 3〜6.5mm）", "PG7 (3–6.5 mm cable)"]],
-  usb: ["USB の線と AC アダプター", "水のかからないコンセントへ。箱の手前で一度下に垂らす", "USB cable and adapter", "To a dry outlet. The cable dips below the case before going in"],
+  usb: ["USB の線と AC アダプター", "分岐ソケットのコンセントから。線は梁と柱に止め、箱の手前で一度下に垂らす", "USB cable and adapter", "From the branch socket's outlet. The cable is tied along the beam and post and dips below the case before going in"],
   fence: ["飼槽の柵", "頭を入れてえさを食べる。箱は首の上なので当たりにくい", "Feed fence", "The cow reaches through to eat. The case on top of the neck rarely hits it"],
   feed: ["えさ", "採食のとき、首を下げて食べる", "Feed", "The cow lowers its head to eat"],
   radio: ["電波（LoRa 920MHz）", "本当は5分に1回、約0.06秒だけ。ここでは速くして見せている", "Radio (LoRa 920 MHz)", "Really once every 5 minutes for about 0.06 s; sped up here"],
@@ -495,11 +496,27 @@ let baseLed;
     s.scale.set(0.95, 0.95, 1);
   }
   mesh(CYL(0.9, 1.8, "y", 12), mat(0x30343a), baseG, BASE.x, BASE.y - 8.3, BASE.z, "gland");
-  const usb = mat(0xf2f2ee, { roughness: 0.5 });
+  // 天井の電球: 梁から下がるコードの先に、笠・ソケット・コンセント付きの分岐ソケット・電球
+  const L = V(POST.x + 55, 0, POST.z), white = mat(0xf2f2ee, { roughness: 0.5 });
+  const lamp = new THREE.Group();
+  mesh(CYL(0.4, 12, "y", 8), mat(0x1c1d20), lamp, L.x, 352, L.z);                                        // コード
+  mesh(CYL(2, 6, "y", 16), mat(0x2a2b2e, { roughness: 0.5 }), lamp, L.x, 343, L.z);                       // もとのソケット
+  const shade = mesh(new THREE.CylinderGeometry(3, 15, 8, 32, 1, true), mat(0x6f7d74, { metalness: 0.5, roughness: 0.4, side: THREE.DoubleSide }), lamp, L.x, 342, L.z);   // 金属の笠
+  shade.castShadow = false;
+  mesh(CYL(2.6, 6, "y", 16), white, lamp, L.x, 337, L.z);                                                 // 分岐ソケット
+  mesh(BOX(2.2, 2.6, 0.4), mat(0xdadad4), lamp, L.x, 336.5, L.z + 2.7);                                   // そのコンセント
+  mesh(CYL(1.3, 2, "y", 16), white, lamp, L.x, 333, L.z);                                                 // 電球の口金
+  const bulb = mesh(new THREE.SphereGeometry(3.4, 24, 16), mat(0xfff6dc, { emissive: 0xffe6a0, emissiveIntensity: 0.9, roughness: 0.3 }), lamp, L.x, 328.5, L.z);
+  bulb.castShadow = false;
+  mesh(CYL(0.15, 14, "y", 6), galv, lamp, L.x - 2.6, 327, L.z);                                           // プルスイッチのひも
+  mesh(new THREE.SphereGeometry(0.6, 10, 8), white, lamp, L.x - 2.6, 319.5, L.z);
+  baseG.add(tag(lamp, "lamp"));
+  // AC アダプターは分岐ソケットのコンセントに差す。線は笠の外を通って梁・柱を下り、箱の手前で一度下に垂らす
+  mesh(RB(3.6, 4.6, 2.6, 0.4), white, baseG, L.x, 336.5, L.z + 4.2, "usb");
   tube([[BASE.x, BASE.y - 9, BASE.z], [BASE.x, BASE.y - 16, BASE.z + 0.5], [BASE.x + 3, BASE.y - 24, BASE.z + 1], [BASE.x + 5.5, BASE.y - 18, BASE.z - 2.5],
-        [BASE.x + 5.5, 200, POST.z + 8.3], [BASE.x + 5.5, 166, POST.z + 8.3]], 0.3, usb, baseG, "usb", 80);
-  mesh(RB(9, 12, 4, 0.5), mat(0xf4f4f2, { roughness: 0.6 }), baseG, BASE.x + 5, 158, POST.z + 9.5, "usb");
-  mesh(RB(4.2, 5, 3, 0.4), usb, baseG, BASE.x + 5.5, 160, POST.z + 13, "usb");
+        [BASE.x + 5.5, BASE.y + 20, POST.z + 8.3], [BASE.x + 5.5, 352, POST.z + 8.3], [BASE.x + 14, 362, POST.z + 7.6],
+        [L.x - 10, 362, POST.z + 7.6], [L.x - 6, 350, POST.z + 13], [L.x - 3, 338, POST.z + 16.5], [L.x, 335.5, POST.z + 9], [L.x, 336.5, POST.z + 5.6]],
+       0.3, white, baseG, "usb", 120);
   // 寸法: 床から 3m
   const m = new THREE.LineBasicMaterial({ color: 0x3b4450 });
   const x = POST.x + 22, z = POST.z + 10;

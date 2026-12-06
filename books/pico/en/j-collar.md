@@ -75,7 +75,8 @@ The collar classifies on board and sends only the results because sending raw ac
 | [buy:cow-picow] | Pico 2 W (a Pico W also works) | 1 | [Amazon](https://www.amazon.co.jp/s?k=Raspberry+Pi+Pico+2+W) · [AliExpress](https://www.aliexpress.com/w/wholesale-raspberry-pi-pico-2w.html) | The base station. Passes what it receives to the PC over Wi-Fi |
 | [buy:cow-ant-sma] | 920 MHz antenna (SMA) and an IPEX-to-SMA bulkhead cable | 1 set | [Amazon](https://www.amazon.co.jp/s?k=920MHz+%E3%82%A2%E3%83%B3%E3%83%86%E3%83%8A+SMA) · [AliExpress](https://www.aliexpress.com/w/wholesale-915mhz-antenna-sma.html) | Stands on top of the base station case |
 | [buy:cow-basecase] | Waterproof case (about 150 × 100 × 70 mm) and a PG7 cable gland | 1 set | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%82%B1%E3%83%BC%E3%82%B9+150x100x70+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%89+PG7) · [AliExpress](https://www.aliexpress.com/w/wholesale-waterproof-junction-box-150x100x70.html) | Holds the base station. The USB cable goes through the gland |
-| [buy:cow-usbpsu] | USB AC adapter (5 V 1 A, PSE mark) and a long USB cable | 1 set | [Amazon](https://www.amazon.co.jp/s?k=USB+AC+%E3%82%A2%E3%83%80%E3%83%97%E3%82%BF%E3%83%BC+5V+1A+PSE) · [AliExpress](https://www.aliexpress.com/w/wholesale-usb-charger-5v-1a.html) | Powers the base station |
+| [buy:cow-usbpsu] | USB AC adapter (5 V 1 A, PSE mark) and a long USB cable | 1 set | [Amazon](https://www.amazon.co.jp/s?k=USB+AC+%E3%82%A2%E3%83%80%E3%83%97%E3%82%BF%E3%83%BC+5V+1A+PSE) · [AliExpress](https://www.aliexpress.com/w/wholesale-usb-charger-5v-1a.html) | Powers the base station. Plugs into the outlet of the branch socket below |
+| [buy:cow-bulbtap] | Branch socket with an outlet (E26, pull switch, PSE mark) | 1 | [Amazon](https://www.amazon.co.jp/s?k=E26+%E5%88%86%E5%B2%90%E3%82%BD%E3%82%B1%E3%83%83%E3%83%88+%E3%82%B3%E3%83%B3%E3%82%BB%E3%83%B3%E3%83%88%E4%BB%98%E3%81%8D+%E3%83%97%E3%83%AB%E3%82%B9%E3%82%A4%E3%83%83%E3%83%81) · home centre | Screws into the ceiling bulb socket and splits it into a bulb socket and an outlet. Pick one whose pull switch turns off only the light. Buy a Japanese 100 V one from a shop in Japan |
 | [buy:cow-tester] | Multimeter (that measures current) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%87%E3%82%B8%E3%82%BF%E3%83%AB+%E3%83%86%E3%82%B9%E3%82%BF%E3%83%BC) · [AliExpress](https://www.aliexpress.com/w/wholesale-digital-multimeter.html) | Measures the collar's current (Chapter 2) |
 
 - Choose the RAK3172 for Japan (AS923-1 Japan). A `-T` in the name means it has a TCXO, whose frequency drifts less in the cold. `-SM-I` means it has an IPEX antenna socket
@@ -1588,16 +1589,32 @@ When you are done, set `WINDOWS_PER_BLOCK` back to `150` and write it.
 
 ![A barn (free stall)](images/h-barn.jpg)
 
+Take the base station's power from a ceiling bulb socket. The bulb is already high up and already has power, so you need no new outlet and no long extension cord.
+
 | Decision | Do this | Why |
 | --- | --- | --- |
-| Height | About 3 m above the floor | Out of reach of cows' tongues, people and tractors. The signal passes over the cows' bodies |
-| Place | A post near the middle of the barn | The farthest collar is nearer |
-| Antenna | Upright, at least 30 cm from the metal roof and beams | A 920 MHz wave is about 33 cm long. Nearby metal blocks it |
+| Height | The height of the ceiling bulb (about 3 m above the floor) | Out of reach of cows' tongues, people and tractors. The signal passes over the cows' bodies |
+| Place | A bulb near the middle of the barn. Fix the case to a beam or post next to it | The farthest collar is nearer |
+| Light fitting | Pick a bare bulb or one with only a shade | A fitting closed with a glass cover has no room for the branch socket and traps heat |
+| Power | Plug the USB AC adapter into the branch socket's outlet. Tie the cable to the beam and let it dip below the case before going in | Water running along the cable does not get into the case |
+| Wall switch | Leave it on. Turn the light off with the branch socket's pull switch. Put a "do not switch off" note on the wall switch | Switching it off stops the base station too |
+| Antenna | Upright, at least 30 cm from the metal roof, beams and the bulb's shade | A 920 MHz wave is about 33 cm long. Nearby metal blocks it |
 | Case | A waterproof case with the cable gland facing down | Keeps pressure-washer water out |
-| Power | The USB AC adapter in an outlet that stays dry. Tie the cable to the post and let it dip below the case before going in | Water running along the cable does not get into the case |
 | Cables | Run them through protective tubing where cows or rats can reach | They get chewed |
 | Wi-Fi | Check a phone gets Wi-Fi where the base station goes | If not, add a repeater |
 
+Fit it one step at a time, checking as you go. When you climb a stepladder, have someone hold it.
+
+1. Switch off at the wall and take the bulb out once it is cool
+2. Screw in the branch socket and put the bulb back in the branch socket
+3. Switch on at the wall. Success if the bulb lights, goes off when you pull the switch, and lights again when you pull it again
+4. Fix the case to a beam or post, plug the USB AC adapter into the outlet and connect the base station's USB
+5. Run `receiver.py` on the PC. Success if the time on the collar's row on the phone page updates every 5 minutes
+6. Turn the light off with the pull switch and wait 10 minutes. If the time keeps updating, the base station runs with the light off
+
+- Use the branch socket and the AC adapter as bought. Do not open them or rewire anything on the 100 V side
+- Pick a branch socket whose rating (W) is more than the bulb and the AC adapter together. An LED bulb (about 10 W) and a 5 V 1 A AC adapter (5 W at most) leave plenty of room
+- In a power cut, or if someone switches off at the wall, the base station stops too. Up to 15 minutes is not lost, because the collar sends its latest three blocks
 - If the antenna goes outside the barn (on the roof and so on), it needs a lightning arrester and an earth. Inside, as in this appendix, it does not
 
 ### Measure how long the battery lasts
@@ -1627,10 +1644,10 @@ This appendix's design is for collecting data and testing the classification and
 | Battery | 3 AA lithium, a few days to a couple of weeks | A lithium thionyl chloride cell (ER34615, D size) for years |
 | Logging | Raw data to microSD | None. Sends only results, plus a little raw data when you need to investigate |
 | Radio | LoRa P2P | LoRaWAN. Usable under the Japanese certification (LBT) as it is, with as many base stations as you like |
-| Base station | Pico 2 W and RAK3172 | A LoRaWAN gateway (indoor type), or the same design on one board |
+| Base station | Pico 2 W and RAK3172. Powered through the branch socket and a USB AC adapter | Shaped as a bulb, with the LED, the 100 V power supply and a LoRaWAN gateway (or the same design on one board) inside. Just swap it for a ceiling bulb, no electrical work |
 | Case | A shop-bought waterproof case with screws | A moulded case, filled with resin (potting) or with the lid welded on |
 | Collar | A shop-bought collar with a bolted-on weight | A collar with case and weight built in, and a tag with the cow number |
-| Checks | — | Radio certification, and the legal status if you claim to detect illness or heat (Chapter 18) |
+| Checks | — | Radio certification, PSE (the bulb base station connects to 100 V), and the legal status if you claim to detect illness or heat (Chapter 18) |
 
 Even when cutting costs, keep the waterproofing, stainless screws, a lead-free weight and no small parts a cow could swallow. These concern the cows' injuries and health.
 
@@ -1642,7 +1659,7 @@ Even when cutting costs, keep the waterproofing, stainless screws, a lead-free w
 - Put the collar in an IP67 case whose only hole is the vent. Desiccant, conformal coating, stainless screws. Fix the IMU firmly and keep its direction the same. A counterweight keeps the case on top of the neck
 - In stage 2, the collar classifies every 2 s and sends 20 bytes holding the latest three 5-minute totals, at a random moment 0–60 s late, by RAK3172 P2P at 13 dBm (20 mW)
 - One base station per barn receives hundreds of cows. Even with 500, about 0.5% of the data is lost
-- The base station is a Pico 2 W and a RAK3172. It turns packets into lines and sends them to the PC's `receiver.py` over Wi-Fi. Mount it 3 m up on a post near the middle
+- The base station is a Pico 2 W and a RAK3172. It turns packets into lines and sends them to the PC's `receiver.py` over Wi-Fi. Take its power from the middle bulb socket with a branch socket, and leave the wall switch on
 - Ask the seller whether P2P meets Japan's rules (listen before sending)
 
 ## Exercises
@@ -1671,6 +1688,10 @@ E: 20 mW is 13 dBm. `LORA_POWER` is 13.
 Q: How many bytes does the collar send to the base station every 5 minutes?
 A: 20 | 20 bytes
 E: `CW`, version, cow number, sequence number and battery, plus the windows of the four behaviours for the latest three blocks, make 20 bytes. At spreading factor 7 they take about 0.06 s to send.
+
+Q: Where in the barn does the base station get its power?
+A: bulb socket | the bulb socket | ceiling bulb | the ceiling bulb | light socket | bulb
+E: Screw a branch socket with an outlet into a ceiling bulb socket. It is high up and already has power, so no electrical work is needed. Leave the wall switch on.
 
 Q: Which metal must the collar's counterweight never be made of?
 A: lead
