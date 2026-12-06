@@ -1,5 +1,7 @@
 # Appendix H. Building a crow-chasing system
 
+[roles]
+
 ![Large-billed crow (Osaka)](images/h-crow.jpg)
 
 Build a device that spots crows with a camera, points a nozzle at them and sprays water to chase them away. No PC is needed: it runs on microcontrollers alone. First, try it fixed to the handrail of your own balcony. It is only water, so it does not hurt the crows, or any cows or people nearby.
@@ -28,9 +30,7 @@ The Pico alone cannot run an AI that recognises crows (it has only 264 KB of mem
 
 ## Building it as two people
 
-If you split it into hardware (circuit and body) and software (AI and programs), two people can work at the same time. Each section and thing to buy is marked with who does it.
-
-[roles]
+If you split it into hardware (circuit and body) and software (AI and programs), two people can work at the same time. Each section and thing to buy is marked with who does it. On the textbook site, the buttons at the top show only the hardware or software part.
 
 | Who | What they make | What they buy |
 | --- | --- | --- |

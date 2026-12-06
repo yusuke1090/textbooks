@@ -200,7 +200,7 @@ main { padding-bottom: 30px; }
 #body .role { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.7; white-space: nowrap; color: #1d2330; }
 #body .role.r-hw { background: var(--st-blue); } #body .role.r-sw { background: var(--st-green); } #body .role.r-both { background: var(--st-yellow); }
 #body p.role-tag { margin: -2px 0 10px; }
-#body .role-sw { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+#body .role-sw { position: sticky; top: var(--barh, 58px); z-index: 5; display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; padding: 8px 0; background: var(--bg); }
 #body .role-sw button { padding: 5px 14px; font: inherit; font-size: 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: var(--text); cursor: pointer; }
 #body .role-sw button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 #body .role-off { display: none !important; }
