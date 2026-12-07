@@ -193,13 +193,22 @@ def motor_v(x, y1, y2):
             f'<circle cx="{x}" cy="{cy}" r="14" fill="none" stroke="{INK}" stroke-width="{W}"/>', text(x, cy + 5, "M", 14, "middle", 700)]
 
 
+def valve_v(x, y1, y2):
+    """縦向きの電磁弁（コイルの箱に斜めの線）"""
+    cy = (y1 + y2) / 2
+    return [wire((x, y1), (x, cy - 15)), wire((x, cy + 15), (x, y2)),
+            f'<rect x="{x - 12}" y="{cy - 15}" width="24" height="30" fill="none" stroke="{INK}" stroke-width="{W}"/>',
+            line(x - 12, cy + 15, x + 12, cy - 15, INK, W)]
+
+
 def aim():
-    """首振り（サーボ2つ）・水（ポンプ）・電源。5V・12V・GND は記号でつなぐ"""
+    """首振り（サーボ2つ）・水（ポンプと電磁弁）・電源。5V・12V・GND は記号でつなぐ"""
     b = []
     V5, V12 = "#d93a3a", "#e07b00"
     # ピコ（左に GP6・GP7、右に GP22・GND・VSYS・GND）
-    lp, lpin, _ = box(300, 70, 110, -1, [(0, "9", "GP6"), (1, "10", "GP7")], 7, 40, "ピコ")
-    rp, pin, _ = box(300, 70, 110, 1, [(0, "29", "GP22"), (1, "28", "GND"), (4, "39", "VSYS"), (5, "38", "GND ")], 7, 40, "ピコ")
+    lp, lpin, _ = box(300, 70, 110, -1, [(0, "9", "GP6"), (1, "10", "GP7")], 8, 40, "ピコ")
+    rp, pin, _ = box(300, 70, 110, 1, [(0, "29", "GP22"), (1, "28", "GND"), (4, "39", "VSYS"), (5, "38", "GND "),
+                                       (7, "31", "GP26")], 8, 40, "ピコ")
     b += rp + [x for x in lp if not x.startswith('<rect')]       # 箱は1回だけ（2回描くと左の字が隠れる）
     pin |= lpin
     # サーボ2つ（右に 信号・＋・−）
@@ -222,23 +231,30 @@ def aim():
     b += [text(xs + 35, ys - 16, "D2", 12, "middle", 700), text(xs + 35, ys + 26, "1N5819", 11, "middle", 400, SUB)]
     xg, yg = pin["GND "]
     b += [wire((xg, yg), (xg + 20, yg))] + gnd(xg + 20, yg)
-    # MOSFET モジュール
-    mp, mpin, mh = ic(540, 70, 110, [("", "信号"), ("", "GND")], [("", "VIN+"), ("", "VIN−"), ("", "OUT+"), ("", "OUT−")],
-                      "MOSFET モジュール", "D4184 など", pitch=40)
-    b += mp
-    b.append(wire(pin["GP22"], (pin["GP22"][0] + 40, pin["GP22"][1]), (pin["GP22"][0] + 40, mpin["信号"][1]), mpin["信号"]))
-    xg, yg = pin["GND"]
-    b += [wire((xg, yg), mpin["GND"]), dot(xg + 40, yg)] + gnd(xg + 40, yg)
-    xr = mpin["VIN+"][0]
-    b += [wire(mpin["VIN+"], (xr + 20, mpin["VIN+"][1]))] + pwr(xr + 20, mpin["VIN+"][1], "12V", V12)
-    b += [wire(mpin["VIN−"], (xr + 46, mpin["VIN−"][1]))] + gnd(xr + 46, mpin["VIN−"][1])
-    (_, y2), (_, y3) = mpin["OUT+"], mpin["OUT−"]
-    xd, xm2 = xr + 26, xr + 76
-    b += [wire((xr, y2), (xm2, y2)), wire((xr, y3), (xm2, y3)), dot(xd, y2), dot(xd, y3)]
-    b += diode_v(xd, y2, y3) + [text(xd, y3 + 22, "D1", 12, "middle", 700), text(xd, y3 + 37, "1N4007", 11, "middle", 400, SUB)]
-    b += motor_v(xm2, y2, y3) + [text(xm2, y3 + 22, "M3", 12, "middle", 700), text(xm2, y3 + 37, "ポンプ", 11, "middle", 400, SUB)]
+    # MOSFET モジュール2つ（上はポンプ、下は電磁弁）
+    for k, (gp, use, load, ref, name, dref) in enumerate((("GP22", "ポンプ用", motor_v, "M3", "ポンプ", "D1"),
+                                                          ("GP26", "電磁弁用", valve_v, "Y1", "電磁弁", "D3"))):
+        my = 70 + k * 280                 # 電磁弁用の信号は、GP26 と同じ高さ
+        mp, mpin, mh = ic(540, my, 110, [("", "信号"), ("", "GND")], [("", "VIN+"), ("", "VIN−"), ("", "OUT+"), ("", "OUT−")],
+                          "MOSFET モジュール", f"{use}（D4184 など）", pitch=40)
+        b += mp
+        b.append(wire(pin[gp], (pin[gp][0] + 40 + 16 * k, pin[gp][1]), (pin[gp][0] + 40 + 16 * k, mpin["信号"][1]), mpin["信号"]))
+        if k == 0:
+            xg, yg = pin["GND"]
+            b += [wire((xg, yg), mpin["GND"]), dot(xg + 40, yg)] + gnd(xg + 40, yg)
+        else:
+            xg, yg = mpin["GND"]
+            b += [wire((xg, yg), (xg - 20, yg))] + gnd(xg - 20, yg)
+        xr = mpin["VIN+"][0]
+        b += [wire(mpin["VIN+"], (xr + 20, mpin["VIN+"][1]))] + pwr(xr + 20, mpin["VIN+"][1], "12V", V12)
+        b += [wire(mpin["VIN−"], (xr + 46, mpin["VIN−"][1]))] + gnd(xr + 46, mpin["VIN−"][1])
+        (_, y2), (_, y3) = mpin["OUT+"], mpin["OUT−"]
+        xd, xm2 = xr + 26, xr + 76
+        b += [wire((xr, y2), (xm2, y2)), wire((xr, y3), (xm2, y3)), dot(xd, y2), dot(xd, y3)]
+        b += diode_v(xd, y2, y3) + [text(xd, y3 + 22, dref, 12, "middle", 700), text(xd, y3 + 37, "1N4007", 11, "middle", 400, SUB)]
+        b += load(xm2, y2, y3) + [text(xm2, y3 + 22, ref, 12, "middle", 700), text(xm2, y3 + 37, name, 11, "middle", 400, SUB)]
     # 電源: J1（AC アダプター 12V）→ U1（降圧）→ 5V、C1
-    y0 = 400
+    y0 = 565
     jp, jpin, _ = ic(60, y0, 70, [], [("", "＋"), ("", "−")], "J1", "DC ジャック（12V）", pitch=40)
     b += jp
     b += [wire(jpin["＋"], (jpin["＋"][0] + 30, jpin["＋"][1]))] + pwr(jpin["＋"][0] + 30, jpin["＋"][1], "12V", V12)

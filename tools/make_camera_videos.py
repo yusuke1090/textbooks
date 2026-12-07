@@ -6,7 +6,7 @@
 
 - camera-wiring  カメラ（OV7670・18ピン）とピコを、4回に分けて1回ごとに確かめながらつなぐ
 - servo-wiring   首振り（サーボ2つ）と 5V の配線と、A でサーボが回るまで
-- pump-wiring    水（12V のポンプ・MOSFET モジュール）の配線と、f で水を出すまで
+- pump-wiring    水（12V のポンプと電磁弁・MOSFET モジュール2つ）の配線と、f で水を出すまで
 
 ブレッドボードは make_breadboard_figures.py と同じ（ピコは USB を右にして 11〜30列）。
 """
@@ -260,7 +260,7 @@ def camera_wiring():
 
 
 # ---------------------------------------------------------------- 首振りと水の配線
-AS, AX, AY = 0.82, 31, 6                 # 配線図（make_camera_figures.aim_layout）を縮めて置く
+AS, AX, AY = 0.8, 8, 10                  # 配線図（make_camera_figures.aim_layout）を縮めて置く
 DONE = 0.35                              # 前の手順でつないだ物の濃さ
 SERVO_STEP = {"out": 2, "pico": 3, "servo": 4}
 SERVO_EXTRA = {"cap": 2, "diode": 3}
@@ -321,7 +321,7 @@ def drawn(wires, names):
 
 def servo_wiring():
     parts, water, wires, extra, dots = aim_layout()
-    st = Steps([("首振りのサーボ2つをつなぐ。水（ポンプ）は、サーボが回るのを確かめてから", 3.5),
+    st = Steps([("首振りのサーボ2つをつなぐ。水（ポンプと電磁弁）は、サーボが回るのを確かめてから", 3.5),
                 ("① USB を外し、AC アダプターをコンセントから抜いておく", 3),
                 ("② 降圧モジュール: OUT− → − の列、OUT+ → ＋ の列。コンデンサも", 5),
                 ("③ − の列 → 38番（GND）。1N5819 は帯を 39番（VSYS）の側に", 5),
@@ -354,15 +354,16 @@ def servo_wiring():
 
 def pump_wiring():
     parts, water, wires, extra, dots = aim_layout()
-    st = Steps([("サーボが回ったら、水（ポンプ）をつなぐ", 3),
+    st = Steps([("サーボが回ったら、水（ポンプと電磁弁）をつなぐ", 3),
                 ("① USB を外し、AC アダプターをコンセントから抜いておく", 3),
-                ("② MOSFET モジュール: 信号 → 29番（GP22）、GND → 28番", 4.5),
-                ("③ DC ジャック: ＋ → VIN+、− → VIN−（降圧モジュールの線と2本ずつ）", 5.5),
-                ("④ ポンプ: ＋ → OUT+、− → OUT−。1N4007 は帯を OUT+ に", 5),
-                ("⑤ 吸う口のチューブをボトルの底へ、出す口をノズルへ", 4),
-                ("アダプターを差して f を送ると、0.3秒だけ水が出る", 6.5)])
+                ("② MOSFET モジュール2つ: 信号 → 29番・31番、GND → 28番・− の列", 5.5),
+                ("③ DC ジャック → ポンプの MOSFET の VIN → 電磁弁の MOSFET の VIN", 6),
+                ("④ ポンプと電磁弁 → OUT+・OUT−。1N4007 は帯を OUT+ に", 6),
+                ("⑤ チューブを ボトル → ポンプ → 電磁弁 → ノズル の順に", 4.5),
+                ("アダプターを差して f を送ると、ポンプが回り、0.3秒たって電磁弁が開く", 7)])
     last = 6
     shot = st.starts[last] + 3.4                               # f を送った時刻
+    vx, vy = 812, 279                                          # 電磁弁の出口（make_camera_figures.valve の "out"）
 
     def f(t):
         i = st.index(t)
@@ -371,17 +372,19 @@ def pump_wiring():
         b += group(done, opacity=1 if i == last else DONE)     # 首振りは、前の動画でつないだ
         b += wires_at(st, t, wires, PUMP_STEP, last)
         if i >= 3:
-            for (x, y), color in dots:
+            for (x, y), color, _ in dots:
                 b.append(f'<circle cx="{x}" cy="{y}" r="5" fill="{color}" opacity="{st.p(t, 3, 0.3, 2.5):.2f}"/>')
         b += extras_at(st, t, extra, PUMP_EXTRA, last)
-        if shot <= t < shot + 0.3:                             # MOSFET の LED と、出す口から出る水
-            b.append('<circle cx="600" cy="48" r="5" fill="#ff3b3b"/>')
         k = t - shot
-        if 0 <= k <= 1.2:
-            for j in range(6):
-                s_ = k * 1.4 - j * 0.08
-                if 0 <= s_ <= 1 and k - s_ / 1.4 <= 0.3:
-                    b.append(f'<circle cx="{784 + 10 * s_:.1f}" cy="{64 - 44 * s_:.1f}" r="4" fill="#4aa3df"/>')
+        if 0 <= k < 0.6:                                       # ポンプの MOSFET の LED（ポンプが回る）
+            b.append('<circle cx="500" cy="46" r="5" fill="#ff3b3b"/>')
+        if 0.3 <= k < 0.6:                                     # 電磁弁の MOSFET の LED（弁が開く）
+            b.append('<circle cx="578" cy="228" r="5" fill="#ff3b3b"/>')
+        if 0.3 <= k <= 0.9:                                    # 弁から出た水が、ノズルへ流れる
+            for j in range(5):
+                u = (k - 0.3) * 3 - j * 0.22
+                if 0 <= u <= 1 and k - 0.3 - u / 3 <= 0.3:
+                    b.append(f'<circle cx="{vx + 4 + 34 * u:.1f}" cy="{vy}" r="3.5" fill="#2f8fd8"/>')
         body = group(b, extra=f" translate({AX} {AY}) scale({AS})")
         if i == last:
             lines = []

@@ -4,7 +4,7 @@
     python3 tools/make_camera_figures.py
 
 - books/pico/images/camera-wiring.svg  OV7670（18ピン）とピコの配線
-- books/pico/images/aim-wiring.svg     首振り（サーボ2つ）と水（12V のポンプ）と電源の配線
+- books/pico/images/aim-wiring.svg     首振り（サーボ2つ）と水（12V のポンプと電磁弁）と電源の配線
 - books/pico/images/ai-wiring.svg      AI カメラ（Grove Vision AI V2）とピコの配線
 - books/pico/images/mount.svg          ベランダの手すりへの付け方（横から見た図）
 作り直したら python3 tools/translate_figures.py pico で英語の図も作り直す。
@@ -75,24 +75,26 @@ def polyline(pts, color, w=3):
     return f'<path d="{path_d(pts)}" stroke="{color}" stroke-width="{w}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
 
 
-def mosfet(x, y, w=160, h=190, flip=False):
+def mosfet(x, y, w=160, h=190, flip=False, name=None, left=None, right=None, chips=None):
     """MOSFET モジュール（D4184 など）。左が信号と GND、右がネジの端子（flip なら上が OUT、下が VIN）。
+    name は左下に2行で書く名前、left・right は端子の高さ、chips は MOSFET のチップ [(x, y, 幅, 高さ)]（どれも左上から）。
     （部品, 端子の場所 {名前: (x, y)}）を返す"""
-    right = {"VIN+": 35, "VIN−": 65, "OUT+": 120, "OUT−": 150}
-    if flip:
-        right = {"OUT+": 35, "OUT−": 65, "VIN+": 120, "VIN−": 150}
-    t = {"信号": (x, y + 60), "GND": (x, y + 110)} | {k: (x + w, y + v) for k, v in right.items()}
+    if right is None:
+        right = {"OUT+": 35, "OUT−": 65, "VIN+": 120, "VIN−": 150} if flip else {"VIN+": 35, "VIN−": 65, "OUT+": 120, "OUT−": 150}
+    left = left or {"信号": 60, "GND": 110}
+    t = {k: (x, y + v) for k, v in left.items()} | {k: (x + w, y + v) for k, v in right.items()}
     b = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{BOARD}"/>']
-    for k in range(2):                                    # MOSFET のチップ
-        b.append(f'<rect x="{x + w / 2 - 26 + k * 30}" y="{y + 70}" width="22" height="30" rx="2" fill="#15181d"/>')
-    for name, (tx, ty) in t.items():
-        left = tx == x
-        bx = tx if left else tx - 22
+    for cx, cy, cw, ch in chips or [(w / 2 - 26 + k * 30, 70, 22, 30) for k in range(2)]:     # MOSFET のチップ
+        b.append(f'<rect x="{x + cx}" y="{y + cy}" width="{cw}" height="{ch}" rx="2" fill="#15181d"/>')
+    for k, (tx, ty) in t.items():
+        at_left = tx == x
+        bx = tx if at_left else tx - 22
         b.append(f'<rect x="{bx}" y="{ty - 12}" width="22" height="24" fill="{TERM}"/>')
         b.append(f'<circle cx="{bx + 11}" cy="{ty}" r="6" fill="#c9ced6" stroke="#8a8f98" stroke-width="1.5"/>')
-        b.append(text(tx + 28 if left else tx - 28, ty + 4, name, 12, "start" if left else "end", 700, "#ffffff"))
-    if flip:      # 右下に端子があるので、名前は左下に2行で
-        b += [text(x + 10, y + h - 30, "MOSFET", 12, "start", 700, "#ffffff"), text(x + 10, y + h - 14, "モジュール", 12, "start", 700, "#ffffff")]
+        b.append(text(tx + 28 if at_left else tx - 28, ty + 4, k, 12, "start" if at_left else "end", 700, "#ffffff"))
+    if name or flip:      # 名前は左下に2行で
+        n1, n2 = name or ("MOSFET", "モジュール")
+        b += [text(x + 10, y + h - 30, n1, 12, "start", 700, "#ffffff"), text(x + 10, y + h - 14, n2, 12, "start", 700, "#ffffff")]
     else:
         b.append(text(x + w / 2, y + h - 14, "MOSFET モジュール", 12, "middle", 700, "#ffffff"))
     return b, t
@@ -138,17 +140,23 @@ def lm2596(x, y, w=130, h=80):
     return b, t
 
 
-def dcjack(x, y):
-    """DC ジャックのねじ端子。左のねじが −、右が ＋（上から線をつなぐ）。下から AC アダプターのプラグ"""
+def dcjack(x, y, plug_left=False):
+    """DC ジャックのねじ端子。左のねじが −、右が ＋（上から線をつなぐ）。下から AC アダプターのプラグ。
+    plug_left なら、プラグと名前を左に出す"""
     t = {"−": (x + 14, y), "+": (x + 46, y)}
     b = [f'<rect x="{x}" y="{y}" width="60" height="34" rx="4" fill="#2b2f36"/>',
-         f'<rect x="{x + 22}" y="{y + 34}" width="16" height="14" fill="#3a3f47"/>',
-         f'<path d="M{x + 30} {y + 48} Q{x + 30} {y + 62} {x + 50} {y + 62} L{x + 80} {y + 62}" stroke="#3a3f47" stroke-width="5" fill="none"/>',
-         text(x + 84, y + 66, "AC アダプター 12V", 12, "start", 700)]
-    for name, (tx, ty) in t.items():
+         f'<rect x="{x + 22}" y="{y + 34}" width="16" height="14" fill="#3a3f47"/>']
+    if plug_left:
+        b += [f'<path d="M{x + 30} {y + 48} Q{x + 30} {y + 62} {x + 10} {y + 62} L{x - 20} {y + 62}" stroke="#3a3f47" stroke-width="5" fill="none"/>',
+              text(x - 24, y + 66, "AC アダプター 12V", 12, "end", 700),
+              text(x - 8, y + 22, "DC ジャック", 11, "end", 700)]
+    else:
+        b += [f'<path d="M{x + 30} {y + 48} Q{x + 30} {y + 62} {x + 50} {y + 62} L{x + 80} {y + 62}" stroke="#3a3f47" stroke-width="5" fill="none"/>',
+              text(x + 84, y + 66, "AC アダプター 12V", 12, "start", 700),
+              text(x + 64, y + 22, "DC ジャック", 11, "start", 700)]
+    for k, (tx, ty) in t.items():
         b.append(f'<circle cx="{tx}" cy="{ty + 12}" r="6" fill="#c9ced6" stroke="#8a8f98" stroke-width="1.5"/>')
-        b.append(text(tx, ty + 30, name, 13, "middle", 700, "#ffffff"))
-    b.append(text(x + 64, y + 22, "DC ジャック", 11, "start", 700))
+        b.append(text(tx, ty + 30, k, 13, "middle", 700, "#ffffff"))
     return b, {k: (tx, ty + 12) for k, (tx, ty) in t.items()}
 
 
@@ -161,12 +169,27 @@ def capacitor(x, y1, y2):
 
 
 def pump12(x, y):
-    """12V のダイヤフラムポンプ。左に ＋ と − の線、右に2本の口"""
+    """12V のダイヤフラムポンプ。左に ＋ と − の線、右に2本の口（上が吸う口、下が出す口）"""
     b = [f'<rect x="{x}" y="{y}" width="70" height="54" rx="8" fill="#3a3f47"/>',
          f'<rect x="{x + 70}" y="{y + 10}" width="14" height="8" fill="#c9ced6"/>',
          f'<rect x="{x + 70}" y="{y + 36}" width="14" height="8" fill="#c9ced6"/>',
          text(x + 35, y + 31, "ポンプ", 12, "middle", 700, "#ffffff")]
-    return b, {"+": (x, y + 15), "−": (x, y + 45), "out": (x + 84, y + 14), "in": (x + 84, y + 40)}
+    return b, {"+": (x, y + 15), "−": (x, y + 45), "in": (x + 84, y + 14), "out": (x + 84, y + 40)}
+
+
+def valve(x, y):
+    """12V の電磁弁（ふだんは閉じる）。左がコイル（＋ と − の端子）、右が真鍮の本体（上から入り、右下へ出る）"""
+    b = [f'<rect x="{x}" y="{y}" width="50" height="50" rx="5" fill="#3a3f47"/>',
+         text(x + 25, y + 30, "電磁弁", 11, "middle", 700, "#ffffff"),
+         f'<rect x="{x + 50}" y="{y - 16}" width="22" height="82" rx="4" fill="#c9a227"/>',
+         f'<rect x="{x + 56}" y="{y - 26}" width="10" height="10" fill="#c9ced6"/>',
+         f'<rect x="{x + 72}" y="{y + 48}" width="10" height="10" fill="#c9ced6"/>',
+         f'<path d="M{x + 61} {y - 8} L{x + 61} {y + 53} L{x + 66} {y + 53}" stroke="#ffffff" stroke-width="2" fill="none"/>',
+         f'<path d="M{x + 64} {y + 49} L{x + 69} {y + 53} L{x + 64} {y + 57} Z" fill="#ffffff"/>']
+    t = {"+": (x, y + 12), "−": (x, y + 38)}
+    for tx, ty in t.values():
+        b.append(f'<rect x="{tx - 6}" y="{ty - 5}" width="6" height="10" fill="#c9ced6"/>')
+    return b, t | {"in": (x + 61, y - 26), "out": (x + 82, y + 53)}
 
 
 def bottle(x, y):
@@ -180,15 +203,16 @@ def bottle(x, y):
 
 def aim_layout():
     """首振りと水の配線の、部品と線。動画でも使う。
-    返すもの: parts（首振りの部品）, water（水の部品: MOSFET モジュール・ポンプ・ボトル）,
-    wires（[(手順の名前, 色, 点の並び)]。"in" は 5V に合わせるときにつなぐ線）, extra（手順で現れる部品 {名前: [svg]}）, dots"""
+    返すもの: parts（首振りの部品）, water（水の部品: MOSFET モジュール2つ・ポンプ・電磁弁・ボトル）,
+    wires（[(手順の名前, 色, 点の並び)]。"in" は 5V に合わせるときにつなぐ線）, extra（手順で現れる部品 {名前: [svg]}）,
+    dots（[(場所, 色, 手順の名前)]）"""
     parts = []
-    # ピコ（左に GP6・GP7、右に GP22・GND・VSYS・GND）
+    # ピコ（左に GP6・GP7、右に GP22・GND・GP26・VSYS・GND）
     px0, px1 = 260, 430
     parts += [f'<rect x="{px0}" y="52" width="{px1 - px0}" height="236" rx="8" fill="{PICO}"/>',
-              text((px0 + px1) / 2, 196, "ピコ", 18, "middle", 700, "#ffffff")]
+              text(306, 190, "ピコ", 18, "middle", 700, "#ffffff")]
     pins = {"GP6（9番）": (px0, 100), "GP7（10番）": (px0, 140), "GP22（29番）": (px1, 90), "GND（28番）": (px1, 140),
-            "VSYS（39番）": (px1, 236), "GND（38番）": (px1, 268)}
+            "GP26（31番）": (px1, 214), "VSYS（39番）": (px1, 236), "GND（38番）": (px1, 268)}
     for name, (x, y) in pins.items():
         left = x == px0
         parts.append(f'<circle cx="{x}" cy="{y}" r="5" fill="{PIN}"/>')
@@ -203,17 +227,22 @@ def aim_layout():
               f'<rect x="{rx0}" y="{vy - 7}" width="{rx1 - rx0}" height="14" rx="4" fill="#fbe3e3"/>',
               text(372, gy - 11, "− の列（GND）", 11, "start", 700, GND),
               text(372, vy + 22, "＋ の列（5V）", 11, "start", 700, POWER)]
-    # MOSFET モジュール（上が OUT、下が VIN）・ポンプ・ボトル
-    m, mt = mosfet(480, 30, 140, 176, flip=True)
-    pp, pe = pump12(700, 50)
-    water = m + pp + bottle(808, 120)
+    # MOSFET モジュール2つ（ポンプは上が VIN・下が OUT、電磁弁は上が OUT・下が VIN）・ポンプ・電磁弁・ボトル
+    m, mt = mosfet(480, 30, 140, 176, name=("ポンプの", "MOSFET"))
+    m2, m2t = mosfet(540, 216, 140, 136, name=("電磁弁の", "MOSFET"), left={"信号": 36, "GND": 76},
+                     right={"OUT+": 22, "OUT−": 48, "VIN+": 88, "VIN−": 114}, chips=[(58, 50, 20, 28)])
+    pp, pe = pump12(700, 135)
+    vv, ve = valve(730, 226)
+    water = m + m2 + pp + vv + bottle(830, 112)
     # 降圧モジュールと DC ジャック（右下）
     lm, lt = lm2596(560, 364)
     parts += lm
-    dj, dt = dcjack(726, 400)
+    dj, dt = dcjack(906, 400, plug_left=True)
     parts += dj
-    T = {**{k: v for k, v in pins.items()}, **{f"M:{k}": v for k, v in mt.items()}, **{f"L:{k}": v for k, v in lt.items()},
-         **{f"J:{k}": v for k, v in dt.items()}, **{f"P:{k}": v for k, v in pe.items()}}
+    T = {**pins, **{f"M:{k}": v for k, v in mt.items()}, **{f"M2:{k}": v for k, v in m2t.items()},
+         **{f"L:{k}": v for k, v in lt.items()}, **{f"J:{k}": v for k, v in dt.items()},
+         **{f"P:{k}": v for k, v in pe.items()}, **{f"V:{k}": v for k, v in ve.items()}}
+    xg, xv = T["J:−"][0], T["J:+"][0]            # 12V の − と ＋ が上る x
 
     def drop(p, y):
         return [p, (p[0], y)]
@@ -229,26 +258,36 @@ def aim_layout():
         ("servo", POWER, drop(e2["red"], vy)), ("servo", BROWN, drop(e2["brown"], gy)),
         ("mosfet", DATA, [pins["GP22（29番）"], T["M:信号"]]),
         ("mosfet", GND, [pins["GND（28番）"], T["M:GND"]]),
-        ("v12", V12, [T["J:+"], (T["J:+"][0], T["M:VIN+"][1]), T["M:VIN+"]]),
-        ("v12", GND, [T["J:−"], (T["J:−"][0], T["M:VIN−"][1]), T["M:VIN−"]]),
-        ("in", GND, [T["L:IN−"], (T["J:−"][0], T["L:IN−"][1]), T["J:−"]]),
-        ("in", V12, [T["L:IN+"], (706, T["L:IN+"][1]), (706, 340), (T["J:+"][0], 340), T["J:+"]]),
+        ("mosfet", DATA, [pins["GP26（31番）"], (526, 214), (526, T["M2:信号"][1]), T["M2:信号"]]),
+        ("mosfet", GND, [T["M2:GND"], (526, T["M2:GND"][1]), (526, gy)]),
+        ("v12", V12, [T["J:+"], (xv, T["M:VIN+"][1]), T["M:VIN+"]]),
+        ("v12", GND, [T["J:−"], (xg, T["M:VIN−"][1]), T["M:VIN−"]]),
+        ("v12", V12, [T["M2:VIN+"], (xv, T["M2:VIN+"][1])]),
+        ("v12", GND, [T["M2:VIN−"], (xg, T["M2:VIN−"][1])]),
+        ("in", GND, [T["L:IN−"], (xg, T["L:IN−"][1]), T["J:−"]]),
+        ("in", V12, [T["L:IN+"], (720, T["L:IN+"][1]), (720, 350), (xv, 350), T["J:+"]]),
         ("pump", POWER, [T["M:OUT+"], T["P:+"]]),
         ("pump", GND, [T["M:OUT−"], T["P:−"]]),
+        ("pump", POWER, [T["M2:OUT+"], T["V:+"]]),
+        ("pump", GND, [T["M2:OUT−"], T["V:−"]]),
     ]
+    tube = 'stroke="#8fb8d8" stroke-width="7" fill="none" stroke-linecap="round"'
+    (ix, iy), (ox, oy), (vix, viy), (vox, voy) = pe["in"], pe["out"], ve["in"], ve["out"]
     extra = {
         "cap": capacitor(300, gy, vy) + [text(316, gy + 19, "470µF", 11, "start", 700, SUB)],
         "diode": [line(px1 + 6, 236, 450, 236, POWER, 3)] + diode_h(450, 496, 236) +
-                 [text(473, 226, "1N5819", 11, "middle", 700, SUB)],
-        "pdiode": diode(660, T["M:OUT+"][1], T["M:OUT−"][1]) + [text(660, T["M:OUT−"][1] + 26, "1N4007", 11, "middle", 700, SUB)],
-        "tube": [f'<path d="M{pe["in"][0]} {pe["in"][1]} C{pe["in"][0] + 30} {pe["in"][1]} {836} {150} {836} {226}" '
-                 'stroke="#8fb8d8" stroke-width="7" fill="none" stroke-linecap="round"/>',
-                 f'<path d="M{pe["out"][0]} {pe["out"][1]} C{pe["out"][0] + 30} {pe["out"][1]} {800} {20} {770} {20}" '
-                 'stroke="#8fb8d8" stroke-width="7" fill="none" stroke-linecap="round"/>',
-                 text(760, 24, "ノズル（首振りの台）へ", 12, "end", 700),
-                 text(830, 262, "水", 12, "middle", 700, "#2f6fae")],
+                 [text(473, 256, "1N5819", 11, "middle", 700, SUB)],
+        "pdiode": diode(660, T["M:OUT+"][1], T["M:OUT−"][1]) + [text(660, T["M:OUT−"][1] + 26, "1N4007", 11, "middle", 700, SUB)] +
+                  diode(705, T["M2:OUT+"][1], T["M2:OUT−"][1]) + [text(705, T["M2:OUT−"][1] + 26, "1N4007", 11, "middle", 700, SUB)],
+        "tube": [f'<path d="M{ix} {iy} C{ix + 40} {iy} 852 112 852 226" {tube}/>',               # ボトル → ポンプ
+                 f'<path d="M{ox} {oy} C{ox + 24} {oy} {vix} {viy - 22} {vix} {viy}" {tube}/>',     # ポンプ → 電磁弁
+                 f'<path d="M{vox} {voy} L{vox + 26} {voy}" {tube}/>',                                 # 電磁弁 → ノズル
+                 f'<path d="M{vox + 30} {voy - 9} L{vox + 42} {voy} L{vox + 30} {voy + 9} Z" fill="#8fb8d8"/>',
+                 text(vox + 48, voy + 5, "ノズルへ", 12, "start", 700),
+                 text(852, 254, "水", 12, "middle", 700, "#2f6fae")],
     }
-    dots = [((T["J:−"][0], T["L:IN−"][1]), GND), ((T["J:+"][0], 340), V12)]
+    dots = [((xg, T["L:IN−"][1]), GND, "in"), ((xv, 350), V12, "in"),
+            ((xg, T["M2:VIN−"][1]), GND, "v12"), ((xv, T["M2:VIN+"][1]), V12, "v12")]
     return parts, water, wires, extra, dots
 
 
@@ -257,12 +296,12 @@ def aim_wiring():
     b = ['<g transform="translate(0 20)">'] + parts + water
     for _, color, pts in wires:
         b += halo(path_d(pts), color)
-    for (x, y), color in dots:
+    for (x, y), color, _ in dots:
         b.append(f'<circle cx="{x}" cy="{y}" r="5" fill="{color}"/>')
     for v in extra.values():
         b += v
     b.append("</g>")
-    return svg(900, 500, "首振りと水の配線", b)
+    return svg(980, 500, "首振りと水の配線", b)
 
 
 # ---------------------------------------------------------------- AI カメラ
