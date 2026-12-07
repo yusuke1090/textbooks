@@ -1550,6 +1550,7 @@ The shape in this appendix is for checking how it works on your own balcony. To 
 | Setting the aim | [role:sw] | PC Serial Monitor | A phone screen or buttons |
 | What you can see | [role:both] | Serial Monitor | A lamp showing whether it is working (green, red), and a button to press for "stop for 1 hour" when working nearby |
 | AI | [role:sw] | Stage 2's Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5. Also compare how many years each can be bought. With a Raspberry Pi, make the SD card read-only so a power cut does not break it |
+| When connected to a Raspberry Pi 5 | [role:both] | Not connected (the AI camera sends the crow's x,y to the Pico over I2C, and the Pico turns them into angles) | The Raspberry Pi decides the angles and sends them to the Pico as one line of text over UART (115200bps), for example `SHOT 96 84 1500`. The Pico receives only angles, and stops by the head's range and the length of the water |
 
 In a barn, dust and cobwebs dirty the camera window, ammonia rusts metal, pressure washers spray water on it, and cows lick and chew things. Make the window removable so it can be wiped, use stainless steel screws, and mount it out of the cows' reach.
 
