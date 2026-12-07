@@ -1284,12 +1284,13 @@ void ai_read(char *out, int len) {
     i2c_read_blocking(i2c0, AI, (uint8_t *)out, len, false);
 }
 
-// Put one message from the AI camera (shaped \r{…}\n) into msg. false if it is not complete yet
+// Put one message from the AI camera (shaped \r{…}\n) into msg. 1: done, 0: not complete yet, -1: the AI camera does not answer
 char rx[2048];
 int rx_len = 0;
 
-bool ai_message(char *msg, int size) {
+int ai_message(char *msg, int size) {
     int n = ai_available();
+    if (n < 0) return -1;
     while (n > 0) {
         int k = n < 250 ? n : 250;
         if (rx_len + k >= (int)sizeof(rx)) rx_len = 0;    // throw it away if it overflows
@@ -1299,14 +1300,14 @@ bool ai_message(char *msg, int size) {
     }
     rx[rx_len] = '\0';
     char *end = strstr(rx, "}\n");
-    if (end == nullptr) return false;
+    if (end == nullptr) return 0;
     int len = end + 2 - rx;
     int m = len < size - 1 ? len : size - 1;
     memcpy(msg, rx, m);
     msg[m] = '\0';
     memmove(rx, rx + len, rx_len - len + 1);          // move the rest to the front
     rx_len -= len;
-    return true;
+    return 1;
 }
 
 // A box: middle (x, y), width and height, confidence (0–100), class number
@@ -1358,7 +1359,7 @@ int main() {
         printf("AI camera not found\n");
         sleep_ms(1000);
     }
-    ai_write("AT+INVOKE=-1,0,1\r\n");             // keep recognising and send only the results (boxes)
+    ai_write("AT+INVOKE=-1,1,1\r\n");             // keep recognising and send the results (boxes) only when they change
     watchdog_enable(3000, true);                  // restart if watchdog_update() does not come for 3 seconds
     printf("Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard\n");
 
@@ -1367,7 +1368,7 @@ int main() {
     bool guard = false, touched = false;
     absolute_time_t start = get_absolute_time();
     absolute_time_t shown = start;                // when a box was last shown while aiming
-    absolute_time_t heard = start;                // when the last message came from the AI camera
+    bool lost = false;                            // the AI camera does not answer (its power went off)
     while (true) {
         watchdog_update();
         int c = getchar_timeout_us(0);
@@ -1396,16 +1397,22 @@ int main() {
             printf("Guarding\n");
         }
 
-        if (!ai_message(msg, sizeof(msg))) {
-            if (absolute_time_diff_us(heard, get_absolute_time()) > 5000 * 1000LL) {   // no message for 5 seconds
-                printf("No message from the AI camera. Asking again\n");
-                ai_write("AT+INVOKE=-1,0,1\r\n");
-                heard = get_absolute_time();
-            }
+        int got = ai_message(msg, sizeof(msg));
+        if (got < 0 && !lost) {
+            printf("Lost the AI camera\n");
+            lost = true;
+        }
+        if (got >= 0 && lost) {                       // power is back. It has forgotten the command, so ask again
+            printf("AI camera is back. Asking again\n");
+            rest(3000);                               // wait for it to start up
+            ai_write("AT+INVOKE=-1,1,1\r\n");
+            lost = false;
+            continue;
+        }
+        if (got != 1) {
             sleep_ms(20);
             continue;
         }
-        heard = get_absolute_time();
         int n = read_boxes(msg, boxes, 10);
         const Box *crow = nullptr;
         bool person = false;
@@ -1424,18 +1431,18 @@ int main() {
             printf("spray pan %d tilt %d\n", p, t);
             shoot(p, t, SHOT_MS, SWEEP);
             rest(REST_MS);
-            while (ai_message(msg, sizeof(msg))) {
+            while (ai_message(msg, sizeof(msg)) == 1) {
             }                                         // throw away messages that piled up while resting
-            heard = get_absolute_time();
         }
     }
 }
 ```
 
-- With `ai_write("AT+INVOKE=-1,0,1\r\n")` the AI camera keeps recognising, and each time sends a message like `{"type": 1, "name": "INVOKE", … "boxes": [[95, 80, 30, 24, 87, 0]]}`. `-1` means "for ever", and the last `1` means "results only, no picture"
+- With `ai_write("AT+INVOKE=-1,1,1\r\n")` the AI camera keeps recognising, and only when the result changes sends a message like `{"type": 1, "name": "INVOKE", … "boxes": [[95, 80, 30, 24, 87, 0]]}`. `-1` means "for ever", the middle `1` means "only when it changes", and the last `1` means "results only, no picture"
 - The six numbers of a box are the middle x and y, width, height, confidence (0–100) and class number (0 is crow, 1 is person)
 - When there is a person box, it does not spray even if there is a crow (`(person too)` appears). It stops for a person even at a low confidence of `PERSON_SCORE` (30), because spraying a person is worse than missing a crow
-- The AI camera sends a message every time it recognises (`"boxes": []` even when nothing is there). If none comes for 5 seconds, it assumes the AI camera restarted and lost the command, and sends `AT+INVOKE` again
+- While nothing is there, no messages come. It guards 24 hours a day, so it avoids needless traffic
+- When its power goes off, the AI camera forgets the command. When the Pico gets no I2C answer it prints `Lost the AI camera`, and when the answer comes back it sends `AT+INVOKE` again
 - The watchdog, and not guarding while connected to a PC, work as in stage 1
 
 Once it is written, first check the connection. Open Serial Monitor and show the camera a printed crow photo. If something like `crow x 52 y 47 confidence 82` appears, everything from the AI camera to the Pico is connected.
@@ -1458,7 +1465,7 @@ crow x 101 y 70 confidence 71 (person too)
 | --- | --- |
 | `AI camera not found` again and again | Check whether SDA (pin 16) and SCL (pin 17) are swapped, the GND, and the AI camera's USB-C power. Make sure you are using the XIAO holes, not the Grove socket |
 | Nothing appears (even when you show it a crow) | There is no model in the AI camera. Check on the SenseCraft AI page that a box appears round a crow |
-| `No message from the AI camera. Asking again` again and again | The AI camera's USB-C power went off or its ribbon cable came out. Plug it back in and the Pico asks again by itself |
+| `Lost the AI camera` | The AI camera's USB-C power went off. Plug it back in: `AI camera is back. Asking again` appears and it goes back to guarding by itself |
 | `crow …` appears but the confidence is always low | Not enough training photos. Add photos taken on the balcony and train again |
 | People are shown as `crow` too | The class numbers of `crow` and `person` are swapped. Look at the order in `classes.txt` and fix `CROW` and `PERSON` |
 
