@@ -1201,6 +1201,7 @@ const float X2 = 140, Y2 = 140, PAN2 = 80, TILT2 = 100;    // 的2
 const int PAN_MIN = 45, PAN_MAX = 135;
 const int TILT_MIN = 60, TILT_MAX = 120;
 const int SHOT_MS = 1500, SWEEP = 4, REST_MS = 10000, WAIT_MS = 10000;
+const int CHECK_MS = 60000, RETRY_MS = 10000;   // 知らせがこれだけなければ、映っているかを確かめる（映らない間は RETRY_MS ごと）
 
 // ---- 首振りと水（第1段と同じ）
 void servo_init(uint pin) {
@@ -1335,6 +1336,24 @@ int read_boxes(const char *s, Box *out, int max) {
     return n;
 }
 
+// 知らせの中の "type"（0: 命令への返事、1: 見分けた結果）や "code"（0 ならうまくいった）の数を読む。なければ -1
+int read_int(const char *s, const char *key) {
+    const char *p = strstr(s, key);
+    int v = -1;
+    if (p != nullptr && (p = strchr(p, ':')) != nullptr) sscanf(p + 1, "%d", &v);
+    return v;
+}
+
+// 映っているかを確かめる。1回だけ見分けてもらうと、何もいなくても結果が1つ返ってくる
+bool checking = false;                            // 確かめている
+absolute_time_t asked;                            // 確かめを頼んだ時刻
+
+void check_camera() {
+    ai_write("AT+INVOKE=1,0,1\r\n");
+    checking = true;
+    asked = get_absolute_time();
+}
+
 int main() {
     stdio_init_all();
     gpio_init(PUMP);
@@ -1359,7 +1378,7 @@ int main() {
         printf("AI カメラが見つからない\n");
         sleep_ms(1000);
     }
-    ai_write("AT+INVOKE=-1,1,1\r\n");             // ずっと見分けて、結果（枠）が変わったときだけ送る
+    check_camera();                               // まず映っているかを確かめる（映っていたら見張りの形にする）
     watchdog_enable(3000, true);                  // 3秒 watchdog_update() がなければ、やり直す
     printf("合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る\n");
 
@@ -1369,6 +1388,8 @@ int main() {
     absolute_time_t start = get_absolute_time();
     absolute_time_t shown = start;                // 合わせるときに、最後に枠を出した時刻
     bool lost = false;                            // AI カメラが返事をしない（電源が切れた）
+    bool blind = false;                           // 映らない（帯の線が抜けた）
+    absolute_time_t heard = start;                // AI カメラから、最後に知らせが来た時刻
     while (true) {
         watchdog_update();
         int c = getchar_timeout_us(0);
@@ -1398,20 +1419,43 @@ int main() {
         }
 
         int got = ai_message(msg, sizeof(msg));
-        if (got < 0 && !lost) {
-            printf("AI カメラにつながらない\n");
+        if (got < 0) {                                // I2C の返事がない（電源が切れた）
+            if (!lost) printf("AI カメラにつながらない\n");
             lost = true;
-        }
-        if (got >= 0 && lost) {                       // 電源が戻った。命令を忘れているので、もう一度頼む
-            printf("AI カメラが戻った。もう一度頼む\n");
-            rest(3000);                               // 立ち上がるのを待つ
-            ai_write("AT+INVOKE=-1,1,1\r\n");
-            lost = false;
-            continue;
-        }
-        if (got != 1) {
             sleep_ms(20);
             continue;
+        }
+        if (lost) {                                   // 電源が戻った。命令を忘れているので、確かめから始める
+            printf("AI カメラが戻った\n");
+            rest(3000);                               // 立ち上がるのを待つ
+            lost = false;
+            check_camera();
+            continue;
+        }
+        if (got == 0) {                               // 知らせはまだない
+            if (checking && absolute_time_diff_us(asked, get_absolute_time()) > 3000 * 1000LL) {   // 3秒たっても結果が来ない
+                if (!blind) printf("AI カメラが映らない。帯の線を確かめる\n");
+                blind = true;
+                checking = false;
+                heard = get_absolute_time();
+            }
+            if (!checking && absolute_time_diff_us(heard, get_absolute_time()) > (blind ? RETRY_MS : CHECK_MS) * 1000LL) check_camera();
+            sleep_ms(20);
+            continue;
+        }
+        heard = get_absolute_time();
+        if (read_int(msg, "\"code\"") > 0) {          // AI カメラが写真を撮れなかった
+            if (!blind) printf("AI カメラが映らない。帯の線を確かめる\n");
+            blind = true;
+            checking = false;
+            continue;
+        }
+        if (read_int(msg, "\"type\"") != 1) continue; // 命令への返事。見分けた結果ではない
+        if (blind) printf("AI カメラが映った\n");
+        blind = false;
+        if (checking) {                               // 確かめの結果が来た。見張りの形に戻す
+            checking = false;
+            ai_write("AT+INVOKE=-1,1,1\r\n");         // ずっと見分けて、結果（枠）が変わったときだけ送る
         }
         int n = read_boxes(msg, boxes, 10);
         const Box *crow = nullptr;
@@ -1442,7 +1486,8 @@ int main() {
 - 枠の6つの数は、真ん中の x・y、幅、高さ、確かさ（0〜100）、クラスの番号（0 がカラス、1 が人）です
 - 人の枠があるときは、カラスがいても水を出しません（`（人もいる）` と出ます）。人は、確かさが `PERSON_SCORE`（30）と低くても止めます。カラスを逃すより、人に水をかけるほうが困るからです
 - 何もいない間は、知らせは来ません。24時間見張るので、むだなやりとりをしないためです
-- AI カメラは、電源が切れると命令を忘れます。ピコは I2C の返事がなくなったら `AI カメラにつながらない` と出し、返事が戻ったら `AT+INVOKE` を送り直します
+- そのかわり、知らせが `CHECK_MS`（1分）来なければ、`check_camera()` で映っているかを確かめます。`AT+INVOKE=1,0,1`（1回だけ・変わらなくても送る）なら、何もいなくても結果が1つ返ってきます。返ってきたら見張りの形に戻します。3秒たっても来ないときや、`"code"` が 0 でない（写真が撮れない）ときは、`AI カメラが映らない。帯の線を確かめる` と出して、10秒ごとに確かめ直します
+- AI カメラは、電源が切れると命令を忘れます。ピコは I2C の返事がなくなったら `AI カメラにつながらない` と出し、返事が戻ったら確かめから始めます
 - ウォッチドッグと、PC につないでいる間は見張らないのは、第1段と同じです
 
 書き込んだら、まずつながったかを確かめます。Serial Monitor を開き、印刷したカラスの写真をカメラに見せます。`カラス x 52 y 47 確かさ 82` のように出れば、AI カメラからピコまでつながっています。
@@ -1465,7 +1510,8 @@ int main() {
 | --- | --- |
 | `AI カメラが見つからない` がくり返し出る | SDA（16番）と SCL（17番）の入れ違い、GND、AI カメラの USB-C の電源を確かめる。Grove の口ではなく XIAO 用の穴につないでいるか |
 | 何も出ない（カラスを見せても） | AI カメラにモデルが入っていない。SenseCraft AI のページで、カラスに枠が付くか確かめる |
-| `AI カメラにつながらない` | AI カメラの USB-C の電源が切れた。差し直すと `AI カメラが戻った。もう一度頼む` と出て、ひとりでに見張りに戻る |
+| `AI カメラにつながらない` | AI カメラの USB-C の電源が切れた。差し直すと `AI カメラが戻った` と出て、ひとりでに見張りに戻る |
+| `AI カメラが映らない。帯の線を確かめる` | カメラの帯の線が抜けたか、裏返し。AI カメラの USB-C を抜いてから帯の線を差し直し、USB-C を差す（AI カメラは、電源を入れたときにカメラを探す）。直ると `AI カメラが映った` と出る |
 | `カラス …` は出るのに、確かさがいつも低い | 学習の写真が足りない。ベランダで撮った写真を足して、学習し直す |
 | 人にも `カラス` と出る | `crow` と `person` のクラスの番号が逆。`classes.txt` の順を見て、`CROW`・`PERSON` を直す |
 
