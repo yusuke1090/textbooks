@@ -19,7 +19,8 @@ db/migrations/
 ├── 20261201000001_common.sql
 ├── 20261201000002_cow.sql
 ├── 20261201000003_soil.sql
-└── 20261201000004_crow.sql
+├── 20261201000004_crow.sql
+└── 20261207000001_crow_water.sql
 ```
 
 名前の頭の数字は日時で、この順に流れます。中は2つに分かれています。
@@ -48,7 +49,7 @@ docker compose run --rm dbmate new add_crow_reports_weather
 ```
 
 ```text
-Creating migration: /db/migrations/20261201120306_add_crow_reports_weather.sql
+Creating migration: /db/migrations/20261208120306_add_crow_reports_weather.sql
 ```
 
 `db/migrations/` に、`-- migrate:up` と `-- migrate:down` だけが書かれたファイルができます。頭の数字は、世界の基準の時刻（日本より9時間おそい）です。`/db/migrations` は Docker の中から見た場所で、手元の `db/migrations` と同じです。
@@ -64,8 +65,8 @@ docker compose run --rm dbmate up
 ```
 
 ```text
-Applying: 20261201120306_add_crow_reports_weather.sql
-Applied: 20261201120306_add_crow_reports_weather.sql in 2.399378ms
+Applying: 20261208120306_add_crow_reports_weather.sql
+Applied: 20261208120306_add_crow_reports_weather.sql in 2.399378ms
 ```
 
 ```bash
@@ -73,9 +74,9 @@ docker compose run --rm dbmate status
 ```
 
 ```text
-[X] 20261201120306_add_crow_reports_weather.sql
+[X] 20261208120306_add_crow_reports_weather.sql
 
-Applied: 5
+Applied: 6
 Pending: 0
 ```
 
@@ -93,8 +94,8 @@ docker compose run --rm dbmate rollback
 ```
 
 ```text
-Rolling back: 20261201120306_add_crow_reports_weather.sql
-Rolled back: 20261201120306_add_crow_reports_weather.sql in 1.893984ms
+Rolling back: 20261208120306_add_crow_reports_weather.sql
+Rolled back: 20261208120306_add_crow_reports_weather.sql in 1.893984ms
 ```
 
 最後に流した1つが、`down` の SQL で戻ります。

@@ -77,6 +77,8 @@ Applying: 20261201000003_soil.sql
 Applied: 20261201000003_soil.sql in 1.251302ms
 Applying: 20261201000004_crow.sql
 Applied: 20261201000004_crow.sql in 4.42156ms
+Applying: 20261207000001_crow_water.sql
+Applied: 20261207000001_crow_water.sql in 9.064762ms
 ```
 
 **dbmate** は、`db/migrations` のファイルを、名前（日時）の順に流す道具です。どこまで流したかを、データベースの中の `schema_migrations` という表に記録するので、もう一度 `up` しても、流したものは飛ばします（8章）。
@@ -90,8 +92,9 @@ docker compose run --rm dbmate status
 [X] 20261201000002_cow.sql
 [X] 20261201000003_soil.sql
 [X] 20261201000004_crow.sql
+[X] 20261207000001_crow_water.sql
 
-Applied: 4
+Applied: 5
 Pending: 0
 ```
 
@@ -125,6 +128,7 @@ farm=# \dt
  public | cow_hourly        | table | postgres
  public | crow_calibrations | table | postgres
  public | crow_detections   | table | postgres
+ public | crow_events       | table | postgres
  public | crow_reports      | table | postgres
  public | crow_shots        | table | postgres
  public | devices           | table | postgres
@@ -133,7 +137,7 @@ farm=# \dt
  public | schema_migrations | table | postgres
  public | soil_readings     | table | postgres
  public | users             | table | postgres
-(13 rows)
+(14 rows)
 ```
 
 SQL も打てます。最後の `;` を忘れると、続きを待ったままになります。

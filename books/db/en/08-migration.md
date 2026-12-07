@@ -19,7 +19,8 @@ db/migrations/
 ├── 20261201000001_common.sql
 ├── 20261201000002_cow.sql
 ├── 20261201000003_soil.sql
-└── 20261201000004_crow.sql
+├── 20261201000004_crow.sql
+└── 20261207000001_crow_water.sql
 ```
 
 The number at the start of the name is a date and time, and they run in this order. Inside, each file has two parts.
@@ -48,7 +49,7 @@ docker compose run --rm dbmate new add_crow_reports_weather
 ```
 
 ```text
-Creating migration: /db/migrations/20261201120306_add_crow_reports_weather.sql
+Creating migration: /db/migrations/20261208120306_add_crow_reports_weather.sql
 ```
 
 A file containing only `-- migrate:up` and `-- migrate:down` appears in `db/migrations/`. The number at the front is the world standard time (9 hours behind Japan). `/db/migrations` is the location as seen from inside Docker, and is the same as `db/migrations` on your PC.
@@ -64,8 +65,8 @@ docker compose run --rm dbmate up
 ```
 
 ```text
-Applying: 20261201120306_add_crow_reports_weather.sql
-Applied: 20261201120306_add_crow_reports_weather.sql in 2.399378ms
+Applying: 20261208120306_add_crow_reports_weather.sql
+Applied: 20261208120306_add_crow_reports_weather.sql in 2.399378ms
 ```
 
 ```bash
@@ -73,9 +74,9 @@ docker compose run --rm dbmate status
 ```
 
 ```text
-[X] 20261201120306_add_crow_reports_weather.sql
+[X] 20261208120306_add_crow_reports_weather.sql
 
-Applied: 5
+Applied: 6
 Pending: 0
 ```
 
@@ -93,8 +94,8 @@ docker compose run --rm dbmate rollback
 ```
 
 ```text
-Rolling back: 20261201120306_add_crow_reports_weather.sql
-Rolled back: 20261201120306_add_crow_reports_weather.sql in 1.893984ms
+Rolling back: 20261208120306_add_crow_reports_weather.sql
+Rolled back: 20261208120306_add_crow_reports_weather.sql in 1.893984ms
 ```
 
 The last file run is reversed with its `down` SQL.

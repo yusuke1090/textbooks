@@ -9,7 +9,7 @@ Tables hold **things** and **events**.
 | Kind | Table | One row is |
 | --- | --- | --- |
 | Things | `farms`, `users`, `devices` | One farm, one person, one device |
-| Events | `crow_detections`, `crow_shots` | One detection, one spray |
+| Events | `crow_detections`, `crow_shots`, `crow_events` | One detection, one spray, one event such as the tank running empty |
 | Events (entered by people) | `crow_reports`, `cow_events` | One day's observation, one event |
 | Summaries of measurements | `cow_hourly` | One cow for one hour |
 

@@ -66,7 +66,8 @@ def er():
         "farm_members": (40, 190, ["farm_id → farms", "user_id → users", "role"]),
         "devices": (330, 190, ["id（主キー）", "farm_id → farms", "kind・name"]),
         "crow_detections": (620, 60, ["id（主キー）", "(device_id, farm_id)", "  → devices", "detected_at・x・y"]),
-        "crow_shots": (620, 230, ["detection_id", "  → crow_detections", "(device_id, farm_id) → devices", "pan・tilt・duration_ms"]),
+        "crow_shots": (620, 230, ["detection_id", "  → crow_detections", "(device_id, farm_id) → devices", "pan・tilt・duration_ms", "water（水道かタンクか）"]),
+        "crow_events": (620, 365, ["(device_id, farm_id)", "  → devices", "happened_at・kind"]),
         "crow_reports": (330, 330, ["farm_id → farms", "observed_on・crows", "created_by → users"]),
     }
     w = 230
@@ -81,12 +82,13 @@ def er():
              [(620, 285), (562, 252)],                         # crow_shots → devices
              [(735, 230), (735, 164)],                         # crow_shots → crow_detections
              [(330, 360), (305, 360), (305, 104), (328, 104)],  # crow_reports → farms（devices の左を通る）
-             [(330, 395), (20, 395), (20, 100), (38, 100)]]     # crow_reports → users
+             [(330, 395), (20, 395), (20, 100), (38, 100)],    # crow_reports → users
+             [(620, 410), (595, 410), (595, 268), (562, 268)]]  # crow_events → devices
     for pts in links:
         d = "M" + " L".join(f"{x} {y}" for x, y in pts)
         b.append(f'<path d="{d}" stroke="{GRAY}" stroke-width="1.8" stroke-dasharray="5 3" fill="none" marker-end="url(#arr)"/>')
     b.append(text(40, 425, "→ は「この列の値は、向こうの表の行を指す」（外部キー）", 12, "start", 700, SUB))
-    return svg(890, 445, "表のつながり（共通の表とカラス撃退器の表）", b)
+    return svg(890, 465, "表のつながり（共通の表とカラス撃退器の表）", b)
 
 
 def index_fig():

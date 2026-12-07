@@ -14,12 +14,12 @@ A **role** is the name a person or device uses to connect to the database. `post
 
 ## Privileges: deciding what each table allows
 
-Create a role for the repeller and allow it **only to write** detections and sprays.
+Create a role for the repeller and allow it **only to write** detections, sprays and events.
 
 ```sql
 begin;
 create role crow_device login password 'example';
-grant insert on crow_detections, crow_shots to crow_device;
+grant insert on crow_detections, crow_shots, crow_events to crow_device;
 set role crow_device;
 insert into crow_detections (farm_id, device_id, detected_at, method, target, x, y)
 values ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201',

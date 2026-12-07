@@ -81,5 +81,7 @@
  "パスワードは Secrets Manager": "Password in Secrets Manager",
  "SQL を受けるのは": "SQL is accepted",
  "API と踏み台からだけ": "only from the API and bastion",
- "機器やお客さんは、データベースに直接つながず、受け取り口を通す": "Devices and customers never connect to the database directly; they go through the receiving point"
+ "機器やお客さんは、データベースに直接つながず、受け取り口を通す": "Devices and customers never connect to the database directly; they go through the receiving point",
+ "water（水道かタンクか）": "water (tap or tank)",
+ "happened_at・kind": "happened_at, kind"
 }

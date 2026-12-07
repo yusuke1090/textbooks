@@ -9,7 +9,7 @@
 | 種類 | 表 | 1行は |
 | --- | --- | --- |
 | もの | `farms`・`users`・`devices` | 牧場1つ、人1人、機器1台 |
-| できごと | `crow_detections`・`crow_shots` | 見つけた1回、水を出した1回 |
+| できごと | `crow_detections`・`crow_shots`・`crow_events` | 見つけた1回、水を出した1回、タンクが空などの出来事1回 |
 | できごと（人が入力） | `crow_reports`・`cow_events` | 1日の観察、1回の出来事 |
 | 測った値のまとめ | `cow_hourly` | 牛1頭の1時間 |
 

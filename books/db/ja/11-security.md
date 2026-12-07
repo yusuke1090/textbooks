@@ -14,12 +14,12 @@
 
 ## 権限：表ごとに、できることを決める
 
-撃退器のロールを作り、見つけたもの・水を出したことを **書くことだけ** を許します。
+撃退器のロールを作り、見つけたもの・水を出したこと・出来事を **書くことだけ** を許します。
 
 ```sql
 begin;
 create role crow_device login password 'example';
-grant insert on crow_detections, crow_shots to crow_device;
+grant insert on crow_detections, crow_shots, crow_events to crow_device;
 set role crow_device;
 insert into crow_detections (farm_id, device_id, detected_at, method, target, x, y)
 values ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201',
