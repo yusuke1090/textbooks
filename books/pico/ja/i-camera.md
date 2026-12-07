@@ -38,9 +38,18 @@
 | [role:sw] | カラスを見分ける AI（写真を集めて学習し、AI カメラに入れる） | 第2段の AI カメラとカメラ、USB-C のケーブルと充電器 |
 | [role:both] | ピコのプログラム（どちらが書くかは2人で決める）。ねらいを合わせて見張らせる | — |
 
+試す家は1つに決めます。ベランダでの試しも AI カメラの写真集めもそこでするので、ハード担当は作った物をその家へ持っていきます。
+
 ## 用意するもの
 
 [role:hw]
+
+### カメラ（第1段）
+
+| 購入済 | もの | 数 | 買う所 | メモ |
+| --- | --- | --- | --- | --- |
+| [buy:ov7670] | OV7670 のカメラ（18ピン） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=OV7670+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://ja.aliexpress.com/w/wholesale-ov7670-camera-module.html) | 2列×9本のピンのもの。FIFO 付き（22本）は動かない。300円くらい（**OV7670 camera module**） |
+| [buy:jumper-mf-cam] | オス-メスのジャンパーワイヤー（10cm） | 18本 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9+10cm) · [AliExpress](https://ja.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female-10cm.html) | カメラのピンとブレッドボードをつなぐ。長いと写真が乱れやすい |
 
 ### 首振りと水（2つの段で使う）
 
@@ -611,7 +620,7 @@ PC の窓にカメラの写真が映ったら、首振りのサーボ2つをつ�
 
 [role:hw]
 
-`crow.cpp` の中身を、次のプログラムに入れかえます。動いた所を見つけて、首を振って水を出す、この段の本番のプログラムです。ここではまず、キーでサーボが動くかを確かめます。電源を入れて 10秒のうちにキーが押されると「合わせる」で始まり、押されなければ「見張る」で始まります。
+`crow.cpp` の中身を、次のプログラムに入れかえます。動いた所を見つけて、首を振って水を出す、この段の本番のプログラムです。ここではまず、キーでサーボが動くかを確かめます。PC に USB でつないでいる間は「合わせる」のままで、水はキーの `f` でしか出ません。PC につながずに電源を入れると、10秒たって「見張る」になります。
 
 ```cpp
 #include <cstdio>
@@ -620,6 +629,8 @@ PC の窓にカメラの写真が映ったら、首振りのサーボ2つをつ�
 #include "pico/stdlib.h"
 #include "hardware/clocks.h"
 #include "hardware/pwm.h"
+#include "hardware/watchdog.h"
+#include "tusb.h"
 #include "PicoCamera.h"
 
 // つないだ GP
@@ -643,7 +654,7 @@ const int TOO_MANY = 60;            // これより多いときは、日がか�
 const int SHOT_MS = 1500;           // 水を出す長さ（ミリ秒）
 const int SWEEP = 4;                // 水を出しながら左右に振る角度（ねらいのずれを補う）
 const int REST_MS = 10000;          // 水を出したあと休む長さ（ミリ秒）
-const int WAIT_MS = 10000;          // 電源を入れてからキーを待つ長さ。来なければ見張る
+const int WAIT_MS = 10000;          // PC につながずに電源を入れたら、これだけたって見張る
 
 // カメラのつなぎ方（配線の表と同じ GP の番号）
 camera_config_t camera_config() {
@@ -701,9 +712,18 @@ void shoot(int p, int t, int ms, int sweep) {
     for (int k = 0; k < ms / 100; k++) {
         servo_set(PAN, limit(p + (k % 2 ? sweep : -sweep), PAN_MIN, PAN_MAX));
         sleep_ms(100);
+        watchdog_update();
     }
     gpio_put(PUMP, 0);
     servo_set(PAN, p);
+}
+
+// ms ミリ秒休む。休んでいる間も、ウォッチドッグに「動いている」と知らせる
+void rest(int ms) {
+    for (int t = 0; t < ms; t += 100) {
+        sleep_ms(100);
+        watchdog_update();
+    }
 }
 
 // ます目ごとの明るさ（0〜255。緑の平均）を grid に入れる
@@ -747,6 +767,7 @@ int main() {
     gpio_set_dir(PUMP, GPIO_OUT);
     gpio_put(PUMP, 0);
     sleep_ms(3000);                    // Serial Monitor がつながるのを待つ
+    if (watchdog_enable_caused_reboot()) printf("固まったので、やり直した\n");
     camera_config_t config = camera_config();
     pico_camera_err_t err = pico_camera_init(&config);
     while (err != PICO_CAMERA_OK) {
@@ -758,6 +779,7 @@ int main() {
     int pan = (PAN_MIN + PAN_MAX) / 2, tilt = (TILT_MIN + TILT_MAX) / 2;   // まず真ん中を向く
     servo_set(PAN, pan);
     servo_set(TILT, tilt);
+    watchdog_enable(3000, true);       // 3秒 watchdog_update() がなければ、固まったとみて、やり直す
     printf("合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る\n");
 
     static uint8_t now[NY][NX], before[NY][NX];
@@ -766,6 +788,7 @@ int main() {
     bool touched = false;              // キーが押されたか
     absolute_time_t start = get_absolute_time();
     while (true) {
+        watchdog_update();
         int c = getchar_timeout_us(0);                 // Serial Monitor からのキー（Enter の改行は使わない）
         if (c != PICO_ERROR_TIMEOUT && c != '\r' && c != '\n') {
             touched = true;
@@ -789,7 +812,8 @@ int main() {
                 printf("ねらい 左右 %d 上下 %d\n", pan, tilt);
             }
         }
-        if (!guard && !touched && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
+        // PC に USB でつながっている間（tud_mounted）は、ひとりでに見張らない
+        if (!guard && !touched && !tud_mounted() && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
             guard = true;
             printf("見張りを始める\n");
         }
@@ -814,7 +838,7 @@ int main() {
             int p = pan_for(x), t = tilt_for(y);
             printf("水を出す 左右 %d 上下 %d\n", p, t);
             shoot(p, t, SHOT_MS, SWEEP);
-            sleep_ms(REST_MS);
+            rest(REST_MS);
             first = true;              // 休んでいる間に景色が変わるので、くらべ直す
         }
     }
@@ -825,16 +849,17 @@ int main() {
 - `pan_for()`・`tilt_for()` は、その場所を角度にします。的1 と的2 の2つで、「写真のこの場所なら、この角度で水が当たる」を測っておき、その間を、まっすぐの線で決めます
 - `shoot()` は、首を向けてからポンプを回し、出している間は左右に `SWEEP`（4度）ずつ振ります。少しずれても、どこかで当たるようにするためです
 - 水を出したら `REST_MS`（10秒）休み、そのあとの1枚めはくらべません。水しぶきや首の動きを「動いた」と思わないためです
+- `tud_mounted()` は、USB で PC につながっているかです。つながっている間は、ひとりでに見張りを始めません。机で試しているときに、PC のそばで水が出ないようにするためです
+- `watchdog_enable(3000, true)` は、3秒 `watchdog_update()` がないと、ピコが固まったとみてやり直させます（ウォッチドッグ。17章）。ベランダに置きっぱなしでも、止まったままになりません
 
 1. AC アダプターをコンセントに差し、USB で PC につないで、**Compile → Run (USB)** で書き込む
-2. Serial Monitor を開き、10秒のうちに下の入力欄に `a` と打って Enter で送る（「合わせる」で始まる。キーはどれも、打って Enter で送る）。`見張りを始める` と出てしまったら、`g` で「合わせる」に戻る
+2. Serial Monitor を開く。キーはどれも、下の入力欄に打って Enter で送る
 3. `A`（大文字）を送ると左右のサーボが、`W` を送ると上下のサーボが、5度ずつ回る
 
 ```text
 合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る
-ねらい 左右 91 上下 90              ← a を送った
-ねらい 左右 96 上下 90              ← A を送った（左右のサーボが回る）
-ねらい 左右 96 上下 95              ← W を送った（上下のサーボが回る）
+ねらい 左右 95 上下 90              ← A を送った（左右のサーボが回る）
+ねらい 左右 95 上下 95              ← W を送った（上下のサーボが回る）
 ```
 
 キーを送るたびに、2つのサーボが少しずつ回れば成功です。思った向きと逆に回ってもかまいません（ねらいは、当たった角度をそのまま書いて合わせます）。
@@ -872,13 +897,12 @@ int main() {
 ノズルの先にバケツか洗面器を置いて、水が出るかを確かめます。プログラムは書き込み直さなくてかまいません。
 
 1. AC アダプターをコンセントに差し、USB で PC につなぐ
-2. Serial Monitor を開き、10秒のうちに `a` を送る。`見張りを始める` と出てしまったら、すぐ `g` を送る（見張っていると、動いた物に水が出ます）
+2. Serial Monitor を開く
 3. `f` を送る
 
 ```text
 合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る
-ねらい 左右 91 上下 90              ← a を送った
-ねらい 左右 91 上下 90              ← f を送った（0.3秒だけ水が出る）
+ねらい 左右 90 上下 90              ← f を送った（0.3秒だけ水が出る）
 ```
 
 ノズルから水が 0.3秒だけ出れば成功です。初めは、チューブに水が上がってくるまで、何回か `f` を送ります。
@@ -893,7 +917,7 @@ int main() {
 
 ベランダで、カラスの来る所に2つの的（空き缶など）を置いて合わせます。的1 と的2 は、カメラから見て左上と右下のように、左右も上下もはなします。
 
-1. AC アダプターをコンセントに差し、USB で PC につなぐ。Serial Monitor を開き、10秒のうちに `a` を送る
+1. AC アダプターをコンセントに差し、USB で PC につなぐ。Serial Monitor を開く
 2. 的1 の前で手を振る。`動いた所 x 72 y 56` のように出たら、その x と y を書き留める
 3. `a` `d`（左右）と `w` `s`（上下）で、ノズルを的1 に向ける。`f` を押すと 0.3秒だけ水が出るので、的1 に当たるまで直す。当たったときの `ねらい 左右 95 上下 88` を書き留める
 4. 的2 でも、2・3 をする
@@ -908,10 +932,8 @@ const float X2 = 236, Y2 = 172, PAN2 = 74, TILT2 = 104;    // 的2
 
 ```text
 合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る
-ねらい 左右 91 上下 90              ← a を送った
 動いた所 x 72 y 56（ます目 5）      ← 的1 の前で手を振った
-ねらい 左右 96 上下 90              ← A を送った
-ねらい 左右 95 上下 90              ← d を送った
+ねらい 左右 95 上下 90              ← A を送った
 ねらい 左右 95 上下 89              ← s を送った
 ねらい 左右 95 上下 88              ← s を送った
 ねらい 左右 95 上下 88              ← f を送った。水が的1 に当たった
@@ -939,6 +961,7 @@ const float X2 = 236, Y2 = 172, PAN2 = 74, TILT2 = 104;    // 的2
 | 何もいないのに `水を出す` が出る | 葉や洗濯物がゆれた。`COUNT` を大きくする（4 など）。カメラに日が直接当たらない向きにする |
 | カラスが来ても `動いた所` が出ない | 遠くて小さい。`COUNT` を 1 に、`DIFF` を 20 にする。カメラをカラスの来る所に近づける |
 | 水がカラスのいた所から外れる | 的を、カラスがよくとまる所（手すり・物干し竿）に置いて、合わせ直す |
+| `固まったので、やり直した` が出る | ピコが3秒以上止まり、ウォッチドッグがやり直させた。カメラの線がゆるんで、写真が撮れずに止まったことが多い。線が奥まで入っているかを見る |
 
 ### 変えたいとき
 
@@ -1138,6 +1161,8 @@ target_link_libraries(crow_ai
 #include "hardware/clocks.h"
 #include "hardware/i2c.h"
 #include "hardware/pwm.h"
+#include "hardware/watchdog.h"
+#include "tusb.h"
 
 // つないだ GP
 const uint PAN = 6, TILT = 7;       // サーボ（第1段と同じ）
@@ -1147,7 +1172,8 @@ const uint8_t AI = 0x62;            // AI カメラの I2C のアドレス
 
 // 学習したときのクラスの番号（data.yaml の names の順）
 const int CROW = 0, PERSON = 1;
-const int SCORE = 60;               // 確かさ（0〜100）がこれ以上の枠だけ使う
+const int SCORE = 60;               // カラスは、確かさ（0〜100）がこれ以上の枠だけねらう
+const int PERSON_SCORE = 30;        // 人は、確かさがこれ以上なら止める（低めにして、見落とさない）
 
 // ねらいを合わせて書きかえる数（AI カメラの枠の真ん中と、そこに水が当たった角度）
 const float X1 = 50, Y1 = 50, PAN1 = 100, TILT1 = 80;      // 的1
@@ -1189,9 +1215,17 @@ void shoot(int p, int t, int ms, int sweep) {
     for (int k = 0; k < ms / 100; k++) {
         servo_set(PAN, limit(p + (k % 2 ? sweep : -sweep), PAN_MIN, PAN_MAX));
         sleep_ms(100);
+        watchdog_update();
     }
     gpio_put(PUMP, 0);
     servo_set(PAN, p);
+}
+
+void rest(int ms) {
+    for (int t = 0; t < ms; t += 100) {
+        sleep_ms(100);
+        watchdog_update();
+    }
 }
 
 // ---- AI カメラとのやりとり（Seeed のライブラリ Seeed_Arduino_SSCMA と同じ形）
@@ -1294,11 +1328,13 @@ int main() {
     gpio_pull_up(SDA);
     gpio_pull_up(SCL);
     sleep_ms(3000);                               // Serial Monitor がつながるのを待つ
+    if (watchdog_enable_caused_reboot()) printf("固まったので、やり直した\n");
     while (ai_available() < 0) {
         printf("AI カメラが見つからない\n");
         sleep_ms(1000);
     }
     ai_write("AT+INVOKE=-1,0,1\r\n");             // ずっと見分けて、結果（枠）だけ送る
+    watchdog_enable(3000, true);                  // 3秒 watchdog_update() がなければ、やり直す
     printf("合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る\n");
 
     static char msg[2048];
@@ -1306,7 +1342,9 @@ int main() {
     bool guard = false, touched = false;
     absolute_time_t start = get_absolute_time();
     absolute_time_t shown = start;                // 合わせるときに、最後に枠を出した時刻
+    absolute_time_t heard = start;                // AI カメラから、最後に知らせが来た時刻
     while (true) {
+        watchdog_update();
         int c = getchar_timeout_us(0);
         if (c != PICO_ERROR_TIMEOUT && c != '\r' && c != '\n') {
             touched = true;
@@ -1327,22 +1365,28 @@ int main() {
                 printf("ねらい 左右 %d 上下 %d\n", pan, tilt);
             }
         }
-        if (!guard && !touched && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
+        // PC に USB でつながっている間（tud_mounted）は、ひとりでに見張らない
+        if (!guard && !touched && !tud_mounted() && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
             guard = true;
             printf("見張りを始める\n");
         }
 
         if (!ai_message(msg, sizeof(msg))) {
+            if (absolute_time_diff_us(heard, get_absolute_time()) > 5000 * 1000LL) {   // 5秒 知らせがない
+                printf("AI カメラから知らせがない。もう一度頼む\n");
+                ai_write("AT+INVOKE=-1,0,1\r\n");
+                heard = get_absolute_time();
+            }
             sleep_ms(20);
             continue;
         }
+        heard = get_absolute_time();
         int n = read_boxes(msg, boxes, 10);
         const Box *crow = nullptr;
         bool person = false;
         for (int i = 0; i < n; i++) {
-            if (boxes[i].score < SCORE) continue;
-            if (boxes[i].target == PERSON) person = true;
-            if (boxes[i].target == CROW && (crow == nullptr || boxes[i].score > crow->score)) crow = &boxes[i];
+            if (boxes[i].target == PERSON && boxes[i].score >= PERSON_SCORE) person = true;
+            if (boxes[i].target == CROW && boxes[i].score >= SCORE && (crow == nullptr || boxes[i].score > crow->score)) crow = &boxes[i];
         }
         if (crow == nullptr) continue;
         if (!guard) {                                 // 合わせるときは、1秒に1回だけ出す
@@ -1354,9 +1398,10 @@ int main() {
             int p = pan_for(crow->x), t = tilt_for(crow->y);
             printf("水を出す 左右 %d 上下 %d\n", p, t);
             shoot(p, t, SHOT_MS, SWEEP);
-            sleep_ms(REST_MS);
+            rest(REST_MS);
             while (ai_message(msg, sizeof(msg))) {
             }                                         // 休んでいる間にたまった知らせは捨てる
+            heard = get_absolute_time();
         }
     }
 }
@@ -1364,9 +1409,11 @@ int main() {
 
 - `ai_write("AT+INVOKE=-1,0,1\r\n")` で、AI カメラはずっと見分け続け、見分けるたびに `{"type": 1, "name": "INVOKE", … "boxes": [[95, 80, 30, 24, 87, 0]]}` のような知らせを送ってきます。`-1` は「ずっと」、最後の `1` は「写真は送らず、結果だけ」です
 - 枠の6つの数は、真ん中の x・y、幅、高さ、確かさ（0〜100）、クラスの番号（0 がカラス、1 が人）です
-- 人の枠があるときは、カラスがいても水を出しません（`（人もいる）` と出ます）
+- 人の枠があるときは、カラスがいても水を出しません（`（人もいる）` と出ます）。人は、確かさが `PERSON_SCORE`（30）と低くても止めます。カラスを逃すより、人に水をかけるほうが困るからです
+- AI カメラは、見分けるたびに知らせを送ってきます（何もいなくても `"boxes": []`）。5秒来なければ、AI カメラがやり直して命令が消えたとみて、`AT+INVOKE` を送り直します
+- ウォッチドッグと、PC につないでいる間は見張らないのは、第1段と同じです
 
-書き込んだら、まずつながったかを確かめます。Serial Monitor を開いて 10秒のうちに `a` を送り、印刷したカラスの写真をカメラに見せます。`カラス x 52 y 47 確かさ 82` のように出れば、AI カメラからピコまでつながっています。
+書き込んだら、まずつながったかを確かめます。Serial Monitor を開き、印刷したカラスの写真をカメラに見せます。`カラス x 52 y 47 確かさ 82` のように出れば、AI カメラからピコまでつながっています。
 
 ねらいの合わせ方は、第1段と同じです。手を振る代わりに、**カラスの写真を印刷して**的の所に置きます。`カラス x 52 y 47 確かさ 82` の x と y を書き留め、`f` で水を当てて角度を書き留めます。AI カメラの x と y は、第1段の写真の点の場所とは数の大きさが違うので、必ず合わせ直します。
 
@@ -1386,6 +1433,7 @@ int main() {
 | --- | --- |
 | `AI カメラが見つからない` がくり返し出る | SDA（16番）と SCL（17番）の入れ違い、GND、AI カメラの USB-C の電源を確かめる。Grove の口ではなく XIAO 用の穴につないでいるか |
 | 何も出ない（カラスを見せても） | AI カメラにモデルが入っていない。SenseCraft AI のページで、カラスに枠が付くか確かめる |
+| `AI カメラから知らせがない。もう一度頼む` がくり返し出る | AI カメラの USB-C の電源が切れたか、帯の線が抜けた。差し直すと、ピコがひとりでに頼み直す |
 | `カラス …` は出るのに、確かさがいつも低い | 学習の写真が足りない。ベランダで撮った写真を足して、学習し直す |
 | 人にも `カラス` と出る | `crow` と `person` のクラスの番号が逆。`classes.txt` の順を見て、`CROW`・`PERSON` を直す |
 

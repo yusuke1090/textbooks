@@ -38,9 +38,18 @@ If you split it into hardware (circuit and body) and software (AI and programs),
 | [role:sw] | The AI that recognises crows (collect photos, train, and put it in the AI camera) | Stage 2's AI camera and camera, and the USB-C cable and charger |
 | [role:both] | The Pico program (decide together who writes it). Lining up the aim and leaving it on guard | — |
 
+Decide on one home for testing. The balcony tests and the AI camera's photo collecting both happen there, so the hardware person takes what they build to that home.
+
 ## What you need
 
 [role:hw]
+
+### Camera (stage 1)
+
+| Bought | Item | How many | Where to buy | Notes |
+| --- | --- | --- | --- | --- |
+| [buy:ov7670] | OV7670 camera (18 pins) | 1 | [Amazon](https://www.amazon.co.jp/s?k=OV7670+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-ov7670-camera-module.html) | The one with 2 rows of 9 pins. The FIFO version (22 pins) does not work. About 300 yen (**OV7670 camera module**) |
+| [buy:jumper-mf-cam] | Male–female jumper wires (10 cm) | 18 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9+10cm) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female-10cm.html) | Connect the camera pins to the breadboard. Long wires tend to spoil the picture |
 
 ### Pan-tilt and water (used in both stages)
 
@@ -611,7 +620,7 @@ The figures also show the MOSFET module and the pump, which you connect later. H
 
 [role:hw]
 
-Replace the contents of `crow.cpp` with the next program. It is this stage's real program: it finds the place that moved, turns the nozzle and sprays. Here you first check that the servos turn with the keys. If a key arrives within 10 seconds of switching on, it starts in "aim" mode; if not, it starts in "guard" mode.
+Replace the contents of `crow.cpp` with the next program. It is this stage's real program: it finds the place that moved, turns the nozzle and sprays. Here you first check that the servos turn with the keys. While it is connected to a PC over USB it stays in "aim" mode, and water only comes out with the `f` key. If you switch it on without a PC, it changes to "guard" mode after 10 seconds.
 
 ```cpp
 #include <cstdio>
@@ -620,6 +629,8 @@ Replace the contents of `crow.cpp` with the next program. It is this stage's rea
 #include "pico/stdlib.h"
 #include "hardware/clocks.h"
 #include "hardware/pwm.h"
+#include "hardware/watchdog.h"
+#include "tusb.h"
 #include "PicoCamera.h"
 
 // GPs used
@@ -643,7 +654,7 @@ const int TOO_MANY = 60;            // more than this means the sun went in or a
 const int SHOT_MS = 1500;           // how long to spray (milliseconds)
 const int SWEEP = 4;                // swing left and right this many degrees while spraying (covers small aiming errors)
 const int REST_MS = 10000;          // rest after spraying (milliseconds)
-const int WAIT_MS = 10000;          // how long to wait for a key after switching on. If none comes, guard
+const int WAIT_MS = 10000;          // switched on without a PC, it starts guarding after this long
 
 // How the camera is connected (same GP numbers as the wiring table)
 camera_config_t camera_config() {
@@ -701,9 +712,18 @@ void shoot(int p, int t, int ms, int sweep) {
     for (int k = 0; k < ms / 100; k++) {
         servo_set(PAN, limit(p + (k % 2 ? sweep : -sweep), PAN_MIN, PAN_MAX));
         sleep_ms(100);
+        watchdog_update();
     }
     gpio_put(PUMP, 0);
     servo_set(PAN, p);
+}
+
+// Rest for ms milliseconds, telling the watchdog "still alive" meanwhile
+void rest(int ms) {
+    for (int t = 0; t < ms; t += 100) {
+        sleep_ms(100);
+        watchdog_update();
+    }
 }
 
 // Put the brightness of each square (0–255, average green) into grid
@@ -747,6 +767,7 @@ int main() {
     gpio_set_dir(PUMP, GPIO_OUT);
     gpio_put(PUMP, 0);
     sleep_ms(3000);                    // wait for Serial Monitor to connect
+    if (watchdog_enable_caused_reboot()) printf("It hung, so it restarted\n");
     camera_config_t config = camera_config();
     pico_camera_err_t err = pico_camera_init(&config);
     while (err != PICO_CAMERA_OK) {
@@ -758,6 +779,7 @@ int main() {
     int pan = (PAN_MIN + PAN_MAX) / 2, tilt = (TILT_MIN + TILT_MAX) / 2;   // start by facing the middle
     servo_set(PAN, pan);
     servo_set(TILT, tilt);
+    watchdog_enable(3000, true);       // if watchdog_update() does not come for 3 seconds, treat it as hung and restart
     printf("Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard\n");
 
     static uint8_t now[NY][NX], before[NY][NX];
@@ -766,6 +788,7 @@ int main() {
     bool touched = false;              // whether a key has been pressed
     absolute_time_t start = get_absolute_time();
     while (true) {
+        watchdog_update();
         int c = getchar_timeout_us(0);                 // key from Serial Monitor (ignore Enter's newline)
         if (c != PICO_ERROR_TIMEOUT && c != '\r' && c != '\n') {
             touched = true;
@@ -789,7 +812,8 @@ int main() {
                 printf("aim pan %d tilt %d\n", pan, tilt);
             }
         }
-        if (!guard && !touched && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
+        // while connected to a PC over USB (tud_mounted), do not start guarding by itself
+        if (!guard && !touched && !tud_mounted() && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
             guard = true;
             printf("Guarding\n");
         }
@@ -814,7 +838,7 @@ int main() {
             int p = pan_for(x), t = tilt_for(y);
             printf("spray pan %d tilt %d\n", p, t);
             shoot(p, t, SHOT_MS, SWEEP);
-            sleep_ms(REST_MS);
+            rest(REST_MS);
             first = true;              // the view changes while resting, so start comparing again
         }
     }
@@ -825,16 +849,17 @@ int main() {
 - `pan_for()` and `tilt_for()` turn that place into angles. You measure "a place here in the picture is hit at these angles" for two targets, target 1 and target 2, and the angles in between follow a straight line
 - `shoot()` points the head, runs the pump, and swings left and right by `SWEEP` (4 degrees) while spraying, so that a slightly wrong aim still hits somewhere
 - After spraying it rests for `REST_MS` (10 seconds) and does not compare the first picture after that, so that splashes and the moving head are not taken as "something moved"
+- `tud_mounted()` tells whether it is connected to a PC over USB. While it is, it never starts guarding by itself, so no water comes out next to the PC while you are testing at your desk
+- `watchdog_enable(3000, true)` restarts the Pico if `watchdog_update()` does not come for 3 seconds, treating it as hung (the watchdog, chapter 17). Left on the balcony, it does not stay stopped
 
 1. Plug the AC adapter into the wall, connect USB to the PC and write the program with **Compile → Run (USB)**
-2. Open Serial Monitor, and within 10 seconds type `a` in the input box at the bottom and send it with Enter (it starts in "aim" mode; every key is typed and sent with Enter). If `Guarding` appears first, press `g` to go back to "aim"
+2. Open Serial Monitor. Every key is typed in the input box at the bottom and sent with Enter
 3. Sending `A` (capital) turns the pan servo, and `W` turns the tilt servo, 5 degrees at a time
 
 ```text
 Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard
-aim pan 91 tilt 90              ← sent a
-aim pan 96 tilt 90              ← sent A (the pan servo turns)
-aim pan 96 tilt 95              ← sent W (the tilt servo turns)
+aim pan 95 tilt 90              ← sent A (the pan servo turns)
+aim pan 95 tilt 95              ← sent W (the tilt servo turns)
 ```
 
 If the two servos turn a little each time you send a key, it worked. It does not matter if they turn the opposite way from what you expect (the aim is lined up by writing down the angles exactly as they hit).
@@ -872,13 +897,12 @@ Once the servos turn, connect the pump. The 12 V pump is run through the MOSFET 
 Put a bucket or a bowl in front of the nozzle and check that water comes out. You do not need to write the program again.
 
 1. Plug the AC adapter into the wall and connect USB to the PC
-2. Open Serial Monitor and send `a` within 10 seconds. If `Guarding` appears first, send `g` straight away (while guarding, it sprays at anything that moves)
+2. Open Serial Monitor
 3. Send `f`
 
 ```text
 Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard
-aim pan 91 tilt 90              ← sent a
-aim pan 91 tilt 90              ← sent f (water for 0.3 seconds)
+aim pan 90 tilt 90              ← sent f (water for 0.3 seconds)
 ```
 
 If water comes out of the nozzle for 0.3 seconds, it worked. At first, send `f` a few times until the water has climbed up the tube.
@@ -893,7 +917,7 @@ If water comes out of the nozzle for 0.3 seconds, it worked. At first, send `f` 
 
 On the balcony, put two targets (empty cans, for example) where crows come, and line up the aim. Seen from the camera, put target 1 and target 2 apart both sideways and up/down, such as top left and bottom right.
 
-1. Plug the AC adapter into the wall and connect USB to the PC. Open Serial Monitor and send `a` within 10 seconds
+1. Plug the AC adapter into the wall and connect USB to the PC. Open Serial Monitor
 2. Wave your hand in front of target 1. When something like `moved at x 72 y 56` appears, note down that x and y
 3. Point the nozzle at target 1 with `a` `d` (left/right) and `w` `s` (up/down). `f` sprays water for 0.3 seconds, so adjust until it hits target 1. Note down the `aim pan 95 tilt 88` shown when it hits
 4. Do steps 2 and 3 for target 2 as well
@@ -908,10 +932,8 @@ const float X2 = 236, Y2 = 172, PAN2 = 74, TILT2 = 104;    // target 2
 
 ```text
 Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard
-aim pan 91 tilt 90                  ← sent a
 moved at x 72 y 56 (5 squares)      ← waved a hand in front of target 1
-aim pan 96 tilt 90                  ← sent A
-aim pan 95 tilt 90                  ← sent d
+aim pan 95 tilt 90                  ← sent A
 aim pan 95 tilt 89                  ← sent s
 aim pan 95 tilt 88                  ← sent s
 aim pan 95 tilt 88                  ← sent f. The water hit target 1
@@ -939,6 +961,7 @@ spray pan 91 tilt 89
 | `spray` appears when nothing is there | Leaves or washing moved. Make `COUNT` bigger (4, for example). Turn the camera so the sun does not shine straight into it |
 | No `moved at` appears when a crow comes | It is far away and small. Set `COUNT` to 1 and `DIFF` to 20. Move the camera closer to where crows come |
 | The water misses where the crow was | Put the targets where crows often perch (the handrail, the washing pole) and line up the aim again |
+| `It hung, so it restarted` appears | The Pico stopped for more than 3 seconds and the watchdog restarted it. Usually a camera wire has worked loose and no picture could be taken. Check that the wires are pushed all the way in |
 
 ### When you want to change things
 
@@ -1138,6 +1161,8 @@ target_link_libraries(crow_ai
 #include "hardware/clocks.h"
 #include "hardware/i2c.h"
 #include "hardware/pwm.h"
+#include "hardware/watchdog.h"
+#include "tusb.h"
 
 // GPs used
 const uint PAN = 6, TILT = 7;       // servos (same as stage 1)
@@ -1147,7 +1172,8 @@ const uint8_t AI = 0x62;            // the AI camera's I2C address
 
 // Class numbers from training (the order of names in data.yaml)
 const int CROW = 0, PERSON = 1;
-const int SCORE = 60;               // only use boxes with at least this confidence (0–100)
+const int SCORE = 60;               // only aim at crow boxes with at least this confidence (0–100)
+const int PERSON_SCORE = 30;        // stop for a person from this confidence (kept low so none are missed)
 
 // Numbers to rewrite after lining up the aim (middle of the AI camera's box, and the angles that hit it)
 const float X1 = 50, Y1 = 50, PAN1 = 100, TILT1 = 80;      // target 1
@@ -1189,9 +1215,17 @@ void shoot(int p, int t, int ms, int sweep) {
     for (int k = 0; k < ms / 100; k++) {
         servo_set(PAN, limit(p + (k % 2 ? sweep : -sweep), PAN_MIN, PAN_MAX));
         sleep_ms(100);
+        watchdog_update();
     }
     gpio_put(PUMP, 0);
     servo_set(PAN, p);
+}
+
+void rest(int ms) {
+    for (int t = 0; t < ms; t += 100) {
+        sleep_ms(100);
+        watchdog_update();
+    }
 }
 
 // ---- Talking to the AI camera (the same framing as Seeed's library Seeed_Arduino_SSCMA)
@@ -1294,11 +1328,13 @@ int main() {
     gpio_pull_up(SDA);
     gpio_pull_up(SCL);
     sleep_ms(3000);                               // wait for Serial Monitor to connect
+    if (watchdog_enable_caused_reboot()) printf("It hung, so it restarted\n");
     while (ai_available() < 0) {
         printf("AI camera not found\n");
         sleep_ms(1000);
     }
     ai_write("AT+INVOKE=-1,0,1\r\n");             // keep recognising and send only the results (boxes)
+    watchdog_enable(3000, true);                  // restart if watchdog_update() does not come for 3 seconds
     printf("Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard\n");
 
     static char msg[2048];
@@ -1306,7 +1342,9 @@ int main() {
     bool guard = false, touched = false;
     absolute_time_t start = get_absolute_time();
     absolute_time_t shown = start;                // when a box was last shown while aiming
+    absolute_time_t heard = start;                // when the last message came from the AI camera
     while (true) {
+        watchdog_update();
         int c = getchar_timeout_us(0);
         if (c != PICO_ERROR_TIMEOUT && c != '\r' && c != '\n') {
             touched = true;
@@ -1327,22 +1365,28 @@ int main() {
                 printf("aim pan %d tilt %d\n", pan, tilt);
             }
         }
-        if (!guard && !touched && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
+        // while connected to a PC over USB (tud_mounted), do not start guarding by itself
+        if (!guard && !touched && !tud_mounted() && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
             guard = true;
             printf("Guarding\n");
         }
 
         if (!ai_message(msg, sizeof(msg))) {
+            if (absolute_time_diff_us(heard, get_absolute_time()) > 5000 * 1000LL) {   // no message for 5 seconds
+                printf("No message from the AI camera. Asking again\n");
+                ai_write("AT+INVOKE=-1,0,1\r\n");
+                heard = get_absolute_time();
+            }
             sleep_ms(20);
             continue;
         }
+        heard = get_absolute_time();
         int n = read_boxes(msg, boxes, 10);
         const Box *crow = nullptr;
         bool person = false;
         for (int i = 0; i < n; i++) {
-            if (boxes[i].score < SCORE) continue;
-            if (boxes[i].target == PERSON) person = true;
-            if (boxes[i].target == CROW && (crow == nullptr || boxes[i].score > crow->score)) crow = &boxes[i];
+            if (boxes[i].target == PERSON && boxes[i].score >= PERSON_SCORE) person = true;
+            if (boxes[i].target == CROW && boxes[i].score >= SCORE && (crow == nullptr || boxes[i].score > crow->score)) crow = &boxes[i];
         }
         if (crow == nullptr) continue;
         if (!guard) {                                 // while aiming, show it only once a second
@@ -1354,9 +1398,10 @@ int main() {
             int p = pan_for(crow->x), t = tilt_for(crow->y);
             printf("spray pan %d tilt %d\n", p, t);
             shoot(p, t, SHOT_MS, SWEEP);
-            sleep_ms(REST_MS);
+            rest(REST_MS);
             while (ai_message(msg, sizeof(msg))) {
             }                                         // throw away messages that piled up while resting
+            heard = get_absolute_time();
         }
     }
 }
@@ -1364,9 +1409,11 @@ int main() {
 
 - With `ai_write("AT+INVOKE=-1,0,1\r\n")` the AI camera keeps recognising, and each time sends a message like `{"type": 1, "name": "INVOKE", … "boxes": [[95, 80, 30, 24, 87, 0]]}`. `-1` means "for ever", and the last `1` means "results only, no picture"
 - The six numbers of a box are the middle x and y, width, height, confidence (0–100) and class number (0 is crow, 1 is person)
-- When there is a person box, it does not spray even if there is a crow (`(person too)` appears)
+- When there is a person box, it does not spray even if there is a crow (`(person too)` appears). It stops for a person even at a low confidence of `PERSON_SCORE` (30), because spraying a person is worse than missing a crow
+- The AI camera sends a message every time it recognises (`"boxes": []` even when nothing is there). If none comes for 5 seconds, it assumes the AI camera restarted and lost the command, and sends `AT+INVOKE` again
+- The watchdog, and not guarding while connected to a PC, work as in stage 1
 
-Once it is written, first check the connection. Open Serial Monitor, send `a` within 10 seconds and show the camera a printed crow photo. If something like `crow x 52 y 47 confidence 82` appears, everything from the AI camera to the Pico is connected.
+Once it is written, first check the connection. Open Serial Monitor and show the camera a printed crow photo. If something like `crow x 52 y 47 confidence 82` appears, everything from the AI camera to the Pico is connected.
 
 Lining up the aim works as in stage 1. Instead of waving your hand, **print a crow photo** and put it where the target goes. Note down the x and y of `crow x 52 y 47 confidence 82`, hit it with `f` and note down the angles. The AI camera's x and y are on a different scale from the dot positions in stage 1, so always line up the aim again.
 
@@ -1386,6 +1433,7 @@ crow x 101 y 70 confidence 71 (person too)
 | --- | --- |
 | `AI camera not found` again and again | Check whether SDA (pin 16) and SCL (pin 17) are swapped, the GND, and the AI camera's USB-C power. Make sure you are using the XIAO holes, not the Grove socket |
 | Nothing appears (even when you show it a crow) | There is no model in the AI camera. Check on the SenseCraft AI page that a box appears round a crow |
+| `No message from the AI camera. Asking again` again and again | The AI camera's USB-C power went off or its ribbon cable came out. Plug it back in and the Pico asks again by itself |
 | `crow …` appears but the confidence is always low | Not enough training photos. Add photos taken on the balcony and train again |
 | People are shown as `crow` too | The class numbers of `crow` and `person` are swapped. Look at the order in `classes.txt` and fix `CROW` and `PERSON` |
 

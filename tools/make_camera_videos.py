@@ -328,8 +328,7 @@ def servo_wiring():
                 ("④ サーボ: オレンジ → 9番・10番、赤 → ＋ の列、茶 → − の列", 7),
                 ("アダプターを差して書き込み、A を送ると左右のサーボが 5度回る", 6.5)])
     last = 5
-    press_a = st.starts[last] + 2.4                            # a を送った時刻
-    press_A = st.starts[last] + 4.0                            # A を送った時刻
+    press_A = st.starts[last] + 3.0                            # A を送った時刻
 
     def f(t):
         i = st.index(t)
@@ -338,17 +337,15 @@ def servo_wiring():
         b += group(drawn(wires, ("in",)), opacity=1 if i == last else DONE)   # 5V に合わせたときの線
         b += wires_at(st, t, wires, SERVO_STEP, last)
         b += extras_at(st, t, extra, SERVO_EXTRA, last)
-        turn = st.p(t, last, 0.6, 4.0) if i == last else 0.0   # A で 5度（見やすく大きめに回す）
+        turn = st.p(t, last, 0.6, 3.0) if i == last else 0.0   # A で 5度（見やすく大きめに回す）
         b += arm(*HORNS[0], -40 * turn) + arm(*HORNS[1], 0)
         body = group(b, extra=f" translate({AX} {AY}) scale({AS})")
         if i == last:
             lines = []
             if t >= st.starts[last] + 1.2:
                 lines.append(("合わせる: a d・w s・f・g", "#e6edf3"))
-            if t >= press_a:
-                lines.append(("ねらい 左右 91 上下 90", "#e6edf3"))
             if t >= press_A:
-                lines.append(("ねらい 左右 96 上下 90", "#ffb454"))
+                lines.append(("ねらい 左右 95 上下 90", "#ffb454"))
             if lines:
                 body += monitor(lines, x=8, y=8, w=226)
         return frame(body, st.caption(t))
@@ -363,9 +360,8 @@ def pump_wiring():
                 ("③ DC ジャック: ＋ → VIN+、− → VIN−（降圧モジュールの線と2本ずつ）", 5.5),
                 ("④ ポンプ: ＋ → OUT+、− → OUT−。1N4007 は帯を OUT+ に", 5),
                 ("⑤ 吸う口のチューブをボトルの底へ、出す口をノズルへ", 4),
-                ("アダプターを差して a を送り、f を送ると 0.3秒だけ水が出る", 6.5)])
+                ("アダプターを差して f を送ると、0.3秒だけ水が出る", 6.5)])
     last = 6
-    press_a = st.starts[last] + 1.8
     shot = st.starts[last] + 3.4                               # f を送った時刻
 
     def f(t):
@@ -391,10 +387,8 @@ def pump_wiring():
             lines = []
             if t >= st.starts[last] + 1.0:
                 lines.append(("合わせる: a d・w s・f・g", "#e6edf3"))
-            if t >= press_a:
-                lines.append(("ねらい 左右 91 上下 90", "#e6edf3"))
             if t >= shot - 0.2:
-                lines.append(("ねらい 左右 91 上下 90", "#ffb454"))
+                lines.append(("ねらい 左右 90 上下 90", "#ffb454"))
             if lines:
                 body += monitor(lines, x=8, y=8, w=226)
         return frame(body, st.caption(t))

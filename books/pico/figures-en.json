@@ -706,14 +706,11 @@
  "合わせる: a d・w s・f・g": "Aim: a d, w s, f, g",
  "首振りのサーボ2つをつなぐ。水（ポンプ）は、サーボが回るのを確かめてから": "Connect the two pan-tilt servos. The water (pump) comes after checking that they turn",
  "アダプターを差して書き込み、A を送ると左右のサーボが 5度回る": "Plug in the adapter and write the program. Sending A turns the pan servo 5 degrees",
- "ねらい 左右 91 上下 90": "aim pan 91 tilt 90",
- "ねらい 左右 96 上下 90": "aim pan 96 tilt 90",
  "サーボが回ったら、水（ポンプ）をつなぐ": "Once the servos turn, connect the water (pump)",
  "② MOSFET モジュール: 信号 → 29番（GP22）、GND → 28番": "② MOSFET module: signal → pin 29 (GP22), GND → pin 28",
  "③ DC ジャック: ＋ → VIN+、− → VIN−（降圧モジュールの線と2本ずつ）": "③ DC jack: + → VIN+, − → VIN− (two wires each, with the step-down module's)",
  "④ ポンプ: ＋ → OUT+、− → OUT−。1N4007 は帯を OUT+ に": "④ Pump: + → OUT+, − → OUT−. 1N4007 with its band on OUT+",
  "⑤ 吸う口のチューブをボトルの底へ、出す口をノズルへ": "⑤ Inlet tube to the bottom of the bottle, outlet tube to the nozzle",
- "アダプターを差して a を送り、f を送ると 0.3秒だけ水が出る": "Plug in the adapter, send a, then send f: water comes out for 0.3 seconds",
  "抵抗（ボードに残す）": "Resistor (stays on the board)",
  "センサーをつなぐ（10章）": "Connect sensors (Ch. 10)",
  "2 開発器具と使い方": "2 Tools and how to use them",
@@ -837,5 +834,7 @@
  "記録を始めた: LOG001.CSV": "Logging to LOG001.CSV",
  "電池 5.21V  あふれ 0 回": "battery 5.21 V  overflows 0",
  "首輪の部品を、1つつなぐたびに確かめながらつなぐ": "Connect the collar parts one at a time, checking after each",
- "乾燥剤 5g（電池と基板の間）": "5 g desiccant (between the batteries and the board)"
+ "乾燥剤 5g（電池と基板の間）": "5 g desiccant (between the batteries and the board)",
+ "ねらい 左右 95 上下 90": "aim pan 95 tilt 90",
+ "アダプターを差して f を送ると、0.3秒だけ水が出る": "Plug in the adapter and send f: water comes out for 0.3 seconds"
 }
