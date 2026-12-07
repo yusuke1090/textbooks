@@ -1,4 +1,4 @@
-# 13. Operations (routine checks, backups, exports)
+# 14. Operations (routine checks, backups, exports)
 
 How you handle a database day to day after building it decides whether the data stays safe. The same ideas apply to the Docker on your PC and to AWS.
 
@@ -38,7 +38,7 @@ from pg_stat_user_tables order by pg_total_relation_size(relid) desc limit 4;
  cow_alerts      | 64 kB  |    1
 ```
 
-`pg_total_relation_size` is the size including indexes. Compare it with the README's "Capacity" estimates (about 60 MB a year for 50 cows, and so on) to see whether it is growing strangely.
+`pg_total_relation_size` is the size including indexes. The sizes are examples; they change with how many times you have reloaded the data, and so on. Compare it with the README's "Capacity" estimates (about 60 MB a year for 50 cows, and so on) to see whether it is growing strangely.
 
 ## Backups
 
@@ -53,7 +53,7 @@ docker compose exec -T db pg_dump -U postgres -d farm -Fc > ~/farm-20261201.dump
 
 - **Backup files never go into the repository** (`*.dump` is in `.gitignore`), because they contain customers' data
 - If the PC breaks, they are lost with it, so also copy them somewhere else, such as a USB stick
-- On AWS RDS, as well as the automated backups (Chapter 12), take a manual snapshot before big changes
+- On AWS RDS, as well as the automated backups (Chapter 13), take a manual snapshot before big changes
 
 ### Try restoring
 
@@ -106,7 +106,7 @@ On AWS RDS, minor updates can happen automatically in a chosen time window, and 
 - Never rewrite a file in `db/migrations` that has been run (Chapter 8)
 - SQL that changes data starts with `begin;`. In DBeaver, switch to manual commit first (Chapters 6 and 4)
 - Real data, exported files, backups and `.env` (passwords) never go into Git
-- Do not give `postgres` to devices or apps; use roles with limited privileges (Chapter 11)
+- Do not give `postgres` to devices or apps; use roles with limited privileges (Chapter 12)
 - Keep email addresses only in `users`; never copy them into other tables
 - When you add or change tables, update the README's "Tables" and "Capacity"
 

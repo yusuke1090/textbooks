@@ -4,7 +4,7 @@ After you start using a database, you will want to add columns or change rules. 
 
 ## Why use files?
 
-If you type `alter table` straight into DBeaver, only the database on your PC changes, and nothing records what you changed. It drifts apart from the AWS database (Chapter 12) and from other people's PCs.
+If you type `alter table` straight into DBeaver, only the database on your PC changes, and nothing records what you changed. It drifts apart from the AWS database (Chapter 13) and from other people's PCs.
 
 With the changes in files you can:
 
@@ -20,7 +20,8 @@ db/migrations/
 ├── 20261201000002_cow.sql
 ├── 20261201000003_soil.sql
 ├── 20261201000004_crow.sql
-└── 20261207000001_crow_water.sql
+├── 20261207000001_crow_water.sql
+└── 20261207000002_cow_abortion.sql
 ```
 
 The number at the start of the name is a date and time, and they run in this order. Inside, each file has two parts.
@@ -74,9 +75,15 @@ docker compose run --rm dbmate status
 ```
 
 ```text
+[X] 20261201000001_common.sql
+[X] 20261201000002_cow.sql
+[X] 20261201000003_soil.sql
+[X] 20261201000004_crow.sql
+[X] 20261207000001_crow_water.sql
+[X] 20261207000002_cow_abortion.sql
 [X] 20261208120306_add_crow_reports_weather.sql
 
-Applied: 6
+Applied: 7
 Pending: 0
 ```
 
@@ -109,19 +116,42 @@ The last file run is reversed with its `down` SQL.
 
 Put each one after `docker compose run --rm dbmate`.
 
+### 5. Delete the practice file
+
+`rollback` put the table back, but the file is still in `db/migrations/`. If you leave it, the next `dbmate up` adds the `weather` column again. Delete the file you made for practice.
+
+```bash
+rm db/migrations/*_add_crow_reports_weather.sql
+docker compose run --rm dbmate status
+```
+
+```text
+[X] 20261201000001_common.sql
+[X] 20261201000002_cow.sql
+[X] 20261201000003_soil.sql
+[X] 20261201000004_crow.sql
+[X] 20261207000001_crow_water.sql
+[X] 20261207000002_cow_abortion.sql
+
+Applied: 6
+Pending: 0
+```
+
+If it says `Pending: 0` and the practice file is gone, it worked. When you really change a table, keep the file and put it in Git.
+
 ## Rules
 
 - **Never rewrite a file that has been run.** If you fix it after running it on your PC, AWS runs the fixed version and your PC the old one, and they drift apart. To fix something, add a new file
 - A file that has not been run anywhere yet (before `dbmate up`) may be fixed
 - Always write `down` too, and check on your PC that `up` → `rollback` → `up` works before putting it in Git
 - When you add or change tables, also update the "Tables" and "Capacity" lists in the README
-- Run changes on AWS only after checking them on your PC (Chapter 12)
+- Run changes on AWS only after checking them on your PC (Chapter 13)
 
 ## Changes to be careful with
 
 | Change | What to watch |
 | --- | --- |
-| Dropping a column (`drop column`) | The data in it is lost. `down` brings the column back but not the data. Take a backup first (Chapter 13) |
+| Dropping a column (`drop column`) | The data in it is lost. `down` brings the column back but not the data. Take a backup first (Chapter 14) |
 | Changing a type | On a big table, the table may be unusable while it changes. With many rows, add a new column and copy across |
 | Adding `not null` | It fails if there are already empty rows. Fill them first |
 | Renaming a table | Fix the devices and apps that use the name at the same time |

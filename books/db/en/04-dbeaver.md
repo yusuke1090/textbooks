@@ -85,7 +85,7 @@ When you change data, use the transaction button on the toolbar to switch to **m
 
 ## Exporting data
 
-Right-click a table → "Export Data" → "CSV" to save its contents as a CSV file. This is how you export data for machine learning. Exported files never go into the `database` repository (Chapter 13).
+Right-click a table → "Export Data" → "CSV" to save its contents as a CSV file. This is how you export data for machine learning. Exported files never go into the `database` repository (Chapter 14).
 
 ## When it does not work
 

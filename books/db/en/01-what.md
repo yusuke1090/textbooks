@@ -55,7 +55,7 @@ PostgreSQL runs as a **server** and keeps holding the data. People and programs 
 
 - Clients for looking at tables and typing SQL: **DBeaver** (Chapter 4), `psql` (Chapter 3)
 - Devices and apps also write values as clients
-- The server runs inside Docker on your own PC for now, and on AWS later (Chapter 12)
+- The server runs inside Docker on your own PC for now, and on AWS later (Chapter 13)
 
 How Docker, PostgreSQL and AWS fit together, and why we use Docker, are explained in Chapter 2.
 
@@ -67,7 +67,9 @@ database/
 ├── .env.example      a sample password file (copy to .env; never put it in Git)
 ├── db/
 │   ├── migrations/   how the tables are made and changed (run in order; Chapter 8)
-│   └── seeds/        sample data (made up)
+│   ├── seeds/        sample data (made up)
+│   └── load/         SQL that puts real data (CSV) into the tables (Chapter 11)
+├── tools/            a program that keeps the crow repeller's records in files (Chapter 11)
 └── README.md         how to install, the list of tables, what comes next
 ```
 
@@ -79,8 +81,8 @@ All the tables for cows, soil and the crow repeller go into one database (named 
 | --- | --- | --- |
 | Getting started | 1–4 | The overall setup (why Docker), setting up PostgreSQL on your PC, connecting with DBeaver |
 | SQL and design | 5–8 | SQL for reading and writing, designing tables, changing tables |
-| Going further | 9–11 | Speed (indexes), totals over time, protection (privileges) |
-| AWS and operations | 12–13 | Move to AWS, routine checks and backups |
+| Going further | 9–12 | Speed (indexes), totals over time, putting in real data, protection (privileges) |
+| AWS and operations | 13–14 | Move to AWS, routine checks and backups |
 
 ## Summary
 

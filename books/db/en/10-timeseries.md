@@ -151,7 +151,11 @@ select * from crow_daily order by day desc limit 3;
  2026-11-28 |     6 |    4
 ```
 
-DBeaver or a phone screen can simply read `crow_daily` instead of the long SQL. Creating a view is a table change too, so when you really use it, write it as a file and run it the way Chapter 8 shows.
+DBeaver or a phone screen can simply read `crow_daily` instead of the long SQL. Creating a view is a table change too, so when you really use it, write it as a file and run it the way Chapter 8 shows. The one made here is for practice, so delete it (if you leave it, making a view with the same name from a file later is refused with `already exists`).
+
+```sql
+drop view crow_daily;
+```
 
 ## Summary
 

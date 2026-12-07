@@ -79,6 +79,8 @@ Applying: 20261201000004_crow.sql
 Applied: 20261201000004_crow.sql in 4.42156ms
 Applying: 20261207000001_crow_water.sql
 Applied: 20261207000001_crow_water.sql in 9.064762ms
+Applying: 20261207000002_cow_abortion.sql
+Applied: 20261207000002_cow_abortion.sql in 881.076µs
 ```
 
 **dbmate** is a tool that runs the files in `db/migrations` in order of their names (dates). It records how far it has got in a table inside the database called `schema_migrations`, so if you run `up` again, it skips what has already been run (Chapter 8).
@@ -93,8 +95,9 @@ docker compose run --rm dbmate status
 [X] 20261201000003_soil.sql
 [X] 20261201000004_crow.sql
 [X] 20261207000001_crow_water.sql
+[X] 20261207000002_cow_abortion.sql
 
-Applied: 5
+Applied: 6
 Pending: 0
 ```
 

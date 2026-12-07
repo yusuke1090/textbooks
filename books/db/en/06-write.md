@@ -119,7 +119,7 @@ The four properties a database guarantees are known by their initials as **ACID*
 
 ## A real case: forgetting `begin` and losing data
 
-While making this textbook, we tried an example of "you can undo a `delete` with `rollback`". But we typed the following without writing `begin;`.
+While making this textbook, we tried an example of "you can undo a `delete` with `rollback`". But we typed the following without writing `begin;` (**do not copy this**).
 
 ```sql
 delete from devices where name = 'ベランダの撃退器' returning name;
@@ -139,7 +139,7 @@ It says `WARNING: there is no transaction in progress`. With no `begin`, the `de
 
 What is more, deleting the repeller (`devices`) also deleted all its detections, sprays and aiming records with it. This is because the tables were made with `on delete cascade` (when the thing pointed to is deleted, delete these too; Chapter 7).
 
-As it was sample data, running `sample.sql` from Chapter 3 again restored it. With real data, the only way back would be a backup (Chapter 13). Doing the same with `begin` lets you undo it like this.
+As it was sample data, running `sample.sql` from Chapter 3 again restored it. With real data, the only way back would be a backup (Chapter 14). Doing the same with `begin` lets you undo it like this.
 
 ```sql
 begin;
