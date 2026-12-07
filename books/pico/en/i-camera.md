@@ -1464,17 +1464,18 @@ The shape in this appendix is for checking how it works on your own balcony. To 
 | Part | Who | This appendix | Product |
 | --- | --- | --- | --- |
 | Mounting | [role:hw] | Clamp and ball head on a handrail | Brackets (U-bolts and so on) on a barn's posts, beams or scaffold pipes. One person can fit it from a stepladder |
-| Look | [role:hw] | Servos, tube and wires are outside | The pan-tilt also goes inside one cover. Only two things come out: the power cable and the hose |
-| Pan-tilt | [role:hw] | MG90S | Waterproof servos that last years outdoors, or geared motors |
-| Water | [role:hw] | PET bottle and pump | A tank or the water supply, with a way to keep it from freezing in winter |
+| Look | [role:hw] | Servos, tube and wires are outside | The pan-tilt also goes inside one cover. Only two things come out: the power cable and the hose. If the camera also rides on the pan-tilt head, aiming becomes "put the crow in the middle of the picture", and lining up the aim at each farm is almost unnecessary |
+| Pan-tilt | [role:hw] | MG90S | Stepper motors with quiet drivers. Little wears out, and they are less likely to startle cows (waterproof servos wear out their gears) |
+| Water | [role:hw] | PET bottle and pump | Where there is a water supply, just a solenoid valve (no pump, so it lasts longer). Otherwise a tank and a pump. Drain the water after spraying so it does not freeze. A rotary joint where the head turns, so the hose does not crack from bending |
 | Power | [role:hw] | AC adapter (indoors) | A waterproof power supply with the PSE mark, from the barn's 100 V |
-| Circuit | [role:hw] | Breadboard | One circuit board (drawn in KiCad), with a fuse, protection against wiring the power backwards, and waterproof connectors |
+| Circuit | [role:hw] | Breadboard | One circuit board (drawn in KiCad), with a fuse, protection against wiring the power backwards, and waterproof connectors. A vent in the box (against condensation) and a coating on the board (against rust) |
 | Setting the aim | [role:sw] | PC Serial Monitor | A phone screen or buttons |
-| AI | [role:sw] | Stage 2's Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5 |
+| What you can see | [role:both] | Serial Monitor | A lamp showing whether it is working (green, red), and a button to press for "stop for 1 hour" when working nearby |
+| AI | [role:sw] | Stage 2's Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5. Also compare how many years each can be bought. With a Raspberry Pi, make the SD card read-only so a power cut does not break it |
 
 In a barn, dust and cobwebs dirty the camera window, ammonia rusts metal, pressure washers spray water on it, and cows lick and chew things. Make the window removable so it can be wiped, use stainless steel screws, and mount it out of the cows' reach.
 
-Even when making it cheaper, do not cut the fuse, the PSE-marked power supply, the waterproofing or the Pico's safety stops (the head's range and how long it sprays). They protect cows, people and against fire.
+Even when making it cheaper, do not cut the fuse, the PSE-marked power supply, the waterproofing or the Pico's safety stops (the head's range and how long it sprays). They protect cows, people and against fire. Nor do you cut things like the vent against condensation or the hose's rotary joint, which cost a few hundred yen and add years of life.
 
 ## Summary
 
@@ -1485,7 +1486,7 @@ Even when making it cheaper, do not cut the fuse, the PSE-marked power supply, t
 - The pump is 12 V. The MOSFET module (GP22) switches it on and off, with a 1N4007 diode across it. The 5 V for the servos and Pico is made from 12 V with a step-down module
 - Connect the AI camera to the Pico with the SDA and SCL on the XIAO holes (3.3 V), not the Grove socket (5 V)
 - Spray only inside your own balcony, and limit the head's range in the program
-- To make it a product, change to brackets for barn posts, one cover, a waterproof pan-tilt, a circuit board and setting the aim from a phone. Keep stage 2's NPU board for the AI to lower the cost
+- To make it a product, change to brackets for barn posts, one cover, a long-lasting pan-tilt (stepper motors), a solenoid valve where there is a water supply, a box that does not collect condensation, a circuit board and setting the aim from a phone. Keep stage 2's NPU board for the AI to lower the cost
 
 ## Exercises
 
