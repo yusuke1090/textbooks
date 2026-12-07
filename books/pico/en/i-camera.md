@@ -1466,7 +1466,7 @@ The shape in this appendix is for checking how it works on your own balcony. To 
 | Mounting | [role:hw] | Clamp and ball head on a handrail | Brackets (U-bolts and so on) on a barn's posts, beams or scaffold pipes. One person can fit it from a stepladder |
 | Look | [role:hw] | Servos, tube and wires are outside | The pan-tilt also goes inside one cover. Only two things come out: the power cable and the hose. If the camera also rides on the pan-tilt head, aiming becomes "put the crow in the middle of the picture", and lining up the aim at each farm is almost unnecessary |
 | Pan-tilt | [role:hw] | MG90S | Stepper motors with quiet drivers. Little wears out, and they are less likely to startle cows (waterproof servos wear out their gears) |
-| Water | [role:hw] | PET bottle and pump | Where there is a water supply, just a solenoid valve (no pump, so it lasts longer). Otherwise a tank and a pump. Drain the water after spraying so it does not freeze. A rotary joint where the head turns, so the hose does not crack from bending |
+| Water | [role:hw] | PET bottle and pump | Works with either a water supply or a tank. The unit always sprays through a solenoid valve, and a water supply connects straight to it (no pump, so it lasts longer). Where there is no water supply, a tank-and-pump set connects in its place (the pump runs only when spraying). The program is the same for both. Drain the water after spraying so it does not freeze. A rotary joint where the head turns, so the hose does not crack from bending |
 | Power | [role:hw] | AC adapter (indoors) | A waterproof power supply with the PSE mark, from the barn's 100 V |
 | Circuit | [role:hw] | Breadboard | One circuit board (drawn in KiCad), with a fuse, protection against wiring the power backwards, and waterproof connectors. A vent in the box (against condensation) and a coating on the board (against rust) |
 | Setting the aim | [role:sw] | PC Serial Monitor | A phone screen or buttons |
@@ -1486,7 +1486,7 @@ Even when making it cheaper, do not cut the fuse, the PSE-marked power supply, t
 - The pump is 12 V. The MOSFET module (GP22) switches it on and off, with a 1N4007 diode across it. The 5 V for the servos and Pico is made from 12 V with a step-down module
 - Connect the AI camera to the Pico with the SDA and SCL on the XIAO holes (3.3 V), not the Grove socket (5 V)
 - Spray only inside your own balcony, and limit the head's range in the program
-- To make it a product, change to brackets for barn posts, one cover, a long-lasting pan-tilt (stepper motors), a solenoid valve where there is a water supply, a box that does not collect condensation, a circuit board and setting the aim from a phone. Keep stage 2's NPU board for the AI to lower the cost
+- To make it a product, change to brackets for barn posts, one cover, a long-lasting pan-tilt (stepper motors), a solenoid valve that works with a water supply or a tank, a box that does not collect condensation, a circuit board and setting the aim from a phone. Keep stage 2's NPU board for the AI to lower the cost
 
 ## Exercises
 
