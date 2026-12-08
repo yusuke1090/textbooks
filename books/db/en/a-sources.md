@@ -9,7 +9,7 @@ AWS prices and settings were checked in December 2026. When you build anything, 
 - [DBeaver](https://dbeaver.io/) (the tool for looking at databases)
 - [psql](https://www.postgresql.org/docs/17/app-psql.html) (`\copy`, `\set`, `\gset`, `-v`, `ON_ERROR_STOP`; Chapter 11)
 - [pyserial](https://pyserial.readthedocs.io/) (reading a USB port from Python; `crow_log.py` in Chapter 11)
-- [The database repository](https://github.com/maziwa-lab/database) (private)
+- [The database repository](https://github.com/makini-co/database) (private)
 
 ## AWS
 

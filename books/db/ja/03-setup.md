@@ -5,7 +5,7 @@
 ## 1. リポジトリを取ってくる
 
 ```bash
-git clone https://github.com/maziwa-lab/database.git ~/apps/database
+git clone https://github.com/makini-co/database.git ~/apps/database
 cd ~/apps/database
 ```
 

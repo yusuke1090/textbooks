@@ -240,7 +240,7 @@ tools/            図や用語の一覧を作るスクリプト
 
 ### 🗄️ データベースの教科書（books/db）
 
-- 2026-12-01 に作った。[database](https://github.com/maziwa-lab/database) のリポジトリ（PostgreSQL 17 を Docker で、表の変更は dbmate）を使う前提。SQL の例と出力は、そのリポジトリの `db/seeds/sample.sql` を入れた手元の PostgreSQL 17.12 で実際に動かしたもの（番号 `id` は入れ直すたびに変わるので、出力には出さない）
+- 2026-12-01 に作った。[database](https://github.com/makini-co/database) のリポジトリ（PostgreSQL 17 を Docker で、表の変更は dbmate）を使う前提。SQL の例と出力は、そのリポジトリの `db/seeds/sample.sql` を入れた手元の PostgreSQL 17.12 で実際に動かしたもの（番号 `id` は入れ直すたびに変わるので、出力には出さない）
 - 2章で、なぜ Docker を使うかと、手元（Docker）・本番（AWS の RDS と受け取り口）の構成を説明する。AWS（13章）は 2026年12月に調べた内容。料金・無料枠・画面の言葉は変わるので、出典は付録A に置き、直すときは出典も直す
 - 11章（本物のデータを入れる）は、2026-12-07 に足した。練習問題の結果は章のファイル名で残るので、前からある章の名前は変えず、`10b-real-data.md` にしてある。撃退器の記録を残す `tools/crow_log.py` と、表に入れる `db/load/*.sql` は database のリポジトリにある。ピコの代わりに、付録H と同じ行を出すにせのポート（pty）でつなぎ直しまで確かめ、SQL は試しのデータを消した手元の PostgreSQL で、2回流しても増えないこととエラーの出方を確かめた
 - 図6枚は `python3 tools/make_db_figures.py`（英語の図は `python3 tools/translate_figures.py db`）。4章の DBeaver の最初の画面は、本人のスクショに番号を付けたもの（`make_db_figures.py スクショ.png` で作り直す）

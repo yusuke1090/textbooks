@@ -9,7 +9,7 @@ AWS の料金・設定は 2026年12月に調べたものです。作るときは
 - [DBeaver](https://dbeaver.io/)（データベースを見る道具）
 - [psql](https://www.postgresql.org/docs/17/app-psql.html)（`\copy`・`\set`・`\gset`・`-v`・`ON_ERROR_STOP`。11章）
 - [pyserial](https://pyserial.readthedocs.io/)（Python から USB のポートを読む。11章の `crow_log.py`）
-- [database のリポジトリ](https://github.com/maziwa-lab/database)（非公開）
+- [database のリポジトリ](https://github.com/makini-co/database)（非公開）
 
 ## AWS
 
