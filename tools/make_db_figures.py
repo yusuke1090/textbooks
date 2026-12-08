@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """データベースの教科書（books/db）の図を作る。
 
-    python3 tools/make_db_figures.py [DBeaver の最初の画面のスクショ.png]
+    python3 tools/make_db_figures.py [名前=スクショ.png ...]
 
 - db-overview.svg   集める機器・PostgreSQL・見る道具の全体（1章）
 - db-local.svg      今の構成（手元の PC の Docker。2章）
 - db-prod.svg       これからの構成（AWS。2章）
-- db-er.svg         共通の表とカラス撃退器の表のつながり（6章）
-- db-index.svg      索引がない・あるときの探し方（8章）
-- db-aws.svg        AWS に出したときの形（11章）
-- dbeaver-start.png DBeaver の最初の画面に番号を付けたもの（3章。スクショを渡したときだけ作り直す）
+- db-er.svg         共通の表とカラス撃退器の表のつながり（7章）
+- db-index.svg      索引がない・あるときの探し方（9章）
+- db-aws.svg        AWS に出したときの形（13章）
+- dbeaver-名前.png  DBeaver のスクショに番号を付けたもの（4章。スクショを渡したときだけ作り直す）
+  名前は SHOTS の start（最初の画面）・connect（接続の設定）・data（表の一覧とデータ）・
+  sql（SQL エディタ）・manual（手動コミット）。名前を付けずに渡すと start
 作り直したら python3 tools/translate_figures.py db で英語の図も作り直す。
 """
 import sys
@@ -189,24 +191,46 @@ def prod():
     return svg(840, 420, "これからの構成（AWS・本番）", b)
 
 
-def dbeaver_shot(src):
-    """DBeaver の最初の画面に、オレンジの枠と番号を付ける"""
+# スクショの名前 → (切り取る範囲, 拡大, 上に足す余白, 番号の一覧)
+# 番号は (番号, 枠, 丸の中心)。座標は切り取ったあと・拡大する前。丸の y が None なら、上の余白に置く
+SHOTS = {
+    "start": (None, 1, 0, [(1, (6, 120, 78, 164), (108, 146)), (2, (2, 180, 478, 350), (448, 320)),
+                           (3, (330, 120, 448, 164), (478, 146)), (4, (488, 600, 1480, 760), (518, 570))]),
+    "connect": (None, 1, 0, [(1, (110, 246, 668, 280), (640, 263)), (2, (110, 390, 492, 424), (522, 407)),
+                             (3, (60, 578, 730, 612), (700, 595)), (4, (8, 704, 120, 744), (148, 724)),
+                             (5, (792, 704, 892, 744), (842, 678))]),
+    "data": (None, 1, 0, [(1, (118, 459, 345, 484), (88, 471)), (2, (499, 104, 568, 136), (630, 120)),
+                          (3, (500, 142, 1330, 166), (1290, 154)), (4, (1178, 174, 1500, 900), (1202, 860))]),
+    "sql": (None, 1, 0, [(1, (218, 34, 300, 60), (259, 92)), (2, (476, 104, 1012, 128), (1040, 116)),
+                         (3, (404, 540, 725, 935), (752, 562))]),
+    "manual": ((280, 28, 1130, 132), 1.6, 64, [(1, (268, 6, 314, 32), (291, None)), (2, (413, 6, 493, 32), (453, None)),
+                                               (3, (22, 6, 112, 32), (67, None)), (4, (134, 6, 244, 32), (189, None))]),
+}
+
+
+def dbeaver_shot(name, src):
+    """DBeaver のスクショに、オレンジの枠と番号を付ける"""
     from PIL import Image, ImageDraw, ImageFont
+    crop, scale, pad, marks = SHOTS[name]
     img = Image.open(src).convert("RGB")
+    if crop:
+        img = img.crop(crop)
+    if scale != 1:
+        img = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
+    if pad:
+        canvas = Image.new("RGB", (img.width, img.height + pad), (255, 255, 255))
+        canvas.paste(img, (0, pad))
+        img = canvas
     d = ImageDraw.Draw(img)
     font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 26)
-    marks = [(1, (6, 120, 78, 164), "right"), (2, (2, 180, 478, 350), "right"), (3, (330, 120, 448, 164), "right"),
-             (4, (488, 600, 1480, 760), "left")]
-    for n, (x0, y0, x1, y1), side in marks:
+    for n, box, (cx, cy) in marks:
+        x0, y0, x1, y1 = (v * scale + (pad if i % 2 else 0) for i, v in enumerate(box))
         d.rounded_rectangle((x0, y0, x1, y1), radius=8, outline=(255, 140, 0), width=5)
-        cx = x1 + 30 if side == "right" else x0 + 30
-        cy = y0 + 26 if side == "right" else y0 - 30
-        if n == 2:
-            cx, cy = x1 - 30, y1 - 30
+        cx, cy = cx * scale, (pad / 2 if cy is None else cy * scale + pad)
         d.ellipse((cx - 22, cy - 22, cx + 22, cy + 22), fill=(255, 140, 0), outline=(255, 255, 255), width=3)
         d.text((cx, cy), str(n), font=font, fill=(255, 255, 255), anchor="mm")
     img.thumbnail((1400, 1400))
-    img.save(OUT / "dbeaver-start.png", optimize=True)
+    img.save(OUT / f"dbeaver-{name}.png", optimize=True)
 
 
 def main():
@@ -214,9 +238,10 @@ def main():
     figs = {"db-overview": overview, "db-local": local, "db-prod": prod, "db-er": er, "db-index": index_fig, "db-aws": aws}
     for name, make in figs.items():
         (OUT / f"{name}.svg").write_text(make())
-    if len(sys.argv) > 1:
-        dbeaver_shot(sys.argv[1])
-        figs["dbeaver-start"] = None
+    for arg in sys.argv[1:]:
+        name, src = arg.split("=", 1) if "=" in arg else ("start", arg)
+        dbeaver_shot(name, src)
+        figs[f"dbeaver-{name}"] = None
     print("・".join(figs), "を作りました")
 
 

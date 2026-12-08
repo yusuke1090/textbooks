@@ -87,7 +87,8 @@ aws ssm start-session --target i-0123456789abcdef0 \
 | ホスト・ポート | `localhost`・`15432` |
 | データベース | `farm` |
 | ユーザー名・パスワード | Secrets Manager に入っているもの |
-| SSL のタブ | SSL を使う。モードは `require` |
+| 接続名 | `farm-aws` など、手元の `farm` と見分けられる名前 |
+| SSL | 右上の「＋ SSH, SSL, …」→「SSL」でタブを足し、「SSL モード」を `require` に |
 
 RDS の PostgreSQL 15 以上は、SSL を使わないつなぎ方を最初から断ります（`rds.force_ssl` が 1）。
 

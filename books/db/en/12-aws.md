@@ -87,7 +87,8 @@ Create a new connection as in Chapter 4, changing only these.
 | Host, port | `localhost`, `15432` |
 | Database | `farm` |
 | Username, password | The ones stored in Secrets Manager |
-| SSL tab | Use SSL, mode `require` |
+| Connection name | A name you can tell apart from the local `farm`, such as `farm-aws` |
+| SSL | Top right, "+ SSH, SSL, ..." → "SSL" adds the tab; set "SSL mode" to `require` |
 
 RDS PostgreSQL 15 and later refuses connections without SSL from the start (`rds.force_ssl` is 1).
 
