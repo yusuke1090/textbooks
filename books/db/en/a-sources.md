@@ -7,6 +7,8 @@ AWS prices and settings were checked in December 2026. When you build anything, 
 - [PostgreSQL 17 documentation](https://www.postgresql.org/docs/17/) (SQL, indexes, window functions, row level security, pg_dump)
 - [dbmate](https://github.com/amacneil/dbmate) (the migration tool)
 - [DBeaver](https://dbeaver.io/) (the tool for looking at databases)
+- [psql](https://www.postgresql.org/docs/17/app-psql.html) (`\copy`, `\set`, `\gset`, `-v`, `ON_ERROR_STOP`; Chapter 11)
+- [pyserial](https://pyserial.readthedocs.io/) (reading a USB port from Python; `crow_log.py` in Chapter 11)
 - [The database repository](https://github.com/maziwa-lab/database) (private)
 
 ## AWS

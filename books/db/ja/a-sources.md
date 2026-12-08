@@ -7,6 +7,8 @@ AWS の料金・設定は 2026年12月に調べたものです。作るときは
 - [PostgreSQL 17 の文書](https://www.postgresql.org/docs/17/)（SQL・索引・ウィンドウ関数・行レベルセキュリティ・pg_dump）
 - [dbmate](https://github.com/amacneil/dbmate)（マイグレーションの道具）
 - [DBeaver](https://dbeaver.io/)（データベースを見る道具）
+- [psql](https://www.postgresql.org/docs/17/app-psql.html)（`\copy`・`\set`・`\gset`・`-v`・`ON_ERROR_STOP`。11章）
+- [pyserial](https://pyserial.readthedocs.io/)（Python から USB のポートを読む。11章の `crow_log.py`）
 - [database のリポジトリ](https://github.com/maziwa-lab/database)（非公開）
 
 ## AWS

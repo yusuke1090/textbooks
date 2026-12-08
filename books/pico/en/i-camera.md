@@ -967,7 +967,7 @@ aim pan 95 tilt 88                  ← sent f. The water hit target 1
 
 [role:both]
 
-When you have lined up the aim, press `g` to start guarding. When it runs on the AC adapter alone without the PC, it starts guarding by itself 10 seconds after switching on (the Pico's power comes from the step-down module through the 1N5819 diode into VSYS).
+When you have lined up the aim, press `g` to start guarding. When it runs on the AC adapter alone without the PC, it starts guarding by itself 10 seconds after switching on (the Pico's power comes from the step-down module through the 1N5819 diode into VSYS). To keep a record of what it found and when it sprayed, let it guard while connected to a PC by USB. See [Chapter 11 of the Database Textbook](https://yusuke1090.github.io/textbooks/?b=db#ch=10) (a program on the PC sends `g`).
 
 ```text
 Guarding
