@@ -11,17 +11,17 @@ We build it in two stages. The pan-tilt and water parts are the same in both sta
 | Stage | What finds the target | Does it tell crows apart? |
 | --- | --- | --- |
 | Stage 1 | The OV7670 camera and the Pico. Places that changed since the last picture | No. Anything that moves, people or cats, gets water too |
-| Stage 2 | An AI camera (Grove Vision AI V2). Boxes around crows it has learned | Yes. It does not spray while a person is in view |
+| Stage 2 | An AI camera (Grove Vision AI V2) riding on the pan-tilt head. Boxes around crows it has learned | Yes. It does not spray while a person is in view |
 
 ## The overall shape
 
 ![The finished system in 3D (tap a part for its name and size, 🧩 Exploded to spread out the inside, ▶ Play to watch it spray)](3d/crow.html?en)
 
 ```text
-Camera             finds a crow (in stage 1, anything that moves) and gives its place in the picture
+Camera             finds a crow (in stage 1, anything that moves) and gives its place in the picture (in stage 2 it rides on the pan-tilt head)
    │
    ▼
-Pico               turns the place in the picture into pan-tilt angles
+Pico               decides the pan-tilt angles from the place in the picture
    ├─ 2 servos           point the nozzle left/right and up/down
    ├─ MOSFET module      runs the 12 V pump to build water pressure (not needed on tap water)
    └─ MOSFET module      opens the 12 V solenoid valve to spray water
@@ -993,13 +993,21 @@ spray pan 91 tilt 89
 
 ## Stage 2: aiming only at crows with AI
 
-Change the camera to the **Grove Vision AI V2**, which has a chip for AI. The AI camera finds "crow boxes" and "person boxes" and sends them to the Pico over I2C. The Pico sprays only when there is a crow and no person. The pan-tilt and water wiring stays as in stage 1.
+Change the camera to the **Grove Vision AI V2**, which has a chip for AI, and **put it on the pan-tilt head, just above the nozzle**. The AI camera finds "crow boxes" and "person boxes" and sends them to the Pico over I2C. The Pico moves the head until the crow is at "the place where the water hits" in the picture, and then sprays. It does not spray while a person is in view. The pan-tilt and water wiring stays as in stage 1.
+
+Because the camera moves with the nozzle, you get these benefits:
+
+- You line up the aim only once, with one target. Unlike stage 1, you do not have to measure how places in the picture relate to angles with two targets
+- The camera always sees where the water goes. If a person is where it would spray, they show up in the picture, so it can stop
+- By turning the head, one camera can watch a wide area. While guarding, it looks around by turning the head left, middle and right
+
+On the other hand, while the head is turned one way, it cannot see anywhere else. The product adds a fixed wide-angle camera to watch the whole area ("Turning it into a product").
 
 ```text
-AI camera (Grove Vision AI V2)   takes pictures and gives boxes for the crows and people it has learned
+AI camera (Grove Vision AI V2)   rides on the pan-tilt head. Takes pictures and gives boxes for the crows and people it has learned
    │ I2C (2 wires)
    ▼
-Pico                             turns the middle of the crow box into pan-tilt angles
+Pico                             moves the head until the crow box is at the place in the picture where the water hits
 ```
 
 ### What to buy
@@ -1009,8 +1017,8 @@ Pico                             turns the middle of the crow box into pan-tilt 
 | [buy:grove-ai] | Grove Vision AI Module V2 | 1 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=Grove+Vision+AI+Module+V2) · [AliExpress](https://www.aliexpress.com/w/wholesale-grove-vision-ai-v2.html) | Seeed's AI camera board (camera sold separately). About 2,500–3,500 yen (Switch Science and others) |
 | [buy:ov5647] | OV5647-62 FOV camera (for Raspberry Pi) | 1 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=OV5647+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A9%E3%82%BA%E3%83%91%E3%82%A4+62%E5%BA%A6) · [AliExpress](https://www.aliexpress.com/w/wholesale-ov5647-62-fov-camera.html) | A camera joined by a ribbon cable. About 8 dollars from Seeed |
 | [buy:header] | Pin headers (1 row, 7 pins) | 2 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | Solder them into the AI camera's XIAO holes |
-| [buy:usbc] | USB-C cable and USB charger (5 V, 1 A or more) | 1 set | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E5%85%85%E9%9B%BB%E5%99%A8+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://www.aliexpress.com/w/wholesale-usb-c-cable-charger-5v.html) | Power for the AI camera. Use the PC while you build it |
-| [buy:jumper-mf] | Male–female jumper wires | 3 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | Join the AI camera to the Pico |
+| [buy:usbc] | USB-C cable and USB charger (5 V, 1 A or more) | 1 set | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E5%85%85%E9%9B%BB%E5%99%A8+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://www.aliexpress.com/w/wholesale-usb-c-cable-charger-5v.html) | Power for the AI camera. It moves with the head, so use a thin, flexible cable (1 m or more). Use the PC while you build it |
+| [buy:jumper-mf] | Male–female jumper wires (30 cm) | 3 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | Join the AI camera to the Pico. Long enough not to pull when the head moves |
 
 ### Getting the AI camera ready
 
@@ -1139,6 +1147,19 @@ vela --accelerator-config ethos-u55-64 --config vela_config.ini --system-config 
 
 6. Connect to the AI camera on the SenseCraft AI page and press **Upload Custom AI Model**. Enter a name, the file (`…_vela.tflite`) and the classes (`0: crow`, `1: person`) and send it. Show the camera a crow photo: if a `crow` box appears, it worked
 
+### Fitting it to the pan-tilt head
+
+[role:hw]
+
+Fit the AI camera (board and camera) just above the nozzle. Together they weigh only about 10 g, so the MG90S servos can still move them.
+
+1. Fix the AI camera board on top of the nozzle plate (the tilt servo's bracket) with double-sided tape, and hold it with a cable tie too
+2. Fix the camera to the front of the board with double-sided tape, with the lens facing the same way as the nozzle. Check on the SenseCraft AI screen that the picture is not upside down
+3. Make a loose loop of the 3 jumper wires and the USB-C cable behind the pan-tilt, and fix it to the base with a cable tie
+4. Before turning the power on, slowly turn the head by hand all the way left, right, up and down, and check that the wires do not pull or catch on anything
+
+Tape over the window in the front of the box (it was for the stage 1 camera) so rain does not get in.
+
 ### Connecting it to the Pico
 
 [role:hw]
@@ -1155,7 +1176,7 @@ Remove the OV7670's 18 wires and connect the AI camera's 3. GP12 and GP13 are th
 | D5 (SCL) | GP13 | 17 |
 | GND | GND | 38 |
 
-The AI camera takes its power from USB-C (the PC while you build it, a USB charger on the balcony).
+Run the wires through the loop behind the pan-tilt and into the box. The AI camera takes its power from USB-C (the PC while you build it, a USB charger on the balcony).
 
 ### The Pico program
 
@@ -1175,6 +1196,7 @@ target_link_libraries(crow_ai
 
 ```cpp run
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include "pico/stdlib.h"
 #include "hardware/clocks.h"
@@ -1195,12 +1217,17 @@ const int CROW = 0, PERSON = 1;
 const int SCORE = 60;               // only aim at crow boxes with at least this confidence (0–100)
 const int PERSON_SCORE = 30;        // stop for a person from this confidence (kept low so none are missed)
 
-// Numbers to rewrite after lining up the aim (middle of the AI camera's box, and the angles that hit it)
-const float X1 = 50, Y1 = 50, PAN1 = 100, TILT1 = 80;      // target 1
-const float X2 = 140, Y2 = 140, PAN2 = 80, TILT2 = 100;    // target 2
+// Numbers to rewrite after lining up the aim: the middle of the crow in the picture when the water hits it (the picture is 192×192)
+const int TX = 96, TY = 118;
+const float DEG_PER_PX = 0.25f;     // how many degrees one dot of the picture is (about 0.25 degrees with the OV5647-62)
+const float GAIN = 0.6f;            // what share of the gap to move the head each time (below 1 so it does not overshoot)
+const int NEAR_PX = 8;              // spray once the crow is within this many dots of TX and TY
 const int PAN_MIN = 45, PAN_MAX = 135;
 const int TILT_MIN = 60, TILT_MAX = 120;
 const int SHOT_MS = 1500, SWEEP = 4, REST_MS = 10000, WAIT_MS = 10000;
+const int SETTLE_MS = 300;          // after moving the head, wait until the picture is no longer blurred
+const int CHASE_MS = 4000;          // follow the crow for this long at most. If it does not line up, give up and go back to guarding
+const int LOOK_MS = 3000;           // while guarding, how long to look in one direction (left, middle, right, middle in turn)
 const int CHECK_MS = 60000, RETRY_MS = 10000;   // with no message for this long, check that the camera can see (every RETRY_MS while it cannot)
 
 // ---- Pan-tilt and water (same as stage 1)
@@ -1218,14 +1245,6 @@ void servo_set(uint pin, int deg) {
 
 int limit(int v, int lo, int hi) {
     return v < lo ? lo : (v > hi ? hi : v);
-}
-
-int pan_for(float x) {
-    return limit((int)(PAN1 + (x - X1) * (PAN2 - PAN1) / (X2 - X1)), PAN_MIN, PAN_MAX);
-}
-
-int tilt_for(float y) {
-    return limit((int)(TILT1 + (y - Y1) * (TILT2 - TILT1) / (Y2 - Y1)), TILT_MIN, TILT_MAX);
 }
 
 void shoot(int p, int t, int ms, int sweep) {
@@ -1344,6 +1363,22 @@ int read_int(const char *s, const char *key) {
     return v;
 }
 
+// From a recognition result, put the most confident crow in crow and whether there is a person in person. true if there is a crow
+bool pick(const char *msg, Box *crow, bool *person) {
+    Box boxes[10];
+    int n = read_boxes(msg, boxes, 10);
+    bool found = false;
+    *person = false;
+    for (int i = 0; i < n; i++) {
+        if (boxes[i].target == PERSON && boxes[i].score >= PERSON_SCORE) *person = true;
+        if (boxes[i].target == CROW && boxes[i].score >= SCORE && (!found || boxes[i].score > crow->score)) {
+            *crow = boxes[i];
+            found = true;
+        }
+    }
+    return found;
+}
+
 // Check that the camera can see. Asked to recognise once, it sends back one result even when nothing is there
 bool checking = false;                            // checking now
 absolute_time_t asked;                            // when the check was asked for
@@ -1352,6 +1387,82 @@ void check_camera() {
     ai_write("AT+INVOKE=1,0,1\r\n");
     checking = true;
     asked = get_absolute_time();
+}
+
+// Guarding mode: keep recognising, and send the results (boxes) only when they change
+void watch() {
+    static char m[2048];
+    while (ai_message(m, sizeof(m)) == 1) {
+    }                                             // throw away earlier messages
+    ai_write("AT+INVOKE=-1,1,1\r\n");
+}
+
+// Ask it to recognise the picture once, now that the head has stopped. true if a result came
+// Use only a result that comes after the reply to the command (earlier results are pictures from before the head moved)
+bool look(Box *crow, bool *found, bool *person) {
+    static char m[2048];
+    while (ai_message(m, sizeof(m)) == 1) {
+    }                                             // throw away messages that piled up
+    ai_write("AT+INVOKE=1,0,1\r\n");
+    bool replied = false;
+    absolute_time_t t0 = get_absolute_time();
+    while (absolute_time_diff_us(t0, get_absolute_time()) < 2000 * 1000LL) {
+        watchdog_update();
+        int got = ai_message(m, sizeof(m));
+        if (got < 0) return false;                // the AI camera does not answer
+        if (got == 0) {
+            sleep_ms(20);
+            continue;
+        }
+        int type = read_int(m, "\"type\"");
+        if (type == 0) replied = true;
+        if (type == 1 && replied) {
+            if (read_int(m, "\"code\"") > 0) return false;   // it could not take a picture
+            *found = pick(m, crow, person);
+            return true;
+        }
+    }
+    return false;
+}
+
+// Turn a gap (in dots) into how far to move the head. No move within NEAR_PX. Always at least 1 degree otherwise
+int deg_for(int d) {
+    if (abs(d) <= NEAR_PX) return 0;
+    int s = (int)(d * DEG_PER_PX * GAIN);
+    return s != 0 ? s : (d > 0 ? 1 : -1);
+}
+
+// Move the head until the crow is at TX, TY in the picture, then spray
+void chase(Box crow, int &pan, int &tilt) {
+    absolute_time_t t0 = get_absolute_time();
+    while (true) {
+        int dx = crow.x - TX, dy = crow.y - TY;
+        if (abs(dx) <= NEAR_PX && abs(dy) <= NEAR_PX) {
+            printf("spray pan %d tilt %d\n", pan, tilt);
+            shoot(pan, tilt, SHOT_MS, SWEEP);
+            rest(REST_MS);
+            return;
+        }
+        if (absolute_time_diff_us(t0, get_absolute_time()) > CHASE_MS * 1000LL) {
+            printf("Could not line up (outside the head's range, or the crow kept moving)\n");
+            return;
+        }
+        pan = limit(pan - deg_for(dx), PAN_MIN, PAN_MAX);       // crow on the right (larger x): turn right (smaller angle)
+        tilt = limit(tilt - deg_for(dy), TILT_MIN, TILT_MAX);   // crow lower down (larger y): turn down
+        servo_set(PAN, pan);
+        servo_set(TILT, tilt);
+        printf("follow pan %d tilt %d (gap x %d y %d)\n", pan, tilt, dx, dy);
+        rest(SETTLE_MS);
+        bool found = false, person = false;
+        if (!look(&crow, &found, &person) || !found) {
+            printf("Lost the crow\n");
+            return;
+        }
+        if (person) {
+            printf("A person is there, so stop\n");
+            return;
+        }
+    }
 }
 
 int main() {
@@ -1383,10 +1494,11 @@ int main() {
     printf("Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard\n");
 
     static char msg[2048];
-    Box boxes[10];
     bool guard = false, touched = false;
     absolute_time_t start = get_absolute_time();
     absolute_time_t shown = start;                // when a box was last shown while aiming
+    absolute_time_t looked = start;               // when the head was turned to the current direction while guarding
+    int spot = 0;                                 // which direction of the look-around
     bool lost = false;                            // the AI camera does not answer (its power went off)
     bool blind = false;                           // cannot see (the ribbon cable came out)
     absolute_time_t heard = start;                // when the last message came from the AI camera
@@ -1416,6 +1528,16 @@ int main() {
         if (!guard && !touched && !tud_mounted() && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
             guard = true;
             printf("Guarding\n");
+        }
+        // While guarding, look around by turning the head left, middle, right, middle (the camera moves with the head)
+        if (guard && absolute_time_diff_us(looked, get_absolute_time()) > LOOK_MS * 1000LL) {
+            const int spots[4] = {PAN_MIN, (PAN_MIN + PAN_MAX) / 2, PAN_MAX, (PAN_MIN + PAN_MAX) / 2};
+            spot = (spot + 1) % 4;
+            pan = spots[spot];
+            tilt = (TILT_MIN + TILT_MAX) / 2;
+            servo_set(PAN, pan);
+            servo_set(TILT, tilt);
+            looked = get_absolute_time();
         }
 
         int got = ai_message(msg, sizeof(msg));
@@ -1455,34 +1577,30 @@ int main() {
         blind = false;
         if (checking) {                               // the check result came. Switch back to guarding
             checking = false;
-            ai_write("AT+INVOKE=-1,1,1\r\n");         // keep recognising and send the results (boxes) only when they change
+            watch();
         }
-        int n = read_boxes(msg, boxes, 10);
-        const Box *crow = nullptr;
+        Box crow;
         bool person = false;
-        for (int i = 0; i < n; i++) {
-            if (boxes[i].target == PERSON && boxes[i].score >= PERSON_SCORE) person = true;
-            if (boxes[i].target == CROW && boxes[i].score >= SCORE && (crow == nullptr || boxes[i].score > crow->score)) crow = &boxes[i];
-        }
-        if (crow == nullptr) continue;
+        if (!pick(msg, &crow, &person)) continue;
         if (!guard) {                                 // while aiming, show it only once a second
             if (absolute_time_diff_us(shown, get_absolute_time()) < 1000 * 1000) continue;
             shown = get_absolute_time();
         }
-        printf("crow x %d y %d confidence %d%s\n", crow->x, crow->y, crow->score, person ? " (person too)" : "");
+        printf("crow x %d y %d confidence %d%s\n", crow.x, crow.y, crow.score, person ? " (person too)" : "");
         if (guard && !person) {
-            int p = pan_for(crow->x), t = tilt_for(crow->y);
-            printf("spray pan %d tilt %d\n", p, t);
-            shoot(p, t, SHOT_MS, SWEEP);
-            rest(REST_MS);
-            while (ai_message(msg, sizeof(msg)) == 1) {
-            }                                         // throw away messages that piled up while resting
+            chase(crow, pan, tilt);
+            watch();                                  // back to guarding (from the one-off recognitions asked for while following)
+            looked = heard = get_absolute_time();
         }
     }
 }
 ```
 
-- With `ai_write("AT+INVOKE=-1,1,1\r\n")` the AI camera keeps recognising, and only when the result changes sends a message like `{"type": 1, "name": "INVOKE", … "boxes": [[95, 80, 30, 24, 87, 0]]}`. `-1` means "for ever", the middle `1` means "only when it changes", and the last `1` means "results only, no picture"
+- When it finds a crow, `chase()` follows it. It multiplies the gap between the middle of the crow box (x, y) and the place where the water hits (`TX`, `TY`) by the angle of one dot of the picture, `DEG_PER_PX`, to get how far to move the head. It does not move the whole way at once, only `GAIN` (60%). After waiting `SETTLE_MS` (0.3 seconds) it looks again with `look()`, and sprays once the gap is within `NEAR_PX` (8 dots)
+- `look()` has the camera recognise a picture taken after the head stopped. It sends `AT+INVOKE=1,0,1` (once) and uses only a result that comes after the reply to that command, so it never uses a blurred picture from while the head was moving
+- If it has not lined up after `CHASE_MS` (4 seconds) (the crow is outside the head's range, or keeps moving), it gives up and goes back to guarding
+- While guarding, every `LOOK_MS` (3 seconds) it turns the head left, middle, right, middle to look around. Because the camera moves with the head, one camera can see a wide area
+- With `AT+INVOKE=-1,1,1` in `watch()` the AI camera keeps recognising, and only when the result changes sends a message like `{"type": 1, "name": "INVOKE", … "boxes": [[95, 80, 30, 24, 87, 0]]}`. `-1` means "for ever", the middle `1` means "only when it changes", and the last `1` means "results only, no picture"
 - The six numbers of a box are the middle x and y, width, height, confidence (0–100) and class number (0 is crow, 1 is person)
 - When there is a person box, it does not spray even if there is a crow (`(person too)` appears). It stops for a person even at a low confidence of `PERSON_SCORE` (30), because spraying a person is worse than missing a crow
 - While nothing is there, no messages come. It guards 24 hours a day, so it avoids needless traffic
@@ -1492,17 +1610,33 @@ int main() {
 
 Once it is written, first check the connection. Open Serial Monitor and show the camera a printed crow photo. If something like `crow x 52 y 47 confidence 82` appears, everything from the AI camera to the Pico is connected.
 
-Lining up the aim works as in stage 1. Instead of waving your hand, **print a crow photo** and put it where the target goes. Note down the x and y of `crow x 52 y 47 confidence 82`, hit it with `f` and note down the angles. The AI camera's x and y are on a different scale from the dot positions in stage 1, so always line up the aim again.
+#### Measuring where the water hits
+
+Measure where in the picture the crow appears when the water hits it (`TX`, `TY`). The picture is 192×192 dots and its middle is (96, 96). Water drops more the further it flies, so the nozzle points a little above the crow. The camera points up with it, so the crow appears a little below the middle of the picture.
+
+1. **Print a crow photo** and put it where crows often perch (the handrail, for example)
+2. Plug the AC adapter into the socket and connect USB to the PC. Open Serial Monitor
+3. Point the nozzle at the printed crow with `a` `d` (left/right) and `w` `s` (up/down). Pressing `f` sprays for just 0.3 seconds, so adjust until it hits the crow
+4. When it hits, note down the x and y of the `crow x 98 y 121` shown at that moment
+5. Write those numbers into `TX` and `TY` in the program, and write it to the Pico again
+6. Start guarding with `g` and move the printed crow a little. If the head turns to the crow and the water hits it, you are done
+
+```cpp
+const int TX = 98, TY = 121;        // example of the numbers you noted down
+```
 
 #### Reading Serial Monitor
 
 ```text
 Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard
-crow x 52 y 47 confidence 82        ← printed crow placed at target 1
+crow x 52 y 47 confidence 82        ← printed crow put in place
 aim pan 96 tilt 84
+crow x 98 y 121 confidence 85       ← f hit it. Put this x and y into TX and TY
 Guarding
-crow x 98 y 66 confidence 74
-spray pan 89 tilt 91
+crow x 150 y 90 confidence 74
+follow pan 83 tilt 94 (gap x 52 y -31)
+follow pan 80 tilt 95 (gap x 21 y -12)
+spray pan 80 tilt 95
 crow x 101 y 70 confidence 71 (person too)
 ```
 
@@ -1514,6 +1648,12 @@ crow x 101 y 70 confidence 71 (person too)
 | `AI camera cannot see. Check the ribbon cable` | The camera's ribbon cable came out or is upside down. Unplug the AI camera's USB-C, reseat the ribbon cable, then plug USB-C back in (the AI camera looks for its camera at power-on). When fixed, `AI camera can see again` appears |
 | `crow …` appears but the confidence is always low | Not enough training photos. Add photos taken on the balcony and train again |
 | People are shown as `crow` too | The class numbers of `crow` and `person` are swapped. Look at the order in `classes.txt` and fix `CROW` and `PERSON` |
+| `follow …` appears many times and the head swings back and forth | It moves too far each time. Make `GAIN` smaller (0.4, for example) |
+| The head turns away from the crow | The camera is fitted upside down. Refit it so the picture is the right way up on the SenseCraft AI screen |
+| `Could not line up` appears often | The crow is outside the head's range (`PAN_MIN` and the others). Turn the box with the ball head so the perch is inside the range |
+| `Lost the crow` appears often | The picture is blurred after the head moves. Make `SETTLE_MS` larger (500, for example) |
+| The water passes above or below the crow | The crow is at a different distance from when you lined it up (the further, the more the water drops). Line it up again where crows often perch |
+| Turning the head pulls the wires | Make the loop behind the pan-tilt bigger |
 
 ## Fixing it to the balcony handrail
 
@@ -1524,7 +1664,7 @@ crow x 101 y 70 confidence 71 (person too)
 1. Drill a 6.5 mm hole in the middle of the bottom of the box
 2. Pass the ball head's screw up through the hole and tighten it from inside the box with the washer and nut
 3. Fix the pan-tilt to the top of the box lid with screws or double-sided tape. Pass the servo wires into the box through a small hole in the lid
-4. Cut a window in the front of the box so the camera can see out, and fix the camera from inside with double-sided tape
+4. Cut a window in the front of the box so the stage 1 camera can see out, and fix the camera from inside with double-sided tape (the stage 2 AI camera goes on the pan-tilt head)
 5. Clamp the super clamp onto the handrail, tighten it and attach the ball head. Turn the box so the camera and nozzle face **into your own balcony** (where crows come), and tighten the ball head's knob
 6. Pass the safety wire through the handrail and a hole in the box and fasten it
 7. Put the pump, valve and plastic bottle on the floor. Fix the tube from the valve along the handrail with cable ties and run it to the nozzle
@@ -1542,7 +1682,8 @@ The shape in this appendix is for checking how it works on your own balcony. To 
 | Part | Who | This appendix | Product |
 | --- | --- | --- | --- |
 | Mounting | [role:hw] | Clamp and ball head on a handrail | Brackets (U-bolts and so on) on a barn's posts, beams or scaffold pipes. One person can fit it from a stepladder |
-| Look | [role:hw] | Servos, tube and wires are outside | The pan-tilt also goes inside one cover. Only two things come out: the power cable and the hose. If the camera also rides on the pan-tilt head, aiming becomes "put the crow in the middle of the picture", and lining up the aim at each farm is almost unnecessary |
+| Look | [role:hw] | Servos, tube and wires are outside | The pan-tilt also goes inside one cover. Only two things come out: the power cable and the hose |
+| Camera | [role:both] | Stage 2 has one camera on the pan-tilt head (while the head is turned, it cannot see elsewhere) | A fixed wide-angle camera watches the whole area, and the head camera aims. A Raspberry Pi 5 has two camera sockets. The head camera's cable bends every time the head turns, so limit how far it turns and give the cable a loose loop |
 | Pan-tilt | [role:hw] | MG90S | Stepper motors with quiet drivers. Little wears out, and they are less likely to startle cows (waterproof servos wear out their gears) |
 | Water | [role:hw] | PET bottle, pump and valve (can also try tap water) | Works with either a water supply or a tank. The unit always sprays through a solenoid valve, and a water supply connects straight to it (no pump, so it lasts longer). Where there is no water supply, a tank-and-pump set connects in its place (the pump runs only when spraying). The program is the same for both. Drain the water after spraying so it does not freeze. A rotary joint where the head turns, so the hose does not crack from bending |
 | Power | [role:hw] | AC adapter (indoors) | A waterproof power supply with the PSE mark, from the barn's 100 V |
@@ -1550,7 +1691,7 @@ The shape in this appendix is for checking how it works on your own balcony. To 
 | Setting the aim | [role:sw] | PC Serial Monitor | A phone screen or buttons |
 | What you can see | [role:both] | Serial Monitor | A lamp showing whether it is working (green, red), and a button to press for "stop for 1 hour" when working nearby |
 | AI | [role:sw] | Stage 2's Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5. Also compare how many years each can be bought. With a Raspberry Pi, make the SD card read-only so a power cut does not break it |
-| When connected to a Raspberry Pi 5 | [role:both] | Not connected (the AI camera sends the crow's x,y to the Pico over I2C, and the Pico turns them into angles) | The Raspberry Pi decides the angles and sends them to the Pico as one line of text over UART (115200bps), for example `SHOT 96 84 1500`. The Pico receives only angles, and stops by the head's range and the length of the water |
+| When connected to a Raspberry Pi 5 | [role:both] | Not connected (the AI camera sends the crow's x,y to the Pico over I2C, and the Pico moves the head to line it up) | The Raspberry Pi decides the angles and sends them to the Pico as one line of text over UART (115200bps), for example `SHOT 96 84 1500`. The Pico receives only angles, and stops by the head's range and the length of the water |
 
 In a barn, dust and cobwebs dirty the camera window, ammonia rusts metal, pressure washers spray water on it, and cows lick and chew things. Make the window removable so it can be wiped, use stainless steel screws, and mount it out of the cows' reach.
 
@@ -1559,9 +1700,9 @@ Even when making it cheaper, do not cut the fuse, the PSE-marked power supply, t
 ## Summary
 
 - Stage 1 uses only the OV7670 and the Pico. It compares the brightness of 16×16 squares with the last picture and takes the middle of the changed squares as "where it moved"
-- In stage 2, the Grove Vision AI V2 sends the Pico the boxes of the crows and people it has learned, over I2C. It sprays only when there is a crow and no person
+- In stage 2, the Grove Vision AI V2 on the pan-tilt head sends the Pico the boxes of the crows and people it has learned, over I2C. It sprays only when there is a crow and no person
 - The pan-tilt is two servos (GP6, GP7). A 0.5–2.5 ms pulse every 20 ms sets the angle
-- To turn a place in the picture into angles, measure "this place is hit at these angles" for two targets, and use a straight line between them
+- In stage 1, measure "this place in the picture is hit at these angles" for two targets, and use a straight line between them to get the angles. In stage 2 the camera moves with the head, so it moves the head until the crow is at the place in the picture where the water hits (`TX`, `TY`)
 - The pump and the valve are 12 V. MOSFET modules (GP22 and GP26) switch them on and off, each with a 1N4007 diode across it. The pump starts first, and the valve opens 0.3 seconds later. The 5 V for the servos and Pico is made from 12 V with a step-down module
 - Connect the AI camera to the Pico with the SDA and SCL on the XIAO holes (3.3 V), not the Grove socket (5 V)
 - Spray only inside your own balcony, and limit the head's range in the program
@@ -1597,6 +1738,10 @@ E: Run the pump, and after 0.3 seconds, once the pressure is up, open the valve.
 Q: What is the AI camera's (Grove Vision AI V2) I2C address in hexadecimal?
 A: 0x62 | 62
 E: The Pico sends AT+… commands to 0x62 and receives the box messages.
+
+Q: In stage 2, when the water hits the crow, does the crow appear above or below the middle of the picture?
+A: below | Below | below the middle
+E: Water drops more the further it flies, so the nozzle points a little above the crow. The camera points up with the nozzle, so the crow appears a little below the middle of the picture. That is why `TY` is larger than 96.
 
 Q: At how many volts do the SDA and SCL of the AI camera's Grove 4-wire socket work?
 A: 5V | 5 | 5 V

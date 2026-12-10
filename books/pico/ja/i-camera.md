@@ -11,17 +11,17 @@
 | 段 | 見つける物 | カラスかどうか |
 | --- | --- | --- |
 | 第1段 | OV7670 のカメラとピコ。前の写真とくらべて、動いた所 | 見分けない。動けば人や猫にも水が出る |
-| 第2段 | AI カメラ（Grove Vision AI V2）。学習したカラスの枠 | 見分ける。人がいるときは水を出さない |
+| 第2段 | AI カメラ（Grove Vision AI V2）。首振りの頭に載せ、学習したカラスの枠を見つける | 見分ける。人がいるときは水を出さない |
 
 ## 全体の形
 
 ![出来上がりの 3D（部品を押すと名前と寸法・🧩 分解 で中を広げる・▶ 動かす で水をかける）](3d/crow.html)
 
 ```text
-カメラ             カラス（第1段は動いた物）を見つけ、写真の中の場所を出す
+カメラ             カラス（第1段は動いた物）を見つけ、写真の中の場所を出す（第2段は首振りの頭に載せる）
    │
    ▼
-ピコ               写真の中の場所を、首振りの角度にする
+ピコ               写真の中の場所から、首振りの角度を決める
    ├─ サーボ 2つ          ノズルを左右・上下に向ける
    ├─ MOSFET モジュール   12V のポンプを回して、水の圧を上げる（水道なら、いらない）
    └─ MOSFET モジュール   12V の電磁弁を開けて、水を出す
@@ -993,13 +993,21 @@ const float X2 = 236, Y2 = 172, PAN2 = 74, TILT2 = 104;    // 的2
 
 ## 第2段: AI でカラスだけをねらう
 
-カメラを、AI 用のチップの付いた **Grove Vision AI V2** に替えます。AI カメラが「カラスの枠」と「人の枠」を見つけ、ピコに I2C で送ります。ピコは、カラスがいて人がいないときだけ水を出します。首振りと水の配線は、第1段のままです。
+カメラを、AI 用のチップの付いた **Grove Vision AI V2** に替えて、**首振りの頭（ノズルのすぐ上）に載せます**。AI カメラが「カラスの枠」と「人の枠」を見つけ、ピコに I2C で送ります。ピコは、カラスが写真の「水が当たる所」に来るまで首を動かし、来たら水を出します。人がいるときは水を出しません。首振りと水の配線は、第1段のままです。
+
+カメラがノズルといっしょに動くので、次のよいことがあります。
+
+- ねらいを合わせるのは、的1つで1回だけ。第1段のように、2つの的で写真の場所と角度の関係を測らなくてよい
+- カメラは、いつも水の飛ぶ先を見ている。水を出す所に人がいれば写真に写るので、止められる
+- 首を振れば、カメラ1つで広い所を見られる。見張りの間は、首を左・真ん中・右と向けて見回す
+
+かわりに、首を振っている間は、ほかの所は見えません。売る物では、動かない広角のカメラも足して全体を見張ります（「売る物にするとき」）。
 
 ```text
-AI カメラ（Grove Vision AI V2）   写真を撮って、学習したカラス・人の枠を出す
+AI カメラ（Grove Vision AI V2）   首振りの頭に載せる。写真を撮って、学習したカラス・人の枠を出す
    │ I2C（2本）
    ▼
-ピコ                              カラスの枠の真ん中を、首振りの角度にする
+ピコ                              カラスの枠が、写真の水の当たる所に来るまで首を動かす
 ```
 
 ### 買う物
@@ -1009,8 +1017,8 @@ AI カメラ（Grove Vision AI V2）   写真を撮って、学習したカラ�
 | [buy:grove-ai] | Grove Vision AI Module V2 | 1個 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=Grove+Vision+AI+Module+V2) · [AliExpress](https://ja.aliexpress.com/w/wholesale-grove-vision-ai-v2.html) | Seeed の AI カメラの基板（カメラは別）。2,500〜3,500円くらい（スイッチサイエンスなど） |
 | [buy:ov5647] | OV5647-62 FOV のカメラ（ラズパイ用） | 1個 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=OV5647+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A9%E3%82%BA%E3%83%91%E3%82%A4+62%E5%BA%A6) · [AliExpress](https://ja.aliexpress.com/w/wholesale-ov5647-62-fov-camera.html) | 帯の線でつなぐカメラ。Seeed で 8ドルくらい |
 | [buy:header] | ピンヘッダー（1列・7本） | 2本 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://ja.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | AI カメラの XIAO 用の穴に、はんだ付けする |
-| [buy:usbc] | USB-C のケーブルと USB の充電器（5V 1A 以上） | 1組 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E5%85%85%E9%9B%BB%E5%99%A8+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://ja.aliexpress.com/w/wholesale-usb-c-cable-charger-5v.html) | AI カメラの電源。作るときは PC につなぐ |
-| [buy:jumper-mf] | オス-メスのジャンパーワイヤー | 3本 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://ja.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | AI カメラとピコをつなぐ |
+| [buy:usbc] | USB-C のケーブルと USB の充電器（5V 1A 以上） | 1組 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E5%85%85%E9%9B%BB%E5%99%A8+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://ja.aliexpress.com/w/wholesale-usb-c-cable-charger-5v.html) | AI カメラの電源。首といっしょに動くので、細くて曲がりやすいケーブル（1m 以上）。作るときは PC につなぐ |
+| [buy:jumper-mf] | オス-メスのジャンパーワイヤー（30cm） | 3本 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://ja.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | AI カメラとピコをつなぐ。首が動いても引っぱられない長さ |
 
 ### AI カメラを用意する
 
@@ -1139,6 +1147,19 @@ vela --accelerator-config ethos-u55-64 --config vela_config.ini --system-config 
 
 6. SenseCraft AI のページで AI カメラにつなぎ、**Upload Custom AI Model** を押す。名前、ファイル（`…_vela.tflite`）、クラス（`0: crow`、`1: person`）を入れて送る。カラスの写真をカメラに見せて、`crow` の枠が付けば成功
 
+### 首振りの頭に付ける
+
+[role:hw]
+
+AI カメラ（基板とカメラ）を、ノズルのすぐ上に付けます。合わせて 10g くらいと軽いので、MG90S のままで動きます。
+
+1. ノズルの台（上下のサーボの金具）の上に、AI カメラの基板を両面テープで止め、結束バンドでも留める
+2. カメラは、レンズがノズルと同じ向きになるように、基板の前に両面テープで止める。SenseCraft AI の画面で、写真が上下さかさまになっていないかを確かめる
+3. ジャンパーワイヤー3本と USB-C のケーブルを、首振りの台のうしろでゆるい輪にして、結束バンドで台に留める
+4. 電源を入れる前に、首を手でゆっくり左右・上下いっぱいに回し、線が引っぱられないか、ほかの物に当たらないかを見る
+
+箱の前の面の窓（第1段のカメラ用）は、雨が入らないようにテープでふさぎます。
+
 ### ピコにつなぐ
 
 [role:hw]
@@ -1155,7 +1176,7 @@ OV7670 の 18本の線を外し、AI カメラの3本をつなぎます。GP12�
 | D5（SCL） | GP13 | 17番 |
 | GND | GND | 38番 |
 
-AI カメラの電気は USB-C から取ります（作るときは PC、ベランダでは USB の充電器）。
+線は、首振りの台のうしろの輪を通して、箱の中へ入れます。AI カメラの電気は USB-C から取ります（作るときは PC、ベランダでは USB の充電器）。
 
 ### ピコのプログラム
 
@@ -1175,6 +1196,7 @@ target_link_libraries(crow_ai
 
 ```cpp run
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include "pico/stdlib.h"
 #include "hardware/clocks.h"
@@ -1195,12 +1217,17 @@ const int CROW = 0, PERSON = 1;
 const int SCORE = 60;               // カラスは、確かさ（0〜100）がこれ以上の枠だけねらう
 const int PERSON_SCORE = 30;        // 人は、確かさがこれ以上なら止める（低めにして、見落とさない）
 
-// ねらいを合わせて書きかえる数（AI カメラの枠の真ん中と、そこに水が当たった角度）
-const float X1 = 50, Y1 = 50, PAN1 = 100, TILT1 = 80;      // 的1
-const float X2 = 140, Y2 = 140, PAN2 = 80, TILT2 = 100;    // 的2
+// ねらいを合わせて書きかえる数: 水がカラスに当たるときの、写真の中のカラスの真ん中（写真は 192×192）
+const int TX = 96, TY = 118;
+const float DEG_PER_PX = 0.25f;     // 写真の1点が何度か（OV5647-62 で、だいたい 0.25度）
+const float GAIN = 0.6f;            // 1回に、ずれの何割だけ首を動かすか（行き過ぎないように 1 より小さく）
+const int NEAR_PX = 8;              // カラスが TX・TY からこの点数まで近づいたら、水を出す
 const int PAN_MIN = 45, PAN_MAX = 135;
 const int TILT_MIN = 60, TILT_MAX = 120;
 const int SHOT_MS = 1500, SWEEP = 4, REST_MS = 10000, WAIT_MS = 10000;
+const int SETTLE_MS = 300;          // 首を動かしてから、写真がぶれなくなるまで待つ
+const int CHASE_MS = 4000;          // カラスを追うのはここまで。合わなければ、あきらめて見張りに戻る
+const int LOOK_MS = 3000;           // 見張りの間、1か所を見る長さ（左・真ん中・右・真ん中の順に見回す）
 const int CHECK_MS = 60000, RETRY_MS = 10000;   // 知らせがこれだけなければ、映っているかを確かめる（映らない間は RETRY_MS ごと）
 
 // ---- 首振りと水（第1段と同じ）
@@ -1218,14 +1245,6 @@ void servo_set(uint pin, int deg) {
 
 int limit(int v, int lo, int hi) {
     return v < lo ? lo : (v > hi ? hi : v);
-}
-
-int pan_for(float x) {
-    return limit((int)(PAN1 + (x - X1) * (PAN2 - PAN1) / (X2 - X1)), PAN_MIN, PAN_MAX);
-}
-
-int tilt_for(float y) {
-    return limit((int)(TILT1 + (y - Y1) * (TILT2 - TILT1) / (Y2 - Y1)), TILT_MIN, TILT_MAX);
 }
 
 void shoot(int p, int t, int ms, int sweep) {
@@ -1344,6 +1363,22 @@ int read_int(const char *s, const char *key) {
     return v;
 }
 
+// 見分けた結果から、いちばん確かなカラスを crow に入れ、人がいるかを person に入れる。カラスがいれば true
+bool pick(const char *msg, Box *crow, bool *person) {
+    Box boxes[10];
+    int n = read_boxes(msg, boxes, 10);
+    bool found = false;
+    *person = false;
+    for (int i = 0; i < n; i++) {
+        if (boxes[i].target == PERSON && boxes[i].score >= PERSON_SCORE) *person = true;
+        if (boxes[i].target == CROW && boxes[i].score >= SCORE && (!found || boxes[i].score > crow->score)) {
+            *crow = boxes[i];
+            found = true;
+        }
+    }
+    return found;
+}
+
 // 映っているかを確かめる。1回だけ見分けてもらうと、何もいなくても結果が1つ返ってくる
 bool checking = false;                            // 確かめている
 absolute_time_t asked;                            // 確かめを頼んだ時刻
@@ -1352,6 +1387,82 @@ void check_camera() {
     ai_write("AT+INVOKE=1,0,1\r\n");
     checking = true;
     asked = get_absolute_time();
+}
+
+// 見張りの形: ずっと見分けて、結果（枠）が変わったときだけ送ってもらう
+void watch() {
+    static char m[2048];
+    while (ai_message(m, sizeof(m)) == 1) {
+    }                                             // 前の知らせは捨てる
+    ai_write("AT+INVOKE=-1,1,1\r\n");
+}
+
+// 首を止めた今の写真を、1回だけ見分けてもらう。結果が来たら true
+// 命令への返事（type 0）のあとに来た結果だけ使う（それより前の結果は、首を動かす前の写真）
+bool look(Box *crow, bool *found, bool *person) {
+    static char m[2048];
+    while (ai_message(m, sizeof(m)) == 1) {
+    }                                             // たまっている知らせは捨てる
+    ai_write("AT+INVOKE=1,0,1\r\n");
+    bool replied = false;
+    absolute_time_t t0 = get_absolute_time();
+    while (absolute_time_diff_us(t0, get_absolute_time()) < 2000 * 1000LL) {
+        watchdog_update();
+        int got = ai_message(m, sizeof(m));
+        if (got < 0) return false;                // AI カメラが返事をしない
+        if (got == 0) {
+            sleep_ms(20);
+            continue;
+        }
+        int type = read_int(m, "\"type\"");
+        if (type == 0) replied = true;
+        if (type == 1 && replied) {
+            if (read_int(m, "\"code\"") > 0) return false;   // 写真が撮れなかった
+            *found = pick(m, crow, person);
+            return true;
+        }
+    }
+    return false;
+}
+
+// ずれ（点）を、首を動かす角度にする。NEAR_PX の中なら動かさない。小さくても1度は動かす
+int deg_for(int d) {
+    if (abs(d) <= NEAR_PX) return 0;
+    int s = (int)(d * DEG_PER_PX * GAIN);
+    return s != 0 ? s : (d > 0 ? 1 : -1);
+}
+
+// カラスが写真の TX・TY に来るまで首を動かし、来たら水を出す
+void chase(Box crow, int &pan, int &tilt) {
+    absolute_time_t t0 = get_absolute_time();
+    while (true) {
+        int dx = crow.x - TX, dy = crow.y - TY;
+        if (abs(dx) <= NEAR_PX && abs(dy) <= NEAR_PX) {
+            printf("水を出す 左右 %d 上下 %d\n", pan, tilt);
+            shoot(pan, tilt, SHOT_MS, SWEEP);
+            rest(REST_MS);
+            return;
+        }
+        if (absolute_time_diff_us(t0, get_absolute_time()) > CHASE_MS * 1000LL) {
+            printf("合わなかった（首の範囲の外か、カラスが動き続けた）\n");
+            return;
+        }
+        pan = limit(pan - deg_for(dx), PAN_MIN, PAN_MAX);       // カラスが右（x が大きい）なら、右（角度が小さいほう）へ
+        tilt = limit(tilt - deg_for(dy), TILT_MIN, TILT_MAX);   // カラスが下（y が大きい）なら、下へ
+        servo_set(PAN, pan);
+        servo_set(TILT, tilt);
+        printf("追う 左右 %d 上下 %d（ずれ x %d y %d）\n", pan, tilt, dx, dy);
+        rest(SETTLE_MS);
+        bool found = false, person = false;
+        if (!look(&crow, &found, &person) || !found) {
+            printf("見失った\n");
+            return;
+        }
+        if (person) {
+            printf("人がいるので止める\n");
+            return;
+        }
+    }
 }
 
 int main() {
@@ -1383,10 +1494,11 @@ int main() {
     printf("合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る\n");
 
     static char msg[2048];
-    Box boxes[10];
     bool guard = false, touched = false;
     absolute_time_t start = get_absolute_time();
     absolute_time_t shown = start;                // 合わせるときに、最後に枠を出した時刻
+    absolute_time_t looked = start;               // 見張りで、首を今の所へ向けた時刻
+    int spot = 0;                                 // 見回しの何か所めか
     bool lost = false;                            // AI カメラが返事をしない（電源が切れた）
     bool blind = false;                           // 映らない（帯の線が抜けた）
     absolute_time_t heard = start;                // AI カメラから、最後に知らせが来た時刻
@@ -1416,6 +1528,16 @@ int main() {
         if (!guard && !touched && !tud_mounted() && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
             guard = true;
             printf("見張りを始める\n");
+        }
+        // 見張りの間は、首を左・真ん中・右・真ん中と向けて見回す（カメラは首といっしょに動く）
+        if (guard && absolute_time_diff_us(looked, get_absolute_time()) > LOOK_MS * 1000LL) {
+            const int spots[4] = {PAN_MIN, (PAN_MIN + PAN_MAX) / 2, PAN_MAX, (PAN_MIN + PAN_MAX) / 2};
+            spot = (spot + 1) % 4;
+            pan = spots[spot];
+            tilt = (TILT_MIN + TILT_MAX) / 2;
+            servo_set(PAN, pan);
+            servo_set(TILT, tilt);
+            looked = get_absolute_time();
         }
 
         int got = ai_message(msg, sizeof(msg));
@@ -1455,34 +1577,30 @@ int main() {
         blind = false;
         if (checking) {                               // 確かめの結果が来た。見張りの形に戻す
             checking = false;
-            ai_write("AT+INVOKE=-1,1,1\r\n");         // ずっと見分けて、結果（枠）が変わったときだけ送る
+            watch();
         }
-        int n = read_boxes(msg, boxes, 10);
-        const Box *crow = nullptr;
+        Box crow;
         bool person = false;
-        for (int i = 0; i < n; i++) {
-            if (boxes[i].target == PERSON && boxes[i].score >= PERSON_SCORE) person = true;
-            if (boxes[i].target == CROW && boxes[i].score >= SCORE && (crow == nullptr || boxes[i].score > crow->score)) crow = &boxes[i];
-        }
-        if (crow == nullptr) continue;
+        if (!pick(msg, &crow, &person)) continue;
         if (!guard) {                                 // 合わせるときは、1秒に1回だけ出す
             if (absolute_time_diff_us(shown, get_absolute_time()) < 1000 * 1000) continue;
             shown = get_absolute_time();
         }
-        printf("カラス x %d y %d 確かさ %d%s\n", crow->x, crow->y, crow->score, person ? "（人もいる）" : "");
+        printf("カラス x %d y %d 確かさ %d%s\n", crow.x, crow.y, crow.score, person ? "（人もいる）" : "");
         if (guard && !person) {
-            int p = pan_for(crow->x), t = tilt_for(crow->y);
-            printf("水を出す 左右 %d 上下 %d\n", p, t);
-            shoot(p, t, SHOT_MS, SWEEP);
-            rest(REST_MS);
-            while (ai_message(msg, sizeof(msg)) == 1) {
-            }                                         // 休んでいる間にたまった知らせは捨てる
+            chase(crow, pan, tilt);
+            watch();                                  // 見張りの形に戻す（追う間に頼んだ1回だけの見分けを、ずっとに）
+            looked = heard = get_absolute_time();
         }
     }
 }
 ```
 
-- `ai_write("AT+INVOKE=-1,1,1\r\n")` で、AI カメラはずっと見分け続け、結果が変わったときだけ `{"type": 1, "name": "INVOKE", … "boxes": [[95, 80, 30, 24, 87, 0]]}` のような知らせを送ってきます。`-1` は「ずっと」、真ん中の `1` は「変わったときだけ」、最後の `1` は「写真は送らず、結果だけ」です
+- カラスが見つかると、`chase()` で追います。カラスの枠の真ん中 (x, y) と、水が当たる所（`TX`・`TY`）のずれに、写真の1点の角度 `DEG_PER_PX` を掛けて、首を動かす角度にします。一度に全部は動かさず、`GAIN`（6割）だけ動かします。`SETTLE_MS`（0.3秒）待ってから `look()` でもう一度見て、ずれが `NEAR_PX`（8点）までになったら水を出します
+- `look()` は、首を止めてから撮った写真で見分けてもらいます。`AT+INVOKE=1,0,1`（1回だけ）を送り、その命令への返事より後に来た結果だけを使います。首を動かしている間の、ぶれた写真の結果を使わないためです
+- `CHASE_MS`（4秒）たっても合わないとき（カラスが首の範囲の外にいる・動き続けている）は、あきらめて見張りに戻ります
+- 見張りの間は、`LOOK_MS`（3秒）ごとに、首を左・真ん中・右・真ん中と向けて見回します。カメラが首といっしょに動くので、カメラ1つで広く見られます
+- `watch()` の `AT+INVOKE=-1,1,1` で、AI カメラはずっと見分け続け、結果が変わったときだけ `{"type": 1, "name": "INVOKE", … "boxes": [[95, 80, 30, 24, 87, 0]]}` のような知らせを送ってきます。`-1` は「ずっと」、真ん中の `1` は「変わったときだけ」、最後の `1` は「写真は送らず、結果だけ」です
 - 枠の6つの数は、真ん中の x・y、幅、高さ、確かさ（0〜100）、クラスの番号（0 がカラス、1 が人）です
 - 人の枠があるときは、カラスがいても水を出しません（`（人もいる）` と出ます）。人は、確かさが `PERSON_SCORE`（30）と低くても止めます。カラスを逃すより、人に水をかけるほうが困るからです
 - 何もいない間は、知らせは来ません。24時間見張るので、むだなやりとりをしないためです
@@ -1492,17 +1610,33 @@ int main() {
 
 書き込んだら、まずつながったかを確かめます。Serial Monitor を開き、印刷したカラスの写真をカメラに見せます。`カラス x 52 y 47 確かさ 82` のように出れば、AI カメラからピコまでつながっています。
 
-ねらいの合わせ方は、第1段と同じです。手を振る代わりに、**カラスの写真を印刷して**的の所に置きます。`カラス x 52 y 47 確かさ 82` の x と y を書き留め、`f` で水を当てて角度を書き留めます。AI カメラの x と y は、第1段の写真の点の場所とは数の大きさが違うので、必ず合わせ直します。
+#### 水が当たる所を測る
+
+水がカラスに当たるときに、カラスが写真のどこに写っているか（`TX`・`TY`）を測ります。写真は 192×192 の点で、真ん中は (96, 96) です。水は遠くへ飛ぶほど下に落ちるので、ノズルはカラスより少し上を向きます。カメラもいっしょに上を向くので、カラスは写真の真ん中より少し下に写ります。
+
+1. **カラスの写真を印刷して**、カラスがよくとまる所（手すりなど）に置く
+2. AC アダプターをコンセントに差し、USB で PC につなぐ。Serial Monitor を開く
+3. `a` `d`（左右）と `w` `s`（上下）で、ノズルを印刷したカラスに向ける。`f` を押すと 0.3秒だけ水が出るので、カラスに当たるまで直す
+4. 当たったら、そのとき出ている `カラス x 98 y 121` の x と y を書き留める
+5. 書き留めた数を、プログラムの `TX` と `TY` に書き、もう一度書き込む
+6. `g` で見張りを始め、印刷したカラスを少しずらして置く。首がカラスのほうへ動いて水が当たれば、合わせ終わり
+
+```cpp
+const int TX = 98, TY = 121;        // 書き留めた数の例
+```
 
 #### Serial Monitor の読み方
 
 ```text
 合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る
-カラス x 52 y 47 確かさ 82        ← 印刷したカラスを的1 に置いた
+カラス x 52 y 47 確かさ 82        ← 印刷したカラスを置いた
 ねらい 左右 96 上下 84
+カラス x 98 y 121 確かさ 85       ← f で水が当たった。この x と y を TX・TY に
 見張りを始める
-カラス x 98 y 66 確かさ 74
-水を出す 左右 89 上下 91
+カラス x 150 y 90 確かさ 74
+追う 左右 83 上下 94（ずれ x 52 y -31）
+追う 左右 80 上下 95（ずれ x 21 y -12）
+水を出す 左右 80 上下 95
 カラス x 101 y 70 確かさ 71（人もいる）
 ```
 
@@ -1514,6 +1648,12 @@ int main() {
 | `AI カメラが映らない。帯の線を確かめる` | カメラの帯の線が抜けたか、裏返し。AI カメラの USB-C を抜いてから帯の線を差し直し、USB-C を差す（AI カメラは、電源を入れたときにカメラを探す）。直ると `AI カメラが映った` と出る |
 | `カラス …` は出るのに、確かさがいつも低い | 学習の写真が足りない。ベランダで撮った写真を足して、学習し直す |
 | 人にも `カラス` と出る | `crow` と `person` のクラスの番号が逆。`classes.txt` の順を見て、`CROW`・`PERSON` を直す |
+| `追う …` が何回も出て、首が行ったり来たりする | 1回に動かしすぎている。`GAIN` を小さく（0.4 など）する |
+| 首が、カラスから離れるほうへ動く | カメラが上下さかさまに付いている。SenseCraft AI の画面で、写真が正しい向きになるように付け直す |
+| `合わなかった` がよく出る | カラスが首の範囲（`PAN_MIN` など）の外にいる。とまる所が範囲に入るように、雲台で箱の向きを直す |
+| `見失った` がよく出る | 首を動かしたあとの写真がぶれている。`SETTLE_MS` を大きく（500 など）する |
+| 水がカラスの上や下を通る | カラスまでの遠さが、合わせたときと違う（遠いほど水は下に落ちる）。カラスがよくとまる所で合わせ直す |
+| 首を振ると、線が引っぱられる | 首振りの台のうしろの輪を大きくする |
 
 ## ベランダの手すりに付ける
 
@@ -1524,7 +1664,7 @@ int main() {
 1. 箱の底の真ん中に、ドリルで 6.5mm の穴をあける
 2. 雲台のネジを穴に下から通し、箱の中からワッシャーとナットで締める
 3. 首振りの台を、箱のふたの上にねじか両面テープで止める。サーボの線は、ふたの小さな穴から中へ通す
-4. カメラが外を見られるように、箱の前の面に窓をあけ、中から両面テープでカメラを止める
+4. 第1段のカメラが外を見られるように、箱の前の面に窓をあけ、中から両面テープでカメラを止める（第2段の AI カメラは、首振りの頭に付ける）
 5. クランプを手すりに挟んでねじを締め、雲台を付ける。カメラとノズルが**自分のベランダの中**（カラスの来る所）を向くように箱の向きを合わせ、雲台のつまみを締める
 6. 落下防止ワイヤーを、手すりと箱の穴に通して止める
 7. ポンプ・電磁弁・ペットボトルは床に置く。電磁弁から出るチューブを手すりに結束バンドで止めて、ノズルまで通す
@@ -1542,7 +1682,8 @@ int main() {
 | 所 | 担当 | この付録 | 売る物 |
 | --- | --- | --- | --- |
 | 取り付け | [role:hw] | 手すりにクランプと雲台 | 牛舎の柱・梁・単管パイプに金具（U ボルトなど）。脚立の上で1人で付けられる |
-| 見た目 | [role:hw] | サーボ・チューブ・線が外に出ている | 首振りもまとめて1つのカバーに入れる。外に出るのは電源とホースの2本だけ。カメラも首振りの頭に載せると、ねらいは「カラスを写真の真ん中に」で済み、牧場ごとの合わせがほぼいらない |
+| 見た目 | [role:hw] | サーボ・チューブ・線が外に出ている | 首振りもまとめて1つのカバーに入れる。外に出るのは電源とホースの2本だけ |
+| カメラ | [role:both] | 第2段は、首振りの頭のカメラ1つ（首を振っている間、ほかの所は見えない） | 動かない広角のカメラで全体を見張り、頭のカメラでねらう。ラズパイ 5 ならカメラの口が2つある。頭のカメラの線は首を振るたびに曲がるので、回る範囲を決めて、ゆるい輪にする |
 | 首振り | [role:hw] | MG90S | ステッピングモーターと静かなドライバー。すり減る所が少なく、牛が驚きにくい（防水のサーボは、中のギアがすり減る） |
 | 水 | [role:hw] | ペットボトル・ポンプ・電磁弁（水道でも試せる） | 水道でもタンクでも使える形。本体はいつも電磁弁で水を出し、水道ならそのままつなぐ（ポンプがいらず長持ち）。水道がない所は、タンクとポンプのセットを水道の代わりにつなぐ（ポンプは撃つときだけ回る）。プログラムはどちらも同じ。撃ったあと水を抜いて凍らせない。首振りの回る所に回転継手を入れ、ホースが曲げ疲れで割れないようにする |
 | 電源 | [role:hw] | AC アダプター（部屋の中） | 牛舎の 100V から、PSE の付いた防水の電源 |
@@ -1550,7 +1691,7 @@ int main() {
 | ねらいの合わせ方 | [role:sw] | PC の Serial Monitor | スマホの画面かボタン |
 | 見てわかる所 | [role:both] | Serial Monitor | 動いているかのランプ（緑・赤）と、近くで作業するときに押す「1時間止める」ボタン |
 | AI | [role:sw] | 第2段の Grove Vision AI V2 | 同じ NPU 付きのボード。売る物には録画がいらないので、ラズパイ 5 を使うより1台約2万円安い。何年手に入るかもくらべる。ラズパイを使うなら、停電で SD カードが壊れないように読み取り専用にする |
-| ラズパイ 5 とつなぐとき | [role:both] | つながない（AI カメラが I2C でカラスの x,y をピコに送り、ピコが角度に直す） | ラズパイが角度を決め、UART（115200bps）で1行の文字にしてピコに送る（例 `SHOT 96 84 1500`）。ピコは角度だけ受け取り、首の範囲と水の長さで止める |
+| ラズパイ 5 とつなぐとき | [role:both] | つながない（AI カメラが I2C でカラスの x,y をピコに送り、ピコが首を動かして合わせる） | ラズパイが角度を決め、UART（115200bps）で1行の文字にしてピコに送る（例 `SHOT 96 84 1500`）。ピコは角度だけ受け取り、首の範囲と水の長さで止める |
 
 牛舎では、ほこりやクモの巣でカメラの窓が汚れる、アンモニアでさびる、高圧洗浄の水がかかる、牛がなめたりかじったりする、ということも起きます。窓は外して拭ける形にして、ねじはステンレスにし、牛の届かない高さに付けます。
 
@@ -1559,9 +1700,9 @@ int main() {
 ## まとめ
 
 - 第1段は OV7670 とピコだけで作る。16×16 のます目の明るさを前の写真とくらべて、変わったます目の真ん中を「動いた所」にする
-- 第2段は Grove Vision AI V2 が、学習したカラスと人の枠を I2C でピコに送る。カラスがいて人がいないときだけ水を出す
+- 第2段は、首振りの頭に載せた Grove Vision AI V2 が、学習したカラスと人の枠を I2C でピコに送る。カラスがいて人がいないときだけ水を出す
 - 首振りはサーボ2つ（GP6・GP7）。20ms ごとの 0.5〜2.5ms のパルスで角度が決まる
-- 写真の中の場所を角度にするには、2つの的で「この場所ならこの角度で当たる」を測り、その間をまっすぐの線で決める
+- 第1段は、2つの的で「写真のこの場所ならこの角度で当たる」を測り、その間をまっすぐの線で角度を決める。第2段はカメラが首といっしょに動くので、カラスが写真の水の当たる所（`TX`・`TY`）に来るまで首を動かす
 - ポンプと電磁弁は 12V。MOSFET モジュール（GP22・GP26）で入れたり切ったりし、それぞれにダイオード 1N4007 を付ける。ポンプを先に回し、0.3秒たってから電磁弁を開ける。サーボとピコの 5V は、降圧モジュールで 12V から作る
 - AI カメラは、Grove の口（5V）ではなく、XIAO 用の穴の SDA・SCL（3.3V）でピコにつなぐ
 - 水は自分のベランダの中だけに出し、首の範囲をプログラムでしぼる
@@ -1597,6 +1738,10 @@ E: ポンプを回して 0.3秒たち、水の圧が上がってから電磁弁�
 Q: AI カメラ（Grove Vision AI V2）の I2C のアドレスは、16進数でいくつですか。
 A: 0x62 | 62
 E: ピコは 0x62 に、AT+… の命令を送り、枠の知らせを受け取ります。
+
+Q: 第2段で、水がカラスに当たるとき、カラスは写真の真ん中より上と下の、どちらに写りますか。
+A: 下 | した | 下に写る
+E: 水は遠くへ飛ぶほど下に落ちるので、ノズルはカラスより少し上を向きます。カメラもノズルといっしょに上を向くので、カラスは写真の真ん中より少し下に写ります。だから `TY` は 96 より大きくなります。
 
 Q: AI カメラの Grove の4本の線の口の SDA・SCL は、何 V で動きますか。
 A: 5V | 5 | 5ボルト
