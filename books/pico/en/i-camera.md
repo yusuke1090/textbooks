@@ -11,14 +11,14 @@ We build it in two stages. The pan-tilt and water parts are the same in both sta
 | Stage | What finds the target | Does it tell crows apart? |
 | --- | --- | --- |
 | Stage 1 | The OV7670 camera and the Pico. Places that changed since the last picture | No. Anything that moves, people or cats, gets water too |
-| Stage 2 | An AI camera (Grove Vision AI V2) riding on the pan-tilt head. Boxes around crows it has learned | Yes. It does not spray while a person is in view |
+| Stage 2 | An AI camera (Grove Vision AI V2) in a small case on the pan-tilt head. Boxes around crows it has learned | Yes. It does not spray while a person is in view |
 
 ## The overall shape
 
 ![The finished system in 3D (tap a part for its name and size, 🧩 Exploded to spread out the inside, ▶ Play to watch it spray)](3d/crow.html?en)
 
 ```text
-Camera             finds a crow (in stage 1, anything that moves) and gives its place in the picture (in stage 2 it rides on the pan-tilt head)
+Camera             finds a crow (in stage 1, anything that moves) and gives its place in the picture (in stage 2 it goes in a case on the pan-tilt head)
    │
    ▼
 Pico               decides the pan-tilt angles from the place in the picture
@@ -87,7 +87,7 @@ Decide on one home for testing. The balcony tests and the AI camera's photo coll
 | --- | --- | --- | --- | --- |
 | [buy:clamp] | Super clamp (for cameras, with a 1/4-inch screw) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%97+%E3%82%AB%E3%83%A1%E3%83%A9+1%2F4) · [AliExpress](https://www.aliexpress.com/w/wholesale-super-clamp-camera-mount.html) | Grips the handrail. Measure the handrail and choose one that opens wide enough (15–50 mm, for example). About 1,000 yen |
 | [buy:ballhead] | Mini ball head (1/4 inch) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%9F%E3%83%8B+%E8%87%AA%E7%94%B1%E9%9B%B2%E5%8F%B0+1%2F4) · [AliExpress](https://www.aliexpress.com/w/wholesale-mini-ball-head-camera.html) | Lets you turn the box and lock it. About 500 yen |
-| [buy:box] | Plastic box with a lid (about 15×10×7 cm) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+%E3%83%97%E3%83%A9%E3%82%B9%E3%83%81%E3%83%83%E3%82%AF+150x100x70) · [AliExpress](https://www.aliexpress.com/w/wholesale-waterproof-junction-box-150x100x70.html) | Holds the breadboard, step-down module and MOSFET module. From a 100-yen shop |
+| [buy:box] | Plastic box with a lid (about 11.5×9×5.5 cm) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+%E3%83%97%E3%83%A9%E3%82%B9%E3%83%81%E3%83%83%E3%82%AF+115x90x55) · [AliExpress](https://www.aliexpress.com/w/wholesale-waterproof-junction-box-115x90x55.html) | Holds the breadboard, step-down module and MOSFET module. From a 100-yen shop |
 | [buy:nut] | 1/4-inch nut (for cameras) and washer | 1 set | [Amazon](https://www.amazon.co.jp/s?k=1%2F4%E3%82%A4%E3%83%B3%E3%83%81+%E3%83%8A%E3%83%83%E3%83%88+%E3%82%AB%E3%83%A1%E3%83%A9) · [AliExpress](https://www.aliexpress.com/w/wholesale-camera-1-4-inch-nut.html) | Fixes the bottom of the box to the ball head |
 | [buy:safetywire] | Safety wire (for cameras) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%AB%E3%83%A1%E3%83%A9+%E8%90%BD%E4%B8%8B%E9%98%B2%E6%AD%A2%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC) · [AliExpress](https://www.aliexpress.com/w/wholesale-camera-safety-wire.html) | Ties the box to the handrail, so it does not fall even if the clamp comes off |
 | [buy:ties] | Cable ties | A few | [Amazon](https://www.amazon.co.jp/s?k=%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89+%E8%80%90%E5%80%99%E6%80%A7) · [AliExpress](https://www.aliexpress.com/w/wholesale-uv-resistant-cable-ties.html) | Fix the tube and wires to the handrail |
@@ -993,7 +993,7 @@ spray pan 91 tilt 89
 
 ## Stage 2: aiming only at crows with AI
 
-Change the camera to the **Grove Vision AI V2**, which has a chip for AI, and **put it on the pan-tilt head, just above the nozzle**. The AI camera finds "crow boxes" and "person boxes" and sends them to the Pico over I2C. The Pico moves the head until the crow is at "the place where the water hits" in the picture, and then sprays. It does not spray while a person is in view. The pan-tilt and water wiring stays as in stage 1.
+Change the camera to the **Grove Vision AI V2**, which has a chip for AI, and **put it in a small case on the pan-tilt head, right above the nozzle**. The AI camera finds "crow boxes" and "person boxes" and sends them to the Pico over I2C. The Pico moves the head until the crow is at "the place where the water hits" in the picture, and then sprays. It does not spray while a person is in view. The pan-tilt and water wiring stays as in stage 1.
 
 Because the camera moves with the nozzle, you get these benefits:
 
@@ -1004,7 +1004,7 @@ Because the camera moves with the nozzle, you get these benefits:
 On the other hand, while the head is turned one way, it cannot see anywhere else. The product adds a fixed wide-angle camera to watch the whole area ("Turning it into a product").
 
 ```text
-AI camera (Grove Vision AI V2)   rides on the pan-tilt head. Takes pictures and gives boxes for the crows and people it has learned
+AI camera (Grove Vision AI V2)   in a case on the pan-tilt head. Takes pictures and gives boxes for the crows and people it has learned
    │ I2C (2 wires)
    ▼
 Pico                             moves the head until the crow box is at the place in the picture where the water hits
@@ -1019,6 +1019,7 @@ Pico                             moves the head until the crow box is at the pla
 | [buy:header] | Pin headers (1 row, 7 pins) | 2 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | Solder them into the AI camera's XIAO holes |
 | [buy:usbc] | USB-C cable and USB charger (5 V, 1 A or more) | 1 set | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E5%85%85%E9%9B%BB%E5%99%A8+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://www.aliexpress.com/w/wholesale-usb-c-cable-charger-5v.html) | Power for the AI camera. It moves with the head, so use a thin, flexible cable (1 m or more). Use the PC while you build it |
 | [buy:jumper-mf] | Male–female jumper wires (30 cm) | 3 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | Join the AI camera to the Pico. Long enough not to pull when the head moves |
+| [buy:headcase] | Small plastic case (bigger than 45×28×26 mm inside, up to about 55×35×35 mm outside) | 1 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%97%E3%83%A9%E3%82%B9%E3%83%81%E3%83%83%E3%82%AF%E3%82%B1%E3%83%BC%E3%82%B9+%E5%B0%8F%E5%9E%8B+%E9%9B%BB%E5%AD%90%E5%B7%A5%E4%BD%9C) · [AliExpress](https://www.aliexpress.com/w/wholesale-small-plastic-project-box.html) | Holds the AI board and camera on the pan-tilt head. Pick a light one. A small case from a 100-yen shop is fine |
 
 ### Getting the AI camera ready
 
@@ -1151,12 +1152,13 @@ vela --accelerator-config ethos-u55-64 --config vela_config.ini --system-config 
 
 [role:hw]
 
-Fit the AI camera (board and camera) just above the nozzle. Together they weigh only about 10 g, so the MG90S servos can still move them.
+Put the AI camera (board and camera) in a small case and fit it right above the nozzle. The camera is not left bare: only the lens looks out of a hole in the front of the case. With the case it weighs only about 30 g, so the MG90S servos can still move it.
 
-1. Fix the AI camera board on top of the nozzle plate (the tilt servo's bracket) with double-sided tape, and hold it with a cable tie too
-2. Fix the camera to the front of the board with double-sided tape, with the lens facing the same way as the nozzle. Check on the SenseCraft AI screen that the picture is not upside down
-3. Make a loose loop of the 3 jumper wires and the USB-C cable behind the pan-tilt, and fix it to the base with a cable tie
-4. Before turning the power on, slowly turn the head by hand all the way left, right, up and down, and check that the wires do not pull or catch on anything
+1. Make a hole for the lens (about 10 mm across) in the middle of the front of the case, and a hole in the back for the wires
+2. Fix the AI camera board to the bottom of the case with double-sided tape. Fix the camera inside the front, with double-sided tape, so the lens looks out of the front hole. Check on the SenseCraft AI screen that the picture is not upside down
+3. Fix the case on top of the nozzle plate (the tilt servo's bracket) with double-sided tape and a cable tie. Run the nozzle under the case, so that from above the lens and the nozzle sit on one line (in the middle, left to right) and face the same way
+4. Make a loose loop of the 3 jumper wires and the USB-C cable behind the pan-tilt, and fix it to the base with a cable tie
+5. Before turning the power on, slowly turn the head by hand all the way left, right, up and down, and check that the wires do not pull and the case does not hit anything
 
 Tape over the window in the front of the box (it was for the stage 1 camera) so rain does not get in.
 
@@ -1663,8 +1665,8 @@ crow x 101 y 70 confidence 71 (person too)
 
 1. Drill a 6.5 mm hole in the middle of the bottom of the box
 2. Pass the ball head's screw up through the hole and tighten it from inside the box with the washer and nut
-3. Fix the pan-tilt to the top of the box lid with screws or double-sided tape. Pass the servo wires into the box through a small hole in the lid
-4. Cut a window in the front of the box so the stage 1 camera can see out, and fix the camera from inside with double-sided tape (the stage 2 AI camera goes on the pan-tilt head)
+3. Fix the pan-tilt to the middle of the box lid with screws or double-sided tape. Pass the servo wires into the box through a small hole in the lid
+4. Cut a window in the middle of the front of the box (right below the pan axis) so the stage 1 camera can see out, and fix the camera from inside with double-sided tape. The camera and the pan-tilt sit on one vertical line, so the crow's left-right direction seen by the camera is the direction to turn the head (the stage 2 AI camera goes in the case on the pan-tilt head)
 5. Clamp the super clamp onto the handrail, tighten it and attach the ball head. Turn the box so the camera and nozzle face **into your own balcony** (where crows come), and tighten the ball head's knob
 6. Pass the safety wire through the handrail and a hole in the box and fasten it
 7. Put the pump, valve and plastic bottle on the floor. Fix the tube from the valve along the handrail with cable ties and run it to the nozzle
@@ -1700,9 +1702,9 @@ Even when making it cheaper, do not cut the fuse, the PSE-marked power supply, t
 ## Summary
 
 - Stage 1 uses only the OV7670 and the Pico. It compares the brightness of 16×16 squares with the last picture and takes the middle of the changed squares as "where it moved"
-- In stage 2, the Grove Vision AI V2 on the pan-tilt head sends the Pico the boxes of the crows and people it has learned, over I2C. It sprays only when there is a crow and no person
+- In stage 2, the Grove Vision AI V2 in a case on the pan-tilt head sends the Pico the boxes of the crows and people it has learned, over I2C. It sprays only when there is a crow and no person
 - The pan-tilt is two servos (GP6, GP7). A 0.5–2.5 ms pulse every 20 ms sets the angle
-- In stage 1, measure "this place in the picture is hit at these angles" for two targets, and use a straight line between them to get the angles. In stage 2 the camera moves with the head, so it moves the head until the crow is at the place in the picture where the water hits (`TX`, `TY`)
+- In stage 1, measure "this place in the picture is hit at these angles" for two targets, and use a straight line between them to get the angles. Put the camera right below the pan axis. In stage 2 the camera moves with the head, so it moves the head until the crow is at the place in the picture where the water hits (`TX`, `TY`)
 - The pump and the valve are 12 V. MOSFET modules (GP22 and GP26) switch them on and off, each with a 1N4007 diode across it. The pump starts first, and the valve opens 0.3 seconds later. The 5 V for the servos and Pico is made from 12 V with a step-down module
 - Connect the AI camera to the Pico with the SDA and SCL on the XIAO holes (3.3 V), not the Grove socket (5 V)
 - Spray only inside your own balcony, and limit the head's range in the program
@@ -1738,6 +1740,10 @@ E: Run the pump, and after 0.3 seconds, once the pressure is up, open the valve.
 Q: What is the AI camera's (Grove Vision AI V2) I2C address in hexadecimal?
 A: 0x62 | 62
 E: The Pico sends AT+… commands to 0x62 and receives the box messages.
+
+Q: In stage 1, if you cut the camera window right below the pan axis, which stops being off: left-right or up-down?
+A: left-right | left right | sideways | horizontal
+E: The camera and the pan-tilt sit on one vertical line, so the crow's left-right direction seen by the camera is the direction to turn the head, near or far. Up-down is still off by the height between the camera and the nozzle and by how much the water drops, so you line it up with two targets.
 
 Q: In stage 2, when the water hits the crow, does the crow appear above or below the middle of the picture?
 A: below | Below | below the middle
