@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>カラス撃退のシステム（3D）</title>
 <!-- 付録H「カラス撃退のシステムを作る」の出来上がりの 3D。?en で英語。寸法は cm（手すりの高さ 108cm、箱 11.5×9×5.5cm）。
-     形は付録H の「ベランダの手すりに付ける」と images/mount.svg に合わせる: 手すり → スーパークランプ → 自由雲台 → 箱（ふたの真ん中に首振り、その真下の前の面に第1段のカメラの窓）、床にポンプ・電磁弁・ペットボトル。
-     第2段の AI カメラは小さなケースに入れて首振りの頭（ノズルの真上）に。箱は雲台で、カラスの来る左の手すりのほうへ回してある。🧴 タンク・🚰 水道 で、水の取り方を切り替える -->
+     形は付録H の「ベランダの手すりに付ける」と images/mount.svg に合わせる: 手すり → スーパークランプ → 自由雲台 → 箱（ふたの真ん中に首振り）、床にポンプ・電磁弁・ペットボトル。
+     AI カメラは小さなケースに入れて首振りの頭（ノズルの真上）に。箱は雲台で、カラスの来る左の手すりのほうへ回してある。🧴 タンク・🚰 水道 で、水の取り方を切り替える -->
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe2ee; font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; touch-action: none; }
@@ -29,7 +29,6 @@
 </head>
 <body>
 <div class="ui">
-  <div class="seg"><button type="button" id="s2" class="on"></button><button type="button" id="s1"></button></div>
   <div class="seg"><button type="button" id="wTank" class="on"></button><button type="button" id="wTap"></button></div>
   <button type="button" id="inside"></button>
   <button type="button" id="explode"></button>
@@ -50,10 +49,10 @@ import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer
 const EN = new URLSearchParams(location.search).has("en");
 if (EN) { document.documentElement.lang = "en"; document.title = "Crow-chasing system (3D)"; }
 const T = EN
-  ? { s2: "Stage 2 · AI", s1: "Stage 1", tank: "🧴 Tank", tap: "🚰 Tap", inside: "📦 Inside", explode: "🧩 Exploded", play: "▶ Play", stop: "■ Stop", whole: "🏠 Whole", near: "🔍 Device", hint: "Drag to turn · tap a part for its name and size · the blue pyramid is what the camera sees",
+  ? { tank: "🧴 Tank", tap: "🚰 Tap", inside: "📦 Inside", explode: "🧩 Exploded", play: "▶ Play", stop: "■ Stop", whole: "🏠 Whole", near: "🔍 Device", hint: "Drag to turn · tap a part for its name and size · the blue pyramid is what the camera sees",
       tankInfo: ["🧴 Tank", "The pump draws water from the bottle (a tank in a barn) and pushes it to the valve. It starts 0.3 s before each spray"],
       tapInfo: ["🚰 Tap water", "The hose from the faucet goes straight to the valve. No pump. The program is the same (the pump's MOSFET has nothing connected, so it only lights up)"] }
-  : { s2: "第2段 AI", s1: "第1段", tank: "🧴 タンク", tap: "🚰 水道", inside: "📦 箱の中", explode: "🧩 分解", play: "▶ 動かす", stop: "■ 止める", whole: "🏠 全体", near: "🔍 装置", hint: "ドラッグで回す・部品を押すと名前と寸法・青い四角すいはカメラに写る所",
+  : { tank: "🧴 タンク", tap: "🚰 水道", inside: "📦 箱の中", explode: "🧩 分解", play: "▶ 動かす", stop: "■ 止める", whole: "🏠 全体", near: "🔍 装置", hint: "ドラッグで回す・部品を押すと名前と寸法・青い四角すいはカメラに写る所",
       tankInfo: ["🧴 タンク", "ボトル（牛舎ではタンク）の水を、ポンプが吸い上げて電磁弁へ押し出す。ポンプは水を出す 0.3秒前から回る"],
       tapInfo: ["🚰 水道", "蛇口からのホースを、電磁弁にそのままつなぐ。ポンプはいらない。プログラムは同じ（ポンプの MOSFET は、何もつながっていないので光るだけ）"] };
 // 部品: [名前, 役目]（日本語・英語）、5つ目は寸法（[日本語, 英語] か、どちらも同じ文字）
@@ -61,7 +60,7 @@ const PARTS = {
   rail: ["手すり", "ベランダの手すり。クランプで挟んで付ける。カラスもよくとまる", "Handrail", "The balcony handrail. The clamp grips it, and crows like to perch on it", ["太さ 50mm・床から上まで 1,105mm（この 3D）", "50 mm thick, 1,105 mm from the floor to the top (in this 3D)"]],
   clamp: ["スーパークランプ", "手すりを挟んで、下のつまみのねじで締める", "Super clamp", "Grips the handrail; tighten the screw below", ["挟める幅 15〜50mm", "Grips 15–50 mm"]],
   ballhead: ["ミニ自由雲台", "箱をカラスの来るほうへ向けて、つまみで止める。箱の底にナットで付ける", "Mini ball head", "Turns the box toward where crows come and locks with the knob. Bolted to the box bottom", ["ねじ 1/4 インチ", "1/4-inch screw"]],
-  box: ["箱（ふた付き）", "中にブレッドボードと、降圧・MOSFET のモジュール。前の面の真ん中（首振りの真下）に、第1段のカメラの窓", "Box with lid", "Holds the breadboard and the buck and MOSFET modules. Window in the middle of the front (right below the pan-tilt) for the stage 1 camera", "115 × 90 × 55 mm"],
+  box: ["箱（ふた付き）", "中にブレッドボードと、降圧・MOSFET のモジュール。ふたの真ん中に首振り", "Box with lid", "Holds the breadboard and the buck and MOSFET modules. The pan-tilt sits in the middle of the lid", "115 × 90 × 55 mm"],
   breadboard: ["ブレッドボード", "ピコと線を差してつなぐ。はんだ付けしない", "Breadboard", "Holds the Pico and the wires, no soldering", ["約 82 × 55 × 8.5 mm", "About 82 × 55 × 8.5 mm"]],
   pico: ["ピコ", "カメラが見つけた場所から首振りの角度を決めて、水を出す", "Pico", "Decides the pan and tilt angles from the spot the camera found, then fires the water", "51 × 21 mm"],
   buck: ["降圧モジュール（LM2596）", "12V から、サーボとピコの 5V を作る", "Buck module (LM2596)", "Makes 5 V for the servos and the Pico from 12 V", ["約 43 × 21 × 14 mm", "About 43 × 21 × 14 mm"]],
@@ -73,12 +72,11 @@ const PARTS = {
   pan: ["首振り・左右（サーボ GP6）", "MG90S で左右に回る", "Pan (servo on GP6)", "An MG90S turns it left and right", ["サーボ 約 22.8 × 12.2 × 28.5 mm", "Servo about 22.8 × 12.2 × 28.5 mm"]],
   tilt: ["首振り・上下（サーボ GP7）", "MG90S で上下に向く", "Tilt (servo on GP7)", "An MG90S points it up and down", ["サーボ 約 22.8 × 12.2 × 28.5 mm", "Servo about 22.8 × 12.2 × 28.5 mm"]],
   nozzle: ["ノズル", "チューブの先。上下のサーボの台に結束バンドで止める", "Nozzle", "The end of the tube, zip-tied to the tilt plate", ["穴 1〜2mm", "1–2 mm hole"]],
-  cam1: ["カメラ OV7670（第1段）", "箱の窓から見る。首振りの軸の真下なので、左右の向きが首とそろう。前の写真とくらべて、動いた所を見つける。18本の線でピコへ", "OV7670 camera (stage 1)", "Looks out of the box window. Being right below the pan axis, its left-right matches the head. Finds what moved by comparing frames. 18 wires to the Pico", ["約 35 × 34 mm", "About 35 × 34 mm"]],
-  cam2: ["カメラ OV5647（第2段）", "頭のケースに入れ、ノズルの真上からノズルと同じ向きを見る。AI の基板と帯の線でつなぐ", "OV5647 camera (stage 2)", "In the head case right above the nozzle, looking the same way. Joined to the AI board by a ribbon cable", ["約 25 × 24 mm", "About 25 × 24 mm"]],
-  ai: ["AI の基板（第2段）", "Grove Vision AI V2。頭のケースに入れる。カラスと人の枠を、3本の線（I2C）でピコへ送る", "AI board (stage 2)", "Grove Vision AI V2, in the head case. Sends crow and person boxes to the Pico over 3 wires (I2C)", ["約 40 × 20 mm", "About 40 × 20 mm"]],
-  headcase: ["頭のケース（第2段）", "AI の基板とカメラを入れる小さなプラスチックのケース。前の穴からレンズを出す。ノズルの真上に、柱4本で止める", "Head case (stage 2)", "A small plastic case for the AI board and camera. The lens looks out of a hole in front. Fixed right above the nozzle on four posts", ["約 50 × 32 × 30 mm", "About 50 × 32 × 30 mm"]],
-  aiwires: ["AI カメラの線（I2C、第2段）", "SDA・SCL・GND の3本。首が動いても引っぱられないように、ゆるい輪にして箱の中のピコへ", "AI camera wires (I2C, stage 2)", "SDA, SCL and GND. A loose loop so they do not pull when the head moves, then into the box to the Pico", ["長さ 30cm", "30 cm long"]],
-  usb: ["USB-C のケーブル（第2段）", "AI カメラの電源。首振りのうしろでゆるい輪にして、部屋の USB の充電器へ", "USB-C cable (stage 2)", "Powers the AI camera. A loose loop behind the pan-tilt, then to a USB charger indoors"],
+  cam2: ["カメラ OV5647", "頭のケースに入れ、ノズルの真上からノズルと同じ向きを見る。AI の基板と帯の線でつなぐ", "OV5647 camera", "In the head case right above the nozzle, looking the same way. Joined to the AI board by a ribbon cable", ["約 25 × 24 mm", "About 25 × 24 mm"]],
+  ai: ["AI の基板", "Grove Vision AI V2。頭のケースに入れる。カラスと人の枠を、3本の線（I2C）でピコへ送る", "AI board", "Grove Vision AI V2, in the head case. Sends crow and person boxes to the Pico over 3 wires (I2C)", ["約 40 × 20 mm", "About 40 × 20 mm"]],
+  headcase: ["頭のケース", "AI の基板とカメラを入れる小さなプラスチックのケース。前の穴からレンズを出す。ノズルの真上に、柱4本で止める", "Head case", "A small plastic case for the AI board and camera. The lens looks out of a hole in front. Fixed right above the nozzle on four posts", ["約 50 × 32 × 30 mm", "About 50 × 32 × 30 mm"]],
+  aiwires: ["AI カメラの線（I2C）", "SDA・SCL・GND の3本。首が動いても引っぱられないように、ゆるい輪にして箱の中のピコへ", "AI camera wires (I2C)", "SDA, SCL and GND. A loose loop so they do not pull when the head moves, then into the box to the Pico", ["長さ 30cm", "30 cm long"]],
+  usb: ["USB-C のケーブル", "AI カメラの電源。首振りのうしろでゆるい輪にして、部屋の USB の充電器へ", "USB-C cable", "Powers the AI camera. A loose loop behind the pan-tilt, then to a USB charger indoors"],
   pump: ["ポンプ（RS-385、12V）", "ペットボトルの水を吸って、電磁弁へ押し出す。撃つ 0.3秒前から回る", "Pump (RS-385, 12 V)", "Draws water from the bottle and pushes it to the valve. Starts 0.3 s before each shot", ["約 90 × 40 × 35 mm", "About 90 × 40 × 35 mm"]],
   bottle: ["2L のペットボトル", "水を入れておく。吸う口のチューブを底まで入れる", "2 L bottle", "Holds the water. The suction tube reaches the bottom", ["直径 約 105mm・高さ 約 310mm", "About 105 mm across, 310 mm tall"]],
   hose: ["チューブ", "手すりに結束バンドで止めて、ノズルまで通す", "Tube", "Zip-tied along the railing up to the nozzle", ["内径 8mm・外径 約 12mm・長さ 2m", "8 mm inside, about 12 mm outside, 2 m long"]],
@@ -224,8 +222,7 @@ mesh(BOX(3.2, 2.4, 180), alu, scene, SIDE_X, 11.2, 90, "rail");
 // ---------- 箱（15×10×7cm）: 底 y=112.4、z=5〜15。前の面（+z）にカメラの窓 ----------
 const B = { x: 0, y0: 112.4, z: 10, w: 11.5, h: 5.5, d: 9, t: 0.25 };
 const FY = B.y0 + B.t, LID_TOP = B.y0 + B.h + 0.6;
-const WIN = { x: 0, y: 115.3, s: 2.6 };   // 第1段のカメラの窓: 前の面の真ん中、首振りの軸の真下
-const PX = 0, PZ = 10.5;   // 首振りの軸: ふたの真ん中（第1段のカメラの真上）
+const PX = 0, PZ = 10.5;   // 首振りの軸: ふたの真ん中
 const boxMats = [mat(0xeef2f4, { roughness: 0.5, transparent: true, opacity: 0.96 }), mat(0xdde5ea, { roughness: 0.5, transparent: true, opacity: 0.96 })];
 const boxG = new THREE.Group();
 let lid;
@@ -235,11 +232,7 @@ let lid;
   mesh(BOX(w, h, t), m, boxG, 0, yc, B.z - d / 2 + t / 2);
   mesh(BOX(t, h, d), m, boxG, -w / 2 + t / 2, yc, B.z);
   mesh(BOX(t, h, d), m, boxG, w / 2 - t / 2, yc, B.z);
-  const wl = WIN.x - WIN.s / 2, wr = WIN.x + WIN.s / 2, wb = WIN.y - WIN.s / 2, wt = WIN.y + WIN.s / 2;
-  mesh(BOX(wl + w / 2, h, t), m, boxG, (-w / 2 + wl) / 2, yc, zf);
-  mesh(BOX(w / 2 - wr, h, t), m, boxG, (wr + w / 2) / 2, yc, zf);
-  mesh(BOX(WIN.s, y0 + h - wt, t), m, boxG, WIN.x, (wt + y0 + h) / 2, zf);
-  mesh(BOX(WIN.s, wb - y0, t), m, boxG, WIN.x, (y0 + wb) / 2, zf);
+  mesh(BOX(w, h, t), m, boxG, 0, yc, zf);
   lid = mesh(RB(w + 0.4, 0.6, d + 0.4, 0.2), boxMats[1], boxG, 0, y0 + h + 0.3, B.z);
   devIn.add(tag(boxG, "box"));
 }
@@ -250,7 +243,7 @@ devIn.add(inner);
 const BT = FY + 0.85;   // ブレッドボードの上
 let led, led2;   // MOSFET モジュールの LED（ポンプは回す間、電磁弁は水を出す間、赤く光る）
 {
-  // うしろ左にブレッドボード、右に降圧（縦向き）と DC ジャック、前の左右に MOSFET、前の真ん中に第1段のカメラ
+  // うしろ左にブレッドボード、右に降圧（縦向き）と DC ジャック、前の左右に MOSFET
   const BX = -1.25, BZ = 8.6;   // ブレッドボードの真ん中
   const bb = new THREE.Group();
   mesh(RB(8.3, 0.85, 5.5, 0.12), mat(0xf3f2ec, { roughness: 0.8 }), bb, BX, FY + 0.425, BZ);
@@ -307,27 +300,10 @@ let led, led2;   // MOSFET モジュールの LED（ポンプは回す間、電�
   }
 }
 
-// ---------- 第1段のカメラ OV7670（箱の窓）。第2段の AI カメラは、首振りの頭に載せる（下の「首振り」のあと）----------
-const stage1 = new THREE.Group(), stage2 = new THREE.Group(), stage2w = new THREE.Group();   // stage2 は首振りの頭に、stage2w（線）は外に置く
-devIn.add(stage1);
+// ---------- AI カメラ（首振りの頭に載せる。下の「首振り」のあと）----------
+const stage2 = new THREE.Group(), stage2w = new THREE.Group();   // stage2 は首振りの頭に、stage2w（線）は外に置く
 scene.add(stage2w);
-let cam1G;
 const lensM = mat(0x111111, { roughness: 0.3 }), glass = mat(0x223344, { roughness: 0.05, metalness: 0.6 });
-{
-  const c = new THREE.Group(), zb = B.z + B.d / 2 - B.t - 0.6;
-  mesh(BOX(3.4, 3.4, 0.15), mat(0x23407a, { roughness: 0.5 }), c, WIN.x, WIN.y, zb);
-  mesh(BOX(1.3, 1.3, 0.6), lensM, c, WIN.x, WIN.y + 0.2, zb + 0.38);
-  mesh(CYL(0.6, 0.9, "z", 20), lensM, c, WIN.x, WIN.y + 0.2, zb + 1.1);
-  mesh(CYL(0.42, 0.05, "z", 20), glass, c, WIN.x, WIN.y + 0.2, zb + 1.56);
-  mesh(BOX(2.3, 0.5, 0.25), mat(0x111111), c, WIN.x, WIN.y - 1.45, zb - 0.2);
-  const cols = [0xd23b3b, 0x222222, 0xf2c230, 0x3aa357, 0x2f62c8, 0xeeeeee, 0x8e44ad, 0xf08a24];
-  cols.forEach((col, k) => tube([[WIN.x - 0.9 + k * 0.26, WIN.y - 1.6, zb - 0.35], [WIN.x - 1 + k * 0.3, FY + 2.6, zb - 2.6], [-2.25 + k * 0.32, BT + 0.05, 10.8]], 0.055, mat(col, { roughness: 0.5 }), c, "cam1", 30));
-  stage1.add(tag(c, "cam1"));
-  cam1G = c;
-  const cone = viewCone(18 * RAD, 14 * RAD, 120);   // OV7670: 対角 約45°
-  cone.position.set(WIN.x, WIN.y + 0.2, zb + 1.6);
-  stage1.add(cone);
-}
 
 // ---------- 首振り（ふたの上）: 左右の台（GP6）の上に、上下の台（GP7）とノズル ----------
 const panG = new THREE.Group(), tiltG = new THREE.Group();
@@ -373,7 +349,7 @@ function servo(m) {
 const NOZ_TIP = V(0, 1.13, 4.7), HOSE_A = V(0, 1.13, 0.3), HOSE_B = V(0, 1.13, -2.2);
 const PP = D(PX, 0, PZ);   // 首振りの軸の、回したあとの場所
 
-// ---------- 第2段: AI カメラ（Grove Vision AI V2 ＋ OV5647）を小さなケースに入れ、ノズルの真上に載せる。首といっしょに動く ----------
+// ---------- AI カメラ（Grove Vision AI V2 ＋ OV5647）を小さなケースに入れ、ノズルの真上に載せる。首といっしょに動く ----------
 tiltG.add(stage2);
 {
   const blk = mat(0x24272d, { roughness: 0.55 }), dark = mat(0x1b1d22, { roughness: 0.5 });
@@ -401,7 +377,7 @@ tiltG.add(stage2);
   cone.position.set(0, 3.05, 3.75);
   stage2.add(cone);
 }
-// 第2段の線（I2C の3本と USB-C）: AI カメラのうしろから、首振りのうしろでゆるい輪にして、箱の中のピコと部屋へ。首に合わせて作り直す
+// AI カメラの線（I2C の3本と USB-C）: AI カメラのうしろから、首振りのうしろでゆるい輪にして、箱の中のピコと部屋へ。首に合わせて作り直す
 const AIW = [0x3aa357, 0xf2c230, 0x222222].map((c) => ({ m: mat(c, { roughness: 0.5 }), o: null }));
 const usbW = { m: mat(0xf2f2ee, { roughness: 0.5 }), o: null };
 function setTube(w, pts, r, part, seg) {
@@ -587,7 +563,7 @@ const AIM = (() => {
 const REST = { pan: 0, tilt: 0.12 };
 
 // ---------- 分解: 箱はそのまま、中の部品・ふた・首振りを上へ離す（cm）----------
-const layers = [[inner, 11], [cam1G, 11], [lid, 15], [panBase, 19], [panG, 22]].map(([o, d]) => ({ o, d, home: o.position.clone() }));
+const layers = [[inner, 11], [lid, 15], [panBase, 19], [panG, 22]].map(([o, d]) => ({ o, d, home: o.position.clone() }));
 function setLayers(k) { layers.forEach((l) => { l.o.position.copy(l.home).add(V(0, l.d * k, 0)); }); }
 // 寸法（分解のとき）: 箱 115・90・55mm
 const dims = new THREE.Group();
@@ -623,7 +599,7 @@ function dim(a, b, off, text, g = dims, front = false, r = 0.1) {   // front: �
 // pick: その部品のうち、測る物（首振りはサーボだけ。台や金具は入れない）。custom: 自分で線を引く（手すり・チューブ）
 const SERVO = { mm: [28.5, 22.8, 12.2], pick: (o) => o.userData.servo };
 const DIMS = { box: [115, 90, 55], headcase: [50, 32, 30], breadboard: [82, 55, 8.5], pico: [51, 21], buck: [43, 21, 14], mosfet: [34, 17, 12], mosfet2: [34, 17, 12], cap: [13, 10],
-  cam1: [35, 34], cam2: [25, 24], ai: [40, 20], pump: [90, 40, 35], bottle: [310, 105], pan: SERVO, tilt: SERVO,
+  cam2: [25, 24], ai: [40, 20], pump: [90, 40, 35], bottle: [310, 105], pan: SERVO, tilt: SERVO,
   rail: { custom: railDims }, hose: { custom: hoseDims } };
 let pdims = null;
 function clearPartDims() {
@@ -738,17 +714,7 @@ function goView(name) {
 }
 
 // ---------- ボタン ----------
-let stage = 2, seeIn = false, exploded = false, explodeAt = 0, exAnim = false, dirty = true;
-function setStage(n) {
-  stage = n;
-  stage1.visible = n === 1;
-  stage2.visible = stage2w.visible = n === 2;
-  buildWires();
-  $("s1").classList.toggle("on", n === 1);
-  $("s2").classList.toggle("on", n === 2);
-  if (picked && !shown(picked.obj)) pick(null);
-  dirty = true;
-}
+let seeIn = false, exploded = false, explodeAt = 0, exAnim = false, dirty = true;
 function setWater(tap) {
   tankG.visible = !tap;
   tapG.visible = tap;
@@ -789,12 +755,10 @@ function setPlaying(on) {
   if (on) { playAt = performance.now(); if (exploded) setExplode(false); if (viewName !== "whole") goView("whole"); } else still();
   dirty = true;
 }
-$("s1").textContent = T.s1; $("s2").textContent = T.s2; $("inside").textContent = T.inside; $("explode").textContent = T.explode; $("play").textContent = T.play; $("view").textContent = T.whole;
+$("inside").textContent = T.inside; $("explode").textContent = T.explode; $("play").textContent = T.play; $("view").textContent = T.whole;
 $("wTank").textContent = T.tank; $("wTap").textContent = T.tap;
 $("wTank").onclick = () => setWater(false);
 $("wTap").onclick = () => setWater(true);
-$("s1").onclick = () => setStage(1);
-$("s2").onclick = () => setStage(2);
 $("inside").onclick = () => setInside(!seeIn);
 $("explode").onclick = () => setExplode(!exploded);
 $("view").onclick = () => { if (exploded) setExplode(false); goView(viewName === "whole" ? "near" : "whole"); };
@@ -880,7 +844,7 @@ function frame(now) {
   renderer.render(scene, cam);
   labels.render(scene, cam);
 }
-setStage(2);
+buildWires();
 still();
 resize();
 requestAnimationFrame(frame);

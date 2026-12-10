@@ -100,7 +100,7 @@ If a name has a line over it, or a `#` or `n` (`RESET#`, `nRESET`), it means **i
 
 ## Example: reading a camera board (OV7670)
 
-This is the schematic of an OV7670 camera board (with 2 rows of 9 pins) sold on AliExpress, redrawn to be easier to read. The camera you connect to the Pico in Appendix H is the same kind of board.
+This is the schematic of an OV7670 camera board (with 2 rows of 9 pins) sold on AliExpress, redrawn to be easier to read.
 
 Read it in this order:
 
@@ -144,7 +144,6 @@ In short:
 - You only need to supply **3.3 V** from the Pico. The board makes 2.8 V and 1.8 V itself. Connect it to the Pico's 3V3(OUT) (pin 36)
 - Signals such as D0–D7 come out at **2.8 V** (DOVDD). The Pico reads about 2 V and above as 1, so it can read them as they are
 - A camera on just a thin ribbon cable (FPC) has no power parts like U1 and U2, so you cannot connect it straight to the Pico
-- Connect it to the Pico as in the table in Appendix H
 
 ## Finding schematics
 

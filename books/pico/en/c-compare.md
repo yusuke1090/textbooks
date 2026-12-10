@@ -98,7 +98,7 @@ The **ESP32** is a microcontroller from Espressif, a company in China. It is a d
 | CPU | Arm Cortex-M0+, 2 cores, 133 MHz | Xtensa LX7, 2 cores, 240 MHz | RISC-V, 1 core, 160 MHz |
 | Memory | 264 KB | 512 KB (many boards add 8 MB of PSRAM) | 400 KB |
 | Wi-Fi and Bluetooth | None (the Pico W has them) | Yes | Yes |
-| Camera | No dedicated port. Received with PIO (Appendix H) | Has a dedicated port. Many boards come with a camera | Cannot connect one |
+| Camera | No dedicated port. Received with PIO | Has a dedicated port. Many boards come with a camera | Cannot connect one |
 | Usable GP pins | 26 | Many (depends on the board) | Few (depends on the board; 11–15) |
 | How to program it | Pico SDK (C++), MicroPython | ESP-IDF (C / C++), Arduino, MicroPython | Same as the ESP32-S3 |
 

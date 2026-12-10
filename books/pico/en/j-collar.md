@@ -289,7 +289,7 @@ Success if it says `25 per second` and z is about 1.00 on the desk (the numbers 
 
 | What you see | Cause and fix |
 | --- | --- |
-| `MPU-6050 not found` over and over | Check SDA (pin 6) and SCL (pin 7) are not swapped, and VCC and GND. Also check the Pico's legs go all the way into the breadboard (what actually happened in Appendix H) |
+| `MPU-6050 not found` over and over | Check SDA (pin 6) and SCL (pin 7) are not swapped, and VCC and GND. Also check the Pico's legs go all the way into the breadboard (this actually happened) |
 | Sometimes `24 per second` or `26 per second` | Normal. Reading and measuring times drift a little |
 | `FIFO empty` | The MPU-6050 is not measuring. Unplug and replug USB |
 

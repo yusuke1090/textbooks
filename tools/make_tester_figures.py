@@ -165,7 +165,7 @@ def jumper_types():
 
     # 3つの種類
     rows = [("オス-オス", "male", "male", ("bb", None), ("bb", None), "ブレッドボードの穴どうし", "いちばんよく使う（7章の LED）"),
-            ("オス-メス", "male", "female", ("bb", None), ("mod", "モジュール"), "ブレッドボードとモジュール", "付録H のカメラ"),
+            ("オス-メス", "male", "female", ("bb", None), ("mod", "モジュール"), "ブレッドボードとモジュール", "付録H の AI カメラ"),
             ("メス-メス", "female", "female", ("mod", "ピコ"), ("mod", "モジュール"), "ピンどうしを直接", "ブレッドボードを使わない")]
     for k, (name, left, right, dev_l, dev_r, s1, s2) in enumerate(rows):
         y = 214 + k * 86

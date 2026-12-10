@@ -4,30 +4,25 @@
 
 ![ハシブトガラス（大阪）](images/h-crow.jpg)
 
-カメラでカラスを見つけ、そこへノズルを向けて水をかけ、追い払う装置を作ります。PC はいりません。マイコンだけで動きます。まず家のベランダの手すりに付けて試します。水なので、カラスにも、近くにいる牛や人にもけがはさせません。
+AI カメラでカラスを見分け、そこへノズルを向けて水をかけ、追い払う装置を作ります。PC もラズパイもいりません。AI カメラとピコだけで動きます。まず家のベランダの手すりに付けて試します。水なので、カラスにも、近くにいる牛や人にもけがはさせません。
 
-2つの段に分けて作ります。首振りと水の部分は、どちらの段でも同じです。
-
-| 段 | 見つける物 | カラスかどうか |
-| --- | --- | --- |
-| 第1段 | OV7670 のカメラとピコ。前の写真とくらべて、動いた所 | 見分けない。動けば人や猫にも水が出る |
-| 第2段 | AI カメラ（Grove Vision AI V2）。小さなケースに入れて首振りの頭に載せ、学習したカラスの枠を見つける | 見分ける。人がいるときは水を出さない |
+AI カメラ（Grove Vision AI V2）にカラスと人を学習させるので、カラスにだけ水を出し、人がいるときは出しません。作る順は、首振りと水 → AI カメラ → カラスをねらう、です。首振りと水は、AI カメラがなくても確かめられます。
 
 ## 全体の形
 
 ![出来上がりの 3D（部品を押すと名前と寸法・🧩 分解 で中を広げる・▶ 動かす で水をかける）](3d/crow.html)
 
 ```text
-カメラ             カラス（第1段は動いた物）を見つけ、写真の中の場所を出す（第2段はケースに入れて首振りの頭に載せる）
-   │
+AI カメラ          カラスと人を見分け、写真の中の場所を出す（ケースに入れて、首振りの頭に載せる）
+   │ I2C（2本）
    ▼
-ピコ               写真の中の場所から、首振りの角度を決める
+ピコ               カラスが写真の水の当たる所に来るまで首を動かし、水を出す
    ├─ サーボ 2つ          ノズルを左右・上下に向ける
    ├─ MOSFET モジュール   12V のポンプを回して、水の圧を上げる（水道なら、いらない）
    └─ MOSFET モジュール   12V の電磁弁を開けて、水を出す
 ```
 
-ピコだけでは、カラスを見分ける AI は回りません（メモリが 264KB しかない）。第2段では、AI 用のチップ（NPU）が付いたマイコンの載った AI カメラに見分けてもらい、ピコはねらって水を出す役に回ります。
+ピコだけでは、カラスを見分ける AI は回りません（メモリが 264KB しかない）。そこで、AI 用のチップ（NPU）が付いたマイコンの載った AI カメラに見分けてもらい、ピコはねらって水を出す役に回ります。
 
 ## 2人で作るとき
 
@@ -35,8 +30,8 @@
 
 | 担当 | 作る物 | 買う物 |
 | --- | --- | --- |
-| [role:hw] | 首振りと水の回路、カメラの配線、手すりへの取り付け | 用意するもの（全部）、第2段のピンヘッダーとジャンパーワイヤー |
-| [role:sw] | カラスを見分ける AI（写真を集めて学習し、AI カメラに入れる） | 第2段の AI カメラとカメラ、USB-C のケーブルと充電器 |
+| [role:hw] | 首振りと水の回路、AI カメラの配線と頭のケース、手すりへの取り付け | 用意するもの（全部）、AI カメラの買う物のうちピンヘッダー・ジャンパーワイヤー・頭のケース |
+| [role:sw] | カラスを見分ける AI（写真を集めて学習し、AI カメラに入れる） | AI カメラとカメラ、USB-C のケーブルと充電器 |
 | [role:both] | ピコのプログラム（どちらが書くかは2人で決める）。ねらいを合わせて見張らせる | — |
 
 試す家は1つに決めます。ベランダでの試しも AI カメラの写真集めもそこでするので、ハード担当は作った物をその家へ持っていきます。
@@ -45,14 +40,7 @@
 
 [role:hw]
 
-### カメラ（第1段）
-
-| 購入済 | もの | 数 | 買う所 | メモ |
-| --- | --- | --- | --- | --- |
-| [buy:ov7670] | OV7670 のカメラ（18ピン） | 1個 | [Amazon](https://www.amazon.co.jp/s?k=OV7670+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://ja.aliexpress.com/w/wholesale-ov7670-camera-module.html) | 2列×9本のピンのもの。FIFO 付き（22本）は動かない。300円くらい（**OV7670 camera module**） |
-| [buy:jumper-mf-cam] | オス-メスのジャンパーワイヤー（10cm） | 18本 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9+10cm) · [AliExpress](https://ja.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female-10cm.html) | カメラのピンとブレッドボードをつなぐ。長いと写真が乱れやすい |
-
-### 首振りと水（2つの段で使う）
+### 首振りと水
 
 | 購入済 | もの | 数 | 買う所 | メモ |
 | --- | --- | --- | --- | --- |
@@ -92,9 +80,9 @@
 | [buy:safetywire] | 落下防止ワイヤー（カメラ用） | 1本 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%AB%E3%83%A1%E3%83%A9+%E8%90%BD%E4%B8%8B%E9%98%B2%E6%AD%A2%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC) · [AliExpress](https://ja.aliexpress.com/w/wholesale-camera-safety-wire.html) | 手すりと箱をつなぐ。クランプが外れても下に落ちない |
 | [buy:ties] | 結束バンド | 少し | [Amazon](https://www.amazon.co.jp/s?k=%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89+%E8%80%90%E5%80%99%E6%80%A7) · [AliExpress](https://ja.aliexpress.com/w/wholesale-uv-resistant-cable-ties.html) | チューブと線を手すりに止める |
 
-## 第1段: 動いた所をねらう
+## 首振りと水を作る
 
-カメラの前で何かが動いたら、その場所へノズルを向けて水を出します。カラスかどうかは見分けないので、人や猫にも水が出ます。
+まず、首振りと水を作って確かめます。AI カメラはいらないので、AI カメラの学習と同時に進められます。
 
 ### プロジェクトを作る
 
@@ -113,473 +101,28 @@
 | ④ | Console over USB | ☑ する。`printf` が PC（Serial Monitor）に届き、次の書き込みで BOOT ボタンを押さずにすむ |
 | ⑤ | Generate C++ code | ☑ する。☐ のままだと `crow.c`（C 言語）ができる |
 
-番号のないところ（Pico SDK version、Features、☑ ずみの Use project name as entry point file name、いちばん下の Debugger）は、そのままにします。サーボの PWM とカメラのライブラリは Features にないので、手順5で足します。
+番号のないところ（Pico SDK version、Features、☑ ずみの Use project name as entry point file name、いちばん下の Debugger）は、そのままにします。サーボの PWM と AI カメラの I2C は、手順4で足します。
 
 3. いちばん下の **Create** を押す。VS Code が `~/dev/crow` を開き直し、左に `crow.cpp` と `CMakeLists.txt` が出れば成功（初めてのときは SDK のダウンロードで数分かかる）
-4. VS Code のターミナルで、カメラのライブラリ [PicoCamera](https://github.com/umeiko/PicoCamera) をプロジェクトの中にダウンロードする
-
-```bash
-cd ~/dev/crow
-git clone --depth 1 --branch 0.4.2 https://github.com/umeiko/PicoCamera.git
-```
-
-`Cloning into 'PicoCamera'...` のあとに `You are in 'detached HEAD' state.` と出ますが、版を 0.4.2 に決めてダウンロードしたためで、問題ありません。`ls PicoCamera` で `CMakeLists.txt` と `src` が見えれば成功です。
-
-5. `CMakeLists.txt` に2か所足す（`target_link_libraries` の上に1行と、その中に `hardware_pwm` と `pico_camera`）
+4. `CMakeLists.txt` の `target_link_libraries` に、`hardware_pwm` と `hardware_i2c` を足す
 
 ```cmake
-add_subdirectory(PicoCamera)
-
 target_link_libraries(crow
         pico_stdlib
         hardware_pwm
-        pico_camera)
+        hardware_i2c)
 ```
 
 | 足した行 | 意味 |
 | --- | --- |
-| `add_subdirectory(PicoCamera)` | `PicoCamera` フォルダの中の `CMakeLists.txt` も読んで、ライブラリをビルドする |
 | `hardware_pwm` | サーボに送るパルスを作る PWM（7章） |
-| `pico_camera` | カメラのライブラリを `crow` のプログラムで使う |
-
-### カメラをつなぐ
-
-[role:hw]
-
-![カメラの中のイメージセンサー（OV7670）。光を受けて、点ごとの明るさを数にする](images/image-sensor.jpg)
-
-アリエクの **OV7670 camera module**（300円くらい）を使います。**2列×9本（18本）のピン**のものです。**FIFO 付き**（裏に「AL422B」という大きいチップがあり、ピンが 22本）は別の物で、この付録のプログラムでは動きません。メスをカメラのピンに、オスをブレッドボードに差すオス-メスのジャンパーワイヤーを 18本使います（10cm がよい。長いと写真が乱れやすい）。
-
-| 線 | 役目 |
-| --- | --- |
-| 3.3V・GND | 電源 |
-| SIOC・SIOD | カメラの設定を書き込む。I2C と同じしくみ（10章） |
-| XCLK | ピコからカメラに送る時計（1秒に1000万回）。これがないとカメラは動かない |
-| VSYNC・HREF・PCLK | 「写真の始まり」「行の始まり」「次の1バイト」の合図 |
-| D0〜D7 | 写真のデータ。8本で1回に1バイト送る |
-| RESET・PWDN | やり直しと電源オフ。使わないので、RESET は 3.3V、PWDN は GND につなぐ |
-
-![カメラとピコの配線](images/camera-wiring.svg)
-
-![カメラとピコの回路図](images/camera-sch.svg)
-
-| カメラ | 基板の印字 | ピコ | ピンの番号 |
-| --- | --- | --- | --- |
-| 3.3V | 3.3V | 3V3(OUT) | 36番 |
-| GND | DGND | GND | 38番 |
-| SIOC | SCL | GP13 | 17番 |
-| SIOD | SDA | GP12 | 16番 |
-| VSYNC | VS | GP2 | 4番 |
-| HREF | HS | GP3 | 5番 |
-| PCLK | PLK | GP4 | 6番 |
-| XCLK | XLK | GP5 | 7番 |
-| D0〜D3 | D0〜D3 | GP14〜GP17 | 19・20・21・22番 |
-| D4〜D7 | D4〜D7 | GP18〜GP21 | 24・25・26・27番 |
-| RESET | RET | 3V3(OUT) | 36番 |
-| PWDN | PWDN | GND | 38番 |
-
-18本を一度につなぐと、動かないときに、どの線がおかしいのかわかりません。次の「カメラを確かめる」で、4回に分けて、1回ごとに確かめながらつなぎます。差し方は、どの回も同じです。
-
-1. 線を差すときは、USB を外しておく
-2. ピコをブレッドボードに差す（付録G と同じ。真ん中の溝をまたぐ）。横から見て、足が奥まで入っているか確かめる。足が「ハ」の字に開いていると入りません（7章）
-3. カメラの基板に書いてある名前（表の「基板の印字」）を見て、メスを **1本ずつ** 差す。SIOC が「SCL」、VSYNC が「VS」のように、短い名前で書いてある基板が多いです
-4. オスは、表のピンの番号と **同じ縦の列** の、空いている穴に差す。上の列（1〜20番）は a・b、下の列（21〜40番）は i・j の穴が空いています
-5. RET（RESET）は 36番の列、PWDN は 38番の列に差す。同じ縦の列に2本入って大丈夫です（中でつながっています）
-
-- D0〜D7 は、**続いた8本**（GP14〜GP21）にしてください。カメラのライブラリの決まりです
-- レンズに保護フィルムが貼ってあれば、はがします
-- 半分サイズのブレッドボードに、ピコを縦に（USB を上に）差すときは、左の列が上から 1・2・3 … 20番、右の列が上から 40・39・38 … 21番と並びます。行 k の左がピン k、右がピン 41−k です
-
-### カメラを確かめる
-
-[role:hw]
-
-USB で PC につなぎ、4回に分けて線を足します。1回ごとに Serial Monitor で確かめて、成功してから次へ進みます。線を足すときは、いつも USB を外します。
-
-![動画: カメラを4回に分けてつなぎ、1回ごとに確かめる](videos/camera-wiring.mp4)
-
-#### ① 電源と時計の6本
-
-| カメラ（基板の印字） | ピコ | ピンの番号 |
-| --- | --- | --- |
-| 3.3V・RET | 3V3(OUT) | 36番 |
-| DGND・PWDN | GND | 38番 |
-| XLK | GP5 | 7番 |
-| PLK | GP4 | 6番 |
-
-カメラは、ピコから時計（XLK）が届くと、PLK の線を動かし始めます。それを数えて、電気と時計が届いているかを確かめます。`crow.cpp` の中身を次のプログラムにして、**Compile → Run (USB)** で書き込みます。初めての Compile は、カメラのライブラリもビルドするので少し長くかかります。
-
-```cpp
-#include <cstdio>
-#include "pico/stdlib.h"
-#include "hardware/pwm.h"
-
-const uint XCLK = 5;   // XLK（ピコからカメラへの時計）
-const uint PCLK = 4;   // PLK（カメラが動かす線）
-
-int main() {
-    stdio_init_all();
-    gpio_init(PCLK);
-    gpio_set_dir(PCLK, GPIO_IN);
-    gpio_set_function(XCLK, GPIO_FUNC_PWM);          // XLK に時計を出す
-    uint slice = pwm_gpio_to_slice_num(XCLK);
-    pwm_set_wrap(slice, 11);                         // 125MHz ÷ 12 ≒ 10MHz
-    pwm_set_gpio_level(XCLK, 6);                     // 半分の時間だけ 1
-    pwm_set_enabled(slice, true);
-    while (true) {
-        sleep_ms(1000);
-        int n = 0;
-        bool last = gpio_get(PCLK);
-        for (int i = 0; i < 200000; i++) {           // 20万回読んで、0 と 1 が入れ替わった回数を数える
-            bool v = gpio_get(PCLK);
-            if (v != last) {
-                n++;
-                last = v;
-            }
-        }
-        printf("PLK が変わった回数 %d → %s\n", n, n > 0 ? "カメラに電気と時計が届いている" : "届いていない");
-    }
-}
-```
-
-- `gpio_set_function()` と `pwm_set_wrap()` で、XLK に約 10MHz の時計を出します
-- `gpio_get(PCLK)` を20万回読んで、0 と 1 が入れ替わった回数を数えます
-
-```text
-PLK が変わった回数 66670 → カメラに電気と時計が届いている
-```
-
-0 でない数が出れば成功です（数は例です）。
-
-| 出たもの | 原因と直し方 |
-| --- | --- |
-| `PLK が変わった回数 0 → 届いていない` | 3.3V・DGND・XLK・PLK のどれかが届いていない。印字と列を見直し、RET が 36番、PWDN が 38番の列か確かめる。ピコの足がブレッドボードの奥まで入っているかも見る（実際にあった例: ピンヘッダが傾いて付いていて、足が入っていなかった。7章） |
-
-#### ② SCL・SDA の2本
-
-| カメラ（基板の印字） | ピコ | ピンの番号 |
-| --- | --- | --- |
-| SCL | GP13 | 17番 |
-| SDA | GP12 | 16番 |
-
-`crow.cpp` の中身を、カメラを探して写真を撮る次のプログラムに入れかえて、書き込みます。③・④では、このプログラムのまま、線を足して USB を差し直すだけです。
-
-```cpp
-#include <cstdio>
-#include "pico/stdlib.h"
-#include "PicoCamera.h"
-
-// カメラのつなぎ方（配線の表と同じ GP の番号）
-camera_config_t camera_config() {
-    camera_config_t c = {};
-    c.pin_sccb_sda = 12;               // SIOD
-    c.pin_sccb_scl = 13;               // SIOC
-    c.pin_vsync = 2;
-    c.pin_href = 3;
-    c.pin_pclk = 4;
-    c.pin_xclk = 5;
-    c.pin_d0 = 14; c.pin_d1 = 15; c.pin_d2 = 16; c.pin_d3 = 17;   // D0〜D7 は GP14〜GP21（続いた8本）
-    c.pin_d4 = 18; c.pin_d5 = 19; c.pin_d6 = 20; c.pin_d7 = 21;
-    c.pin_reset = -1;                  // RESET は 3.3V、PWDN は GND につないだので、
-    c.pin_pwdn = -1;                   // ピコからは動かさない
-    c.xclk_freq_hz = 10000000;         // カメラに送る時計（10MHz）
-    c.sccb_i2c_port = 0;               // GP12・GP13 は I2C0
-    c.pixel_format = PIXFORMAT_RGB565; // 1つの点の色を2バイトで送る
-    c.frame_size = FRAMESIZE_QVGA;     // 320×240
-    c.fb_count = 1;
-    return c;
-}
-
-// 写真の明るさ（0〜255）。全部の点の、緑の平均
-int brightness(const camera_fb_t *fb) {
-    size_t n = fb->len / 2;                                         // 点の数（1つの点が2バイト）
-    uint32_t sum = 0;
-    for (size_t i = 0; i < n; i++) {
-        uint16_t px = (fb->buf[2 * i] << 8) | fb->buf[2 * i + 1];   // 上の桁のバイトが先に来る
-        sum += (px >> 5) & 0x3F;                                    // 緑（0〜63）
-    }
-    return (int)(sum * 255 / (63 * n));
-}
-
-int main() {
-    stdio_init_all();
-    sleep_ms(3000);                    // Serial Monitor がつながるのを待つ
-    camera_config_t config = camera_config();
-    pico_camera_err_t err = pico_camera_init(&config);
-    while (err != PICO_CAMERA_OK) {
-        printf("カメラの準備に失敗: %s\n", pico_camera_err_str(err));
-        sleep_ms(1000);
-    }
-    printf("カメラ: %s\n", pico_camera_sensor_info_get()->name);
-    while (true) {
-        camera_fb_t *fb = pico_camera_fb_get();
-        if (fb == nullptr) {
-            printf("撮れなかった\n");
-        } else {
-            printf("%u×%u の写真 %u バイト  明るさ %d\n",
-                   (unsigned)fb->width, (unsigned)fb->height, (unsigned)fb->len, brightness(fb));
-            pico_camera_fb_return(fb);
-        }
-        sleep_ms(1000);
-    }
-}
-```
-
-- `pico_camera_init()` が、カメラを探して設定し、写真を入れる場所（153,600 バイト）をメモリにとります
-- `pico_camera_fb_get()` で1枚撮り、使い終わったら `pico_camera_fb_return()` で場所を返します。返さないと、次の1枚が撮れません
-- `PIXFORMAT_RGB565` は、1つの点の色を2バイトで表す形です（赤5ビット・緑6ビット・青5ビット）。320×240 なら 320×240×2 = 153,600 バイトです
-- `brightness()` は、全部の点の緑（0〜63）の平均を 0〜255 にします。緑は、人の目が明るさをいちばん強く感じる色です
-
-```text
-カメラ: OV7670
-撮れなかった
-撮れなかった
-```
-
-`カメラ: OV7670` と出れば成功です。カメラが SCL・SDA で返事をしています。`撮れなかった` は、③・④の線がまだないためです。
-
-| 出たもの | 原因と直し方 |
-| --- | --- |
-| `カメラの準備に失敗: no sensor detected on the SCCB bus (check wiring/power)` | カメラと話せない。3.3V・GND・SIOC（GP13）・SIOD（GP12）・XCLK（GP5）を確かめる。SIOC と SIOD の入れ違いが多い。配線が合っていてもこれが出るときは、SIOC と SIOD を、それぞれ 4.7kΩ〜10kΩ の抵抗で 3.3V の列につなぐ。実際にあった例: カメラ側のメスを並びの順に差していき、全部が1本ずつずれて、SCL の線が DGND に差さっていた。印字を見て1本ずつ差し直す |
-| `カメラの準備に失敗: invalid argument (check pins, pixel_format, frame_size)` | プログラムのピンの番号が違う。D0〜D7 は続いた8本、SIOD は偶数の GP |
-| `カメラ: OV7670` のあと何も出ない | 写真が大きすぎて、メモリが足りずにピコが止まった。`c.frame_size` を `FRAMESIZE_QVGA` にする |
-
-#### ③ VS・HS の2本
-
-| カメラ（基板の印字） | ピコ | ピンの番号 |
-| --- | --- | --- |
-| VS | GP2 | 4番 |
-| HS | GP3 | 5番 |
-
-USB を外して2本を足し、USB を差し直します（書き込み直さなくてかまいません）。
-
-```text
-カメラ: OV7670
-320×240 の写真 153600 バイト  明るさ 0
-```
-
-`撮れなかった` が写真の行に変われば成功です。データの線がまだないので、明るさは 0 です。
-
-| 出たもの | 原因と直し方 |
-| --- | --- |
-| `撮れなかった` のまま | VS・HS・PLK のどれかが抜けている |
-
-#### ④ D0〜D7 の8本
-
-| カメラ（基板の印字） | ピコ | ピンの番号 |
-| --- | --- | --- |
-| D0〜D3 | GP14〜GP17 | 19・20・21・22番 |
-| D4〜D7 | GP18〜GP21 | 24・25・26・27番 |
-
-23番は GND なので飛ばします。USB を差し直すと、1秒ごとに写真の明るさが出ます（数は例です）。
-
-```text
-カメラ: OV7670
-320×240 の写真 153600 バイト  明るさ 93
-320×240 の写真 153600 バイト  明るさ 81
-320×240 の写真 153600 バイト  明るさ 6      ← レンズを手でふさいだ
-```
-
-明るさが 0 でなくなり、レンズを手でふさぐと小さくなり、手を離すと戻れば成功です。
-
-| 出たもの | 原因と直し方 |
-| --- | --- |
-| 明るさが 0 のまま、または手でふさいでも変わらない | D0〜D7 のどれかが抜けているか、順番が違う |
-
-### 写真を PC に映す
-
-[role:hw]
-
-明るさの数だけでは、ちゃんと写っているか（向き・ピント・色）はわかりません。写真を USB で PC に送って、窓に映します。手すりに付けたあと、カメラがベランダのどこを見ているかを確かめるのにも使えます。
-
-`crow.cpp` の中身を次のプログラムに入れかえて、**Compile → Run (USB)** で書き込みます。`camera_config()` は上と同じです。
-
-```cpp
-#include <cstdio>
-#include "pico/stdlib.h"
-#include "PicoCamera.h"
-
-// カメラのつなぎ方（配線の表と同じ GP の番号）
-camera_config_t camera_config() {
-    camera_config_t c = {};
-    c.pin_sccb_sda = 12;               // SIOD
-    c.pin_sccb_scl = 13;               // SIOC
-    c.pin_vsync = 2;
-    c.pin_href = 3;
-    c.pin_pclk = 4;
-    c.pin_xclk = 5;
-    c.pin_d0 = 14; c.pin_d1 = 15; c.pin_d2 = 16; c.pin_d3 = 17;   // D0〜D7 は GP14〜GP21（続いた8本）
-    c.pin_d4 = 18; c.pin_d5 = 19; c.pin_d6 = 20; c.pin_d7 = 21;
-    c.pin_reset = -1;                  // RESET は 3.3V、PWDN は GND につないだので、
-    c.pin_pwdn = -1;                   // ピコからは動かさない
-    c.xclk_freq_hz = 10000000;         // カメラに送る時計（10MHz）
-    c.sccb_i2c_port = 0;               // GP12・GP13 は I2C0
-    c.pixel_format = PIXFORMAT_RGB565; // 1つの点の色を2バイトで送る
-    c.frame_size = FRAMESIZE_QVGA;     // 320×240
-    c.fb_count = 1;
-    return c;
-}
-
-int main() {
-    stdio_init_all();
-    camera_config_t config = camera_config();
-    pico_camera_err_t err = pico_camera_init(&config);
-    while (true) {
-        int ch = getchar_timeout_us(100000);           // PC からの1文字を待つ（0.1秒ごと）
-        if (ch != 'c') continue;                       // c が来たら1枚撮る
-        if (err != PICO_CAMERA_OK) {
-            printf("ERR %s\n", pico_camera_err_str(err));
-            continue;
-        }
-        camera_fb_t *fb = pico_camera_fb_get();
-        if (fb == nullptr) {
-            printf("ERR 撮れなかった\n");
-            continue;
-        }
-        printf("RGB %u %u\n", (unsigned)fb->width, (unsigned)fb->height);   // 1行目: 写真の幅と高さ
-        stdio_put_string((const char *)fb->buf, (int)fb->len, false, false);   // 写真をそのまま送る
-        stdio_flush();
-        pico_camera_fb_return(fb);
-    }
-}
-```
-
-PC が `c` を1文字送ると、ピコは次の形で1枚返します。
-
-```text
-RGB 320 240        ← 1行目: 写真の幅と高さ
-（色のデータ 320×240×2 = 153600 バイト）
-```
-
-- 先に幅と高さを送るので、PC は「幅×高さ×2」バイトを読めば1枚が終わったとわかります
-- `printf()` は `\n` を `\r\n` に変えて送ります。写真のデータの中にも `\n` と同じ値があるので、写真は変えずに送る `stdio_put_string()` を使います（最後の `false` が「変えない」）
-
-#### PC のプログラム
-
-OpenCV（写真を扱う Python のライブラリ）を入れます。pyserial は2章で入れています。仮想環境ではなく、PC 全体の Python に apt で入れます。
-
-```bash
-sudo apt install python3-opencv
-```
-
-次のプログラムを `~/dev/crow/camera_view.py` という名前で保存します。
-
-```python
-# camera_view.py  ― 使い方: python3 camera_view.py
-import os, time
-import cv2
-import numpy as np
-import serial
-
-PORT = "/dev/ttyACM0"   # ピコの USB。ls /dev/ttyACM* で確かめる
-SAVE_DIR = "photos"     # s を押した写真を入れるフォルダ
-SCALE = 2               # 窓に映すときの倍率（320×240 は小さいので2倍）
-
-
-def to_image(data, w, h):
-    """RGB565（1つの点が2バイト）を、OpenCV の画像（点ごとに 青・緑・赤 の 0〜255）にする"""
-    px = np.frombuffer(data, ">u2").reshape(h, w)     # 2バイトずつ。上の桁のバイトが先
-    r = ((px >> 11) & 0x1F) << 3                       # 赤 5ビット
-    g = ((px >> 5) & 0x3F) << 2                        # 緑 6ビット
-    b = (px & 0x1F) << 3                               # 青 5ビット
-    return np.dstack([b, g, r]).astype(np.uint8)
-
-
-def get_photo(ser):
-    """ピコに c を送って、写真を1枚受け取る。だめなら None"""
-    ser.write(b"c")
-    while True:
-        line = ser.readline().decode(errors="replace").strip()
-        if line == "":
-            print("ピコから返事がありません。PC に映すほうの crow.cpp を書き込んだか確かめてください")
-            return None
-        if line.startswith("RGB "):
-            w, h = map(int, line.split()[1:])
-            data = ser.read(w * h * 2)
-            if len(data) < w * h * 2:
-                print("写真が途中で切れました")
-                return None
-            return to_image(data, w, h)
-        print("ピコ:", line)            # ERR … などの知らせ
-        if line.startswith("ERR"):
-            return None
-
-
-def save(img):
-    name = time.strftime(f"{SAVE_DIR}/%Y%m%d_%H%M%S.jpg")
-    cv2.imwrite(name, img)
-    print("保存しました:", name)
-
-
-ser = serial.Serial(PORT, 115200, timeout=3)
-ser.reset_input_buffer()
-os.makedirs(SAVE_DIR, exist_ok=True)
-print("s で保存、q で終了")
-count, start = 0, time.time()
-while True:
-    img = get_photo(ser)
-    if img is None:
-        time.sleep(1)
-        continue
-    cv2.imshow("camera", cv2.resize(img, None, fx=SCALE, fy=SCALE, interpolation=cv2.INTER_NEAREST))
-    count += 1
-    if time.time() - start >= 5:                # 5秒ごとに速さを出す
-        print(f"{img.shape[1]}×{img.shape[0]}  1秒に {count / (time.time() - start):.1f} 枚")
-        count, start = 0, time.time()
-    key = cv2.waitKey(1) & 0xFF
-    if key == ord("s"):
-        save(img)
-    elif key == ord("q"):
-        break
-ser.close()
-cv2.destroyAllWindows()
-```
-
-| ところ | すること |
-| --- | --- |
-| `get_photo()` | `c` を送り、`RGB 320 240` の行を待って、幅×高さ×2 バイト読む。`ERR` の行が来たら、そのまま表示する |
-| `to_image()` | 2バイトずつの色（RGB565）から赤・緑・青を取り出し、それぞれ 0〜255 に広げて、OpenCV の画像（点ごとの色の表）にする |
-| `cv2.waitKey(1)` | 窓を描き直し、押されたキーを受け取る。これがないと窓が固まる |
-
-#### 動かす
-
-1. VS Code の Serial Monitor を止める（Pico Studio を使っていたら「切断」）。同じポートは1つのソフトしか使えません
-2. ターミナルで実行する
-
-```bash
-cd ~/dev/crow
-python3 camera_view.py
-```
-
-3. `camera` という窓が開いて、写真が次々に映る。窓を選んだ状態で **s** を押すと保存、**q** で終わる
-
-うまくいくと、ターミナルに次のように出ます（1秒の枚数は例です）。
-
-```text
-s で保存、q で終了
-320×240  1秒に 2.0 枚
-保存しました: photos/20261201_071502.jpg
-```
-
-カメラの前で手を振ると窓の中の手も動き、色が目で見たのと同じなら成功です。**s** を押すと、`~/dev/crow/photos/` に、押した日付と時刻の名前で JPEG ができます。1枚 150KB を USB で送るので、1秒に 2枚くらいです。
-
-| 出たもの | 原因と直し方 |
-| --- | --- |
-| `could not open port /dev/ttyACM0: [Errno 16] Device or resource busy` | Serial Monitor か Pico Studio がポートを使っている。止める |
-| `could not open port /dev/ttyACM0: [Errno 2] No such file or directory` | ピコがつながっていないか、ポートの名前が違う。`ls /dev/ttyACM*` で出た名前を `PORT` に書く |
-| `ModuleNotFoundError: No module named 'cv2'` | OpenCV がない。`sudo apt install python3-opencv` |
-| `ピコから返事がありません` | ピコに PC に映すほうの `crow.cpp` が入っていない。書き込み直す |
-| `ピコ: 320×240 の写真 153600 バイト  明るさ 118` が流れる | 「カメラを確かめる」のプログラムのまま。PC に映すほうを書き込む |
-| `ピコ: ERR no sensor detected …` | カメラと話せない。「カメラを確かめる」の表と同じように配線を見る |
-| 色がおかしい・しま模様になる | D0〜D7 の順番が違う。配線の表と同じか確かめる |
-| 写真が白っぽい・ぼやける | レンズの保護フィルムをはがす。レンズを少し回すとピントが合う |
-| 上下が逆に映る | カメラが逆さに付いている。ねらいは写真の中の場所で合わせるので、そのままで大丈夫 |
+| `hardware_i2c` | AI カメラとやりとりする I2C（あとの「カラスをねらう」で使う） |
 
 ### 首振りをつなぐ
 
 [role:hw]
 
-PC の窓にカメラの写真が映ったら、首振りのサーボ2つをつなぎます。水（ポンプと電磁弁）は、サーボが回るのを確かめてから、あとの「水をつなぐ」でつなぎます。
+まず、首振りのサーボ2つをつなぎます。水（ポンプと電磁弁）は、サーボが回るのを確かめてから、あとの「水をつなぐ」でつなぎます。
 
 ピコのピンは 3.3V で、ほんの少しの電気しか出せないので、サーボ・ポンプ・電磁弁は直接は動かせません。電気は 12V の AC アダプターから取り、次のように分けます。
 
@@ -610,7 +153,7 @@ PC の窓にカメラの写真が映ったら、首振りのサーボ2つをつ�
 | 左右のサーボのオレンジ・上下のサーボのオレンジ | ピコの 9番（GP6）の列・10番（GP7）の列 |
 | サーボの赤・茶（2つとも） | 下の ＋ の列・− の列 |
 
-1. USB を外し、AC アダプターをコンセントから抜いておく。カメラの配線はそのまま
+1. USB を外し、AC アダプターをコンセントから抜いておく
 2. 降圧モジュールの OUT+ を下の ＋ の列、OUT− を下の − の列へ（ねじ端子にオス-オスのワイヤーを止めて差す）。コンデンサも ＋ と − の列の間に差す
 3. 下の − の列とピコの 38番の列（i の穴）をつなぐ。ダイオード 1N5819 は、帯のない側を下の ＋ の列、帯のある側を 39番（VSYS）の列に差す
 4. サーボのコネクタ（メス）にオス-オスのワイヤーを3本ずつ差して延ばす。左右のサーボのオレンジを 9番（GP6）の列、上下のサーボのオレンジを 10番（GP7）の列（どちらも a・b の穴）、赤を下の ＋ の列、茶を下の − の列へ
@@ -624,63 +167,21 @@ PC の窓にカメラの写真が映ったら、首振りのサーボ2つをつ�
 
 [role:hw]
 
-`crow.cpp` の中身を、次のプログラムに入れかえます。動いた所を見つけて、首を振って水を出す、この段の本番のプログラムです。ここではまず、キーでサーボが動くかを確かめます。PC に USB でつないでいる間は「合わせる」のままで、水はキーの `f` でしか出ません。PC につながずに電源を入れると、10秒たって「見張る」になります。
+`crow.cpp` の中身を、次のプログラムに入れかえます。キーで首を動かし、水を出して、首振りと水を確かめるためのプログラムです。カラスをねらう本番のプログラムには、あとの「カラスをねらう」で入れかえます。
 
 ```cpp
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
 #include "pico/stdlib.h"
 #include "hardware/clocks.h"
 #include "hardware/pwm.h"
-#include "hardware/watchdog.h"
-#include "tusb.h"
-#include "PicoCamera.h"
 
 // つないだ GP
 const uint PAN = 6;                 // 左右のサーボ（オレンジの線）
 const uint TILT = 7;                // 上下のサーボ
 const uint PUMP = 22;               // ポンプの MOSFET モジュールの信号
 const uint VALVE = 26;              // 電磁弁の MOSFET モジュールの信号
-
-// ねらいを合わせて書きかえる数（写真の中の場所と、そこに水が当たった角度）
-const float X1 = 80, Y1 = 60, PAN1 = 100, TILT1 = 80;      // 的1
-const float X2 = 240, Y2 = 180, PAN2 = 80, TILT2 = 100;    // 的2（的1 と、左右も上下もはなれた所）
 const int PAN_MIN = 45, PAN_MAX = 135;      // 首を振ってよい角度。水が自分のベランダの外へ出ないようにしぼる
 const int TILT_MIN = 60, TILT_MAX = 120;
-
-// 見つけ方と水の出し方
-const int BLOCK = 16;               // 16×16 の点を1つのます目にして、明るさをくらべる
-const int NX = 320 / BLOCK;         // ます目の数（横 20）
-const int NY = 240 / BLOCK;         // ます目の数（縦 15）
-const int DIFF = 30;                // ます目の明るさ（0〜255）がこれだけ変わったら「動いた」
-const int COUNT = 2;                // 動いたます目がこれ以上なら、ねらう
-const int TOO_MANY = 60;            // これより多いときは、日がかげった・明かりがついた。ねらわない
-const int SHOT_MS = 1500;           // 水を出す長さ（ミリ秒）
-const int SWEEP = 4;                // 水を出しながら左右に振る角度（ねらいのずれを補う）
-const int REST_MS = 10000;          // 水を出したあと休む長さ（ミリ秒）
-const int WAIT_MS = 10000;          // PC につながずに電源を入れたら、これだけたって見張る
-
-// カメラのつなぎ方（配線の表と同じ GP の番号）
-camera_config_t camera_config() {
-    camera_config_t c = {};
-    c.pin_sccb_sda = 12;               // SIOD
-    c.pin_sccb_scl = 13;               // SIOC
-    c.pin_vsync = 2;
-    c.pin_href = 3;
-    c.pin_pclk = 4;
-    c.pin_xclk = 5;
-    c.pin_d0 = 14; c.pin_d1 = 15; c.pin_d2 = 16; c.pin_d3 = 17;   // D0〜D7 は GP14〜GP21（続いた8本）
-    c.pin_d4 = 18; c.pin_d5 = 19; c.pin_d6 = 20; c.pin_d7 = 21;
-    c.pin_reset = -1;
-    c.pin_pwdn = -1;
-    c.xclk_freq_hz = 10000000;
-    c.sccb_i2c_port = 0;
-    c.pixel_format = PIXFORMAT_RGB565;
-    c.frame_size = FRAMESIZE_QVGA;     // 320×240
-    c.fb_count = 1;
-    return c;
-}
 
 // サーボ: 20ms ごとに 0.5〜2.5ms のパルスを送ると、その長さで角度（0〜180度）が決まる
 void servo_init(uint pin) {
@@ -699,73 +200,14 @@ int limit(int v, int lo, int hi) {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
-// 写真の中の場所 → 角度。的1 と的2 の2点を通る、まっすぐの線で決める
-int pan_for(float x) {
-    return limit((int)(PAN1 + (x - X1) * (PAN2 - PAN1) / (X2 - X1)), PAN_MIN, PAN_MAX);
-}
-
-int tilt_for(float y) {
-    return limit((int)(TILT1 + (y - Y1) * (TILT2 - TILT1) / (Y2 - Y1)), TILT_MIN, TILT_MAX);
-}
-
-// (p, t) の角度に向けて、ms ミリ秒だけ水を出す。出している間は、左右に sweep 度ずつ振る
-void shoot(int p, int t, int ms, int sweep) {
-    servo_set(PAN, p);
-    servo_set(TILT, t);
+// ms ミリ秒だけ水を出す
+void shoot(int ms) {
     gpio_put(PUMP, 1);                 // MOSFET が電気を通して、ポンプが回る（水道のときは、つないでいない）
-    sleep_ms(300);                     // 首が向くのと、水の圧が上がるのを待つ
+    sleep_ms(300);                     // 水の圧が上がるのを待つ
     gpio_put(VALVE, 1);                // 電磁弁が開いて、水が出る
-    for (int k = 0; k < ms / 100; k++) {
-        servo_set(PAN, limit(p + (k % 2 ? sweep : -sweep), PAN_MIN, PAN_MAX));
-        sleep_ms(100);
-        watchdog_update();
-    }
+    sleep_ms(ms);
     gpio_put(VALVE, 0);                // 先に弁を閉じると、水がすぱっと止まる
     gpio_put(PUMP, 0);
-    servo_set(PAN, p);
-}
-
-// ms ミリ秒休む。休んでいる間も、ウォッチドッグに「動いている」と知らせる
-void rest(int ms) {
-    for (int t = 0; t < ms; t += 100) {
-        sleep_ms(100);
-        watchdog_update();
-    }
-}
-
-// ます目ごとの明るさ（0〜255。緑の平均）を grid に入れる
-void block_brightness(const camera_fb_t *fb, uint8_t grid[NY][NX]) {
-    static uint32_t sum[NY][NX];
-    memset(sum, 0, sizeof(sum));
-    for (int y = 0; y < NY * BLOCK; y++) {
-        for (int x = 0; x < NX * BLOCK; x++) {
-            size_t i = 2 * (y * 320 + x);                           // 点 (x, y) のバイトの場所
-            uint16_t px = (fb->buf[i] << 8) | fb->buf[i + 1];       // 上の桁のバイトが先に来る
-            sum[y / BLOCK][x / BLOCK] += (px >> 5) & 0x3F;           // 緑（0〜63）
-        }
-    }
-    for (int by = 0; by < NY; by++)
-        for (int bx = 0; bx < NX; bx++)
-            grid[by][bx] = sum[by][bx] * 255 / (63 * BLOCK * BLOCK);
-}
-
-// 前の写真とくらべて、明るさが DIFF 以上変わったます目の数を返す。
-// (x, y) には、変わったます目の真ん中（写真の点の場所）を入れる
-int find_motion(const uint8_t now[NY][NX], const uint8_t before[NY][NX], float &x, float &y) {
-    int n = 0;
-    float sx = 0, sy = 0;
-    for (int by = 0; by < NY; by++)
-        for (int bx = 0; bx < NX; bx++)
-            if (abs(now[by][bx] - before[by][bx]) >= DIFF) {
-                n++;
-                sx += bx;
-                sy += by;
-            }
-    if (n > 0) {
-        x = (sx / n + 0.5f) * BLOCK;
-        y = (sy / n + 0.5f) * BLOCK;
-    }
-    return n;
 }
 
 int main() {
@@ -776,108 +218,50 @@ int main() {
     gpio_init(VALVE);
     gpio_set_dir(VALVE, GPIO_OUT);
     gpio_put(VALVE, 0);
-    sleep_ms(3000);                    // Serial Monitor がつながるのを待つ
-    if (watchdog_enable_caused_reboot()) printf("固まったので、やり直した\n");
-    camera_config_t config = camera_config();
-    pico_camera_err_t err = pico_camera_init(&config);
-    while (err != PICO_CAMERA_OK) {
-        printf("カメラの準備に失敗: %s\n", pico_camera_err_str(err));
-        sleep_ms(1000);
-    }
     servo_init(PAN);
     servo_init(TILT);
     int pan = (PAN_MIN + PAN_MAX) / 2, tilt = (TILT_MIN + TILT_MAX) / 2;   // まず真ん中を向く
     servo_set(PAN, pan);
     servo_set(TILT, tilt);
-    watchdog_enable(3000, true);       // 3秒 watchdog_update() がなければ、固まったとみて、やり直す
-    printf("合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る\n");
-
-    static uint8_t now[NY][NX], before[NY][NX];
-    bool first = true;                 // 1枚めは、くらべる相手がいない
-    bool guard = false;                // true: 見張る（見つけたら水を出す）
-    bool touched = false;              // キーが押されたか
-    absolute_time_t start = get_absolute_time();
+    sleep_ms(3000);                    // Serial Monitor がつながるのを待つ
+    printf("確かめる: a d で左右、w s で上下（大文字は5度）、f で水\n");
     while (true) {
-        watchdog_update();
-        int c = getchar_timeout_us(0);                 // Serial Monitor からのキー（Enter の改行は使わない）
-        if (c != PICO_ERROR_TIMEOUT && c != '\r' && c != '\n') {
-            touched = true;
-            int step = (c >= 'A' && c <= 'Z') ? 5 : 1;
-            if (c == 'a' || c == 'A') pan += step;
-            if (c == 'd' || c == 'D') pan -= step;
-            if (c == 'w' || c == 'W') tilt += step;
-            if (c == 's' || c == 'S') tilt -= step;
-            pan = limit(pan, PAN_MIN, PAN_MAX);
-            tilt = limit(tilt, TILT_MIN, TILT_MAX);
-            servo_set(PAN, pan);
-            servo_set(TILT, tilt);
-            if (c == 'f') {
-                shoot(pan, tilt, 300, 0);              // 0.3秒だけ、振らずに出す
-                first = true;
-            }
-            if (c == 'g') {
-                guard = !guard;
-                printf(guard ? "見張りを始める\n" : "合わせる\n");
-            } else {
-                printf("ねらい 左右 %d 上下 %d\n", pan, tilt);
-            }
-        }
-        // PC に USB でつながっている間（tud_mounted）は、ひとりでに見張らない
-        if (!guard && !touched && !tud_mounted() && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
-            guard = true;
-            printf("見張りを始める\n");
-        }
-
-        camera_fb_t *fb = pico_camera_fb_get();
-        if (fb == nullptr) {
-            printf("撮れなかった\n");
-            continue;
-        }
-        block_brightness(fb, now);
-        pico_camera_fb_return(fb);
-        float x = 0, y = 0;
-        int moved = find_motion(now, before, x, y);
-        memcpy(before, now, sizeof(now));
-        if (first) {
-            first = false;
-            continue;
-        }
-        if (moved < COUNT || moved > TOO_MANY) continue;
-        printf("動いた所 x %.0f y %.0f（ます目 %d）\n", x, y, moved);
-        if (guard) {
-            int p = pan_for(x), t = tilt_for(y);
-            printf("水を出す 左右 %d 上下 %d\n", p, t);
-            shoot(p, t, SHOT_MS, SWEEP);
-            rest(REST_MS);
-            first = true;              // 休んでいる間に景色が変わるので、くらべ直す
-        }
+        int c = getchar_timeout_us(100 * 1000);        // Serial Monitor からのキー（Enter の改行は使わない）
+        if (c == PICO_ERROR_TIMEOUT || c == '\r' || c == '\n') continue;
+        int step = (c >= 'A' && c <= 'Z') ? 5 : 1;
+        if (c == 'a' || c == 'A') pan += step;
+        if (c == 'd' || c == 'D') pan -= step;
+        if (c == 'w' || c == 'W') tilt += step;
+        if (c == 's' || c == 'S') tilt -= step;
+        pan = limit(pan, PAN_MIN, PAN_MAX);
+        tilt = limit(tilt, TILT_MIN, TILT_MAX);
+        servo_set(PAN, pan);
+        servo_set(TILT, tilt);
+        if (c == 'f') shoot(300);                     // 0.3秒だけ出す
+        printf("ねらい 左右 %d 上下 %d\n", pan, tilt);
     }
 }
 ```
 
-- `find_motion()` は、写真を 16×16 の点の「ます目」（横20×縦15）に分け、前の写真から明るさが変わったます目を数えます。変わったます目の真ん中が、動いた物のいる場所（x は 0〜320、y は 0〜240）です
-- `pan_for()`・`tilt_for()` は、その場所を角度にします。的1 と的2 の2つで、「写真のこの場所なら、この角度で水が当たる」を測っておき、その間を、まっすぐの線で決めます
-- `shoot()` は、首を向けながらポンプを回し、0.3秒たって水の圧が上がってから電磁弁を開けます。出している間は左右に `SWEEP`（4度）ずつ振ります。少しずれても、どこかで当たるようにするためです
-- 水を出したら `REST_MS`（10秒）休み、そのあとの1枚めはくらべません。水しぶきや首の動きを「動いた」と思わないためです
-- `tud_mounted()` は、USB で PC につながっているかです。つながっている間は、ひとりでに見張りを始めません。机で試しているときに、PC のそばで水が出ないようにするためです
-- `watchdog_enable(3000, true)` は、3秒 `watchdog_update()` がないと、ピコが固まったとみてやり直させます（ウォッチドッグ。17章）。ベランダに置きっぱなしでも、止まったままになりません
+- `servo_set()` は、角度を 20ms ごとのパルスの長さにしてサーボに送ります。`limit()` で、`PAN_MIN`〜`PAN_MAX` などの外へは向けません
+- `shoot()` は、ポンプを回して 0.3秒たち、水の圧が上がってから電磁弁を開けます。止めるときは、弁を先に閉じます
 
 1. AC アダプターをコンセントに差し、USB で PC につないで、**Compile → Run (USB)** で書き込む
 2. Serial Monitor を開く。キーはどれも、下の入力欄に打って Enter で送る
 3. `A`（大文字）を送ると左右のサーボが、`W` を送ると上下のサーボが、5度ずつ回る
 
 ```text
-合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る
+確かめる: a d で左右、w s で上下（大文字は5度）、f で水
 ねらい 左右 95 上下 90              ← A を送った（左右のサーボが回る）
 ねらい 左右 95 上下 95              ← W を送った（上下のサーボが回る）
 ```
 
-キーを送るたびに、2つのサーボが少しずつ回れば成功です。思った向きと逆に回ってもかまいません（ねらいは、当たった角度をそのまま書いて合わせます）。
+キーを送るたびに、2つのサーボが少しずつ回れば成功です。`a` でノズルが左、`w` で上を向くかも見ておきます。逆に向くときは、本番のプログラムで首がカラスから離れるほうへ動くので、あとで `chase()` の `pan - deg_for(dx)` を `pan + deg_for(dx)` に（上下なら `tilt -` を `tilt +` に）変えます。
 
 | 出たもの | 原因と直し方 |
 | --- | --- |
 | `ねらい …` は出るのに、サーボが動かない | AC アダプター、降圧モジュールの 5V、サーボの赤・茶の向き、GND のつなぎ（下の − の列 ↔ 38番）を確かめる |
-| サーボが動くと、ピコがやり直す（`合わせる: …` がまた出る） | 5V の電圧が落ちている。電解コンデンサを差す。降圧モジュールの出口が 5.0V か、テスターで測る |
+| サーボが動くと、ピコがやり直す（`確かめる: …` がまた出る） | 5V の電圧が落ちている。電解コンデンサを差す。降圧モジュールの出口が 5.0V か、テスターで測る |
 | 首が `PAN_MIN`〜`PAN_MAX` の外へ向かない | 首を振ってよい角度を、プログラムでしぼっている。合わせるときは広げてから合わせる |
 
 ### 水をつなぐ
@@ -918,7 +302,7 @@ int main() {
 3. `f` を送る
 
 ```text
-合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る
+確かめる: a d で左右、w s で上下（大文字は5度）、f で水
 ねらい 左右 90 上下 90              ← f を送った（0.3秒だけ水が出る）
 ```
 
@@ -930,85 +314,17 @@ int main() {
 | ポンプは回るが、水が出ない | 電磁弁が「カチッ」と言わなければ、電磁弁の MOSFET モジュールの信号（31番）・GND・VIN の線。言うなら、ポンプの吸う口と出す口が逆か、電磁弁の矢印が逆 |
 | 止めても、水がちょろちょろ出る | 電磁弁の矢印の向きが逆 |
 
-### ねらいを合わせる
+## AI カメラを作る
 
-[role:both]
-
-ベランダで、カラスの来る所に2つの的（空き缶など）を置いて合わせます。的1 と的2 は、カメラから見て左上と右下のように、左右も上下もはなします。
-
-1. AC アダプターをコンセントに差し、USB で PC につなぐ。Serial Monitor を開く
-2. 的1 の前で手を振る。`動いた所 x 72 y 56` のように出たら、その x と y を書き留める
-3. `a` `d`（左右）と `w` `s`（上下）で、ノズルを的1 に向ける。`f` を押すと 0.3秒だけ水が出るので、的1 に当たるまで直す。当たったときの `ねらい 左右 95 上下 88` を書き留める
-4. 的2 でも、2・3 をする
-5. 書き留めた数を、プログラムの `X1` `Y1` `PAN1` `TILT1`（的1）と `X2` `Y2` `PAN2` `TILT2`（的2）に書き、もう一度書き込む
-
-```cpp
-const float X1 = 72, Y1 = 56, PAN1 = 95, TILT1 = 88;       // 的1（書き留めた数の例）
-const float X2 = 236, Y2 = 172, PAN2 = 74, TILT2 = 104;    // 的2
-```
-
-#### Serial Monitor の読み方
-
-```text
-合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る
-動いた所 x 72 y 56（ます目 5）      ← 的1 の前で手を振った
-ねらい 左右 95 上下 90              ← A を送った
-ねらい 左右 95 上下 89              ← s を送った
-ねらい 左右 95 上下 88              ← s を送った
-ねらい 左右 95 上下 88              ← f を送った。水が的1 に当たった
-```
-
-| 出たもの | 原因と直し方 |
-| --- | --- |
-| 手を振っても `動いた所` が出ない | 手が小さく写っている。的の近くで、大きく振る。「写真を PC に映す」で、的がカメラに写っているか確かめる |
-| 水が的に届かない | ノズルを少し上に向ける。それでも届かないときは、ノズルの穴を小さくするか、カメラと首振りを的に近づける |
-
-### 見張らせる
-
-[role:both]
-
-合わせ終わったら、`g` を押すと見張りを始めます。PC につながずに AC アダプターだけで動かすときは、電源を入れて 10秒たつと、ひとりでに見張りを始めます（ピコの電気は、降圧モジュールからダイオード 1N5819 を通って VSYS に入ります）。見つけた・水を出した記録を残したいときは、PC を USB でつないだまま見張らせます。やり方は[データベースの教科書の11章](https://yusuke1090.github.io/textbooks/?b=db#ch=10)です（PC のプログラムが `g` を送ります）。
-
-```text
-見張りを始める
-動いた所 x 168 y 104（ます目 4）
-水を出す 左右 91 上下 89
-```
-
-| 出たもの | 原因と直し方 |
-| --- | --- |
-| 何もいないのに `水を出す` が出る | 葉や洗濯物がゆれた。`COUNT` を大きくする（4 など）。カメラに日が直接当たらない向きにする |
-| カラスが来ても `動いた所` が出ない | 遠くて小さい。`COUNT` を 1 に、`DIFF` を 20 にする。カメラをカラスの来る所に近づける |
-| 水がカラスのいた所から外れる | 的を、カラスがよくとまる所（手すり・物干し竿）に置いて、合わせ直す |
-| `固まったので、やり直した` が出る | ピコが3秒以上止まり、ウォッチドッグがやり直させた。カメラの線がゆるんで、写真が撮れずに止まったことが多い。線が奥まで入っているかを見る |
-
-### 変えたいとき
-
-| 変えたいこと | 直すところ |
-| --- | --- |
-| 水を出す長さ・休む長さ | `SHOT_MS`・`REST_MS`（ミリ秒） |
-| 首を振ってよい範囲 | `PAN_MIN`・`PAN_MAX`・`TILT_MIN`・`TILT_MAX`（度）。水が下の階やとなりへ出ない所にしぼる |
-| 当たる広さ | `SWEEP` を大きくする（8 など） |
-| もっと遠くまで飛ばす | ノズルの穴を小さくする。噴霧器用の強いダイヤフラムポンプ（0.5MPa 以上）と、その電流に合う AC アダプターに替える |
-
-## 第2段: AI でカラスだけをねらう
-
-カメラを、AI 用のチップの付いた **Grove Vision AI V2** に替えて、**小さなケースに入れて、首振りの頭（ノズルの真上）に載せます**。AI カメラが「カラスの枠」と「人の枠」を見つけ、ピコに I2C で送ります。ピコは、カラスが写真の「水が当たる所」に来るまで首を動かし、来たら水を出します。人がいるときは水を出しません。首振りと水の配線は、第1段のままです。
+カメラは、AI 用のチップの付いた **Grove Vision AI V2** です。**小さなケースに入れて、首振りの頭（ノズルの真上）に載せます**。AI カメラが「カラスの枠」と「人の枠」を見つけ、ピコに I2C で送ります。ピコは、カラスが写真の「水が当たる所」に来るまで首を動かし、来たら水を出します。人がいるときは水を出しません。
 
 カメラがノズルといっしょに動くので、次のよいことがあります。
 
-- ねらいを合わせるのは、的1つで1回だけ。第1段のように、2つの的で写真の場所と角度の関係を測らなくてよい
+- ねらいを合わせるのは、印刷したカラスの写真1枚で1回だけ（「水が当たる所を測る」）
 - カメラは、いつも水の飛ぶ先を見ている。水を出す所に人がいれば写真に写るので、止められる
 - 首を振れば、カメラ1つで広い所を見られる。見張りの間は、首を左・真ん中・右と向けて見回す
 
 かわりに、首を振っている間は、ほかの所は見えません。売る物では、動かない広角のカメラも足して全体を見張ります（「売る物にするとき」）。
-
-```text
-AI カメラ（Grove Vision AI V2）   ケースに入れて首振りの頭に載せる。写真を撮って、学習したカラス・人の枠を出す
-   │ I2C（2本）
-   ▼
-ピコ                              カラスの枠が、写真の水の当たる所に来るまで首を動かす
-```
 
 ### 買う物
 
@@ -1160,13 +476,11 @@ AI カメラ（基板とカメラ）を小さなケースに入れて、ノズ�
 4. ジャンパーワイヤー3本と USB-C のケーブルを、首振りの台のうしろでゆるい輪にして、結束バンドで台に留める
 5. 電源を入れる前に、首を手でゆっくり左右・上下いっぱいに回し、線が引っぱられないか、ケースがほかの物に当たらないかを見る
 
-箱の前の面の窓（第1段のカメラ用）は、雨が入らないようにテープでふさぎます。
-
 ### ピコにつなぐ
 
 [role:hw]
 
-OV7670 の 18本の線を外し、AI カメラの3本をつなぎます。GP12・GP13 は、第1段でカメラの SIOD・SIOC に使っていたピンです。
+AI カメラの3本を、ピコにつなぎます。
 
 ![AI カメラとピコの配線](images/ai-wiring.svg)
 
@@ -1180,21 +494,15 @@ OV7670 の 18本の線を外し、AI カメラの3本をつなぎます。GP12�
 
 線は、首振りの台のうしろの輪を通して、箱の中へ入れます。AI カメラの電気は USB-C から取ります（作るときは PC、ベランダでは USB の充電器）。
 
+## カラスをねらう
+
+首振りと水、AI カメラができたら、ピコのプログラムを本番のものに入れかえ、水が当たる所を測って、見張らせます。
+
 ### ピコのプログラム
 
 [role:both]
 
-1. **New C/C++ Project** を、第1段の「プロジェクトを作る」の写真のとおりに設定して作る。違うのは ① Name だけで、`crow_ai` と打つ（`~/dev/crow_ai` ができる）
-2. `CMakeLists.txt` の `target_link_libraries` に `hardware_i2c` と `hardware_pwm` を足す
-
-```cmake
-target_link_libraries(crow_ai
-        pico_stdlib
-        hardware_i2c
-        hardware_pwm)
-```
-
-3. `crow_ai.cpp` の中身を次のプログラムにして、**Compile → Run (USB)** で書き込む
+`crow.cpp` の中身を次のプログラムに入れかえて、**Compile → Run (USB)** で書き込みます。「首振りを確かめる」のプログラムに、AI カメラとのやりとりと、カラスを追う所を足したものです。
 
 ```cpp run
 #include <cstdio>
@@ -1208,7 +516,7 @@ target_link_libraries(crow_ai
 #include "tusb.h"
 
 // つないだ GP
-const uint PAN = 6, TILT = 7;       // サーボ（第1段と同じ）
+const uint PAN = 6, TILT = 7;       // サーボ
 const uint PUMP = 22;               // ポンプの MOSFET モジュールの信号
 const uint VALVE = 26;              // 電磁弁の MOSFET モジュールの信号
 const uint SDA = 12, SCL = 13;      // AI カメラの D4（SDA）・D5（SCL）
@@ -1232,7 +540,7 @@ const int CHASE_MS = 4000;          // カラスを追うのはここまで。�
 const int LOOK_MS = 3000;           // 見張りの間、1か所を見る長さ（左・真ん中・右・真ん中の順に見回す）
 const int CHECK_MS = 60000, RETRY_MS = 10000;   // 知らせがこれだけなければ、映っているかを確かめる（映らない間は RETRY_MS ごと）
 
-// ---- 首振りと水（第1段と同じ）
+// ---- 首振りと水
 void servo_init(uint pin) {
     gpio_set_function(pin, GPIO_FUNC_PWM);
     uint slice = pwm_gpio_to_slice_num(pin);
@@ -1608,11 +916,15 @@ int main() {
 - 何もいない間は、知らせは来ません。24時間見張るので、むだなやりとりをしないためです
 - そのかわり、知らせが `CHECK_MS`（1分）来なければ、`check_camera()` で映っているかを確かめます。`AT+INVOKE=1,0,1`（1回だけ・変わらなくても送る）なら、何もいなくても結果が1つ返ってきます。返ってきたら見張りの形に戻します。3秒たっても来ないときや、`"code"` が 0 でない（写真が撮れない）ときは、`AI カメラが映らない。帯の線を確かめる` と出して、10秒ごとに確かめ直します
 - AI カメラは、電源が切れると命令を忘れます。ピコは I2C の返事がなくなったら `AI カメラにつながらない` と出し、返事が戻ったら確かめから始めます
-- ウォッチドッグと、PC につないでいる間は見張らないのは、第1段と同じです
+- `shoot()` は、首を向けながらポンプを回し、0.3秒たって水の圧が上がってから電磁弁を開けます。出している間は左右に `SWEEP`（4度）ずつ振ります。少しずれても、どこかで当たるようにするためです。水を出したら `REST_MS`（10秒）休みます
+- `tud_mounted()` は、USB で PC につながっているかです。つながっている間は、ひとりでに見張りを始めません。机で試しているときに、PC のそばで水が出ないようにするためです
+- `watchdog_enable(3000, true)` は、3秒 `watchdog_update()` がないと、ピコが固まったとみてやり直させます（ウォッチドッグ。17章）。ベランダに置きっぱなしでも、止まったままになりません
 
 書き込んだら、まずつながったかを確かめます。Serial Monitor を開き、印刷したカラスの写真をカメラに見せます。`カラス x 52 y 47 確かさ 82` のように出れば、AI カメラからピコまでつながっています。
 
-#### 水が当たる所を測る
+### 水が当たる所を測る
+
+[role:both]
 
 水がカラスに当たるときに、カラスが写真のどこに写っているか（`TX`・`TY`）を測ります。写真は 192×192 の点で、真ん中は (96, 96) です。水は遠くへ飛ぶほど下に落ちるので、ノズルはカラスより少し上を向きます。カメラもいっしょに上を向くので、カラスは写真の真ん中より少し下に写ります。
 
@@ -1657,6 +969,36 @@ const int TX = 98, TY = 121;        // 書き留めた数の例
 | 水がカラスの上や下を通る | カラスまでの遠さが、合わせたときと違う（遠いほど水は下に落ちる）。カラスがよくとまる所で合わせ直す |
 | 首を振ると、線が引っぱられる | 首振りの台のうしろの輪を大きくする |
 
+### 見張らせる
+
+[role:both]
+
+合わせ終わったら、`g` を押すと見張りを始めます。PC につながずに AC アダプターだけで動かすときは、電源を入れて 10秒たつと、ひとりでに見張りを始めます（ピコの電気は、降圧モジュールからダイオード 1N5819 を通って VSYS に入ります）。見つけた・水を出した記録を残したいときは、PC を USB でつないだまま見張らせます。やり方は[データベースの教科書の11章](https://yusuke1090.github.io/textbooks/?b=db#ch=10)です（PC のプログラムが `g` を送ります）。
+
+```text
+見張りを始める
+カラス x 150 y 90 確かさ 74
+追う 左右 83 上下 94（ずれ x 52 y -31）
+水を出す 左右 80 上下 95
+```
+
+| 出たもの | 原因と直し方 |
+| --- | --- |
+| 何もいないのに `水を出す` が出る | カラスでない物（黒い袋・ほかの鳥）を `カラス` と見ている。`SCORE` を大きく（70 など）する。その物の写真も学習に足して、学習し直す |
+| カラスが来ても `カラス …` が出ない | 遠くて小さいか、暗い。`SCORE` を小さく（50 など）する。ベランダで撮ったカラスの写真を足して、学習し直す |
+| `固まったので、やり直した` が出る | ピコが3秒以上止まり、ウォッチドッグがやり直させた。AI カメラの線（16番・17番・38番）がゆるんでいないかを見る |
+
+### 変えたいとき
+
+| 変えたいこと | 直すところ |
+| --- | --- |
+| 水を出す長さ・休む長さ | `SHOT_MS`・`REST_MS`（ミリ秒） |
+| 首を振ってよい範囲 | `PAN_MIN`・`PAN_MAX`・`TILT_MIN`・`TILT_MAX`（度）。水が下の階やとなりへ出ない所にしぼる |
+| 当たる広さ | `SWEEP` を大きくする（8 など） |
+| もっと遠くまで飛ばす | ノズルの穴を小さくする。噴霧器用の強いダイヤフラムポンプ（0.5MPa 以上）と、その電流に合う AC アダプターに替える |
+| カラスと見る確かさ | `SCORE`（人で止める確かさは `PERSON_SCORE`） |
+| 見回す速さ | `LOOK_MS`（ミリ秒） |
+
 ## ベランダの手すりに付ける
 
 [role:hw]
@@ -1666,14 +1008,13 @@ const int TX = 98, TY = 121;        // 書き留めた数の例
 1. 箱の底の真ん中に、ドリルで 6.5mm の穴をあける
 2. 雲台のネジを穴に下から通し、箱の中からワッシャーとナットで締める
 3. 首振りの台を、箱のふたの上の真ん中にねじか両面テープで止める。サーボの線は、ふたの小さな穴から中へ通す
-4. 第1段のカメラが外を見られるように、箱の前の面の真ん中（首振りの軸の真下）に窓をあけ、中から両面テープでカメラを止める。カメラと首振りが縦の1本の線に並ぶので、カメラから見たカラスの左右の向きが、そのまま首を回す向きになる（第2段の AI カメラは、首振りの頭のケースに入れる）
-5. クランプを手すりに挟んでねじを締め、雲台を付ける。カメラとノズルが**自分のベランダの中**（カラスの来る所）を向くように箱の向きを合わせ、雲台のつまみを締める
-6. 落下防止ワイヤーを、手すりと箱の穴に通して止める
-7. ポンプ・電磁弁・ペットボトルは床に置く。電磁弁から出るチューブを手すりに結束バンドで止めて、ノズルまで通す
-8. AC アダプターは部屋の中のコンセントに差し、線は雨のかからない所を通す
+4. クランプを手すりに挟んでねじを締め、雲台を付ける。ノズルとカメラが**自分のベランダの中**（カラスの来る所）を向くように箱の向きを合わせ、雲台のつまみを締める
+5. 落下防止ワイヤーを、手すりと箱の穴に通して止める
+6. ポンプ・電磁弁・ペットボトルは床に置く。電磁弁から出るチューブを手すりに結束バンドで止めて、ノズルまで通す
+7. AC アダプターは部屋の中のコンセントに差し、線は雨のかからない所を通す
 
 - 水は、自分のベランダの中だけに出します。下の階・となり・道に出ないように、`PAN_MIN` などで首の範囲をしぼってください
-- 雨の日・夜・留守のときは、コンセントを抜いて止めます。箱の窓や穴は、雨が入らないように下や横に向けます
+- 雨の日・夜・留守のときは、コンセントを抜いて止めます。箱の穴は、雨が入らないように下や横に向けます
 - マンションなどでは、手すりに物を付けてよいかを、管理の決まりで確かめてください
 - カラスを傷つけたり捕まえたりしてはいけません（鳥獣保護管理法）。この装置は、水で驚かせて寄せつけないためのものです
 
@@ -1685,14 +1026,14 @@ const int TX = 98, TY = 121;        // 書き留めた数の例
 | --- | --- | --- | --- |
 | 取り付け | [role:hw] | 手すりにクランプと雲台 | 牛舎の柱・梁・単管パイプに金具（U ボルトなど）。脚立の上で1人で付けられる |
 | 見た目 | [role:hw] | サーボ・チューブ・線が外に出ている | 首振りもまとめて1つのカバーに入れる。外に出るのは電源とホースの2本だけ |
-| カメラ | [role:both] | 第2段は、首振りの頭のカメラ1つ（首を振っている間、ほかの所は見えない） | 動かない広角のカメラで全体を見張り、頭のカメラでねらう。ラズパイ 5 ならカメラの口が2つある。頭のカメラの線は首を振るたびに曲がるので、回る範囲を決めて、ゆるい輪にする |
+| カメラ | [role:both] | 首振りの頭のカメラ1つ（首を振っている間、ほかの所は見えない） | 動かない広角のカメラで全体を見張り、頭のカメラでねらう。ラズパイ 5 ならカメラの口が2つある。頭のカメラの線は首を振るたびに曲がるので、回る範囲を決めて、ゆるい輪にする |
 | 首振り | [role:hw] | MG90S | ステッピングモーターと静かなドライバー。すり減る所が少なく、牛が驚きにくい（防水のサーボは、中のギアがすり減る） |
 | 水 | [role:hw] | ペットボトル・ポンプ・電磁弁（水道でも試せる） | 水道でもタンクでも使える形。本体はいつも電磁弁で水を出し、水道ならそのままつなぐ（ポンプがいらず長持ち）。水道がない所は、タンクとポンプのセットを水道の代わりにつなぐ（ポンプは撃つときだけ回る）。プログラムはどちらも同じ。撃ったあと水を抜いて凍らせない。首振りの回る所に回転継手を入れ、ホースが曲げ疲れで割れないようにする |
 | 電源 | [role:hw] | AC アダプター（部屋の中） | 牛舎の 100V から、PSE の付いた防水の電源 |
 | 回路 | [role:hw] | ブレッドボード | 1枚の基板（KiCad で描く）。ヒューズ、逆につないでも壊れない保護、防水のコネクタ。箱に通気ベント（結露を防ぐ）、基板にコーティング（さびを防ぐ） |
 | ねらいの合わせ方 | [role:sw] | PC の Serial Monitor | スマホの画面かボタン |
 | 見てわかる所 | [role:both] | Serial Monitor | 動いているかのランプ（緑・赤）と、近くで作業するときに押す「1時間止める」ボタン |
-| AI | [role:sw] | 第2段の Grove Vision AI V2 | 同じ NPU 付きのボード。売る物には録画がいらないので、ラズパイ 5 を使うより1台約2万円安い。何年手に入るかもくらべる。ラズパイを使うなら、停電で SD カードが壊れないように読み取り専用にする |
+| AI | [role:sw] | Grove Vision AI V2 | 同じ NPU 付きのボード。売る物には録画がいらないので、ラズパイ 5 を使うより1台約2万円安い。何年手に入るかもくらべる。ラズパイを使うなら、停電で SD カードが壊れないように読み取り専用にする |
 | ラズパイ 5 とつなぐとき | [role:both] | つながない（AI カメラが I2C でカラスの x,y をピコに送り、ピコが首を動かして合わせる） | ラズパイが角度を決め、UART（115200bps）で1行の文字にしてピコに送る（例 `SHOT 96 84 1500`）。ピコは角度だけ受け取り、首の範囲と水の長さで止める |
 
 牛舎では、ほこりやクモの巣でカメラの窓が汚れる、アンモニアでさびる、高圧洗浄の水がかかる、牛がなめたりかじったりする、ということも起きます。窓は外して拭ける形にして、ねじはステンレスにし、牛の届かない高さに付けます。
@@ -1701,22 +1042,17 @@ const int TX = 98, TY = 121;        // 書き留めた数の例
 
 ## まとめ
 
-- 第1段は OV7670 とピコだけで作る。16×16 のます目の明るさを前の写真とくらべて、変わったます目の真ん中を「動いた所」にする
-- 第2段は、ケースに入れて首振りの頭に載せた Grove Vision AI V2 が、学習したカラスと人の枠を I2C でピコに送る。カラスがいて人がいないときだけ水を出す
+- Grove Vision AI V2 をケースに入れて首振りの頭に載せ、学習したカラスと人の枠を I2C でピコに送る。カラスがいて人がいないときだけ水を出す
 - 首振りはサーボ2つ（GP6・GP7）。20ms ごとの 0.5〜2.5ms のパルスで角度が決まる
-- 第1段は、2つの的で「写真のこの場所ならこの角度で当たる」を測り、その間をまっすぐの線で角度を決める。カメラは首振りの軸の真下に置く。第2段はカメラが首といっしょに動くので、カラスが写真の水の当たる所（`TX`・`TY`）に来るまで首を動かす
+- カメラが首といっしょに動くので、カラスが写真の水の当たる所（`TX`・`TY`）に来るまで首を動かしてから、水を出す
 - ポンプと電磁弁は 12V。MOSFET モジュール（GP22・GP26）で入れたり切ったりし、それぞれにダイオード 1N4007 を付ける。ポンプを先に回し、0.3秒たってから電磁弁を開ける。サーボとピコの 5V は、降圧モジュールで 12V から作る
 - AI カメラは、Grove の口（5V）ではなく、XIAO 用の穴の SDA・SCL（3.3V）でピコにつなぐ
 - 水は自分のベランダの中だけに出し、首の範囲をプログラムでしぼる
-- 売る物にするときは、牛舎の柱に付ける金具・1つのカバー・長持ちする首振り（ステッピングモーター）・水道でもタンクでも使える電磁弁・結露しない箱・基板・スマホで合わせる形に変える。AI は第2段の NPU 付きのボードのままにして、原価を下げる
+- 売る物にするときは、牛舎の柱に付ける金具・1つのカバー・長持ちする首振り（ステッピングモーター）・水道でもタンクでも使える電磁弁・結露しない箱・基板・スマホで合わせる形に変える。AI は NPU 付きのボードのままにして、原価を下げる
 
 ## 練習問題
 
 ```quiz
-Q: 第1段で、カメラの D0 をつなぐピコのピンは GP 何番ですか。
-A: 14 | GP14
-E: D0〜D7 を GP14〜GP21 の続いた8本につなぎます。続いていないと、ライブラリが読めません。
-
 Q: サーボの3本の線のうち、ピコの GP につなぐのは何色ですか。
 A: オレンジ | 橙 | オレンジ色
 E: オレンジが信号です。赤は 5V（＋）、茶は GND（−）で、5V は降圧モジュールから取ります。
@@ -1724,10 +1060,6 @@ E: オレンジが信号です。赤は 5V（＋）、茶は GND（−）で、5
 Q: サーボの角度を決めるパルスは、何ミリ秒ごとに送りますか。
 A: 20 | 20ms | 20ミリ秒
 E: 20ms ごとに 0.5〜2.5ms のパルスを送り、その長さで 0〜180度が決まります。`pwm_set_wrap(slice, 19999)` が 20ms です。
-
-Q: 第1段で、写真を何×何の点のます目に分けて、明るさをくらべますか。
-A: 16×16 | 16x16 | 16
-E: 1つ1つの点でくらべると、小さなちらつきでいつも「動いた」になるためです。320×240 の写真は、横20×縦15 のます目になります。
 
 Q: 降圧モジュールの出口は、サーボをつなぐ前に何 V に合わせますか。
 A: 5 | 5V | 5.0V | 5.0
@@ -1741,11 +1073,7 @@ Q: AI カメラ（Grove Vision AI V2）の I2C のアドレスは、16進数で�
 A: 0x62 | 62
 E: ピコは 0x62 に、AT+… の命令を送り、枠の知らせを受け取ります。
 
-Q: 第1段で、カメラの窓を首振りの軸の真下にあけると、左右と上下のどちらがずれなくなりますか。
-A: 左右 | 横 | よこ
-E: カメラと首振りが縦の1本の線に並ぶので、カメラから見たカラスの左右の向きが、近くても遠くても、そのまま首を回す向きになります。上下は、カメラとノズルの高さの差と水が落ちる分だけずれるので、2つの的で合わせます。
-
-Q: 第2段で、水がカラスに当たるとき、カラスは写真の真ん中より上と下の、どちらに写りますか。
+Q: 水がカラスに当たるとき、カラスは写真の真ん中より上と下の、どちらに写りますか。
 A: 下 | した | 下に写る
 E: 水は遠くへ飛ぶほど下に落ちるので、ノズルはカラスより少し上を向きます。カメラもノズルといっしょに上を向くので、カラスは写真の真ん中より少し下に写ります。だから `TY` は 96 より大きくなります。
 

@@ -3,7 +3,6 @@
 
     python3 tools/make_camera_figures.py
 
-- books/pico/images/camera-wiring.svg  OV7670（18ピン）とピコの配線
 - books/pico/images/aim-wiring.svg     首振り（サーボ2つ）と水（12V のポンプと電磁弁）と電源の配線
 - books/pico/images/ai-wiring.svg      AI カメラ（Grove Vision AI V2）とピコの配線
 - books/pico/images/mount.svg          ベランダの手すりへの付け方（横から見た図）
@@ -12,48 +11,6 @@
 from make_xmas_figures import OUT, PICO, PIN, SUB, line, svg, text
 
 POWER, GND, SCCB, SYNC, CLK, DATA = "#d93a3a", "#2b2f36", "#2e7d32", "#7b4fd6", "#e07b00", "#2f6fde"
-# カメラの基板の印字（アリエクの 18ピンの基板）。図と動画は印字で書き、本当の名前は小さく添える
-BOARD_NAME = {"GND": "DGND", "SIOC": "SCL", "SIOD": "SDA", "VSYNC": "VS", "HREF": "HS", "PCLK": "PLK",
-              "XCLK": "XLK", "RESET": "RET"}
-
-# (カメラのピン, ピコのピン, 色)。上から、カメラの基板の並びに近い順
-ROWS = [("3.3V", "3V3（36番）", POWER), ("GND", "GND（38番）", GND),
-        ("SIOC", "GP13（17番）", SCCB), ("SIOD", "GP12（16番）", SCCB),
-        ("VSYNC", "GP2（4番）", SYNC), ("HREF", "GP3（5番）", SYNC), ("PCLK", "GP4（6番）", SYNC),
-        ("XCLK", "GP5（7番）", CLK)] + \
-       [(f"D{k}", f"GP{14 + k}（{p}番）", DATA) for k, p in enumerate([19, 20, 21, 22, 24, 25, 26, 27])]
-GROUPS = [(0, "電源"), (2, "設定（I2C と同じ）"), (4, "合図"), (7, "時計"), (8, "データ 8本")]
-
-
-def wiring():
-    b = []
-    y0, dy = 76, 24
-    ys = [y0 + i * dy for i in range(len(ROWS) + 2)]   # 最後の2行は RESET と PWDN
-    px, cx = 200, 560                                  # ピコの右の辺、カメラの左の辺
-    b.append(f'<rect x="30" y="{y0 - 22}" width="{px - 30}" height="{ys[15] - y0 + 44}" rx="8" fill="{PICO}"/>')
-    b.append(text(70, (y0 + ys[15]) / 2 + 6, "ピコ", 18, "middle", 700, "#ffffff"))
-    b.append(f'<rect x="{cx}" y="{y0 - 22}" width="210" height="{ys[17] - y0 + 44}" rx="8" fill="#1d3557"/>')
-    lens_y = (y0 + ys[17]) / 2
-    b.append(f'<circle cx="{cx + 160}" cy="{lens_y}" r="30" fill="#0b1320" stroke="#8a8f98" stroke-width="4"/>')
-    b.append(f'<circle cx="{cx + 160}" cy="{lens_y}" r="11" fill="#2a4a7a"/>')
-    b.append(text(cx + 160, lens_y + 54, "OV7670", 13, "middle", 700, "#ffffff"))
-    for (cam, pico, color), y in zip(ROWS, ys):
-        b.append(text(px - 10, y + 4, pico, 12, "end", 700, "#ffffff"))
-        b.append(f'<circle cx="{px}" cy="{y}" r="5" fill="{PIN}"/>')
-        b.append(line(px + 6, y, cx - 6, y, color))
-    for (cam, _, _), y in zip(ROWS + [("RESET", "", ""), ("PWDN", "", "")], ys):
-        b.append(f'<circle cx="{cx}" cy="{y}" r="5" fill="{PIN}"/>')
-        b.append(text(cx + 12, y + 4, BOARD_NAME.get(cam, cam), 12, "start", 700, "#ffffff"))   # 基板の印字
-        if cam in BOARD_NAME:
-            b.append(text(cx + 56, y + 4, cam, 10, "start", 400, "#9fb3cc"))                # 本当の名前
-    # RESET は 3.3V へ、PWDN は GND へ
-    for i, row, color, x in ((16, 0, POWER, 236), (17, 1, GND, 252)):
-        b.append(line(cx - 6, ys[i], x, ys[i], color))
-        b.append(line(x, ys[i], x, ys[row], color))
-        b.append(f'<circle cx="{x}" cy="{ys[row]}" r="4" fill="{color}"/>')
-    for i, label in GROUPS:
-        b.append(text(400, ys[i] - 6, label, 11, "middle", 700, ROWS[i][2]))
-    return svg(800, ys[17] + 40, "カメラ（OV7670・18ピン）とピコの配線", b)
 
 
 # ---------------------------------------------------------------- 首振りと水
@@ -69,10 +26,6 @@ def halo(d, color, w=3):
 
 def path_d(pts):
     return " ".join(f"{'M' if i == 0 else 'L'}{x:.1f} {y:.1f}" for i, (x, y) in enumerate(pts))
-
-
-def polyline(pts, color, w=3):
-    return f'<path d="{path_d(pts)}" stroke="{color}" stroke-width="{w}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
 
 
 def mosfet(x, y, w=160, h=190, flip=False, name=None, left=None, right=None, chips=None):
@@ -355,21 +308,21 @@ def mount():
           '<circle cx="164" cy="120" r="13" fill="#5a606a"/>',
           '<rect x="174" y="114" width="16" height="12" fill="#5a606a"/>',
           text(160, 96, "自由雲台", 12, "middle", 700)]
-    # 箱（中にブレッドボードなど。前にカメラの窓）
+    # 箱（中にブレッドボードなど）
     bx, by, bw, bh = 190, 70, 170, 100
     b += [f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="6" fill="#eef1f5" stroke="#8a8f98" stroke-width="2"/>',
           f'<rect x="{bx + 14}" y="{by + 40}" width="90" height="44" rx="3" fill="#f2efe6" stroke="#d6cfbd" stroke-width="1.5"/>',
           f'<rect x="{bx + 30}" y="{by + 50}" width="58" height="22" rx="3" fill="{PICO}"/>',
-          f'<rect x="{bx + bw - 6}" y="{by + 30}" width="8" height="30" fill="#bfe3f7"/>',
-          f'<rect x="{bx + bw - 26}" y="{by + 33}" width="18" height="24" rx="3" fill="#1d3557"/>',
-          text(bx + bw / 2, by + bh + 18, "箱（ふたが上）", 12, "middle", 700),
-          text(bx + bw + 12, by + 50, "カメラの窓", 11, "start", 700, "#2f6fae")]
-    # 首振りの台とノズル（ふたの上）
+          text(bx + bw / 2, by + bh + 18, "箱（ふたが上）", 12, "middle", 700)]
+    # 首振りの台とノズル（ふたの上）。ノズルの真上に、AI カメラを入れたケース（前の穴からレンズ）
     b += [f'<rect x="{bx + 60}" y="{by - 34}" width="40" height="34" rx="4" fill="#1d3557"/>',
           f'<rect x="{bx + 64}" y="{by - 62}" width="32" height="28" rx="4" fill="#26427a"/>',
           f'<path d="M{bx + 96} {by - 50} L{bx + 150} {by - 58}" stroke="#8a8f98" stroke-width="6" stroke-linecap="round"/>',
+          f'<rect x="{bx + 62}" y="{by - 96}" width="64" height="32" rx="4" fill="#eef1f5" stroke="#8a8f98" stroke-width="2"/>',
+          f'<rect x="{bx + 126}" y="{by - 88}" width="8" height="14" rx="2" fill="#15181d"/>',
           text(bx + 106, by - 12, "首振りの台", 12, "start", 700),
-          text(bx + 156, by - 66, "ノズル", 12, "start", 700)]
+          text(bx + 156, by - 66, "ノズル", 12, "start", 700),
+          text(bx + 140, by - 100, "AI カメラ（ケースの中）", 12, "start", 700, "#2f6fae")]
     # 水の出る向き（ベランダの中へ）
     for i in range(10):
         s = i / 10
@@ -391,7 +344,7 @@ def mount():
 
 
 def main():
-    figs = {"camera-wiring": wiring, "aim-wiring": aim_wiring, "ai-wiring": ai_wiring, "mount": mount}
+    figs = {"aim-wiring": aim_wiring, "ai-wiring": ai_wiring, "mount": mount}
     for name, make in figs.items():
         (OUT / f"{name}.svg").write_text(make())
     print("・".join(f"{n}.svg" for n in figs), "を作りました")

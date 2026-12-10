@@ -8,13 +8,11 @@
 - books/pico/images/button-sch.svg      7章 外付けのボタン（button-breadboard.svg の下）
 - books/pico/images/pot-sch.svg         8章 ボリューム（pot-breadboard.svg の下）
 - books/pico/images/xmas-sch.svg        付録G イルミネーション（xmas-breadboard.svg の下）
-- books/pico/images/camera-sch.svg      付録H カメラとピコ（camera-wiring.svg の下）
 - books/pico/images/aim-sch.svg         付録H 首振りと水（aim-wiring.svg の下）
 - books/pico/images/ai-sch.svg          付録H AI カメラとピコ（ai-wiring.svg の下）
 作り直したら python3 tools/translate_figures.py pico で英語の図も作り直す。
 """
 from make_xmas_figures import OUT, INK, SUB, text, line, svg
-from make_camera_figures import BOARD_NAME
 from make_schematic_figures import W, BOX, wire, dot, ic, res, led_h, cap, gnd, pwr, diode_h
 
 BW = 80                     # ピコの箱の幅
@@ -147,38 +145,6 @@ def box(x, y, w, side, rows, nrows, pitch, ref, part=""):
     return out, pins, h
 
 
-CAM = [("GP13", "17", "SIOC"), ("GP12", "16", "SIOD"), ("GP2", "4", "VSYNC"), ("GP3", "5", "HREF"), ("GP4", "6", "PCLK"),
-       ("GP5", "7", "XCLK")] + [(f"GP{14 + k}", str((19, 20, 21, 22, 24, 25, 26, 27)[k]), f"D{k}") for k in range(8)]
-
-
-def camera():
-    pitch = 24
-    prow = [(0, "36", "3V3(OUT)")] + [(2 + i, n, gp) for i, (gp, n, _) in enumerate(CAM)] + [(17, "38", "GND")]
-    # 箱の中は基板の印字（SCL など）、足の上に本当の名前（SIOC など）を小さく
-    crow = [(r, n if n in BOARD_NAME else "", BOARD_NAME.get(n, n))
-            for r, n in [(0, "3.3V"), (1, "RESET")] + [(2 + i, c) for i, (_, _, c) in enumerate(CAM)] + [(16, "PWDN"), (17, "GND")]]
-    b, pp, h = box(150, 64, 90, 1, prow, 18, pitch, "ピコ")
-    c, cp, _ = box(520, 64, 80, -1, crow, 18, pitch, "カメラ", "OV7670（18ピン）")
-    b += c
-    for a, z in [("3V3(OUT)", "3.3V"), ("GND", "DGND")] + [(gp, BOARD_NAME.get(cam, cam)) for gp, _, cam in CAM]:
-        b.append(wire(pp[a], cp[z]))
-    # RESET（RET）は 3.3V に、PWDN は GND にまとめる
-    xj = cp["RET"][0] - 34
-    for pin, to in (("RET", "3.3V"), ("PWDN", "DGND")):
-        (x, y), (_, yt) = cp[pin], cp[to]
-        b += [wire((x, y), (xj, y), (xj, yt)), dot(xj, yt)]
-    return svg(760, 64 + h + 34, "カメラとピコの回路図", b)
-
-
-def battery_v(x, y1, y2):
-    """縦向きの電池（上が＋）"""
-    cy = (y1 + y2) / 2
-    out = [wire((x, y1), (x, cy - 15)), wire((x, cy + 15), (x, y2))]
-    for dy in (-15, 5):
-        out += [line(x - 14, cy + dy, x + 14, cy + dy, INK, W), line(x - 7, cy + dy + 10, x + 7, cy + dy + 10, INK, W + 2)]
-    return out + [text(x - 18, cy - 12, "+", 13, "end", 700)]
-
-
 def diode_v(x, y1, y2):
     """縦向きのダイオード。棒（帯）が上"""
     cy = (y1 + y2) / 2
@@ -287,7 +253,7 @@ def ai():
 
 def main():
     figs = {"led-sch": led, "led-nowire-sch": led_nowire, "button-sch": button, "pot-sch": pot, "xmas-sch": xmas,
-            "camera-sch": camera, "aim-sch": aim, "ai-sch": ai}
+            "aim-sch": aim, "ai-sch": ai}
     for name, make in figs.items():
         (OUT / f"{name}.svg").write_text(make())
     print("・".join(f"{n}.svg" for n in figs), "を作りました")

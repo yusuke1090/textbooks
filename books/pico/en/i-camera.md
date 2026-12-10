@@ -4,30 +4,25 @@
 
 ![Large-billed crow (Osaka)](images/h-crow.jpg)
 
-Build a device that spots crows with a camera, points a nozzle at them and sprays water to chase them away. No PC is needed: it runs on microcontrollers alone. First, try it fixed to the handrail of your own balcony. It is only water, so it does not hurt the crows, or any cows or people nearby.
+Build a device that recognises crows with an AI camera, points a nozzle at them and sprays water to chase them away. No PC or Raspberry Pi is needed: it runs on the AI camera and the Pico alone. First, try it fixed to the handrail of your own balcony. It is only water, so it does not hurt the crows, or any cows or people nearby.
 
-We build it in two stages. The pan-tilt and water parts are the same in both stages.
-
-| Stage | What finds the target | Does it tell crows apart? |
-| --- | --- | --- |
-| Stage 1 | The OV7670 camera and the Pico. Places that changed since the last picture | No. Anything that moves, people or cats, gets water too |
-| Stage 2 | An AI camera (Grove Vision AI V2) in a small case on the pan-tilt head. Boxes around crows it has learned | Yes. It does not spray while a person is in view |
+The AI camera (Grove Vision AI V2) learns crows and people, so it sprays only crows, and not while a person is in view. You build it in this order: the pan-tilt and water, then the AI camera, then aiming at crows. The pan-tilt and water can be checked without the AI camera.
 
 ## The overall shape
 
 ![The finished system in 3D (tap a part for its name and size, 🧩 Exploded to spread out the inside, ▶ Play to watch it spray)](3d/crow.html?en)
 
 ```text
-Camera             finds a crow (in stage 1, anything that moves) and gives its place in the picture (in stage 2 it goes in a case on the pan-tilt head)
-   │
+AI camera          recognises crows and people and gives their place in the picture (in a case on the pan-tilt head)
+   │ I2C (2 wires)
    ▼
-Pico               decides the pan-tilt angles from the place in the picture
+Pico               moves the head until the crow is where the water hits in the picture, then sprays
    ├─ 2 servos           point the nozzle left/right and up/down
    ├─ MOSFET module      runs the 12 V pump to build water pressure (not needed on tap water)
    └─ MOSFET module      opens the 12 V solenoid valve to spray water
 ```
 
-The Pico alone cannot run an AI that recognises crows (it has only 264 KB of memory). In stage 2 an AI camera, whose microcontroller has a chip for AI (an NPU), does the recognising, and the Pico just aims and sprays.
+The Pico alone cannot run an AI that recognises crows (it has only 264 KB of memory). So an AI camera, whose microcontroller has a chip for AI (an NPU), does the recognising, and the Pico just aims and sprays.
 
 ## Building it as two people
 
@@ -35,8 +30,8 @@ If you split it into hardware (circuit and body) and software (AI and programs),
 
 | Who | What they make | What they buy |
 | --- | --- | --- |
-| [role:hw] | The pan-tilt and water circuit, the camera wiring, fixing it to the handrail | Everything in What you need, plus stage 2's pin headers and jumper wires |
-| [role:sw] | The AI that recognises crows (collect photos, train, and put it in the AI camera) | Stage 2's AI camera and camera, and the USB-C cable and charger |
+| [role:hw] | The pan-tilt and water circuit, the AI camera's wiring and head case, fixing it to the handrail | Everything in What you need, plus the pin headers, jumper wires and head case from the AI camera's list |
+| [role:sw] | The AI that recognises crows (collect photos, train, and put it in the AI camera) | The AI camera and camera, and the USB-C cable and charger |
 | [role:both] | The Pico program (decide together who writes it). Lining up the aim and leaving it on guard | — |
 
 Decide on one home for testing. The balcony tests and the AI camera's photo collecting both happen there, so the hardware person takes what they build to that home.
@@ -45,14 +40,7 @@ Decide on one home for testing. The balcony tests and the AI camera's photo coll
 
 [role:hw]
 
-### Camera (stage 1)
-
-| Bought | Item | How many | Where to buy | Notes |
-| --- | --- | --- | --- | --- |
-| [buy:ov7670] | OV7670 camera (18 pins) | 1 | [Amazon](https://www.amazon.co.jp/s?k=OV7670+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-ov7670-camera-module.html) | The one with 2 rows of 9 pins. The FIFO version (22 pins) does not work. About 300 yen (**OV7670 camera module**) |
-| [buy:jumper-mf-cam] | Male–female jumper wires (10 cm) | 18 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9+10cm) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female-10cm.html) | Connect the camera pins to the breadboard. Long wires tend to spoil the picture |
-
-### Pan-tilt and water (used in both stages)
+### Pan-tilt and water
 
 | Bought | Item | How many | Where to buy | Notes |
 | --- | --- | --- | --- | --- |
@@ -92,9 +80,9 @@ Decide on one home for testing. The balcony tests and the AI camera's photo coll
 | [buy:safetywire] | Safety wire (for cameras) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%AB%E3%83%A1%E3%83%A9+%E8%90%BD%E4%B8%8B%E9%98%B2%E6%AD%A2%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC) · [AliExpress](https://www.aliexpress.com/w/wholesale-camera-safety-wire.html) | Ties the box to the handrail, so it does not fall even if the clamp comes off |
 | [buy:ties] | Cable ties | A few | [Amazon](https://www.amazon.co.jp/s?k=%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89+%E8%80%90%E5%80%99%E6%80%A7) · [AliExpress](https://www.aliexpress.com/w/wholesale-uv-resistant-cable-ties.html) | Fix the tube and wires to the handrail |
 
-## Stage 1: aiming at things that move
+## Making the pan-tilt and water
 
-When something moves in front of the camera, the nozzle turns to that place and sprays water. It does not tell whether it is a crow, so people and cats get water too.
+First, make the pan-tilt and water and check them. You do not need the AI camera for this, so it can go on at the same time as training the AI camera.
 
 ### Making the project
 
@@ -113,473 +101,28 @@ When something moves in front of the camera, the nozzle turns to that place and 
 | ④ | Console over USB | Tick it. `printf` reaches your PC (Serial Monitor), and you won't need the BOOT button next time you write |
 | ⑤ | Generate C++ code | Tick it. If left unticked you get `crow.c` (C language) |
 
-Leave everything without a number as it is (Pico SDK version, Features, the already-ticked Use project name as entry point file name, and Debugger at the bottom). The servos' PWM and the camera library aren't in Features, so you add them in step 5.
+Leave everything without a number as it is (Pico SDK version, Features, the already-ticked Use project name as entry point file name, and Debugger at the bottom). The servos' PWM and the AI camera's I2C are added in step 4.
 
 3. Press **Create** at the very bottom. VS Code reopens in `~/dev/crow`; if `crow.cpp` and `CMakeLists.txt` appear on the left, it worked (the first time takes a few minutes to download the SDK)
-4. In the VS Code terminal, download the camera library [PicoCamera](https://github.com/umeiko/PicoCamera) into the project
-
-```bash
-cd ~/dev/crow
-git clone --depth 1 --branch 0.4.2 https://github.com/umeiko/PicoCamera.git
-```
-
-After `Cloning into 'PicoCamera'...` you will see `You are in 'detached HEAD' state.` That only means you downloaded the fixed version 0.4.2; it is not a problem. If `ls PicoCamera` shows `CMakeLists.txt` and `src`, it worked.
-
-5. Add two things to `CMakeLists.txt` (one line above `target_link_libraries`, and `hardware_pwm` and `pico_camera` inside it)
+4. Add `hardware_pwm` and `hardware_i2c` to `target_link_libraries` in `CMakeLists.txt`
 
 ```cmake
-add_subdirectory(PicoCamera)
-
 target_link_libraries(crow
         pico_stdlib
         hardware_pwm
-        pico_camera)
+        hardware_i2c)
 ```
 
 | Added line | Meaning |
 | --- | --- |
-| `add_subdirectory(PicoCamera)` | Also read the `CMakeLists.txt` in the `PicoCamera` folder and build the library |
 | `hardware_pwm` | PWM, which makes the pulses sent to the servos (Chapter 7) |
-| `pico_camera` | Use the camera library in the `crow` program |
-
-### Connecting the camera
-
-[role:hw]
-
-![The image sensor inside a camera (OV7670). It takes in light and turns the brightness of each dot into a number](images/image-sensor.jpg)
-
-Use an **OV7670 camera module** from AliExpress (about 300 yen), the one with **18 pins in 2 rows of 9**. The **FIFO** version (with a big "AL422B" chip on the back and 22 pins) is a different thing, and the programs in this appendix do not work with it. You need 18 male–female jumper wires: the female end goes on the camera pins and the male end in the breadboard (10 cm is best; long wires tend to spoil the picture).
-
-| Wire | Job |
-| --- | --- |
-| 3.3V, GND | Power |
-| SIOC, SIOD | Write the camera's settings. Works the same way as I2C (Chapter 10) |
-| XCLK | The clock the Pico sends to the camera (10 million ticks a second). The camera does not work without it |
-| VSYNC, HREF, PCLK | Signals for "a picture starts", "a line starts" and "next byte" |
-| D0–D7 | The picture data. Eight wires send one byte at a time |
-| RESET, PWDN | Restart and power-off. We don't use them, so RESET goes to 3.3 V and PWDN to GND |
-
-![Wiring the camera to the Pico](images/en/camera-wiring.svg)
-
-![Schematic of the camera and the Pico](images/en/camera-sch.svg)
-
-| Camera | Printed on the board | Pico | Pin number |
-| --- | --- | --- | --- |
-| 3.3V | 3.3V | 3V3(OUT) | 36 |
-| GND | DGND | GND | 38 |
-| SIOC | SCL | GP13 | 17 |
-| SIOD | SDA | GP12 | 16 |
-| VSYNC | VS | GP2 | 4 |
-| HREF | HS | GP3 | 5 |
-| PCLK | PLK | GP4 | 6 |
-| XCLK | XLK | GP5 | 7 |
-| D0–D3 | D0–D3 | GP14–GP17 | 19, 20, 21, 22 |
-| D4–D7 | D4–D7 | GP18–GP21 | 24, 25, 26, 27 |
-| RESET | RET | 3V3(OUT) | 36 |
-| PWDN | PWDN | GND | 38 |
-
-If you connect all 18 wires at once and it does not work, you cannot tell which wire is wrong. In "Checking the camera" below, you connect them in four rounds and check after each round. You plug them in the same way every time.
-
-1. Unplug USB whenever you plug in wires
-2. Push the Pico into the breadboard (as in Appendix G, across the middle groove). Look from the side to check that its legs go all the way in. If the legs splay outward, they will not go in (Chapter 7)
-3. Look at the names printed on the camera board (the "Printed on the board" column) and push the female ends on **one at a time**. Many boards use short names, such as "SCL" for SIOC and "VS" for VSYNC
-4. Push each male end into a free hole in **the same vertical column** as the Pico pin number in the table. For the top row (pins 1–20) holes a and b are free; for the bottom row (pins 21–40), holes i and j
-5. Put RET (RESET) in the column for pin 36 and PWDN in the column for pin 38. Two wires in the same vertical column is fine (they are joined inside)
-
-- D0–D7 must be **eight pins in a row** (GP14–GP21). The camera library needs it that way
-- If there is a protective film on the lens, peel it off
-- If you stand the Pico on end (USB at the top) on a half-size breadboard, the left column is pins 1, 2, 3 … 20 from the top and the right column is pins 40, 39, 38 … 21 from the top. Row k holds pin k on the left and pin 41−k on the right
-
-### Checking the camera
-
-[role:hw]
-
-Connect USB to the PC and add the wires in four rounds. Check with Serial Monitor after each round, and move on only when it works. Always unplug USB before adding wires.
-
-![Video: connecting the camera in four rounds and checking after each one](videos/en/camera-wiring.mp4)
-
-#### ① The six power and clock wires
-
-| Camera (printed on the board) | Pico | Pin number |
-| --- | --- | --- |
-| 3.3V, RET | 3V3(OUT) | 36 |
-| DGND, PWDN | GND | 38 |
-| XLK | GP5 | 7 |
-| PLK | GP4 | 6 |
-
-When the clock (XLK) arrives from the Pico, the camera starts moving its PLK line. You count that to check that power and the clock reach the camera. Replace the contents of `crow.cpp` with this program, then write it with **Compile → Run (USB)**. The first Compile takes a little longer because it builds the camera library too.
-
-```cpp
-#include <cstdio>
-#include "pico/stdlib.h"
-#include "hardware/pwm.h"
-
-const uint XCLK = 5;   // XLK (the clock from the Pico to the camera)
-const uint PCLK = 4;   // PLK (the line the camera moves)
-
-int main() {
-    stdio_init_all();
-    gpio_init(PCLK);
-    gpio_set_dir(PCLK, GPIO_IN);
-    gpio_set_function(XCLK, GPIO_FUNC_PWM);          // send a clock out on XLK
-    uint slice = pwm_gpio_to_slice_num(XCLK);
-    pwm_set_wrap(slice, 11);                         // 125 MHz / 12 = about 10 MHz
-    pwm_set_gpio_level(XCLK, 6);                     // 1 for half the time
-    pwm_set_enabled(slice, true);
-    while (true) {
-        sleep_ms(1000);
-        int n = 0;
-        bool last = gpio_get(PCLK);
-        for (int i = 0; i < 200000; i++) {           // read 200,000 times and count how often it flips between 0 and 1
-            bool v = gpio_get(PCLK);
-            if (v != last) {
-                n++;
-                last = v;
-            }
-        }
-        printf("PLK changed %d times -> %s\n", n, n > 0 ? "power and clock reach the camera" : "they do not reach it");
-    }
-}
-```
-
-- `gpio_set_function()` and `pwm_set_wrap()` send a clock of about 10 MHz out on XLK
-- It reads `gpio_get(PCLK)` 200,000 times and counts how often it flips between 0 and 1
-
-```text
-PLK changed 66670 times -> power and clock reach the camera
-```
-
-If a number other than 0 appears, it worked (the number is just an example).
-
-| What appears | Cause and fix |
-| --- | --- |
-| `PLK changed 0 times -> they do not reach it` | One of 3.3V, DGND, XLK or PLK is not getting through. Check the printing and the columns, and that RET is in the pin 36 column and PWDN in the pin 38 column. Also check that the Pico's legs go all the way into the breadboard (a real case: the pin headers were soldered on at a tilt and the legs did not go in. Chapter 7) |
-
-#### ② The two wires SCL and SDA
-
-| Camera (printed on the board) | Pico | Pin number |
-| --- | --- | --- |
-| SCL | GP13 | 17 |
-| SDA | GP12 | 16 |
-
-Replace the contents of `crow.cpp` with the next program, which finds the camera and takes pictures, and write it. For ③ and ④ you keep this program; you only add wires and plug USB back in.
-
-```cpp
-#include <cstdio>
-#include "pico/stdlib.h"
-#include "PicoCamera.h"
-
-// How the camera is connected (same GP numbers as the wiring table)
-camera_config_t camera_config() {
-    camera_config_t c = {};
-    c.pin_sccb_sda = 12;               // SIOD
-    c.pin_sccb_scl = 13;               // SIOC
-    c.pin_vsync = 2;
-    c.pin_href = 3;
-    c.pin_pclk = 4;
-    c.pin_xclk = 5;
-    c.pin_d0 = 14; c.pin_d1 = 15; c.pin_d2 = 16; c.pin_d3 = 17;   // D0–D7 are GP14–GP21 (eight in a row)
-    c.pin_d4 = 18; c.pin_d5 = 19; c.pin_d6 = 20; c.pin_d7 = 21;
-    c.pin_reset = -1;                  // RESET is tied to 3.3 V and PWDN to GND,
-    c.pin_pwdn = -1;                   // so the Pico does not drive them
-    c.xclk_freq_hz = 10000000;         // clock sent to the camera (10 MHz)
-    c.sccb_i2c_port = 0;               // GP12 and GP13 are I2C0
-    c.pixel_format = PIXFORMAT_RGB565; // send each dot's colour in 2 bytes
-    c.frame_size = FRAMESIZE_QVGA;     // 320×240
-    c.fb_count = 1;
-    return c;
-}
-
-// Brightness of the picture (0–255): the average green of all the dots
-int brightness(const camera_fb_t *fb) {
-    size_t n = fb->len / 2;                                         // number of dots (2 bytes each)
-    uint32_t sum = 0;
-    for (size_t i = 0; i < n; i++) {
-        uint16_t px = (fb->buf[2 * i] << 8) | fb->buf[2 * i + 1];   // the high byte comes first
-        sum += (px >> 5) & 0x3F;                                    // green (0–63)
-    }
-    return (int)(sum * 255 / (63 * n));
-}
-
-int main() {
-    stdio_init_all();
-    sleep_ms(3000);                    // wait for Serial Monitor to connect
-    camera_config_t config = camera_config();
-    pico_camera_err_t err = pico_camera_init(&config);
-    while (err != PICO_CAMERA_OK) {
-        printf("Camera setup failed: %s\n", pico_camera_err_str(err));
-        sleep_ms(1000);
-    }
-    printf("Camera: %s\n", pico_camera_sensor_info_get()->name);
-    while (true) {
-        camera_fb_t *fb = pico_camera_fb_get();
-        if (fb == nullptr) {
-            printf("Could not take a picture\n");
-        } else {
-            printf("%u×%u picture, %u bytes  brightness %d\n",
-                   (unsigned)fb->width, (unsigned)fb->height, (unsigned)fb->len, brightness(fb));
-            pico_camera_fb_return(fb);
-        }
-        sleep_ms(1000);
-    }
-}
-```
-
-- `pico_camera_init()` finds the camera, sets it up and reserves space in memory for a picture (153,600 bytes)
-- `pico_camera_fb_get()` takes one picture; when you have finished with it, give the space back with `pico_camera_fb_return()`. If you don't, the next picture cannot be taken
-- `PIXFORMAT_RGB565` stores the colour of one dot in 2 bytes (5 bits of red, 6 of green, 5 of blue). At 320×240 that is 320×240×2 = 153,600 bytes
-- `brightness()` turns the average green (0–63) of all the dots into 0–255. Green is the colour the human eye feels most strongly as brightness
-
-```text
-Camera: OV7670
-Could not take a picture
-Could not take a picture
-```
-
-If `Camera: OV7670` appears, it worked. The camera is answering over SCL and SDA. `Could not take a picture` appears because the wires for ③ and ④ are not there yet.
-
-| What appears | Cause and fix |
-| --- | --- |
-| `Camera setup failed: no sensor detected on the SCCB bus (check wiring/power)` | The Pico cannot talk to the camera. Check 3.3V, GND, SIOC (GP13), SIOD (GP12) and XCLK (GP5). SIOC and SIOD swapped round is common. If the wiring is right and this still appears, connect SIOC and SIOD each to the 3.3 V column through a 4.7 kΩ–10 kΩ resistor. A real case: the female ends were pushed onto the camera in order along the row, every one ended up one pin off, and the SCL wire was on DGND. Push them on again one at a time, reading the printing |
-| `Camera setup failed: invalid argument (check pins, pixel_format, frame_size)` | The pin numbers in the program are wrong. D0–D7 must be eight in a row, and SIOD must be an even GP |
-| Nothing after `Camera: OV7670` | The picture is too big, the memory ran out and the Pico stopped. Set `c.frame_size` to `FRAMESIZE_QVGA` |
-
-#### ③ The two wires VS and HS
-
-| Camera (printed on the board) | Pico | Pin number |
-| --- | --- | --- |
-| VS | GP2 | 4 |
-| HS | GP3 | 5 |
-
-Unplug USB, add the two wires and plug USB back in (you do not need to write the program again).
-
-```text
-Camera: OV7670
-320×240 picture, 153600 bytes  brightness 0
-```
-
-If `Could not take a picture` changes to the picture line, it worked. The data wires are not there yet, so the brightness is 0.
-
-| What appears | Cause and fix |
-| --- | --- |
-| Still `Could not take a picture` | One of VS, HS or PLK is not connected |
-
-#### ④ The eight wires D0–D7
-
-| Camera (printed on the board) | Pico | Pin number |
-| --- | --- | --- |
-| D0–D3 | GP14–GP17 | 19, 20, 21, 22 |
-| D4–D7 | GP18–GP21 | 24, 25, 26, 27 |
-
-Pin 23 is GND, so skip it. When you plug USB back in, the picture's brightness appears every second (the numbers are just examples).
-
-```text
-Camera: OV7670
-320×240 picture, 153600 bytes  brightness 93
-320×240 picture, 153600 bytes  brightness 81
-320×240 picture, 153600 bytes  brightness 6      ← lens covered with a hand
-```
-
-If the brightness is no longer 0, drops when you cover the lens with your hand and comes back when you take it away, it worked.
-
-| What appears | Cause and fix |
-| --- | --- |
-| The brightness stays 0, or does not change when you cover the lens | One of D0–D7 is not connected, or they are in the wrong order |
-
-### Showing the picture on the PC
-
-[role:hw]
-
-The brightness number alone does not tell you whether the camera really sees properly (which way it faces, focus, colour). Send the picture to the PC over USB and show it in a window. After fixing the box to the handrail, you can also use this to check which part of the balcony the camera is looking at.
-
-Replace the contents of `crow.cpp` with this program, then write it with **Compile → Run (USB)**. `camera_config()` is the same as above.
-
-```cpp
-#include <cstdio>
-#include "pico/stdlib.h"
-#include "PicoCamera.h"
-
-// How the camera is connected (same GP numbers as the wiring table)
-camera_config_t camera_config() {
-    camera_config_t c = {};
-    c.pin_sccb_sda = 12;               // SIOD
-    c.pin_sccb_scl = 13;               // SIOC
-    c.pin_vsync = 2;
-    c.pin_href = 3;
-    c.pin_pclk = 4;
-    c.pin_xclk = 5;
-    c.pin_d0 = 14; c.pin_d1 = 15; c.pin_d2 = 16; c.pin_d3 = 17;   // D0–D7 are GP14–GP21 (eight in a row)
-    c.pin_d4 = 18; c.pin_d5 = 19; c.pin_d6 = 20; c.pin_d7 = 21;
-    c.pin_reset = -1;                  // RESET is tied to 3.3 V and PWDN to GND,
-    c.pin_pwdn = -1;                   // so the Pico does not drive them
-    c.xclk_freq_hz = 10000000;         // clock sent to the camera (10 MHz)
-    c.sccb_i2c_port = 0;               // GP12 and GP13 are I2C0
-    c.pixel_format = PIXFORMAT_RGB565; // send each dot's colour in 2 bytes
-    c.frame_size = FRAMESIZE_QVGA;     // 320×240
-    c.fb_count = 1;
-    return c;
-}
-
-int main() {
-    stdio_init_all();
-    camera_config_t config = camera_config();
-    pico_camera_err_t err = pico_camera_init(&config);
-    while (true) {
-        int ch = getchar_timeout_us(100000);           // wait for one character from the PC (every 0.1 s)
-        if (ch != 'c') continue;                       // take a picture when "c" arrives
-        if (err != PICO_CAMERA_OK) {
-            printf("ERR %s\n", pico_camera_err_str(err));
-            continue;
-        }
-        camera_fb_t *fb = pico_camera_fb_get();
-        if (fb == nullptr) {
-            printf("ERR could not take a picture\n");
-            continue;
-        }
-        printf("RGB %u %u\n", (unsigned)fb->width, (unsigned)fb->height);   // first line: width and height of the picture
-        stdio_put_string((const char *)fb->buf, (int)fb->len, false, false);   // send the picture unchanged
-        stdio_flush();
-        pico_camera_fb_return(fb);
-    }
-}
-```
-
-When the PC sends the single character `c`, the Pico sends back one picture in this form.
-
-```text
-RGB 320 240        ← first line: width and height of the picture
-(colour data, 320×240×2 = 153600 bytes)
-```
-
-- Because the width and height come first, the PC knows the picture is complete once it has read width × height × 2 bytes
-- `printf()` changes `\n` into `\r\n` as it sends. The picture data also contains the same value as `\n`, so the picture goes out with `stdio_put_string()`, which sends it unchanged (the last `false` means "don't change")
-
-#### The PC program
-
-Install OpenCV (a Python library for working with pictures). You installed pyserial in Chapter 2. Install it with apt into the PC's own Python, not into a virtual environment.
-
-```bash
-sudo apt install python3-opencv
-```
-
-Save the following program as `~/dev/crow/camera_view.py`.
-
-```python
-# camera_view.py  - usage: python3 camera_view.py
-import os, time
-import cv2
-import numpy as np
-import serial
-
-PORT = "/dev/ttyACM0"   # the Pico's USB. Check with ls /dev/ttyACM*
-SAVE_DIR = "photos"     # folder for pictures saved with s
-SCALE = 2               # how much to enlarge the window (320×240 is small, so ×2)
-
-
-def to_image(data, w, h):
-    """Turn RGB565 (2 bytes per dot) into an OpenCV image (blue, green, red 0-255 for each dot)"""
-    px = np.frombuffer(data, ">u2").reshape(h, w)     # 2 bytes at a time, high byte first
-    r = ((px >> 11) & 0x1F) << 3                       # red, 5 bits
-    g = ((px >> 5) & 0x3F) << 2                        # green, 6 bits
-    b = (px & 0x1F) << 3                               # blue, 5 bits
-    return np.dstack([b, g, r]).astype(np.uint8)
-
-
-def get_photo(ser):
-    """Send c to the Pico and receive one picture. None if it fails"""
-    ser.write(b"c")
-    while True:
-        line = ser.readline().decode(errors="replace").strip()
-        if line == "":
-            print("No reply from the Pico. Check that the PC version of crow.cpp has been written to it")
-            return None
-        if line.startswith("RGB "):
-            w, h = map(int, line.split()[1:])
-            data = ser.read(w * h * 2)
-            if len(data) < w * h * 2:
-                print("The picture was cut short")
-                return None
-            return to_image(data, w, h)
-        print("Pico:", line)            # messages such as ERR ...
-        if line.startswith("ERR"):
-            return None
-
-
-def save(img):
-    name = time.strftime(f"{SAVE_DIR}/%Y%m%d_%H%M%S.jpg")
-    cv2.imwrite(name, img)
-    print("Saved:", name)
-
-
-ser = serial.Serial(PORT, 115200, timeout=3)
-ser.reset_input_buffer()
-os.makedirs(SAVE_DIR, exist_ok=True)
-print("s to save, q to quit")
-count, start = 0, time.time()
-while True:
-    img = get_photo(ser)
-    if img is None:
-        time.sleep(1)
-        continue
-    cv2.imshow("camera", cv2.resize(img, None, fx=SCALE, fy=SCALE, interpolation=cv2.INTER_NEAREST))
-    count += 1
-    if time.time() - start >= 5:                # show the speed every 5 seconds
-        print(f"{img.shape[1]}×{img.shape[0]}  {count / (time.time() - start):.1f} pictures a second")
-        count, start = 0, time.time()
-    key = cv2.waitKey(1) & 0xFF
-    if key == ord("s"):
-        save(img)
-    elif key == ord("q"):
-        break
-ser.close()
-cv2.destroyAllWindows()
-```
-
-| Part | What it does |
-| --- | --- |
-| `get_photo()` | Sends `c`, waits for the `RGB 320 240` line, then reads width × height × 2 bytes. If an `ERR` line comes, it prints it |
-| `to_image()` | Takes red, green and blue out of each 2-byte colour (RGB565), stretches each to 0–255 and makes an OpenCV image (a table of colours, one per dot) |
-| `cv2.waitKey(1)` | Redraws the window and picks up any key pressed. Without it the window freezes |
-
-#### Running it
-
-1. Stop VS Code's Serial Monitor (and if you were using Pico Studio, press "Disconnect"). Only one program can use a port at a time
-2. Run it in a terminal
-
-```bash
-cd ~/dev/crow
-python3 camera_view.py
-```
-
-3. A window called `camera` opens and pictures appear one after another. With the window selected, press **s** to save and **q** to finish
-
-If it works, the terminal shows something like this (the pictures per second is just an example).
-
-```text
-s to save, q to quit
-320×240  2.0 pictures a second
-Saved: photos/20261201_071502.jpg
-```
-
-If you wave your hand in front of the camera and the hand in the window moves too, with the colours the same as you see them, it worked. Pressing **s** makes a JPEG in `~/dev/crow/photos/`, named with the date and time you pressed it. Each picture is 150 KB going over USB, so you get about 2 a second.
-
-| What appears | Cause and fix |
-| --- | --- |
-| `could not open port /dev/ttyACM0: [Errno 16] Device or resource busy` | Serial Monitor or Pico Studio is using the port. Stop it |
-| `could not open port /dev/ttyACM0: [Errno 2] No such file or directory` | The Pico is not connected, or the port has another name. Put the name that `ls /dev/ttyACM*` shows into `PORT` |
-| `ModuleNotFoundError: No module named 'cv2'` | OpenCV is missing. `sudo apt install python3-opencv` |
-| `No reply from the Pico` | The Pico does not have the PC version of `crow.cpp`. Write it again |
-| `Pico: 320×240 picture, 153600 bytes  brightness 118` keeps scrolling | The Pico still has the "Checking the camera" program. Write the PC one |
-| `Pico: ERR no sensor detected …` | The Pico cannot talk to the camera. Check the wiring as in the "Checking the camera" table |
-| The colours are wrong or there are stripes | D0–D7 are in the wrong order. Check them against the wiring table |
-| The picture is whitish or blurry | Peel the protective film off the lens. Turning the lens a little brings it into focus |
-| The picture is upside down | The camera is mounted upside down. The aim is lined up using positions in the picture, so it works as it is |
+| `hardware_i2c` | I2C, for talking to the AI camera (used later in "Aiming at crows") |
 
 ### Connecting the pan-tilt
 
 [role:hw]
 
-Once the camera's picture shows in the window on the PC, connect the two pan-tilt servos. The water (the pump and valve) is connected later, in "Connecting the water", after you have checked that the servos turn.
+First, connect the two pan-tilt servos. The water (the pump and valve) is connected later, in "Connecting the water", after you have checked that the servos turn.
 
 A Pico pin gives only 3.3 V and a tiny current, so it cannot run the servos, pump or valve directly. The power comes from a 12 V AC adapter and is shared out like this.
 
@@ -610,7 +153,7 @@ The figures also show the two MOSFET modules, the pump and the valve, which you 
 | Pan servo orange, tilt servo orange | Pico pin 9 (GP6) column, pin 10 (GP7) column |
 | Servo red and brown (both servos) | Bottom + rail and − rail |
 
-1. Unplug USB and unplug the AC adapter from the wall. Leave the camera wiring as it is
+1. Unplug USB and unplug the AC adapter from the wall
 2. Connect the step-down module's OUT+ to the bottom + rail and OUT− to the bottom − rail (fix male–male wires in the screw terminals and push them in). Also push the capacitor in between the + and − rails
 3. Connect the bottom − rail to the pin 38 column (hole i). Push the 1N5819 diode in with the side without the band in the bottom + rail and the banded side in the pin 39 (VSYS) column
 4. Push three male–male wires into each servo connector (female) to extend it. Put the pan servo's orange in the pin 9 (GP6) column and the tilt servo's orange in the pin 10 (GP7) column (holes a or b), red in the bottom + rail and brown in the bottom − rail
@@ -624,65 +167,23 @@ The figures also show the two MOSFET modules, the pump and the valve, which you 
 
 [role:hw]
 
-Replace the contents of `crow.cpp` with the next program. It is this stage's real program: it finds the place that moved, turns the nozzle and sprays. Here you first check that the servos turn with the keys. While it is connected to a PC over USB it stays in "aim" mode, and water only comes out with the `f` key. If you switch it on without a PC, it changes to "guard" mode after 10 seconds.
+Replace the contents of `crow.cpp` with the next program. It moves the head with keys and sprays water, to check the pan-tilt and water. You replace it with the real crow-aiming program later, in "Aiming at crows".
 
 ```cpp
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
 #include "pico/stdlib.h"
 #include "hardware/clocks.h"
 #include "hardware/pwm.h"
-#include "hardware/watchdog.h"
-#include "tusb.h"
-#include "PicoCamera.h"
 
-// GPs used
-const uint PAN = 6;                 // left/right servo (orange wire)
-const uint TILT = 7;                // up/down servo
+// GPs we connected
+const uint PAN = 6;                 // pan servo (orange wire)
+const uint TILT = 7;                // tilt servo
 const uint PUMP = 22;               // signal of the pump's MOSFET module
 const uint VALVE = 26;              // signal of the valve's MOSFET module
-
-// Numbers to rewrite after lining up the aim (place in the picture, and the angles that hit it with water)
-const float X1 = 80, Y1 = 60, PAN1 = 100, TILT1 = 80;      // target 1
-const float X2 = 240, Y2 = 180, PAN2 = 80, TILT2 = 100;    // target 2 (away from target 1 both sideways and up/down)
-const int PAN_MIN = 45, PAN_MAX = 135;      // allowed angles. Narrow them so water stays on your own balcony
+const int PAN_MIN = 45, PAN_MAX = 135;      // angles the head may turn to; narrow them so water stays inside your balcony
 const int TILT_MIN = 60, TILT_MAX = 120;
 
-// How to find things and how to spray
-const int BLOCK = 16;               // compare brightness in squares of 16×16 dots
-const int NX = 320 / BLOCK;         // number of squares across (20)
-const int NY = 240 / BLOCK;         // number of squares down (15)
-const int DIFF = 30;                // a square "moved" if its brightness (0–255) changed this much
-const int COUNT = 2;                // aim if at least this many squares moved
-const int TOO_MANY = 60;            // more than this means the sun went in or a light came on. Don't aim
-const int SHOT_MS = 1500;           // how long to spray (milliseconds)
-const int SWEEP = 4;                // swing left and right this many degrees while spraying (covers small aiming errors)
-const int REST_MS = 10000;          // rest after spraying (milliseconds)
-const int WAIT_MS = 10000;          // switched on without a PC, it starts guarding after this long
-
-// How the camera is connected (same GP numbers as the wiring table)
-camera_config_t camera_config() {
-    camera_config_t c = {};
-    c.pin_sccb_sda = 12;               // SIOD
-    c.pin_sccb_scl = 13;               // SIOC
-    c.pin_vsync = 2;
-    c.pin_href = 3;
-    c.pin_pclk = 4;
-    c.pin_xclk = 5;
-    c.pin_d0 = 14; c.pin_d1 = 15; c.pin_d2 = 16; c.pin_d3 = 17;   // D0–D7 are GP14–GP21 (eight in a row)
-    c.pin_d4 = 18; c.pin_d5 = 19; c.pin_d6 = 20; c.pin_d7 = 21;
-    c.pin_reset = -1;
-    c.pin_pwdn = -1;
-    c.xclk_freq_hz = 10000000;
-    c.sccb_i2c_port = 0;
-    c.pixel_format = PIXFORMAT_RGB565;
-    c.frame_size = FRAMESIZE_QVGA;     // 320×240
-    c.fb_count = 1;
-    return c;
-}
-
-// Servo: send a 0.5–2.5 ms pulse every 20 ms; its length sets the angle (0–180 degrees)
+// Servo: send a 0.5–2.5 ms pulse every 20 ms, and its length sets the angle (0–180 degrees)
 void servo_init(uint pin) {
     gpio_set_function(pin, GPIO_FUNC_PWM);
     uint slice = pwm_gpio_to_slice_num(pin);
@@ -692,80 +193,21 @@ void servo_init(uint pin) {
 }
 
 void servo_set(uint pin, int deg) {
-    pwm_set_gpio_level(pin, 500 + deg * 2000 / 180);              // 0° → 0.5 ms, 180° → 2.5 ms
+    pwm_set_gpio_level(pin, 500 + deg * 2000 / 180);              // 0 degrees → 0.5 ms, 180 degrees → 2.5 ms
 }
 
 int limit(int v, int lo, int hi) {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
-// Place in the picture → angle. A straight line through the two points, target 1 and target 2
-int pan_for(float x) {
-    return limit((int)(PAN1 + (x - X1) * (PAN2 - PAN1) / (X2 - X1)), PAN_MIN, PAN_MAX);
-}
-
-int tilt_for(float y) {
-    return limit((int)(TILT1 + (y - Y1) * (TILT2 - TILT1) / (Y2 - Y1)), TILT_MIN, TILT_MAX);
-}
-
-// Point at angles (p, t) and spray for ms milliseconds, swinging sweep degrees left and right meanwhile
-void shoot(int p, int t, int ms, int sweep) {
-    servo_set(PAN, p);
-    servo_set(TILT, t);
+// spray water for ms milliseconds
+void shoot(int ms) {
     gpio_put(PUMP, 1);                 // the MOSFET lets current through and the pump runs (not connected on tap water)
-    sleep_ms(300);                     // wait for the head to turn and the pressure to build
+    sleep_ms(300);                     // wait for the pressure to rise
     gpio_put(VALVE, 1);                // the valve opens and water comes out
-    for (int k = 0; k < ms / 100; k++) {
-        servo_set(PAN, limit(p + (k % 2 ? sweep : -sweep), PAN_MIN, PAN_MAX));
-        sleep_ms(100);
-        watchdog_update();
-    }
+    sleep_ms(ms);
     gpio_put(VALVE, 0);                // closing the valve first cuts the water off cleanly
     gpio_put(PUMP, 0);
-    servo_set(PAN, p);
-}
-
-// Rest for ms milliseconds, telling the watchdog "still alive" meanwhile
-void rest(int ms) {
-    for (int t = 0; t < ms; t += 100) {
-        sleep_ms(100);
-        watchdog_update();
-    }
-}
-
-// Put the brightness of each square (0–255, average green) into grid
-void block_brightness(const camera_fb_t *fb, uint8_t grid[NY][NX]) {
-    static uint32_t sum[NY][NX];
-    memset(sum, 0, sizeof(sum));
-    for (int y = 0; y < NY * BLOCK; y++) {
-        for (int x = 0; x < NX * BLOCK; x++) {
-            size_t i = 2 * (y * 320 + x);                           // where the bytes of dot (x, y) are
-            uint16_t px = (fb->buf[i] << 8) | fb->buf[i + 1];       // the high byte comes first
-            sum[y / BLOCK][x / BLOCK] += (px >> 5) & 0x3F;           // green (0–63)
-        }
-    }
-    for (int by = 0; by < NY; by++)
-        for (int bx = 0; bx < NX; bx++)
-            grid[by][bx] = sum[by][bx] * 255 / (63 * BLOCK * BLOCK);
-}
-
-// Compared with the last picture, return how many squares changed by DIFF or more.
-// (x, y) gets the middle of the changed squares (as a dot position in the picture)
-int find_motion(const uint8_t now[NY][NX], const uint8_t before[NY][NX], float &x, float &y) {
-    int n = 0;
-    float sx = 0, sy = 0;
-    for (int by = 0; by < NY; by++)
-        for (int bx = 0; bx < NX; bx++)
-            if (abs(now[by][bx] - before[by][bx]) >= DIFF) {
-                n++;
-                sx += bx;
-                sy += by;
-            }
-    if (n > 0) {
-        x = (sx / n + 0.5f) * BLOCK;
-        y = (sy / n + 0.5f) * BLOCK;
-    }
-    return n;
 }
 
 int main() {
@@ -776,108 +218,50 @@ int main() {
     gpio_init(VALVE);
     gpio_set_dir(VALVE, GPIO_OUT);
     gpio_put(VALVE, 0);
-    sleep_ms(3000);                    // wait for Serial Monitor to connect
-    if (watchdog_enable_caused_reboot()) printf("It hung, so it restarted\n");
-    camera_config_t config = camera_config();
-    pico_camera_err_t err = pico_camera_init(&config);
-    while (err != PICO_CAMERA_OK) {
-        printf("Camera setup failed: %s\n", pico_camera_err_str(err));
-        sleep_ms(1000);
-    }
     servo_init(PAN);
     servo_init(TILT);
-    int pan = (PAN_MIN + PAN_MAX) / 2, tilt = (TILT_MIN + TILT_MAX) / 2;   // start by facing the middle
+    int pan = (PAN_MIN + PAN_MAX) / 2, tilt = (TILT_MIN + TILT_MAX) / 2;   // face the middle first
     servo_set(PAN, pan);
     servo_set(TILT, tilt);
-    watchdog_enable(3000, true);       // if watchdog_update() does not come for 3 seconds, treat it as hung and restart
-    printf("Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard\n");
-
-    static uint8_t now[NY][NX], before[NY][NX];
-    bool first = true;                 // the first picture has nothing to compare with
-    bool guard = false;                // true: guard (spray when something is found)
-    bool touched = false;              // whether a key has been pressed
-    absolute_time_t start = get_absolute_time();
+    sleep_ms(3000);                    // wait for Serial Monitor to connect
+    printf("Check: a d left/right, w s up/down (capitals = 5 degrees), f water\n");
     while (true) {
-        watchdog_update();
-        int c = getchar_timeout_us(0);                 // key from Serial Monitor (ignore Enter's newline)
-        if (c != PICO_ERROR_TIMEOUT && c != '\r' && c != '\n') {
-            touched = true;
-            int step = (c >= 'A' && c <= 'Z') ? 5 : 1;
-            if (c == 'a' || c == 'A') pan += step;
-            if (c == 'd' || c == 'D') pan -= step;
-            if (c == 'w' || c == 'W') tilt += step;
-            if (c == 's' || c == 'S') tilt -= step;
-            pan = limit(pan, PAN_MIN, PAN_MAX);
-            tilt = limit(tilt, TILT_MIN, TILT_MAX);
-            servo_set(PAN, pan);
-            servo_set(TILT, tilt);
-            if (c == 'f') {
-                shoot(pan, tilt, 300, 0);              // 0.3 seconds, without swinging
-                first = true;
-            }
-            if (c == 'g') {
-                guard = !guard;
-                printf(guard ? "Guarding\n" : "Aim\n");
-            } else {
-                printf("aim pan %d tilt %d\n", pan, tilt);
-            }
-        }
-        // while connected to a PC over USB (tud_mounted), do not start guarding by itself
-        if (!guard && !touched && !tud_mounted() && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
-            guard = true;
-            printf("Guarding\n");
-        }
-
-        camera_fb_t *fb = pico_camera_fb_get();
-        if (fb == nullptr) {
-            printf("Could not take a picture\n");
-            continue;
-        }
-        block_brightness(fb, now);
-        pico_camera_fb_return(fb);
-        float x = 0, y = 0;
-        int moved = find_motion(now, before, x, y);
-        memcpy(before, now, sizeof(now));
-        if (first) {
-            first = false;
-            continue;
-        }
-        if (moved < COUNT || moved > TOO_MANY) continue;
-        printf("moved at x %.0f y %.0f (%d squares)\n", x, y, moved);
-        if (guard) {
-            int p = pan_for(x), t = tilt_for(y);
-            printf("spray pan %d tilt %d\n", p, t);
-            shoot(p, t, SHOT_MS, SWEEP);
-            rest(REST_MS);
-            first = true;              // the view changes while resting, so start comparing again
-        }
+        int c = getchar_timeout_us(100 * 1000);        // a key from Serial Monitor (the newline from Enter is ignored)
+        if (c == PICO_ERROR_TIMEOUT || c == '\r' || c == '\n') continue;
+        int step = (c >= 'A' && c <= 'Z') ? 5 : 1;
+        if (c == 'a' || c == 'A') pan += step;
+        if (c == 'd' || c == 'D') pan -= step;
+        if (c == 'w' || c == 'W') tilt += step;
+        if (c == 's' || c == 'S') tilt -= step;
+        pan = limit(pan, PAN_MIN, PAN_MAX);
+        tilt = limit(tilt, TILT_MIN, TILT_MAX);
+        servo_set(PAN, pan);
+        servo_set(TILT, tilt);
+        if (c == 'f') shoot(300);                     // just 0.3 seconds
+        printf("aim pan %d tilt %d\n", pan, tilt);
     }
 }
 ```
 
-- `find_motion()` splits the picture into "squares" of 16×16 dots (20 across, 15 down) and counts the squares whose brightness changed since the last picture. The middle of those squares is where the moving thing is (x is 0–320, y is 0–240)
-- `pan_for()` and `tilt_for()` turn that place into angles. You measure "a place here in the picture is hit at these angles" for two targets, target 1 and target 2, and the angles in between follow a straight line
-- `shoot()` starts the pump while pointing the head, and opens the valve 0.3 seconds later, once the pressure is up. It swings left and right by `SWEEP` (4 degrees) while spraying, so that a slightly wrong aim still hits somewhere
-- After spraying it rests for `REST_MS` (10 seconds) and does not compare the first picture after that, so that splashes and the moving head are not taken as "something moved"
-- `tud_mounted()` tells whether it is connected to a PC over USB. While it is, it never starts guarding by itself, so no water comes out next to the PC while you are testing at your desk
-- `watchdog_enable(3000, true)` restarts the Pico if `watchdog_update()` does not come for 3 seconds, treating it as hung (the watchdog, chapter 17). Left on the balcony, it does not stay stopped
+- `servo_set()` turns an angle into the length of the pulse sent every 20 ms. `limit()` keeps the head inside `PAN_MIN`–`PAN_MAX` and the others
+- `shoot()` runs the pump and opens the valve 0.3 seconds later, once the pressure is up. When stopping, it closes the valve first
 
 1. Plug the AC adapter into the wall, connect USB to the PC and write the program with **Compile → Run (USB)**
 2. Open Serial Monitor. Every key is typed in the input box at the bottom and sent with Enter
 3. Sending `A` (capital) turns the pan servo, and `W` turns the tilt servo, 5 degrees at a time
 
 ```text
-Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard
+Check: a d left/right, w s up/down (capitals = 5 degrees), f water
 aim pan 95 tilt 90              ← sent A (the pan servo turns)
 aim pan 95 tilt 95              ← sent W (the tilt servo turns)
 ```
 
-If the two servos turn a little each time you send a key, it worked. It does not matter if they turn the opposite way from what you expect (the aim is lined up by writing down the angles exactly as they hit).
+If the two servos turn a little each time you send a key, it worked. Also check that `a` turns the nozzle left and `w` turns it up. If it goes the other way, the real program would turn the head away from the crow, so later change `pan - deg_for(dx)` in `chase()` to `pan + deg_for(dx)` (for up-down, `tilt -` to `tilt +`).
 
 | What appears | Cause and fix |
 | --- | --- |
 | `aim …` appears but the servos do not move | Check the AC adapter, the step-down module's 5 V, the way round of the servos' red and brown, and the GND link (bottom − rail ↔ pin 38) |
-| The Pico restarts when a servo moves (`Aim: …` appears again) | The 5 V is dipping. Add the electrolytic capacitor. Measure with the multimeter that the step-down module's output is 5.0 V |
+| The Pico restarts when a servo moves (`Check: …` appears again) | The 5 V is dipping. Add the electrolytic capacitor. Measure with the multimeter that the step-down module's output is 5.0 V |
 | The head will not turn outside `PAN_MIN`–`PAN_MAX` | The program limits the allowed angles. Widen them while lining up the aim |
 
 ### Connecting the water
@@ -918,7 +302,7 @@ Put a bucket or a bowl in front of the nozzle and check that water comes out. Yo
 3. Send `f`
 
 ```text
-Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard
+Check: a d left/right, w s up/down (capitals = 5 degrees), f water
 aim pan 90 tilt 90              ← sent f (water for 0.3 seconds)
 ```
 
@@ -930,85 +314,17 @@ If the pump runs, the valve opens with a click, and water comes out of the nozzl
 | The pump runs but no water comes out | If the valve does not click, check the valve MOSFET module's signal (pin 31), GND and VIN wires. If it clicks, the pump's inlet and outlet are swapped round, or the valve's arrow points the wrong way |
 | Water keeps trickling after it stops | The valve's arrow points the wrong way |
 
-### Lining up the aim
+## Making the AI camera
 
-[role:both]
-
-On the balcony, put two targets (empty cans, for example) where crows come, and line up the aim. Seen from the camera, put target 1 and target 2 apart both sideways and up/down, such as top left and bottom right.
-
-1. Plug the AC adapter into the wall and connect USB to the PC. Open Serial Monitor
-2. Wave your hand in front of target 1. When something like `moved at x 72 y 56` appears, note down that x and y
-3. Point the nozzle at target 1 with `a` `d` (left/right) and `w` `s` (up/down). `f` sprays water for 0.3 seconds, so adjust until it hits target 1. Note down the `aim pan 95 tilt 88` shown when it hits
-4. Do steps 2 and 3 for target 2 as well
-5. Write the numbers into `X1` `Y1` `PAN1` `TILT1` (target 1) and `X2` `Y2` `PAN2` `TILT2` (target 2) in the program and write it again
-
-```cpp
-const float X1 = 72, Y1 = 56, PAN1 = 95, TILT1 = 88;       // target 1 (example of numbers noted down)
-const float X2 = 236, Y2 = 172, PAN2 = 74, TILT2 = 104;    // target 2
-```
-
-#### Reading Serial Monitor
-
-```text
-Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard
-moved at x 72 y 56 (5 squares)      ← waved a hand in front of target 1
-aim pan 95 tilt 90                  ← sent A
-aim pan 95 tilt 89                  ← sent s
-aim pan 95 tilt 88                  ← sent s
-aim pan 95 tilt 88                  ← sent f. The water hit target 1
-```
-
-| What appears | Cause and fix |
-| --- | --- |
-| `moved at` does not appear when you wave your hand | Your hand looks small in the picture. Wave it widely, close to the target. Check with "Showing the picture on the PC" that the target is in the camera's view |
-| The water does not reach the target | Point the nozzle a little higher. If it still does not reach, make the nozzle hole smaller, or move the camera and the pan-tilt closer to the target |
-
-### Leaving it on guard
-
-[role:both]
-
-When you have lined up the aim, press `g` to start guarding. When it runs on the AC adapter alone without the PC, it starts guarding by itself 10 seconds after switching on (the Pico's power comes from the step-down module through the 1N5819 diode into VSYS). To keep a record of what it found and when it sprayed, let it guard while connected to a PC by USB. See [Chapter 11 of the Database Textbook](https://yusuke1090.github.io/textbooks/?b=db#ch=10) (a program on the PC sends `g`).
-
-```text
-Guarding
-moved at x 168 y 104 (4 squares)
-spray pan 91 tilt 89
-```
-
-| What appears | Cause and fix |
-| --- | --- |
-| `spray` appears when nothing is there | Leaves or washing moved. Make `COUNT` bigger (4, for example). Turn the camera so the sun does not shine straight into it |
-| No `moved at` appears when a crow comes | It is far away and small. Set `COUNT` to 1 and `DIFF` to 20. Move the camera closer to where crows come |
-| The water misses where the crow was | Put the targets where crows often perch (the handrail, the washing pole) and line up the aim again |
-| `It hung, so it restarted` appears | The Pico stopped for more than 3 seconds and the watchdog restarted it. Usually a camera wire has worked loose and no picture could be taken. Check that the wires are pushed all the way in |
-
-### When you want to change things
-
-| What you want to change | What to edit |
-| --- | --- |
-| How long it sprays and rests | `SHOT_MS` and `REST_MS` (milliseconds) |
-| How far the head may turn | `PAN_MIN`, `PAN_MAX`, `TILT_MIN`, `TILT_MAX` (degrees). Narrow them so water does not go to the flat below or next door |
-| How wide it hits | Make `SWEEP` bigger (8, for example) |
-| Spraying further | Use a nozzle with a smaller hole. Change to a stronger diaphragm pump for sprayers (0.5 MPa or more) and an AC adapter that can give its current |
-
-## Stage 2: aiming only at crows with AI
-
-Change the camera to the **Grove Vision AI V2**, which has a chip for AI, and **put it in a small case on the pan-tilt head, right above the nozzle**. The AI camera finds "crow boxes" and "person boxes" and sends them to the Pico over I2C. The Pico moves the head until the crow is at "the place where the water hits" in the picture, and then sprays. It does not spray while a person is in view. The pan-tilt and water wiring stays as in stage 1.
+The camera is the **Grove Vision AI V2**, which has a chip for AI. **Put it in a small case on the pan-tilt head, right above the nozzle**. The AI camera finds "crow boxes" and "person boxes" and sends them to the Pico over I2C. The Pico moves the head until the crow is at "the place where the water hits" in the picture, and then sprays. It does not spray while a person is in view.
 
 Because the camera moves with the nozzle, you get these benefits:
 
-- You line up the aim only once, with one target. Unlike stage 1, you do not have to measure how places in the picture relate to angles with two targets
+- You line up the aim only once, with one printed crow photo ("Measuring where the water hits")
 - The camera always sees where the water goes. If a person is where it would spray, they show up in the picture, so it can stop
 - By turning the head, one camera can watch a wide area. While guarding, it looks around by turning the head left, middle and right
 
 On the other hand, while the head is turned one way, it cannot see anywhere else. The product adds a fixed wide-angle camera to watch the whole area ("Turning it into a product").
-
-```text
-AI camera (Grove Vision AI V2)   in a case on the pan-tilt head. Takes pictures and gives boxes for the crows and people it has learned
-   │ I2C (2 wires)
-   ▼
-Pico                             moves the head until the crow box is at the place in the picture where the water hits
-```
 
 ### What to buy
 
@@ -1160,13 +476,11 @@ Put the AI camera (board and camera) in a small case and fit it right above the 
 4. Make a loose loop of the 3 jumper wires and the USB-C cable behind the pan-tilt, and fix it to the base with a cable tie
 5. Before turning the power on, slowly turn the head by hand all the way left, right, up and down, and check that the wires do not pull and the case does not hit anything
 
-Tape over the window in the front of the box (it was for the stage 1 camera) so rain does not get in.
-
 ### Connecting it to the Pico
 
 [role:hw]
 
-Remove the OV7670's 18 wires and connect the AI camera's 3. GP12 and GP13 are the pins the camera's SIOD and SIOC used in stage 1.
+Connect the AI camera's 3 wires to the Pico.
 
 ![Wiring the AI camera to the Pico](images/en/ai-wiring.svg)
 
@@ -1180,21 +494,15 @@ Remove the OV7670's 18 wires and connect the AI camera's 3. GP12 and GP13 are th
 
 Run the wires through the loop behind the pan-tilt and into the box. The AI camera takes its power from USB-C (the PC while you build it, a USB charger on the balcony).
 
+## Aiming at crows
+
+Once the pan-tilt, water and AI camera are ready, replace the Pico program with the real one, measure where the water hits, and leave it on guard.
+
 ### The Pico program
 
 [role:both]
 
-1. Make a project with **New C/C++ Project**, set up as in the photo in stage 1's "Making the project". Only ① Name is different: type `crow_ai` (this makes `~/dev/crow_ai`)
-2. Add `hardware_i2c` and `hardware_pwm` to `target_link_libraries` in `CMakeLists.txt`
-
-```cmake
-target_link_libraries(crow_ai
-        pico_stdlib
-        hardware_i2c
-        hardware_pwm)
-```
-
-3. Replace the contents of `crow_ai.cpp` with this program and write it with **Compile → Run (USB)**
+Replace the contents of `crow.cpp` with this program and write it with **Compile → Run (USB)**. It is the "Checking the pan-tilt" program with the AI camera exchange and crow following added.
 
 ```cpp run
 #include <cstdio>
@@ -1208,7 +516,7 @@ target_link_libraries(crow_ai
 #include "tusb.h"
 
 // GPs used
-const uint PAN = 6, TILT = 7;       // servos (same as stage 1)
+const uint PAN = 6, TILT = 7;       // servos
 const uint PUMP = 22;               // signal of the pump's MOSFET module
 const uint VALVE = 26;              // signal of the valve's MOSFET module
 const uint SDA = 12, SCL = 13;      // AI camera D4 (SDA) and D5 (SCL)
@@ -1232,7 +540,7 @@ const int CHASE_MS = 4000;          // follow the crow for this long at most. If
 const int LOOK_MS = 3000;           // while guarding, how long to look in one direction (left, middle, right, middle in turn)
 const int CHECK_MS = 60000, RETRY_MS = 10000;   // with no message for this long, check that the camera can see (every RETRY_MS while it cannot)
 
-// ---- Pan-tilt and water (same as stage 1)
+// ---- Pan-tilt and water
 void servo_init(uint pin) {
     gpio_set_function(pin, GPIO_FUNC_PWM);
     uint slice = pwm_gpio_to_slice_num(pin);
@@ -1608,11 +916,15 @@ int main() {
 - While nothing is there, no messages come. It guards 24 hours a day, so it avoids needless traffic
 - Instead, if no message comes for `CHECK_MS` (1 minute), `check_camera()` checks that the camera can see. With `AT+INVOKE=1,0,1` (once, sent even if unchanged), one result comes back even when nothing is there. When it does, the Pico switches back to guarding. If nothing comes within 3 seconds, or `"code"` is not 0 (no picture could be taken), it prints `AI camera cannot see. Check the ribbon cable` and checks again every 10 seconds
 - When its power goes off, the AI camera forgets the command. When the Pico gets no I2C answer it prints `Lost the AI camera`, and when the answer comes back it starts with a check
-- The watchdog, and not guarding while connected to a PC, work as in stage 1
+- `shoot()` starts the pump while pointing the head, and opens the valve 0.3 seconds later, once the pressure is up. It swings left and right by `SWEEP` (4 degrees) while spraying, so that a slightly wrong aim still hits somewhere. After spraying it rests for `REST_MS` (10 seconds)
+- `tud_mounted()` tells whether it is connected to a PC over USB. While it is, it never starts guarding by itself, so no water comes out next to the PC while you are testing at your desk
+- `watchdog_enable(3000, true)` restarts the Pico if `watchdog_update()` does not come for 3 seconds, treating it as hung (the watchdog, chapter 17). Left on the balcony, it does not stay stopped
 
 Once it is written, first check the connection. Open Serial Monitor and show the camera a printed crow photo. If something like `crow x 52 y 47 confidence 82` appears, everything from the AI camera to the Pico is connected.
 
-#### Measuring where the water hits
+### Measuring where the water hits
+
+[role:both]
 
 Measure where in the picture the crow appears when the water hits it (`TX`, `TY`). The picture is 192×192 dots and its middle is (96, 96). Water drops more the further it flies, so the nozzle points a little above the crow. The camera points up with it, so the crow appears a little below the middle of the picture.
 
@@ -1657,6 +969,36 @@ crow x 101 y 70 confidence 71 (person too)
 | The water passes above or below the crow | The crow is at a different distance from when you lined it up (the further, the more the water drops). Line it up again where crows often perch |
 | Turning the head pulls the wires | Make the loop behind the pan-tilt bigger |
 
+### Leaving it on guard
+
+[role:both]
+
+When you have lined up the aim, press `g` to start guarding. When it runs on the AC adapter alone without the PC, it starts guarding by itself 10 seconds after switching on (the Pico's power comes from the step-down module through the 1N5819 diode into VSYS). To keep a record of what it found and when it sprayed, let it guard while connected to a PC by USB. See [Chapter 11 of the Database Textbook](https://yusuke1090.github.io/textbooks/?b=db#ch=10) (a program on the PC sends `g`).
+
+```text
+Guarding
+crow x 150 y 90 confidence 74
+follow pan 83 tilt 94 (gap x 52 y -31)
+spray pan 80 tilt 95
+```
+
+| What appears | Cause and fix |
+| --- | --- |
+| `spray` appears when nothing is there | It is taking something that is not a crow (a black bag, another bird) as `crow`. Make `SCORE` bigger (70, for example). Add photos of that thing to the training data and train again |
+| No `crow …` appears when a crow comes | It is far away and small, or dark. Make `SCORE` smaller (50, for example). Add crow photos taken on the balcony and train again |
+| `It hung, so it restarted` appears | The Pico stopped for more than 3 seconds and the watchdog restarted it. Check that the AI camera's wires (pins 16, 17 and 38) have not worked loose |
+
+### When you want to change things
+
+| What you want to change | What to edit |
+| --- | --- |
+| How long it sprays and rests | `SHOT_MS` and `REST_MS` (milliseconds) |
+| How far the head may turn | `PAN_MIN`, `PAN_MAX`, `TILT_MIN`, `TILT_MAX` (degrees). Narrow them so water does not go to the flat below or next door |
+| How wide it hits | Make `SWEEP` bigger (8, for example) |
+| Spraying further | Use a nozzle with a smaller hole. Change to a stronger diaphragm pump for sprayers (0.5 MPa or more) and an AC adapter that can give its current |
+| How sure it must be that it is a crow | `SCORE` (for stopping for a person, `PERSON_SCORE`) |
+| How fast it looks around | `LOOK_MS` (milliseconds) |
+
 ## Fixing it to the balcony handrail
 
 [role:hw]
@@ -1666,14 +1008,13 @@ crow x 101 y 70 confidence 71 (person too)
 1. Drill a 6.5 mm hole in the middle of the bottom of the box
 2. Pass the ball head's screw up through the hole and tighten it from inside the box with the washer and nut
 3. Fix the pan-tilt to the middle of the box lid with screws or double-sided tape. Pass the servo wires into the box through a small hole in the lid
-4. Cut a window in the middle of the front of the box (right below the pan axis) so the stage 1 camera can see out, and fix the camera from inside with double-sided tape. The camera and the pan-tilt sit on one vertical line, so the crow's left-right direction seen by the camera is the direction to turn the head (the stage 2 AI camera goes in the case on the pan-tilt head)
-5. Clamp the super clamp onto the handrail, tighten it and attach the ball head. Turn the box so the camera and nozzle face **into your own balcony** (where crows come), and tighten the ball head's knob
-6. Pass the safety wire through the handrail and a hole in the box and fasten it
-7. Put the pump, valve and plastic bottle on the floor. Fix the tube from the valve along the handrail with cable ties and run it to the nozzle
-8. Plug the AC adapter into a socket indoors, and run the wire where rain does not reach it
+4. Clamp the super clamp onto the handrail, tighten it and attach the ball head. Turn the box so the camera and nozzle face **into your own balcony** (where crows come), and tighten the ball head's knob
+5. Pass the safety wire through the handrail and a hole in the box and fasten it
+6. Put the pump, valve and plastic bottle on the floor. Fix the tube from the valve along the handrail with cable ties and run it to the nozzle
+7. Plug the AC adapter into a socket indoors, and run the wire where rain does not reach it
 
 - Spray water only inside your own balcony. Narrow the head's range with `PAN_MIN` and the others so water does not go to the flat below, next door or the street
-- On rainy days, at night and while you are out, unplug it to stop it. Face the box's window and holes down or sideways so rain does not get in
+- On rainy days, at night and while you are out, unplug it to stop it. Face the box's holes down or sideways so rain does not get in
 - In blocks of flats, check the building rules on whether you may attach things to the handrail
 - You must not hurt or catch crows (Japan's Wildlife Protection and Hunting Management Act). This device is for startling them with water and keeping them away
 
@@ -1685,14 +1026,14 @@ The shape in this appendix is for checking how it works on your own balcony. To 
 | --- | --- | --- | --- |
 | Mounting | [role:hw] | Clamp and ball head on a handrail | Brackets (U-bolts and so on) on a barn's posts, beams or scaffold pipes. One person can fit it from a stepladder |
 | Look | [role:hw] | Servos, tube and wires are outside | The pan-tilt also goes inside one cover. Only two things come out: the power cable and the hose |
-| Camera | [role:both] | Stage 2 has one camera on the pan-tilt head (while the head is turned, it cannot see elsewhere) | A fixed wide-angle camera watches the whole area, and the head camera aims. A Raspberry Pi 5 has two camera sockets. The head camera's cable bends every time the head turns, so limit how far it turns and give the cable a loose loop |
+| Camera | [role:both] | One camera on the pan-tilt head (while the head is turned, it cannot see elsewhere) | A fixed wide-angle camera watches the whole area, and the head camera aims. A Raspberry Pi 5 has two camera sockets. The head camera's cable bends every time the head turns, so limit how far it turns and give the cable a loose loop |
 | Pan-tilt | [role:hw] | MG90S | Stepper motors with quiet drivers. Little wears out, and they are less likely to startle cows (waterproof servos wear out their gears) |
 | Water | [role:hw] | PET bottle, pump and valve (can also try tap water) | Works with either a water supply or a tank. The unit always sprays through a solenoid valve, and a water supply connects straight to it (no pump, so it lasts longer). Where there is no water supply, a tank-and-pump set connects in its place (the pump runs only when spraying). The program is the same for both. Drain the water after spraying so it does not freeze. A rotary joint where the head turns, so the hose does not crack from bending |
 | Power | [role:hw] | AC adapter (indoors) | A waterproof power supply with the PSE mark, from the barn's 100 V |
 | Circuit | [role:hw] | Breadboard | One circuit board (drawn in KiCad), with a fuse, protection against wiring the power backwards, and waterproof connectors. A vent in the box (against condensation) and a coating on the board (against rust) |
 | Setting the aim | [role:sw] | PC Serial Monitor | A phone screen or buttons |
 | What you can see | [role:both] | Serial Monitor | A lamp showing whether it is working (green, red), and a button to press for "stop for 1 hour" when working nearby |
-| AI | [role:sw] | Stage 2's Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5. Also compare how many years each can be bought. With a Raspberry Pi, make the SD card read-only so a power cut does not break it |
+| AI | [role:sw] | Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5. Also compare how many years each can be bought. With a Raspberry Pi, make the SD card read-only so a power cut does not break it |
 | When connected to a Raspberry Pi 5 | [role:both] | Not connected (the AI camera sends the crow's x,y to the Pico over I2C, and the Pico moves the head to line it up) | The Raspberry Pi decides the angles and sends them to the Pico as one line of text over UART (115200bps), for example `SHOT 96 84 1500`. The Pico receives only angles, and stops by the head's range and the length of the water |
 
 In a barn, dust and cobwebs dirty the camera window, ammonia rusts metal, pressure washers spray water on it, and cows lick and chew things. Make the window removable so it can be wiped, use stainless steel screws, and mount it out of the cows' reach.
@@ -1701,22 +1042,17 @@ Even when making it cheaper, do not cut the fuse, the PSE-marked power supply, t
 
 ## Summary
 
-- Stage 1 uses only the OV7670 and the Pico. It compares the brightness of 16×16 squares with the last picture and takes the middle of the changed squares as "where it moved"
-- In stage 2, the Grove Vision AI V2 in a case on the pan-tilt head sends the Pico the boxes of the crows and people it has learned, over I2C. It sprays only when there is a crow and no person
+- The Grove Vision AI V2, in a case on the pan-tilt head, sends the Pico the boxes of the crows and people it has learned, over I2C. It sprays only when there is a crow and no person
 - The pan-tilt is two servos (GP6, GP7). A 0.5–2.5 ms pulse every 20 ms sets the angle
-- In stage 1, measure "this place in the picture is hit at these angles" for two targets, and use a straight line between them to get the angles. Put the camera right below the pan axis. In stage 2 the camera moves with the head, so it moves the head until the crow is at the place in the picture where the water hits (`TX`, `TY`)
+- The camera moves with the head, so it moves the head until the crow is at the place in the picture where the water hits (`TX`, `TY`), and then sprays
 - The pump and the valve are 12 V. MOSFET modules (GP22 and GP26) switch them on and off, each with a 1N4007 diode across it. The pump starts first, and the valve opens 0.3 seconds later. The 5 V for the servos and Pico is made from 12 V with a step-down module
 - Connect the AI camera to the Pico with the SDA and SCL on the XIAO holes (3.3 V), not the Grove socket (5 V)
 - Spray only inside your own balcony, and limit the head's range in the program
-- To make it a product, change to brackets for barn posts, one cover, a long-lasting pan-tilt (stepper motors), a solenoid valve that works with a water supply or a tank, a box that does not collect condensation, a circuit board and setting the aim from a phone. Keep stage 2's NPU board for the AI to lower the cost
+- To make it a product, change to brackets for barn posts, one cover, a long-lasting pan-tilt (stepper motors), a solenoid valve that works with a water supply or a tank, a box that does not collect condensation, a circuit board and setting the aim from a phone. Keep the NPU board for the AI to lower the cost
 
 ## Exercises
 
 ```quiz
-Q: In stage 1, which GP number on the Pico does the camera's D0 connect to?
-A: 14 | GP14
-E: D0–D7 go to GP14–GP21, eight in a row. If they are not in a row, the library cannot read them.
-
 Q: Of a servo's three wires, which colour goes to a Pico GP?
 A: orange | Orange
 E: Orange is the signal. Red is 5 V (+) and brown is GND (−); the 5 V comes from the step-down module.
@@ -1724,10 +1060,6 @@ E: Orange is the signal. Red is 5 V (+) and brown is GND (−); the 5 V comes fr
 Q: Every how many milliseconds is the pulse that sets a servo's angle sent?
 A: 20 | 20ms | 20 ms
 E: A 0.5–2.5 ms pulse every 20 ms sets 0–180 degrees by its length. `pwm_set_wrap(slice, 19999)` gives the 20 ms.
-
-Q: In stage 1, into squares of how many dots is the picture divided to compare brightness?
-A: 16×16 | 16x16 | 16
-E: Comparing dot by dot, small flickers would always count as "moved". A 320×240 picture becomes 20 across × 15 down squares.
 
 Q: To how many volts do you set the step-down module's output before connecting the servos?
 A: 5 | 5V | 5.0V | 5.0
@@ -1741,11 +1073,7 @@ Q: What is the AI camera's (Grove Vision AI V2) I2C address in hexadecimal?
 A: 0x62 | 62
 E: The Pico sends AT+… commands to 0x62 and receives the box messages.
 
-Q: In stage 1, if you cut the camera window right below the pan axis, which stops being off: left-right or up-down?
-A: left-right | left right | sideways | horizontal
-E: The camera and the pan-tilt sit on one vertical line, so the crow's left-right direction seen by the camera is the direction to turn the head, near or far. Up-down is still off by the height between the camera and the nozzle and by how much the water drops, so you line it up with two targets.
-
-Q: In stage 2, when the water hits the crow, does the crow appear above or below the middle of the picture?
+Q: When the water hits the crow, does the crow appear above or below the middle of the picture?
 A: below | Below | below the middle
 E: Water drops more the further it flies, so the nozzle points a little above the crow. The camera points up with the nozzle, so the crow appears a little below the middle of the picture. That is why `TY` is larger than 96.
 

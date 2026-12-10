@@ -102,13 +102,14 @@ python3 tools/crow_log.py
 06:12:03.352 other     合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る
 g を送った（見張りを始める）
 06:12:03.353 other     見張りを始める
-06:15:41.653 motion    動いた所 x 168 y 104（ます目 4）
-06:15:41.953 shot      水を出す 左右 91 上下 89
+06:15:41.653 crow      カラス x 150 y 90 確かさ 74
+06:15:42.402 other     追う 左右 83 上下 94（ずれ x 52 y -31）
+06:15:43.057 shot      水を出す 左右 80 上下 95
 ```
 
 - The second line ("not connected") appears because the USB is not plugged in yet. When you plug it in, it says `つながった` (connected)
 - While the Pico is connected to a PC, it does not start guarding by itself (Appendix H). Each time the Pico starts, this program sends `g` to make it guard (`g を送った`). **Once the USB is in, it sprays water, so run it with the repeller on the railing, not on your desk**
-- The middle column is the kind of line: `motion` (something moved), `crow` (a crow from the AI camera), `shot` (sprayed water), `restarted` (it froze and restarted) and `other`
+- The middle column is the kind of line: `crow` (a crow from the AI camera), `shot` (sprayed water), `restarted` (it froze and restarted) and `other`
 - If the USB comes out or the Pico restarts, it does not stop; it waits to reconnect. Stop it with Ctrl + C
 - Leave the terminal open. It stops if the PC sleeps, so turn off automatic suspend in Ubuntu's Settings → Power
 
@@ -116,8 +117,8 @@ When the first line of the day arrives, a file named after the date, such as `~/
 
 ```text
 at,kind,x,y,score,pan,tilt,line
-2026-12-08T06:15:41.653+09:00,motion,168,104,,,,動いた所 x 168 y 104（ます目 4）
-2026-12-08T06:15:41.953+09:00,shot,,,,91,89,水を出す 左右 91 上下 89
+2026-12-08T06:15:41.653+09:00,crow,150,90,74,,,カラス x 150 y 90 確かさ 74
+2026-12-08T06:15:43.057+09:00,shot,,,,80,95,水を出す 左右 80 上下 95
 ```
 
 | What you see | Cause and fix |
