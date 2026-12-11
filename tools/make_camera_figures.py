@@ -309,53 +309,84 @@ def gland(x, y, side=-1):
             f'<rect x="{x - 17 if side < 0 else x + 12}" y="{y - 5}" width="5" height="10" rx="2" fill="#3a3f47"/>']
 
 
+def gland_up(x, y):
+    """箱の底のケーブルグランド（線は下から入る）。y は底"""
+    return [f'<rect x="{x - 7}" y="{y}" width="14" height="12" rx="3" fill="#15181d"/>',
+            f'<rect x="{x - 5}" y="{y + 12}" width="10" height="5" rx="2" fill="#3a3f47"/>']
+
+
 def mount():
-    tube, cable = "#8fb8d8", "#3a3f47"
-    b = ['<g transform="translate(60 176)">']
+    tube, cable, metal, dark = "#8fb8d8", "#3a3f47", "#c9ced6", "#3a3f47"
+    b = ['<g transform="translate(60 266)">']
     # 手すり（断面）とその柱、ベランダの床、部屋
-    b += ['<circle cx="69" cy="120" r="20" fill="#c9ced6" stroke="#8a8f98" stroke-width="2"/>',
-          '<rect x="62" y="140" width="14" height="300" fill="#c9ced6"/>',
+    b += [f'<circle cx="69" cy="120" r="20" fill="{metal}" stroke="#8a8f98" stroke-width="2"/>',
+          f'<rect x="62" y="140" width="14" height="300" fill="{metal}"/>',
           text(44, 92, "手すり", 13, "end", 700),
           '<rect x="-40" y="440" width="820" height="14" fill="#d6cfbd"/>',
           text(-40, 474, "← 外（下の階・道）", 12, "start", 700, "#c62828"),
           text(330, 474, "自分のベランダの中 →", 12, "middle", 700, "#2e7d32"),
           '<rect x="664" y="200" width="10" height="240" fill="#b9a98c"/>', text(690, 216, "部屋の中", 12, "start", 700, SUB)]
-    # スーパークランプと自由雲台
-    b += ['<rect x="40" y="96" width="58" height="12" rx="3" fill="#3a3f47"/>',
-          '<rect x="40" y="132" width="58" height="12" rx="3" fill="#3a3f47"/>',
-          '<rect x="92" y="96" width="12" height="48" rx="3" fill="#3a3f47"/>',
-          '<rect x="104" y="114" width="100" height="12" rx="3" fill="#3a3f47"/>',
-          '<rect x="192" y="104" width="24" height="18" rx="3" fill="#5a606a"/>',
-          '<circle cx="204" cy="96" r="12" fill="#5a606a"/>',
-          '<rect x="198" y="80" width="12" height="10" fill="#5a606a"/>',
-          text(226, 118, "スーパークランプと自由雲台", 12, "start", 700)]
-    # 下の箱（中にブレッドボードなど）。ふたは上、線は左（手すりの側）から
-    bx, by, bw, bh = 130, 0, 150, 80
+    # 保護管（PF管）: 手すりの柱とパイプに沿って、水の箱からピコの箱のすぐ下まで
+    wx, wy, ww, wh = 180, 340, 190, 94
+    bx, by, bw, bh = 152, -176, 190, 80       # ピコの箱
+    under = by + bh
+    pipe = f"M{wx} {wy + 30} L128 {wy + 30} Q104 {wy + 30} 104 {wy + 4} L104 -40"
+    b += [f'<path d="{pipe}" stroke="#4b525c" stroke-width="20" fill="none" stroke-linejoin="round"/>',
+          f'<path d="{pipe}" stroke="#9aa3ae" stroke-width="16" fill="none" stroke-dasharray="4 2"/>',
+          '<path d="M104 -40 L104 -52" stroke="#15181d" stroke-width="20"/>']
+    for y in (222, 270, 318):
+        b.append(f'<rect x="58" y="{y}" width="60" height="5" rx="2" fill="#15181d"/>')
+    b += [text(130, 262, "保護管（PF管）1本", 12, "start", 700),
+          text(130, 279, "中に チューブ・12V・ポンプと電磁弁の線", 11, "start", 400, SUB)]
+    # パイプ（上の端を、箱のうしろの面にサドルバンド2つで止める）とダブルクランプ
+    b += [f'<rect x="128" y="{by + 6}" width="18" height="{176 - by - 6}" rx="3" fill="#e3e6ea" stroke="#8a8f98" stroke-width="1.5"/>']
+    for y in (by + 18, by + 54):
+        b += [f'<rect x="124" y="{y}" width="28" height="12" rx="3" fill="#8a8f98"/>', f'<rect x="{bx}" y="{y + 3}" width="12" height="6" fill="#5a606a"/>']
+    b += [f'<rect x="94" y="-20" width="56" height="5" rx="2" fill="#15181d"/>',
+          f'<rect x="40" y="96" width="58" height="12" rx="3" fill="{dark}"/>',
+          f'<rect x="40" y="132" width="58" height="12" rx="3" fill="{dark}"/>',
+          f'<rect x="90" y="96" width="64" height="48" rx="6" fill="{dark}"/>',
+          '<circle cx="104" cy="120" r="7" fill="#5a606a"/>',
+          '<rect x="154" y="113" width="22" height="14" rx="4" fill="#5a606a"/>',
+          text(184, 118, "ダブルクランプ", 12, "start", 700),
+          text(184, 134, "片方で手すり、片方でパイプを挟む", 11, "start", 400, SUB),
+          text(116, by + 40, "サドルバンド2つ", 12, "end", 700),
+          text(154, 172, "パイプ", 12, "start", 700)]
+    # ピコの箱（中にブレッドボードなど）。ふたは上、線は底のグランドから。箱が首振りの屋根になる
     b += [f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="6" fill="#eef1f5" stroke="#8a8f98" stroke-width="2"/>',
-          f'<rect x="{bx - 4}" y="{by - 6}" width="{bw + 8}" height="12" rx="4" fill="#d5dae2" stroke="#8a8f98" stroke-width="1.5"/>',
-          f'<rect x="{bx + 34}" y="{by + 44}" width="100" height="28" rx="3" fill="#f2efe6" stroke="#d6cfbd" stroke-width="1.5"/>',
-          f'<rect x="{bx + 48}" y="{by + 50}" width="62" height="14" rx="3" fill="{PICO}"/>',
-          text(bx + bw + 12, by + 36, "下の箱（防水）", 12, "start", 700), text(bx + bw + 12, by + 52, "ピコなど", 11, "start", 400, SUB)]
-    b += gland(bx, by + 30)
-    # 首振り（防水サーボ2つ）とノズル。真上に AI カメラの箱（透明なふた）
-    cx = bx + 75
-    b += [f'<rect x="{cx - 26}" y="{by - 34}" width="52" height="28" rx="4" fill="#1d3557"/>',
-          f'<rect x="{cx - 22}" y="{by - 62}" width="44" height="28" rx="4" fill="#26427a"/>',
-          f'<path d="M{cx + 20} {by - 52} L{cx + 70} {by - 59}" stroke="#8a8f98" stroke-width="6" stroke-linecap="round"/>',
-          f'<rect x="{cx - 14}" y="{by - 96 - 22}" width="46" height="54" rx="4" fill="#eef1f5" stroke="#8a8f98" stroke-width="2"/>',
-          f'<rect x="{cx + 32}" y="{by - 96 - 22}" width="8" height="54" rx="2" fill="#bfe3f7" stroke="#8a8f98" stroke-width="1.5"/>',
-          f'<rect x="{cx + 20}" y="{by - 98}" width="12" height="14" rx="2" fill="#15181d"/>',
-          f'<path d="M{cx + 30} {by - 120} L{cx + 58} {by - 116}" stroke="#3a3f47" stroke-width="4" stroke-linecap="round"/>',
-          text(cx + 34, by - 14, "首振り（防水サーボ2つ）", 12, "start", 700),
-          text(cx + 78, by - 58, "ノズル", 12, "start", 700),
-          text(cx + 66, by - 96, "AI カメラ（透明なふたの防水の箱）", 12, "start", 700, "#2f6fae")]
-    b += gland(cx - 14, by - 74)
+          f'<rect x="{bx - 4}" y="{by - 8}" width="{bw + 8}" height="14" rx="4" fill="#d5dae2" stroke="#8a8f98" stroke-width="1.5"/>',
+          f'<rect x="{bx + 58}" y="{by + 44}" width="112" height="28" rx="3" fill="#f2efe6" stroke="#d6cfbd" stroke-width="1.5"/>',
+          f'<rect x="{bx + 76}" y="{by + 50}" width="66" height="14" rx="3" fill="{PICO}"/>',
+          text(bx + bw + 16, by + 30, "ピコの箱（防水）", 13, "start", 700), text(bx + bw + 16, by + 48, "下の首振りの屋根になる", 12, "start", 400, SUB)]
+    # 雨（上からの雨は箱に当たる）
+    for k in range(9):
+        x = bx - 26 + k * 30
+        b.append(f'<path d="M{x} {by - 38} L{x - 7} {by - 18}" stroke="#7fb2dc" stroke-width="2.5" stroke-linecap="round"/>')
+    # 首振り（防水サーボ2つ）を逆さに吊るす。下に、ゴムのかたまり → AI カメラの箱 → ノズル
+    cx = bx + bw / 2
+    b += [f'<rect x="{cx - 34}" y="{under}" width="68" height="7" rx="2" fill="{metal}" stroke="#8a8f98" stroke-width="1.5"/>',
+          f'<rect x="{cx - 26}" y="{under + 7}" width="52" height="28" rx="4" fill="#1d3557"/>',
+          f'<rect x="{cx - 22}" y="{under + 35}" width="44" height="28" rx="4" fill="#26427a"/>',
+          f'<rect x="{cx - 26}" y="{under + 63}" width="52" height="6" rx="2" fill="{metal}" stroke="#8a8f98" stroke-width="1.2"/>',
+          f'<rect x="{cx - 14}" y="{under + 69}" width="30" height="12" fill="#2a2e34"/>']
+    hy = under + 81                              # カメラの箱の上の面
+    b += [f'<rect x="{cx - 22}" y="{hy}" width="46" height="54" rx="4" fill="#eef1f5" stroke="#8a8f98" stroke-width="2"/>',
+          f'<rect x="{cx + 24}" y="{hy}" width="8" height="54" rx="2" fill="#bfe3f7" stroke="#8a8f98" stroke-width="1.5"/>',
+          f'<rect x="{cx + 12}" y="{hy + 20}" width="12" height="14" rx="2" fill="#15181d"/>',
+          f'<path d="M{cx + 24} {hy - 2} L{cx + 50} {hy + 2}" stroke="#3a3f47" stroke-width="4" stroke-linecap="round"/>',
+          f'<path d="M{cx - 18} {hy + 61} L{cx + 46} {hy + 61}" stroke="#8a8f98" stroke-width="9" stroke-linecap="round"/>',
+          f'<path d="M{cx + 46} {hy + 61} L{cx + 58} {hy + 61}" stroke="#8a8f98" stroke-width="5" stroke-linecap="round"/>']
+    for x in (cx - 12, cx + 8):                   # 長い結束バンド
+        b.append(f'<rect x="{x}" y="{hy - 20}" width="4" height="88" rx="2" fill="#15181d"/>')
+    b += [text(cx + 44, under + 40, "首振り（防水サーボ2つ）を逆さに吊るす", 12, "start", 700),
+          text(cx + 60, hy + 24, "AI カメラ（透明なふたの防水の箱）", 12, "start", 700, "#2f6fae"),
+          text(cx + 2, hy + 86, "ノズル", 12, "middle", 700)]
+    b += gland(cx - 22, hy + 40)
     # 水の出る向き（ベランダの中へ）
     for i in range(10):
         s = i / 10
-        b.append(f'<circle cx="{cx + 126 + 230 * s:.1f}" cy="{by - 60 - 20 * s + 190 * s * s:.1f}" r="{3.5 - 1.2 * s:.1f}" fill="#4aa3df"/>')
+        b.append(f'<circle cx="{cx + 72 + 300 * s:.1f}" cy="{hy + 61 - 14 * s + 150 * s * s:.1f}" r="{3.5 - 1.2 * s:.1f}" fill="#4aa3df"/>')
     # 水の箱（床。ポンプと電磁弁）とボトル
-    wx, wy, ww, wh = 150, 340, 190, 94
     b += [f'<rect x="{wx}" y="{wy}" width="{ww}" height="{wh}" rx="6" fill="#eef1f5" stroke="#8a8f98" stroke-width="2"/>',
           f'<rect x="{wx - 4}" y="{wy - 6}" width="{ww + 8}" height="12" rx="4" fill="#d5dae2" stroke="#8a8f98" stroke-width="1.5"/>',
           f'<rect x="{wx + 104}" y="{wy + 40}" width="60" height="40" rx="6" fill="#3a3f47"/>', text(wx + 134, wy + 64, "ポンプ", 11, "middle", 700, "#ffffff"),
@@ -363,29 +394,24 @@ def mount():
           f'<rect x="{wx + 14}" y="{wy + wh - 4}" width="10" height="6" fill="#ffffff" stroke="#8a8f98" stroke-width="1"/>',
           text(wx + 98, wy - 14, "水の箱（防水）", 12, "middle", 700)]
     b += gland(wx + ww, wy + 34, 1) + gland(wx + ww, wy + 66, 1)
-    b += bottle(430, 316)
-    # 保護管（PF管）: 手すりの柱に沿って、水の箱から下の箱のすぐ下まで
-    pipe = f"M{wx} {wy + 30} L118 {wy + 30} Q94 {wy + 30} 94 {wy + 4} L94 196"
-    b += [f'<path d="{pipe}" stroke="#4b525c" stroke-width="20" fill="none" stroke-linejoin="round"/>',
-          f'<path d="{pipe}" stroke="#9aa3ae" stroke-width="16" fill="none" stroke-dasharray="4 2"/>',
-          f'<path d="M94 196 L94 186" stroke="#15181d" stroke-width="20"/>']
-    for y in (222, 270, 318):
-        b.append(f'<rect x="58" y="{y}" width="50" height="5" rx="2" fill="#15181d"/>')
-    b += [text(120, 262, "保護管（PF管）1本", 12, "start", 700),
-          text(120, 279, "中に チューブ・12V・ポンプと電磁弁の線", 11, "start", 400, SUB)]
-    # 管の上から出た線（グランドより低い所でたるませる）とチューブ
-    b += [f'<path d="M98 186 C 100 160 108 60 {bx - 17} {by + 30}" stroke="{cable}" stroke-width="5" fill="none"/>',
-          f'<path d="M90 186 C 84 130 20 60 40 -40 C 54 -84 120 -54 {cx - 22} {by - 50}" stroke="{tube}" stroke-width="6" fill="none"/>',
-          f'<path d="M{bx - 17} {by + 34} C 60 70 60 -40 {cx - 31} {by - 74}" stroke="{cable}" stroke-width="3.5" fill="none"/>',
-          f'<path d="M{wx + ww + 17} {wy + 66} C 384 400 372 286 420 286 C 452 286 452 300 452 424" stroke="{tube}" stroke-width="6" fill="none"/>',
-          f'<path d="M{wx + ww + 17} {wy + 34} C 372 374 360 262 440 262 C 560 262 590 410 720 410" stroke="{cable}" stroke-width="4" fill="none"/>',
+    b += bottle(450, 316)
+    # 底のグランドへ下から入る線と、首振りの頭へ行くチューブ・ケーブル（首が動く分のゆるい輪）
+    gx = bx + 24
+    b += gland_up(gx, under)
+    b += [f'<path d="M108 -52 C 112 -80 {gx} -40 {gx} {under + 17}" stroke="{cable}" stroke-width="5" fill="none"/>',
+          f'<path d="M100 -52 C 100 -96 190 -70 180 10 C 178 40 196 {hy + 61} {cx - 18} {hy + 61}" stroke="{tube}" stroke-width="6" fill="none"/>',
+          f'<path d="M{gx + 2} {under + 17} C {gx + 2} -30 190 {hy + 40} {cx - 39} {hy + 40}" stroke="{cable}" stroke-width="3.5" fill="none"/>',
+          f'<path d="M{wx + ww + 17} {wy + 66} C 414 400 402 286 440 286 C 472 286 472 300 472 424" stroke="{tube}" stroke-width="6" fill="none"/>',
+          f'<path d="M{wx + ww + 17} {wy + 34} C 402 374 390 262 460 262 C 570 262 600 410 720 410" stroke="{cable}" stroke-width="4" fill="none"/>',
           f'<rect x="706" y="398" width="54" height="26" rx="5" fill="#15181d"/>',
-          text(734, 390, "AC アダプター", 11, "middle", 700), text(550, 276, "外へ出すのは 12V だけ", 12, "start", 700)]
-    # 落下防止ワイヤー（手すりと、箱の底のねじ）
-    b.append(f'<path d="M76 152 C 100 182 190 178 204 {by + bh + 2}" stroke="#c62828" stroke-width="2" stroke-dasharray="5 4" fill="none"/>')
-    b.append(text(150, 184, "落下防止ワイヤー", 11, "start", 700, "#c62828"))
+          text(734, 390, "AC アダプター", 11, "middle", 700), text(528, 276, "外へ出すのは 12V だけ", 12, "start", 700)]
+    # 落下防止ワイヤー2本（手すりと箱のサドルバンド、箱の底と首振りの頭）
+    wire = 'stroke="#c62828" stroke-width="2" stroke-dasharray="5 4" fill="none"'
+    b += [f'<path d="M58 102 C 20 40 70 {by + 110} 126 {by + 62}" {wire}/>',
+          f'<path d="M{cx + 30} {under + 8} C {cx + 46} {under + 20} {cx + 40} {under + 60} {cx + 24} {under + 66}" {wire}/>',
+          text(34, -20, "落下防止", 11, "end", 700, "#c62828"), text(34, -6, "ワイヤー", 11, "end", 700, "#c62828")]
     b.append("</g>")
-    return svg(860, 670, "手すりへの付け方（横から見た図）", b)
+    return svg(860, 760, "手すりへの付け方（横から見た図）", b)
 
 
 # ---------------------------------------------------------------- 遠さと写る大きさ

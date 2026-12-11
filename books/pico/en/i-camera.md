@@ -13,7 +13,7 @@ The AI camera (Grove Vision AI V2) learns crows and people, so it sprays only cr
 ![The finished system in 3D (tap a part for its name and size, 🧩 Exploded to spread out the inside, ▶ Play to watch it spray)](3d/crow.html?en)
 
 ```text
-AI camera          recognises crows and people and gives their place in the picture (in a case on the pan-tilt head)
+AI camera          recognises crows and people and gives their place in the picture (in a case, fitted to the pan-tilt head)
    │ I2C (2 wires)
    ▼
 Pico               moves the head until the crow is where the water hits in the picture, then sprays
@@ -24,7 +24,7 @@ Pico               moves the head until the crow is where the water hits in the 
 
 The Pico alone cannot run an AI that recognises crows (it has only 264 KB of memory). So an AI camera, whose microcontroller has a chip for AI (an NPU), does the recognising, and the Pico just aims and sprays.
 
-It stands outdoors, so even the prototype is built to take rain. The boards, camera and pump go in boxes with a rubber gasket (IP65), the servos are waterproof ones, and the wires and hose are gathered into one protective conduit.
+It stands outdoors, so even the prototype is built to take rain. The Pico box sits at the top, and the pan-tilt, camera and nozzle hang upside down below it, so the box is their roof. A roof does not stop rain from the side, splashes or condensation, though, so the boards, camera and pump go in boxes with a rubber gasket (IP65), the servos are waterproof ones, and the wires and hose are gathered into one protective conduit.
 
 ## Building it as two people
 
@@ -53,7 +53,7 @@ Decide on one home for testing. The balcony tests and the AI camera's photo coll
 | [buy:pump] | 12 V diaphragm pump (RS-385 or similar) | 1 | [Amazon](https://www.amazon.co.jp/s?k=385+%E3%83%80%E3%82%A4%E3%83%A4%E3%83%95%E3%83%A9%E3%83%A0%E3%83%9D%E3%83%B3%E3%83%97+12V) · [AliExpress](https://www.aliexpress.com/w/wholesale-385-diaphragm-pump-12v.html) | Sucks water up and pushes it out. It does not need to sit in the water (self-priming). About 700–1,700 yen (**385 diaphragm pump 12V**) |
 | [buy:valve] | 12 V solenoid valve (direct-acting, normally closed; 2W025-08 or similar) | 1 | [Amazon](https://www.amazon.co.jp/s?k=2W025-08+%E9%9B%BB%E7%A3%81%E5%BC%81+12V) · [AliExpress](https://www.aliexpress.com/w/wholesale-2w025-08-solenoid-valve-12v.html) | Opens only while powered and lets the water through. About 1,000–1,500 yen (**2W025-08 12V solenoid valve**) |
 | [buy:barb] | Hose barbs (1/4-inch thread → 8 mm tube) and sealing tape | 2 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%BC%E3%82%B9%E3%83%8B%E3%83%83%E3%83%97%E3%83%AB+1%2F4+8mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-1-4-bsp-hose-barb-8mm.html) | For the valve's two ports. Wrap sealing tape round the thread before tightening |
-| [buy:tube] | Silicone tube (8 mm inner, 12 mm outer diameter) | 3 m | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3%E3%83%81%E3%83%A5%E3%83%BC%E3%83%96+%E5%86%85%E5%BE%848mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-silicone-tube-8mm-id.html) | Joins the pump, valve and nozzle. Choose a soft one (easier for the servos to move) |
+| [buy:tube-4m] | Silicone tube (8 mm inner, 12 mm outer diameter) | 4 m | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3%E3%83%81%E3%83%A5%E3%83%BC%E3%83%96+%E5%86%85%E5%BE%848mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-silicone-tube-8mm-id.html) | Joins the pump, valve and nozzle. Choose a soft one (easier for the servos to move) |
 | [buy:nozzle] | Nozzle | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E7%9C%9F%E9%8D%AE+%E3%83%8E%E3%82%BA%E3%83%AB+8mm+%E3%83%9B%E3%83%BC%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-brass-nozzle-8mm-hose-barb.html) | Push it into the end of the tube. A metal nozzle with a 1–2 mm hole, or a ballpoint pen barrel |
 | [buy:bottle] | 2 L plastic bottle | 1 | — | Holds the water |
 | [buy:adapter5a] | 12 V 5 A AC adapter (5.5×2.1 mm plug) and a DC jack screw terminal | 1 set | [Amazon](https://www.amazon.co.jp/s?k=AC%E3%82%A2%E3%83%80%E3%83%97%E3%82%BF%E3%83%BC+12V+5A+PSE+DC%E3%82%B8%E3%83%A3%E3%83%83%E3%82%AF+%E7%AB%AF%E5%AD%90%E5%8F%B0) · [AliExpress](https://www.aliexpress.com/w/wholesale-dc-female-jack-screw-terminal-5.5x2.1.html) | Power for the pump, valve and servos. They all run at once, hence 5 A. Choose one with the PSE mark |
@@ -75,12 +75,15 @@ Decide on one home for testing. The balcony tests and the AI camera's photo coll
 
 | Bought | Item | How many | Where to buy | Notes |
 | --- | --- | --- | --- | --- |
-| [buy:clamp] | Super clamp (for cameras, with a 1/4-inch screw) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%97+%E3%82%AB%E3%83%A1%E3%83%A9+1%2F4) · [AliExpress](https://www.aliexpress.com/w/wholesale-super-clamp-camera-mount.html) | Grips the handrail. Measure the handrail and choose one that opens wide enough (15–50 mm, for example). About 1,000 yen |
-| [buy:ballhead] | Mini ball head (1/4 inch) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%9F%E3%83%8B+%E8%87%AA%E7%94%B1%E9%9B%B2%E5%8F%B0+1%2F4) · [AliExpress](https://www.aliexpress.com/w/wholesale-mini-ball-head-camera.html) | Lets you turn the box and lock it. The box and pan-tilt weigh about 800 g, so choose one that holds 2 kg or more. About 1,000 yen |
-| [buy:box-ip65] | Waterproof box (**IP65**, about 11.5×9×5.5 cm) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+IP65+115x90x55) · [AliExpress](https://www.aliexpress.com/w/wholesale-waterproof-junction-box-115x90x55.html) | One whose lid has a rubber gasket and closes with screws. Holds the breadboard, step-down module and MOSFET modules. About 600 yen |
-| [buy:nut] | 1/4-inch nut (for cameras) and washer | 1 set | [Amazon](https://www.amazon.co.jp/s?k=1%2F4%E3%82%A4%E3%83%B3%E3%83%81+%E3%83%8A%E3%83%83%E3%83%88+%E3%82%AB%E3%83%A1%E3%83%A9) · [AliExpress](https://www.aliexpress.com/w/wholesale-camera-1-4-inch-nut.html) | Fixes the bottom of the box to the ball head. Put a rubber washer inside the box too |
-| [buy:safetywire] | Safety wire (for cameras) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%AB%E3%83%A1%E3%83%A9+%E8%90%BD%E4%B8%8B%E9%98%B2%E6%AD%A2%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC) · [AliExpress](https://www.aliexpress.com/w/wholesale-camera-safety-wire.html) | Ties the box to the handrail, so it does not fall even if the clamp comes off |
-| [buy:ties] | Cable ties | A few | [Amazon](https://www.amazon.co.jp/s?k=%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89+%E8%80%90%E5%80%99%E6%80%A7) · [AliExpress](https://www.aliexpress.com/w/wholesale-uv-resistant-cable-ties.html) | Fix the conduit and cables to the handrail. Black ones that stand up to sunlight |
+| [buy:clamp-double] | Double super clamp (for cameras, with two jaws) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%80%E3%83%96%E3%83%AB+%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%97) · [AliExpress](https://www.aliexpress.com/w/wholesale-double-super-clamp.html) | One jaw grips the handrail, the other the pipe below. Measure the handrail and choose one that opens wide enough (15–50 mm, for example). About 3,000 yen |
+| [buy:post] | Stainless steel pipe (25 mm outside, about 60 cm long) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%86%E3%83%B3%E3%83%AC%E3%82%B9+%E4%B8%B8%E3%83%91%E3%82%A4%E3%83%97+25mm+600mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-stainless-steel-pipe-25mm.html) | Stands beside the handrail and holds the box at its top end. Choose solid stainless (a steel pipe with only a stainless skin rusts from the cut ends). A 91 cm one can be used without cutting. About 1,400 yen |
+| [buy:saddle] | Pipe saddles (for 25 mm pipe, with a screw on each side, stainless steel) | 2 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%86%E3%83%B3%E3%83%AC%E3%82%B9+%E3%82%B5%E3%83%89%E3%83%AB%E3%83%90%E3%83%B3%E3%83%89+%E4%B8%A1%E3%82%B5%E3%83%89%E3%83%AB+25mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-stainless-pipe-saddle-clamp-25mm.html) | Fix the pipe to the back of the box. "25A" saddles are for 34 mm pipe, so do not mix them up |
+| [buy:box-150] | Waterproof box (**IP65**, about 15×15×7 cm) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+IP65+150x150x70) · [AliExpress](https://www.aliexpress.com/w/wholesale-ip65-junction-box-150x150x70.html) | The "Pico box". One whose lid has a rubber gasket and closes with screws. Holds the breadboard, step-down module and MOSFET modules. It is also the roof over the pan-tilt that hangs below, so do not choose a smaller one. About 1,300 yen |
+| [buy:m4] | M4 screws (15 mm long), nuts and wide washers (stainless steel) | 8 sets | [Amazon](https://www.amazon.co.jp/s?k=M4+15mm+%E3%82%B9%E3%83%86%E3%83%B3%E3%83%AC%E3%82%B9+%E3%81%AD%E3%81%98+%E3%83%8A%E3%83%83%E3%83%88+%E3%83%AF%E3%83%83%E3%82%B7%E3%83%A3%E3%83%BC+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://www.aliexpress.com/w/wholesale-m4-stainless-screw-nut-washer-set.html) | 4 sets for the saddles and 4 for the pan-tilt base, to fix them to the box |
+| [buy:safetywire-2] | Safety wire (for cameras) | 2 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%AB%E3%83%A1%E3%83%A9+%E8%90%BD%E4%B8%8B%E9%98%B2%E6%AD%A2%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC) · [AliExpress](https://www.aliexpress.com/w/wholesale-camera-safety-wire.html) | Tie the box to the handrail, and the pan-tilt head to the box, so nothing falls even if a part comes off |
+| [buy:ties] | Cable ties | A few | [Amazon](https://www.amazon.co.jp/s?k=%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89+%E8%80%90%E5%80%99%E6%80%A7) · [AliExpress](https://www.aliexpress.com/w/wholesale-uv-resistant-cable-ties.html) | Fix the conduit and cables to the handrail and the pipe. Black ones that stand up to sunlight |
+| [buy:ties-long] | Long cable ties (about 35 cm, black ones that stand up to sunlight) | 4 | [Amazon](https://www.amazon.co.jp/s?k=%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89+%E8%80%90%E5%80%99+370mm+%E9%BB%92) · [AliExpress](https://www.aliexpress.com/w/wholesale-uv-resistant-cable-ties-370mm.html) | Strap the camera's box and the nozzle to the pan-tilt head together (2 are spares) |
+| [buy:spacer] | Rubber block (15 mm thick, about 3×4 cm) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B4%E3%83%A0%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF+15mm+%E9%BB%92) · [AliExpress](https://www.aliexpress.com/w/wholesale-rubber-block-15mm.html) | Goes between the pan-tilt bracket and the camera's box. About 400 yen |
 
 ### For waterproofing
 
@@ -89,12 +92,12 @@ Decide on one home for testing. The balcony tests and the AI camera's photo coll
 | [buy:waterbox] | Waterproof box (**IP65**, about 20×15×10 cm) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+IP65+200x150x100) · [AliExpress](https://www.aliexpress.com/w/wholesale-waterproof-junction-box-200x150x100.html) | The "water box". Holds the pump and valve and stands on the floor. With a clear lid you see leaks at once. About 1,500 yen |
 | [buy:glands] | Cable glands PG9 (for 4–8 mm cables) and PG16 (for 10–14 mm) | 6 PG9, 1 PG16 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%89+PG9+PG16+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://www.aliexpress.com/w/wholesale-pg9-pg16-cable-gland.html) | Parts that fit in a hole in the box and squeeze rubber round the cable. A set of mixed sizes is about 1,000 yen |
 | [buy:pf28] | PF conduit 28 (28 mm inside) and a PF conduit connector 28 | 1.5 m, 1 connector | [Amazon](https://www.amazon.co.jp/s?k=PF%E7%AE%A1+28+%E3%82%B3%E3%83%8D%E3%82%AF%E3%82%BF) · [AliExpress](https://www.aliexpress.com/w/wholesale-flexible-corrugated-conduit-28mm.html) | The protective pipe that gathers the wires and hose into one. Choose one for outdoor use that stands up to sunlight. Also in the electrical section of DIY shops. About 1,000 yen |
-| [buy:cable4c] | Round 4-core cable (VCTF 0.3 mm², about 5 mm thick) | 3 m | [Amazon](https://www.amazon.co.jp/s?k=VCTF+0.3sq+4%E8%8A%AF+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-4-core-round-cable-22awg.html) | For the AI camera (60 cm) and for the pump and valve (2 m) |
+| [buy:cable4c-35] | Round 4-core cable (VCTF 0.3 mm², about 5 mm thick) | 3.5 m | [Amazon](https://www.amazon.co.jp/s?k=VCTF+0.3sq+4%E8%8A%AF+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-4-core-round-cable-22awg.html) | For the AI camera (60 cm) and for the pump and valve (2.4 m) |
 | [buy:cable2c] | Round 2-core cable (VCTF 0.75 mm², about 6.6 mm thick) | From the indoor socket to the box, plus 1 m | [Amazon](https://www.amazon.co.jp/s?k=VCTF+0.75sq+2%E8%8A%AF+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-2-core-round-cable-18awg.html) | Carries the 12 V from indoors to the box |
 | [buy:dcpair] | DC jack and DC plug screw terminals (5.5×2.1 mm) | 1 of each | [Amazon](https://www.amazon.co.jp/s?k=DC%E3%83%97%E3%83%A9%E3%82%B0+DC%E3%82%B8%E3%83%A3%E3%83%83%E3%82%AF+%E7%AB%AF%E5%AD%90%E5%8F%B0+5.5x2.1) · [AliExpress](https://www.aliexpress.com/w/wholesale-dc-power-plug-jack-screw-terminal-5.5x2.1.html) | For the two ends of the 12 V cable: the jack indoors, the plug at the box |
 | [buy:stepdrill] | Step drill bit (up to about 35 mm) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%86%E3%83%83%E3%83%97%E3%83%89%E3%83%AA%E3%83%AB+35mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-step-drill-bit-35mm.html) | Makes round holes in the boxes: 16 mm for PG9, 22 mm for PG16, 34 mm for the PF conduit connector |
 | [buy:sealant] | Self-fusing tape and silicone sealant (oxime or alkoxy type) | 1 of each | [Amazon](https://www.amazon.co.jp/s?k=%E8%87%AA%E5%B7%B1%E8%9E%8D%E7%9D%80%E3%83%86%E3%83%BC%E3%83%97+%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%BC%E3%83%A9%E3%83%B3%E3%83%88+%E8%84%B1%E3%82%A2%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%AB%E5%9E%8B) · [AliExpress](https://www.aliexpress.com/w/wholesale-self-fusing-silicone-tape.html) | Close the gaps. Do not choose sealant that smells of vinegar (acetic type): it rusts metal |
-| [buy:rubberwasher] | Rubber washers (for 1/4 inch) and heat-shrink tubing | 1 set | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B4%E3%83%A0%E3%83%AF%E3%83%83%E3%82%B7%E3%83%A3%E3%83%BC+6mm+%E7%86%B1%E5%8F%8E%E7%B8%AE%E3%83%81%E3%83%A5%E3%83%BC%E3%83%96+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://www.aliexpress.com/w/wholesale-rubber-washer-m6.html) | Stop water at the bottom screw hole, and cover the soldered joints |
+| [buy:rubberwasher-m4] | Rubber washers (for M4, 8 of them) and heat-shrink tubing | 1 set | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B4%E3%83%A0%E3%83%AF%E3%83%83%E3%82%B7%E3%83%A3%E3%83%BC+M4) · [AliExpress](https://www.aliexpress.com/w/wholesale-m4-rubber-washer.html) | Stop water at the screw holes, and cover the soldered joints |
 | [buy:silicagel] | Desiccant (silica gel) | 5 packets | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B7%E3%83%AA%E3%82%AB%E3%82%B2%E3%83%AB+%E4%B9%BE%E7%87%A5%E5%89%A4+%E5%B0%8F%E8%A2%8B) · [AliExpress](https://www.aliexpress.com/w/wholesale-silica-gel-packets.html) | Takes the damp out of the boxes, so the front of the lens does not mist up |
 
 ## Making the pan-tilt and water
@@ -200,6 +203,7 @@ const uint PUMP = 22;               // signal of the pump's MOSFET module
 const uint VALVE = 26;              // signal of the valve's MOSFET module
 const int PAN_MIN = 45, PAN_MAX = 135;      // angles the head may turn to; narrow them so water stays inside your balcony
 const int TILT_MIN = 60, TILT_MAX = 120;
+const bool PAN_FLIP = true, TILT_FLIP = true;   // hung upside down, the servos turn the other way
 
 // Servo: send a 0.5–2.5 ms pulse every 20 ms, and its length sets the angle (0–180 degrees)
 void servo_init(uint pin) {
@@ -211,6 +215,7 @@ void servo_init(uint pin) {
 }
 
 void servo_set(uint pin, int deg) {
+    if (pin == PAN ? PAN_FLIP : TILT_FLIP) deg = 180 - deg;       // undo hanging upside down
     pwm_set_gpio_level(pin, 500 + deg * 2000 / 180);              // 0 degrees → 0.5 ms, 180 degrees → 2.5 ms
 }
 
@@ -261,12 +266,14 @@ int main() {
 }
 ```
 
+- In the real thing the pan-tilt hangs upside down below the box. Upside down, the servos turn the other way, so `servo_set()` mirrors the angle while `PAN_FLIP` and `TILT_FLIP` are `true`
 - `servo_set()` turns an angle into the length of the pulse sent every 20 ms. `limit()` keeps the head inside `PAN_MIN`–`PAN_MAX` and the others
 - `shoot()` runs the pump and opens the valve 0.3 seconds later, once the pressure is up. When stopping, it closes the valve first
 
-1. Plug the AC adapter into the wall, connect USB to the PC and write the program with **Compile → Run (USB)**
-2. Open Serial Monitor. Every key is typed in the input box at the bottom and sent with Enter
-3. Sending `A` (capital) turns the pan servo, and `W` turns the tilt servo, 5 degrees at a time
+1. Turn the pan-tilt upside down, as it will be in the real thing. Fix its base firmly with cable ties under a board that sticks out from the edge of a table
+2. Plug the AC adapter into the wall, connect USB to the PC and write the program with **Compile → Run (USB)**
+3. Open Serial Monitor. Every key is typed in the input box at the bottom and sent with Enter
+4. Sending `A` (capital) turns the pan servo, and `W` turns the tilt servo, 5 degrees at a time
 
 The DS3218 is strong, so while the power is on, keep your fingers out of the pan-tilt bracket.
 
@@ -276,7 +283,7 @@ aim pan 95 tilt 90              ← sent A (the pan servo turns)
 aim pan 95 tilt 95              ← sent W (the tilt servo turns)
 ```
 
-If the two servos turn a little each time you send a key, it worked. Also check that `a` turns the nozzle left and `w` turns it up. If it goes the other way, the real program would turn the head away from the crow, so later change `pan - deg_for(dx)` in `chase()` to `pan + deg_for(dx)` (for up-down, `tilt -` to `tilt +`).
+If the two servos turn a little each time you send a key, it worked. Also look forward from behind the pan-tilt and check that `a` turns it left and `w` turns it up. If left and right are swapped, change `PAN_FLIP` to `false`; if up and down are swapped, change `TILT_FLIP` to `false`, and write the program again. Make the same change later in the real program. If you leave it, the head turns away from the crow.
 
 | What appears | Cause and fix |
 | --- | --- |
@@ -336,7 +343,7 @@ If the pump runs, the valve opens with a click, and water comes out of the nozzl
 
 ## Making the AI camera
 
-The camera is the **Grove Vision AI V2**, which has a chip for AI. **Put it in a small waterproof box with a clear lid, on the pan-tilt head right above the nozzle**. The AI camera finds "crow boxes" and "person boxes" and sends them to the Pico over I2C. The Pico moves the head until the crow is at "the place where the water hits" in the picture, and then sprays. It does not spray while a person is in view.
+The camera is the **Grove Vision AI V2**, which has a chip for AI. **Put it in a small waterproof box with a clear lid, fitted to the pan-tilt head right above the nozzle**. The AI camera finds "crow boxes" and "person boxes" and sends them to the Pico over I2C. The Pico moves the head until the crow is at "the place where the water hits" in the picture, and then sprays. It does not spray while a person is in view.
 
 Because the camera moves with the nozzle, you get these benefits:
 
@@ -355,7 +362,7 @@ On the other hand, while the head is turned one way, it cannot see anywhere else
 | [buy:header] | Pin headers (1 row, 7 pins) | 2 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | Solder them into the AI camera's XIAO holes |
 | [buy:usbc] | USB-C cable (one that carries data) | 1 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E3%83%87%E3%83%BC%E3%82%BF%E8%BB%A2%E9%80%81) · [AliExpress](https://www.aliexpress.com/w/wholesale-usb-c-data-cable.html) | Only for connecting to the PC (collecting photos, sending the model). On guard, the power comes from the 5 V inside the box, so no charger is needed |
 | [buy:jumper-mf] | Male–female jumper wires | 4 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | Cut them in half and fit them to the two ends of the 4-core cable (female at the AI camera, male at the Pico) |
-| [buy:headcase-ip65] | Small waterproof box with a clear lid (**IP65**, about 6.3×5.8×3.5 cm) | 1 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+IP65+%E9%80%8F%E6%98%8E+63x58x35) · [AliExpress](https://www.aliexpress.com/w/wholesale-clear-cover-waterproof-box-63x58x35.html) | Holds the AI board and camera on the pan-tilt head. The camera looks through the clear lid, so no lens hole is needed. About 500–1,000 yen |
+| [buy:headcase-ip65] | Small waterproof box with a clear lid (**IP65**, about 6.3×5.8×3.5 cm) | 1 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+IP65+%E9%80%8F%E6%98%8E+63x58x35) · [AliExpress](https://www.aliexpress.com/w/wholesale-clear-cover-waterproof-box-63x58x35.html) | Holds the AI board and camera, fitted to the pan-tilt head. The camera looks through the clear lid, so no lens hole is needed. About 500–1,000 yen |
 
 ### Getting the AI camera ready
 
@@ -580,7 +587,7 @@ Put the AI camera (board and camera) in the waterproof box with a clear lid, and
 4. Fix the AI camera board to the back of the box with double-sided tape. Fix the camera with foam double-sided tape, so far forward that the lens almost touches the clear lid (with a gap, reflections make the picture white). Push on the female ends as in the table in "Connecting it to the Pico", and put in 1 packet of desiccant
 5. Check on the SenseCraft AI screen that the picture is not upside down and the edge of the lid is not in it. Then unplug USB-C and screw the lid down. Tighten the gland until the cable does not move when you pull it
 6. Fix a piece of plastic along the top edge of the lid, sticking out about 2 cm, as a visor (fewer raindrops land in front of the lens)
-7. Fix the box on top of the nozzle plate (the tilt servo's bracket) with screws, or with double-sided tape and cable ties. Run the nozzle under the box, so that from above the lens and the nozzle sit on one line (in the middle, left to right) and face the same way
+7. With the pan-tilt still hanging upside down, stack these under the tilt servo's bracket: the rubber block (15 mm), the camera's box and the nozzle. Keep the camera's box the right way up, so the picture is the right way up. Pass 2 long cable ties through the holes in the bracket and strap everything together. Seen from the front, the lens and the nozzle should be on one vertical line (in the middle, left to right) and face the same way
 8. Make a loose loop of the cable and tube behind the pan-tilt, and fix it to the base with a cable tie. Before turning the power on, slowly turn the head by hand all the way left, right, up and down, and check that nothing pulls and the box does not hit anything
 
 ### Connecting it to the Pico
@@ -644,6 +651,7 @@ const float GAIN = 0.6f;            // what share of the gap to move the head ea
 const int NEAR_PX = 8;              // spray once the crow is within this many dots of TX and TY
 const int PAN_MIN = 45, PAN_MAX = 135;
 const int TILT_MIN = 60, TILT_MAX = 120;
+const bool PAN_FLIP = true, TILT_FLIP = true;   // hung upside down, the servos turn the other way
 const int SHOT_MS = 1500, SWEEP = 4, REST_MS = 10000, WAIT_MS = 10000;
 const int SETTLE_MS = 300;          // after moving the head, wait until the picture is no longer blurred
 const int TURN_MS = 700;            // after a big turn while looking around, wait until the head is still and the picture is no longer blurred
@@ -661,6 +669,7 @@ void servo_init(uint pin) {
 }
 
 void servo_set(uint pin, int deg) {
+    if (pin == PAN ? PAN_FLIP : TILT_FLIP) deg = 180 - deg;       // undo hanging upside down
     pwm_set_gpio_level(pin, 500 + deg * 2000 / 180);              // 0° → 0.5 ms, 180° → 2.5 ms
 }
 
@@ -1079,10 +1088,10 @@ crow x 101 y 70 confidence 71 (person too)
 | `crow …` appears but the confidence is always low | Not enough training photos. Add photos taken on the balcony and train again |
 | People are shown as `crow` too | The class numbers of `crow` and `person` are swapped. Look at the order in `classes.txt` and fix `CROW` and `PERSON` |
 | `follow …` appears many times and the head swings back and forth | It moves too far each time. Make `GAIN` smaller (0.4, for example) |
-| The head turns away from the crow | The camera is fitted upside down. Refit it so the picture is the right way up on the SenseCraft AI screen |
-| `Could not line up` appears often | The crow is outside the head's range (`PAN_MIN` and the others). Turn the box with the ball head so the perch is inside the range |
+| The head turns away from the crow | Check that `a` turns it left and `w` turns it up. If not, change `PAN_FLIP` or `TILT_FLIP`. If they are right, the camera is upside down. Refit it so the picture is the right way up on the SenseCraft AI screen |
+| `Could not line up` appears often | The crow is outside the head's range (`PAN_MIN` and the others). Turn the pipe beside the handrail so the box faces the perch and it is inside the range |
 | `Lost the crow` appears often | The picture is blurred after the head moves. Make `SETTLE_MS` larger (500, for example) |
-| Every time the head turns, `crow …` and `Lost the crow` appear with nothing there | The head is still shaking after it looks around. Make `TURN_MS` larger (1000, for example). Also check that the clamp and the ball head are not loose |
+| Every time the head turns, `crow …` and `Lost the crow` appear with nothing there | The head is still shaking after it looks around. Make `TURN_MS` larger (1000, for example). Also check that the clamp and the pipe saddles are not loose |
 | The water passes above or below the crow | The crow is at a different distance from when you lined it up (the further, the more the water drops). Line it up again where crows often perch |
 | Turning the head pulls the wires | Make the loop behind the pan-tilt bigger |
 
@@ -1122,17 +1131,18 @@ spray pan 80 tilt 95
 
 ![How to fix it to the handrail (seen from the side)](images/en/mount.svg)
 
-Once everything works indoors, make the boxes waterproof and fix it to the handrail. There are three boxes: the head box (AI camera), the lower box under the pan-tilt (Pico and the rest), and the water box on the floor (pump and valve). Drill the lower box and the water box while they are empty, pour water on them, and put the parts in only after you have checked that they stay dry.
+Once everything works indoors, make the boxes waterproof and fix it to the handrail. There are three boxes: the Pico box, the head box (AI camera) hanging below it, and the water box on the floor (pump and valve). The Pico box is also the roof over the pan-tilt. Drill the Pico box and the water box while they are empty, pour water on them, and put the parts in only after you have checked that they stay dry.
 
 ### Making holes in the boxes
 
-Rain collects on the lid, so make no cable holes there. The cables go in through the side that faces the handrail.
+Use the Pico box with its lid on top. Rain collects on the lid, so make no holes there. Make holes only in the bottom, where no rain falls, and in the back.
 
-Lower box:
+Pico box:
 
-1. In the side facing the handrail, make four 16 mm holes in a row with the step drill. Fit PG9 cable glands with the rubber ring outside the box, and tighten the nuts from inside
-2. Drill a 6.5 mm hole in the middle of the bottom. Put the safety wire's loop on the ball head's screw, pass the screw up through the hole, and tighten it inside the box with the rubber washer, the metal washer and the nut, in that order
-3. Fix the pan-tilt to the middle of the lid with screws. Put silicone sealant round the screw holes before tightening
+1. In the bottom, 2 cm from the back, make four 16 mm holes in a row, 3 cm apart, with the step drill. Fit PG9 cable glands with the rubber ring outside the box, and tighten the nuts from inside
+2. Take the pan-tilt off the board, hold its base against the middle of the bottom and drill four 4.5 mm holes to match its holes. Fix it with 4 M4 screws so that the servo's axis points down. Put a rubber washer on the outside of the box, and a wide washer and a nut on the inside. Put silicone sealant round the holes before tightening
+3. Hold the 2 pipe saddles against the back, in the middle left to right and 3.5 cm apart up and down, and drill four 4.5 mm holes. Put the top end of the pipe through them and fix them with 4 M4 screws in the same way as step 2
+4. Shake the box by hand, and if the back bends, put an aluminium plate on the inside and tighten it again
 
 Water box:
 
@@ -1145,30 +1155,30 @@ Water box:
 
 1. Pass the cables and tubes you will use through the glands and tighten them. Wrap the two servo cables in self-fusing tape to make one round cable before passing them through. Fill any hole you are not using yet with a short piece of cable
 2. Spread tissue paper inside the box and close the lid, tightening the screws a little at a time in diagonal order
-3. Pour water on it from a watering can, from above and from the sides, for about 5 minutes. If you used sealant, wait a day until it has set
+3. Pour water on it from a watering can, from above and from the sides, for about 5 minutes. Keep the Pico box the way it will be used (lid on top), and splash a little from below too. If you used sealant, wait a day until it has set
 4. Wipe the outside dry before opening it. If the tissue is dry, it passes
 
 | Where it is wet | Cause and fix |
 | --- | --- |
 | Round the lid | The gasket is out of its groove, or dirt is caught in it. Wipe it, refit it and tighten the screws in diagonal order |
 | Below a gland | The gland is not tight enough, or the cable is too thin. Wrap the cable in self-fusing tape to make it thicker and tighten again |
-| At the bottom screw or the lid screws | The rubber washer is missing, or the sealant has a gap. Take it off and seal it again |
+| At the screws in the bottom, back or lid | The rubber washer is missing, or the sealant has a gap. Take it off and seal it again |
 
-IP65 means it stands up to rain and spray. It does not stand up to being put under water or to a pressure washer. Nobody guarantees that a box you have drilled is still IP65, so always pour water on it and check for yourself.
+IP65 means it stands up to rain and spray. It does not stand up to being put under water or to a pressure washer. Nobody guarantees that a box you have drilled is still IP65, so always pour water on it and check for yourself. Even with the Pico box as a roof, rain reaches the pan-tilt and the head box on windy days, so check the head box in the same way.
 
 ### Putting the parts in and fixing it to the handrail
 
 1. Put the pump and valve in the water box, solder them to the 4-core cable and cover the joints with heat-shrink tubing. Red and black are the pump's + and −, white and green are the valve
 2. Push the PF conduit into the water box's connector, and pass three things up through it: the tube, the 4-core cable and the 12 V cable. The 12 V cable enters through the gland on the opposite side of the water box
-3. Fix the breadboard, step-down module and MOSFET modules to the bottom of the lower box with double-sided tape, and put in 2 packets of desiccant. Pass the cables through the glands before connecting them: from the left, the 12 V, the pump and valve (4-core), the AI camera (4-core) and the two servo cables. Fit the DC plug to the end of the 12 V cable and push it into the DC jack inside the box. Tighten all the glands and the lid
-4. Clamp the super clamp onto the handrail, tighten it and attach the ball head. Turn the box so the camera and nozzle face **into your own balcony** (where crows come), and tighten the ball head's knob. Pass the other end of the safety wire round the handrail and fasten it
-5. Put the water box at the foot of the handrail, stand the PF conduit along an upright bar and fix it with 3 cable ties. Run the top of the conduit to just below the box, and wrap it in self-fusing tape to close it
-6. Tie the cables and tube that come out of the conduit into one bundle. Let the cables hang below the glands once before they go in (water running along a cable drips off at the low point). Only the tube and cable to the pan-tilt head keep a loose loop, for the head's movement
+3. Fix the breadboard, step-down module and MOSFET modules to the bottom of the Pico box with double-sided tape (the breadboard towards the front), and put in 2 packets of desiccant. Pass the cables up through the glands before connecting them: from the left, seen from the front, the 12 V, the pump and valve (4-core), the AI camera (4-core) and the two servo cables. Fit the DC plug to the end of the 12 V cable and push it into the DC jack inside the box. Tighten all the glands and the lid
+4. Grip the handrail with one jaw of the double clamp, and the box's pipe, upright, with the other. Set the bottom of the box about 25 cm above the handrail. Turn the head by hand all the way left, right, up and down, and check that it does not hit the handrail or the pipe. Turn the pipe so the camera and nozzle face **into your own balcony** (where crows come), and tighten the clamp
+5. Fit the 2 safety wires: one between the handrail and a saddle on the box, the other between a screw of the pan-tilt base and the bracket at the head (just loose enough for the head to move)
+6. Put the water box at the foot of the handrail, stand the PF conduit along an upright bar and fix it with 3 cable ties. Run the top of the conduit up the handrail side of the pipe (away from the pan-tilt, so the head does not hit it) to just below the box, tie it to the pipe, and wrap it in self-fusing tape to close it. The cables that come out go straight up into the glands from below, so water running along them does not get into the box. Only the tube and cable to the pan-tilt head keep a loose loop, for the head's movement
 7. Fit the DC jack to the indoor end of the 12 V cable and plug the AC adapter into it (match + and − with the plug at the box). Keep the adapter and the 100 V socket indoors, so that only the 12 V cable goes outside
 
 - Spray water only inside your own balcony. Narrow the head's range with `PAN_MIN` and the others so water does not go to the flat below, next door or the street
 - At night and while you are out, unplug it to stop it. Before a typhoon, and on nights when it freezes, drain the pump and valve and bring everything indoors (a frozen pump or valve cracks)
-- To line up the aim again, change the program or keep the log, pick a day without rain, lift the lower box's lid and connect USB to the Pico. Let the cable out at the side and tighten the lid lightly. When you finish, unplug the cable and tighten the lid as before
+- To line up the aim again, change the program or keep the log, pick a day without rain, lift the Pico box's lid and connect USB to the Pico. Let the cable out at the side and tighten the lid lightly. When you finish, unplug the cable and tighten the lid as before
 - Once a month, open the boxes, check that they are dry inside and change the desiccant. Wipe the water marks off the clear lid too
 - In blocks of flats, check the building rules on whether you may attach things to the handrail
 - You must not hurt or catch crows (Japan's Wildlife Protection and Hunting Management Act). This device is for startling them with water and keeping them away
@@ -1179,8 +1189,8 @@ The shape in this appendix is for checking how it works on your own balcony. To 
 
 | Part | Who | This appendix | Product |
 | --- | --- | --- | --- |
-| Mounting | [role:hw] | Clamp and ball head on a handrail | Brackets (U-bolts and so on) on a barn's posts, beams or scaffold pipes. One person can fit it from a stepladder |
-| Look | [role:hw] | The pan-tilt servos and tube are outside | The pan-tilt also goes inside one cover. Only two things come out: the power cable and the hose |
+| Mounting | [role:hw] | The box is on a pipe beside the handrail, and the head hangs below it | Hangs from a barn's beam in the same way, head down (on a post, from an arm that sticks out). The brackets are U-bolts or similar, and one person can fit it from a stepladder |
+| Look | [role:hw] | The pan-tilt servos and tube are outside | The pan-tilt also goes inside one cover below the box. Only two things come out: the power cable and the hose |
 | Wires and hose | [role:hw] | Gathered into one PF conduit, fixed to the handrail with cable ties | Cows chew them and catch their necks and horns on them, so gather them into one metal or rigid plastic pipe and fix it flat against the post with brackets. Leave no hanging loops. The pan-tilt's wires run only inside the cover |
 | Camera | [role:both] | One camera on the pan-tilt head (while the head is turned, it cannot see elsewhere) | Choose the lens from the 10 m number in "Checking distance and darkness". If you also want to see while the head is turned, add a fixed camera that watches the whole area and aim with the head camera. If the added camera is also an AI camera, connect it to the Pico's other I2C (i2c1). With a wide-angle lens (160°), the 192×192-dot picture shows a crow 10 m away as only about 4 dots, so it cannot find it. The head camera's cable bends every time the head turns, so limit how far it turns and give the cable a loose loop |
 | Head case | [role:hw] | A waterproof box with a clear lid (IP65) | The window comes off for wiping, and is glass or a hard-coated sheet that does not scratch easily. The cable leaves downwards through a cable gland, and there is a vent |
@@ -1199,12 +1209,12 @@ Even when making it cheaper, do not cut the fuse, the PSE-marked power supply, t
 
 ## Summary
 
-- The Grove Vision AI V2, in a waterproof box with a clear lid on the pan-tilt head, sends the Pico the boxes of the crows and people it has learned, over I2C. It sprays only when there is a crow and no person
+- The Grove Vision AI V2, in a waterproof box with a clear lid fitted to the pan-tilt head, sends the Pico the boxes of the crows and people it has learned, over I2C. It sprays only when there is a crow and no person
 - The pan-tilt is two servos (GP6, GP7). A 0.5–2.5 ms pulse every 20 ms sets the angle
 - The camera moves with the head, so it moves the head until the crow is at the place in the picture where the water hits (`TX`, `TY`), and then sprays
 - The pump and the valve are 12 V. MOSFET modules (GP22 and GP26) switch them on and off, each with a 1N4007 diode across it. The pump starts first, and the valve opens 0.3 seconds later. The 5 V for the servos, AI camera and Pico is made from 12 V with a 5 A step-down module
 - Connect the AI camera to the Pico with the SDA and SCL on the XIAO holes (3.3 V), not the Grove socket (5 V)
-- It stands outdoors, so use waterproof boxes (IP65), cable glands and waterproof servos, and gather the wires and hose into one conduit. After drilling, pour water on the boxes and check them before putting the parts in
+- It stands outdoors, so hang the pan-tilt below the Pico box, which is its roof, and also use waterproof boxes (IP65), cable glands and waterproof servos, and gather the wires and hose into one conduit. After drilling, pour water on the boxes and check them before putting the parts in
 - Spray only inside your own balcony, and limit the head's range in the program
 - To make it a product, change to brackets for barn posts, one cover, a long-lasting pan-tilt (stepper motors), a solenoid valve that works with a water supply or a tank, a box that does not collect condensation, a circuit board and setting the aim from a phone. Keep the NPU board for the AI to lower the cost
 
