@@ -471,7 +471,7 @@ vela --accelerator-config ethos-u55-64 --config vela_config.ini --system-config 
 Put the AI camera (board and camera) in a small case and fit it right above the nozzle. The camera is not left bare: only the lens looks out of a hole in the front of the case. With the case it weighs only about 30 g, so the MG90S servos can still move it.
 
 1. Make a hole for the lens (about 10 mm across) in the middle of the front of the case, and a hole in the back for the wires
-2. Fix the AI camera board to the bottom of the case with double-sided tape. Fix the camera inside the front, with double-sided tape, so the lens looks out of the front hole. Check on the SenseCraft AI screen that the picture is not upside down
+2. Fix the AI camera board to the bottom of the case with double-sided tape. Fix the camera inside the front, with double-sided tape, so the lens looks out of the front hole. Check on the SenseCraft AI screen that the picture is not upside down. The nozzle is right below, so fill the gap around the lens with hot glue or similar to keep the spray out
 3. Fix the case on top of the nozzle plate (the tilt servo's bracket) with double-sided tape and a cable tie. Run the nozzle under the case, so that from above the lens and the nozzle sit on one line (in the middle, left to right) and face the same way
 4. Make a loose loop of the 3 jumper wires and the USB-C cable behind the pan-tilt, and fix it to the base with a cable tie
 5. Before turning the power on, slowly turn the head by hand all the way left, right, up and down, and check that the wires do not pull and the case does not hit anything
@@ -1014,7 +1014,7 @@ spray pan 80 tilt 95
 7. Plug the AC adapter into a socket indoors, and run the wire where rain does not reach it
 
 - Spray water only inside your own balcony. Narrow the head's range with `PAN_MIN` and the others so water does not go to the flat below, next door or the street
-- On rainy days, at night and while you are out, unplug it to stop it. Face the box's holes down or sideways so rain does not get in
+- This prototype is not waterproof (the box and the case have holes, and the MG90S servos are not waterproof either). On rainy days, at night and while you are out, unplug it to stop it. Face the box's holes down or sideways so rain does not get in
 - In blocks of flats, check the building rules on whether you may attach things to the handrail
 - You must not hurt or catch crows (Japan's Wildlife Protection and Hunting Management Act). This device is for startling them with water and keeping them away
 
@@ -1026,15 +1026,16 @@ The shape in this appendix is for checking how it works on your own balcony. To 
 | --- | --- | --- | --- |
 | Mounting | [role:hw] | Clamp and ball head on a handrail | Brackets (U-bolts and so on) on a barn's posts, beams or scaffold pipes. One person can fit it from a stepladder |
 | Look | [role:hw] | Servos, tube and wires are outside | The pan-tilt also goes inside one cover. Only two things come out: the power cable and the hose |
-| Camera | [role:both] | One camera on the pan-tilt head (while the head is turned, it cannot see elsewhere) | A fixed wide-angle camera watches the whole area, and the head camera aims. A Raspberry Pi 5 has two camera sockets. The head camera's cable bends every time the head turns, so limit how far it turns and give the cable a loose loop |
+| Camera | [role:both] | One camera on the pan-tilt head (while the head is turned, it cannot see elsewhere) | A fixed wide-angle camera watches the whole area, and the head camera aims. If the fixed camera is also an AI camera, connect it to the Pico's other I2C (i2c1). The head camera's cable bends every time the head turns, so limit how far it turns and give the cable a loose loop |
+| Head case | [role:hw] | A small plastic case (not waterproof) | It takes rain and its own spray, so make it as waterproof as the box: a window with a gasket in front of the lens, the cable exit facing down and tightened with a cable gland, and a vent |
 | Pan-tilt | [role:hw] | MG90S | Stepper motors with quiet drivers. Little wears out, and they are less likely to startle cows (waterproof servos wear out their gears) |
 | Water | [role:hw] | PET bottle, pump and valve (can also try tap water) | Works with either a water supply or a tank. The unit always sprays through a solenoid valve, and a water supply connects straight to it (no pump, so it lasts longer). Where there is no water supply, a tank-and-pump set connects in its place (the pump runs only when spraying). The program is the same for both. Drain the water after spraying so it does not freeze. A rotary joint where the head turns, so the hose does not crack from bending |
 | Power | [role:hw] | AC adapter (indoors) | A waterproof power supply with the PSE mark, from the barn's 100 V |
 | Circuit | [role:hw] | Breadboard | One circuit board (drawn in KiCad), with a fuse, protection against wiring the power backwards, and waterproof connectors. A vent in the box (against condensation) and a coating on the board (against rust) |
 | Setting the aim | [role:sw] | PC Serial Monitor | A phone screen or buttons |
 | What you can see | [role:both] | Serial Monitor | A lamp showing whether it is working (green, red), and a button to press for "stop for 1 hour" when working nearby |
-| AI | [role:sw] | Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5. Also compare how many years each can be bought. With a Raspberry Pi, make the SD card read-only so a power cut does not break it |
-| When connected to a Raspberry Pi 5 | [role:both] | Not connected (the AI camera sends the crow's x,y to the Pico over I2C, and the Pico moves the head to line it up) | The Raspberry Pi decides the angles and sends them to the Pico as one line of text over UART (115200bps), for example `SHOT 96 84 1500`. The Pico receives only angles, and stops by the head's range and the length of the water |
+| AI | [role:sw] | Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5. Also compare how many years each can be bought. The ultralytics YOLOv8 used for training is AGPL, so for a product either buy a licence or use another model whose licence fits |
+| Recording video | [role:sw] | None (with a PC connected by USB, only the log of crows found and water sprayed is kept) | None in the product either. Only during the trials before selling, a Raspberry Pi with a fixed camera stands nearby and records, so you can count how well it works. The AI camera and the Pico still do the recognising and the spraying |
 
 In a barn, dust and cobwebs dirty the camera window, ammonia rusts metal, pressure washers spray water on it, and cows lick and chew things. Make the window removable so it can be wiped, use stainless steel screws, and mount it out of the cows' reach.
 
