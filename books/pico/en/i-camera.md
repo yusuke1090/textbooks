@@ -1035,7 +1035,7 @@ The shape in this appendix is for checking how it works on your own balcony. To 
 | Setting the aim | [role:sw] | PC Serial Monitor | A phone screen or buttons |
 | What you can see | [role:both] | Serial Monitor | A lamp showing whether it is working (green, red), and a button to press for "stop for 1 hour" when working nearby |
 | AI | [role:sw] | Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5. Also compare how many years each can be bought. The ultralytics YOLOv8 used for training is AGPL, so for a product either buy a licence or use another model whose licence fits |
-| Recording video | [role:sw] | None (with a PC connected by USB, only the log of crows found and water sprayed is kept) | None in the product either. Only during the trials before selling, a Raspberry Pi with a fixed camera stands nearby and records, so you can count how well it works. The AI camera and the Pico still do the recognising and the spraying |
+| Recording video | [role:sw] | None (with a PC connected by USB, only the log of crows found and water sprayed is kept) | None in the product either. Only during the trials before selling, an ordinary waterproof security camera stands nearby and records, so you can count missed crows and how well it works. The Pico keeps its own log on a microSD card |
 
 In a barn, dust and cobwebs dirty the camera window, ammonia rusts metal, pressure washers spray water on it, and cows lick and chew things. Make the window removable so it can be wiped, use stainless steel screws, and mount it out of the cows' reach.
 
