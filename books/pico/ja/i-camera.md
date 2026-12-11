@@ -562,6 +562,7 @@ const int PAN_MIN = 45, PAN_MAX = 135;
 const int TILT_MIN = 60, TILT_MAX = 120;
 const int SHOT_MS = 1500, SWEEP = 4, REST_MS = 10000, WAIT_MS = 10000;
 const int SETTLE_MS = 300;          // 首を動かしてから、写真がぶれなくなるまで待つ
+const int TURN_MS = 700;            // 見回しで大きく首を回してから、止まって写真がぶれなくなるまで待つ
 const int CHASE_MS = 4000;          // カラスを追うのはここまで。合わなければ、あきらめて見張りに戻る
 const int LOOK_MS = 3000;           // 見張りの間、1か所を見る長さ（左・真ん中・右・真ん中の順に見回す）
 const int CHECK_MS = 60000, RETRY_MS = 10000;   // 知らせがこれだけなければ、映っているかを確かめる（映らない間は RETRY_MS ごと）
@@ -729,7 +730,8 @@ void check_camera() {
 void watch() {
     static char m[2048];
     while (ai_message(m, sizeof(m)) == 1) {
-    }                                             // 前の知らせは捨てる
+    }                                             // 前の知らせは捨てる（首を動かす前や、動いている間の写真の結果）
+    rx_len = 0;                                   // 途中まで来ている知らせも捨てる
     ai_write("AT+INVOKE=-1,1,1\r\n");
 }
 
@@ -837,7 +839,7 @@ int main() {
     int spot = 0;                                 // 見回しの何か所めか
     bool lost = false;                            // AI カメラが返事をしない（電源が切れた）
     bool blind = false;                           // 映らない（帯の線が抜けた）
-    absolute_time_t heard = start;                // AI カメラから、最後に知らせが来た時刻
+    absolute_time_t heard = start;                // AI カメラから、最後に見分けた結果が来た時刻
     while (true) {
         watchdog_update();
         int c = getchar_timeout_us(0);
@@ -866,13 +868,16 @@ int main() {
             printf("見張りを始める\n");
         }
         // 見張りの間は、首を左・真ん中・右・真ん中と向けて見回す（カメラは首といっしょに動く）
-        if (guard && absolute_time_diff_us(looked, get_absolute_time()) > LOOK_MS * 1000LL) {
+        // 映っているかを確かめている間（checking）は、向きを変えない
+        if (guard && !checking && absolute_time_diff_us(looked, get_absolute_time()) > LOOK_MS * 1000LL) {
             const int spots[4] = {PAN_MIN, (PAN_MIN + PAN_MAX) / 2, PAN_MAX, (PAN_MIN + PAN_MAX) / 2};
             spot = (spot + 1) % 4;
             pan = spots[spot];
             tilt = (TILT_MIN + TILT_MAX) / 2;
             servo_set(PAN, pan);
             servo_set(TILT, tilt);
+            rest(TURN_MS);                            // 首が止まるまで待つ。動いている間のぶれた写真は使わない
+            watch();                                  // 止まった所から、見分け直してもらう
             looked = get_absolute_time();
         }
 
@@ -901,14 +906,15 @@ int main() {
             sleep_ms(20);
             continue;
         }
-        heard = get_absolute_time();
         if (read_int(msg, "\"code\"") > 0) {          // AI カメラが写真を撮れなかった
             if (!blind) printf("AI カメラが映らない。帯の線を確かめる\n");
             blind = true;
             checking = false;
+            heard = get_absolute_time();
             continue;
         }
         if (read_int(msg, "\"type\"") != 1) continue; // 命令への返事。見分けた結果ではない
+        heard = get_absolute_time();
         if (blind) printf("AI カメラが映った\n");
         blind = false;
         if (checking) {                               // 確かめの結果が来た。見張りの形に戻す
@@ -935,7 +941,7 @@ int main() {
 - カラスが見つかると、`chase()` で追います。カラスの枠の真ん中 (x, y) と、水が当たる所（`TX`・`TY`）のずれに、写真の1点の角度 `DEG_PER_PX` を掛けて、首を動かす角度にします。一度に全部は動かさず、`GAIN`（6割）だけ動かします。`SETTLE_MS`（0.3秒）待ってから `look()` でもう一度見て、ずれが `NEAR_PX`（8点）までになったら水を出します
 - `look()` は、首を止めてから撮った写真で見分けてもらいます。`AT+INVOKE=1,0,1`（1回だけ）を送り、その命令への返事より後に来た結果だけを使います。首を動かしている間の、ぶれた写真の結果を使わないためです
 - `CHASE_MS`（4秒）たっても合わないとき（カラスが首の範囲の外にいる・動き続けている）は、あきらめて見張りに戻ります
-- 見張りの間は、`LOOK_MS`（3秒）ごとに、首を左・真ん中・右・真ん中と向けて見回します。カメラが首といっしょに動くので、カメラ1つで広く見られます
+- 見張りの間は、`LOOK_MS`（3秒）ごとに、首を左・真ん中・右・真ん中と向けて見回します。カメラが首といっしょに動くので、カメラ1つで広く見られます。首を回している間の写真はぶれるので、回したあと `TURN_MS`（0.7秒）待ち、`watch()` でたまった結果を捨てて、止まった所から見分け直してもらいます
 - `watch()` の `AT+INVOKE=-1,1,1` で、AI カメラはずっと見分け続け、結果が変わったときだけ `{"type": 1, "name": "INVOKE", … "boxes": [[95, 80, 30, 24, 87, 0]]}` のような知らせを送ってきます。`-1` は「ずっと」、真ん中の `1` は「変わったときだけ」、最後の `1` は「写真は送らず、結果だけ」です
 - 枠の6つの数は、真ん中の x・y、幅、高さ、確かさ（0〜100）、クラスの番号（0 がカラス、1 が人）です
 - 人の枠があるときは、カラスがいても水を出しません（`（人もいる）` と出ます）。人は、確かさが `PERSON_SCORE`（30）と低くても止めます。カラスを逃すより、人に水をかけるほうが困るからです
@@ -992,6 +998,7 @@ const int TX = 98, TY = 121;        // 書き留めた数の例
 | 首が、カラスから離れるほうへ動く | カメラが上下さかさまに付いている。SenseCraft AI の画面で、写真が正しい向きになるように付け直す |
 | `合わなかった` がよく出る | カラスが首の範囲（`PAN_MIN` など）の外にいる。とまる所が範囲に入るように、雲台で箱の向きを直す |
 | `見失った` がよく出る | 首を動かしたあとの写真がぶれている。`SETTLE_MS` を大きく（500 など）する |
+| 首を回すたびに、何もいないのに `カラス …` と `見失った` が出る | 見回しのあと、首がまだゆれている。`TURN_MS` を大きく（1000 など）する。クランプと雲台のゆるみも見る |
 | 水がカラスの上や下を通る | カラスまでの遠さが、合わせたときと違う（遠いほど水は下に落ちる）。カラスがよくとまる所で合わせ直す |
 | 首を振ると、線が引っぱられる | 首振りの台のうしろの輪を大きくする |
 

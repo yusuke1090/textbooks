@@ -562,6 +562,7 @@ const int PAN_MIN = 45, PAN_MAX = 135;
 const int TILT_MIN = 60, TILT_MAX = 120;
 const int SHOT_MS = 1500, SWEEP = 4, REST_MS = 10000, WAIT_MS = 10000;
 const int SETTLE_MS = 300;          // after moving the head, wait until the picture is no longer blurred
+const int TURN_MS = 700;            // after a big turn while looking around, wait until the head is still and the picture is no longer blurred
 const int CHASE_MS = 4000;          // follow the crow for this long at most. If it does not line up, give up and go back to guarding
 const int LOOK_MS = 3000;           // while guarding, how long to look in one direction (left, middle, right, middle in turn)
 const int CHECK_MS = 60000, RETRY_MS = 10000;   // with no message for this long, check that the camera can see (every RETRY_MS while it cannot)
@@ -729,7 +730,8 @@ void check_camera() {
 void watch() {
     static char m[2048];
     while (ai_message(m, sizeof(m)) == 1) {
-    }                                             // throw away earlier messages
+    }                                             // throw away earlier messages (from pictures before or while the head moved)
+    rx_len = 0;                                   // throw away a half-arrived message too
     ai_write("AT+INVOKE=-1,1,1\r\n");
 }
 
@@ -866,13 +868,16 @@ int main() {
             printf("Guarding\n");
         }
         // While guarding, look around by turning the head left, middle, right, middle (the camera moves with the head)
-        if (guard && absolute_time_diff_us(looked, get_absolute_time()) > LOOK_MS * 1000LL) {
+        // Do not turn while checking whether the camera can see (checking)
+        if (guard && !checking && absolute_time_diff_us(looked, get_absolute_time()) > LOOK_MS * 1000LL) {
             const int spots[4] = {PAN_MIN, (PAN_MIN + PAN_MAX) / 2, PAN_MAX, (PAN_MIN + PAN_MAX) / 2};
             spot = (spot + 1) % 4;
             pan = spots[spot];
             tilt = (TILT_MIN + TILT_MAX) / 2;
             servo_set(PAN, pan);
             servo_set(TILT, tilt);
+            rest(TURN_MS);                            // wait until the head is still. Never use the blurred pictures from while it moves
+            watch();                                  // start recognising again from where it stopped
             looked = get_absolute_time();
         }
 
@@ -901,14 +906,15 @@ int main() {
             sleep_ms(20);
             continue;
         }
-        heard = get_absolute_time();
         if (read_int(msg, "\"code\"") > 0) {          // the AI camera could not take a picture
             if (!blind) printf("AI camera cannot see. Check the ribbon cable\n");
             blind = true;
             checking = false;
+            heard = get_absolute_time();
             continue;
         }
         if (read_int(msg, "\"type\"") != 1) continue; // a reply to a command, not a recognition result
+        heard = get_absolute_time();
         if (blind) printf("AI camera can see again\n");
         blind = false;
         if (checking) {                               // the check result came. Switch back to guarding
@@ -935,7 +941,7 @@ int main() {
 - When it finds a crow, `chase()` follows it. It multiplies the gap between the middle of the crow box (x, y) and the place where the water hits (`TX`, `TY`) by the angle of one dot of the picture, `DEG_PER_PX`, to get how far to move the head. It does not move the whole way at once, only `GAIN` (60%). After waiting `SETTLE_MS` (0.3 seconds) it looks again with `look()`, and sprays once the gap is within `NEAR_PX` (8 dots)
 - `look()` has the camera recognise a picture taken after the head stopped. It sends `AT+INVOKE=1,0,1` (once) and uses only a result that comes after the reply to that command, so it never uses a blurred picture from while the head was moving
 - If it has not lined up after `CHASE_MS` (4 seconds) (the crow is outside the head's range, or keeps moving), it gives up and goes back to guarding
-- While guarding, every `LOOK_MS` (3 seconds) it turns the head left, middle, right, middle to look around. Because the camera moves with the head, one camera can see a wide area
+- While guarding, every `LOOK_MS` (3 seconds) it turns the head left, middle, right, middle to look around. Because the camera moves with the head, one camera can see a wide area. Pictures taken while the head turns are blurred, so after turning it waits `TURN_MS` (0.7 seconds), throws away the results that piled up with `watch()`, and starts recognising again from where it stopped
 - With `AT+INVOKE=-1,1,1` in `watch()` the AI camera keeps recognising, and only when the result changes sends a message like `{"type": 1, "name": "INVOKE", … "boxes": [[95, 80, 30, 24, 87, 0]]}`. `-1` means "for ever", the middle `1` means "only when it changes", and the last `1` means "results only, no picture"
 - The six numbers of a box are the middle x and y, width, height, confidence (0–100) and class number (0 is crow, 1 is person)
 - When there is a person box, it does not spray even if there is a crow (`(person too)` appears). It stops for a person even at a low confidence of `PERSON_SCORE` (30), because spraying a person is worse than missing a crow
@@ -992,6 +998,7 @@ crow x 101 y 70 confidence 71 (person too)
 | The head turns away from the crow | The camera is fitted upside down. Refit it so the picture is the right way up on the SenseCraft AI screen |
 | `Could not line up` appears often | The crow is outside the head's range (`PAN_MIN` and the others). Turn the box with the ball head so the perch is inside the range |
 | `Lost the crow` appears often | The picture is blurred after the head moves. Make `SETTLE_MS` larger (500, for example) |
+| Every time the head turns, `crow …` and `Lost the crow` appear with nothing there | The head is still shaking after it looks around. Make `TURN_MS` larger (1000, for example). Also check that the clamp and the ball head are not loose |
 | The water passes above or below the crow | The crow is at a different distance from when you lined it up (the further, the more the water drops). Line it up again where crows often perch |
 | Turning the head pulls the wires | Make the loop behind the pan-tilt bigger |
 
