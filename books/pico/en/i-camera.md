@@ -1077,6 +1077,7 @@ IP65 means it stands up to rain and spray. It does not stand up to being put und
 
 - Spray water only inside your own balcony. Narrow the head's range with `PAN_MIN` and the others so water does not go to the flat below, next door or the street
 - At night and while you are out, unplug it to stop it. Before a typhoon, and on nights when it freezes, drain the pump and valve and bring everything indoors (a frozen pump or valve cracks)
+- To line up the aim again, change the program or keep the log, pick a day without rain, lift the lower box's lid and connect USB to the Pico. Let the cable out at the side and tighten the lid lightly. When you finish, unplug the cable and tighten the lid as before
 - Once a month, open the boxes, check that they are dry inside and change the desiccant. Wipe the water marks off the clear lid too
 - In blocks of flats, check the building rules on whether you may attach things to the handrail
 - You must not hurt or catch crows (Japan's Wildlife Protection and Hunting Management Act). This device is for startling them with water and keeping them away
