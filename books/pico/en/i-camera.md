@@ -344,7 +344,7 @@ Because the camera moves with the nozzle, you get these benefits:
 - The camera always sees where the water goes. If a person is where it would spray, they show up in the picture, so it can stop
 - By turning the head, one camera can watch a wide area. While guarding, it looks around by turning the head left, middle and right
 
-On the other hand, while the head is turned one way, it cannot see anywhere else. The product adds a fixed wide-angle camera to watch the whole area ("Turning it into a product").
+On the other hand, while the head is turned one way, it cannot see anywhere else. For the product, you decide whether to add a fixed camera that watches the whole area ("Turning it into a product").
 
 ### What to buy
 
@@ -416,7 +416,7 @@ with serial.Serial(PORT, 921600, timeout=5) as s:
         time.sleep(EVERY)
 ```
 
-Point it where crows come on the balcony and run it: photos pile up every 2 seconds with names like `photos/20261201-071502.jpg`. Collect 200 or more photos with crows in them. If crows rarely come, add crow photos taken with your phone. Mixing in photos of yourself lets it learn "person" too.
+Point it where crows come on the balcony and run it: photos pile up every 2 seconds with names like `photos/20261201-071502.jpg`. Collect 200 or more photos with crows in them. Mix in crows that are 5 m or 10 m away and look small, not only near ones. If crows rarely come, add crow photos taken with your phone. Mixing in photos of yourself lets it learn "person" too.
 
 | What appears | Cause and fix |
 | --- | --- |
@@ -483,6 +483,90 @@ vela --accelerator-config ethos-u55-64 --config vela_config.ini --system-config 
 | `vela/best_full_integer_quant_vela.tflite` | After `vela`. The form that runs on the AI camera's NPU (Ethos-U55). This is what you send to the AI camera |
 
 6. Connect to the AI camera on the SenseCraft AI page and press **Upload Custom AI Model**. Enter a name, the file (`…_vela.tflite`) and the classes (`0: crow`, `1: person`) and send it. Show the camera a crow photo: if a `crow` box appears, it worked
+
+### Checking distance and darkness
+
+[role:sw]
+
+Before fitting it to the pan-tilt, measure how many metres away it can find a crow, using only the AI camera and the PC. You can do this even if the pan-tilt is not ready yet. This is where you find out whether this camera is good enough.
+
+The picture the AI camera uses for recognising is small, 192×192 dots, so a distant crow appears very small (the figure below is drawn from a calculation).
+
+![The farther the crow, the smaller it is in the picture](images/en/crow-size.svg)
+
+1. Print a crow photo so that it is about **55 cm** from the tip of the beak to the tip of the tail (join two A3 sheets). Stick it on cardboard and cut out the crow shape. You use this board again in "Measuring where the water hits"
+2. Take the AI camera and the PC to an open place (a car park, for example) and fix the AI camera on a stand. Put the board sideways **3 m** from the camera
+3. Make the `ai_range.py` below in the same folder as `ai_photos.py`. Close the SenseCraft AI page and type `python3 ai_range.py 3m`
+4. Move the board to 5 m, 7 m and 10 m and measure the same way (`python3 ai_range.py 5m` …)
+5. Measure 5 m and 10 m around sunrise or sunset too (`python3 ai_range.py 5m-dawn` …). Crows come from early in the morning
+
+```python
+# ai_range.py  ― usage: python3 ai_range.py 10m (the last word goes into the printed line and the photo's name)
+import base64
+import json
+import sys
+import time
+
+import serial
+
+PORT = "/dev/ttyACM0"               # same as ai_photos.py
+SHOTS = 20                          # how many pictures to check
+SCORE = 60                          # same as SCORE in the Pico program (only boxes at or above this count)
+CROW = 0                            # class number (line 1 of classes.txt)
+
+name = sys.argv[1]
+done, found = 0, []                 # pictures checked, and (score, width, height) of each crow found
+with serial.Serial(PORT, 921600, timeout=5) as s:
+    s.write(b"AT+BREAK\r\n")        # stop recognising, if it is
+    time.sleep(0.5)
+    s.reset_input_buffer()
+    while done < SHOTS:
+        s.write(b"AT+INVOKE=1,0,0\r\n")                 # check one picture and send the photo too
+        data, t0 = None, time.time()
+        while data is None and time.time() - t0 < 5:
+            try:
+                msg = json.loads(s.read_until(b"}\n").strip())
+            except ValueError:
+                continue
+            if msg.get("type") == 1:                     # a recognition result (type 0 is a reply to a command)
+                data = msg.get("data")
+        if not isinstance(data, dict):
+            sys.exit("No result arrived")
+        done += 1
+        if done == 1 and data.get("image"):              # keep the first photo
+            with open(f"range-{name}.jpg", "wb") as f:
+                f.write(base64.b64decode(data["image"]))
+        crows = [b for b in data.get("boxes", []) if b[5] == CROW and b[4] >= SCORE]
+        if crows:
+            x, y, w, h, score, target = max(crows, key=lambda b: b[4])
+            found.append((score, w, h))
+
+print(f"{name}: found in {len(found)} of {SHOTS} pictures")
+if found:
+    score, w, h = (sum(v) / len(found) for v in zip(*found))
+    print(f"    average score {score:.0f}, box size {w:.0f} wide × {h:.0f} high (dots)")
+```
+
+#### Reading the numbers
+
+```text
+5m: found in 19 of 20 pictures
+    average score 78, box size 29 wide × 17 high (dots)
+10m: found in 6 of 20 pictures
+    average score 63, box size 15 wide × 9 high (dots)
+```
+
+These numbers are examples. The first photo is kept with a name like `range-5m.jpg`, so check it for blur or washed-out parts too.
+
+| Pictures found | What to do |
+| --- | --- |
+| 18 or more | That distance is fine |
+| 10 to 17 | Add about 100 photos taken at that distance and train again |
+| 9 or fewer, and the box is up to about 16 dots wide | The crow is too small. If training again does not help, change to a narrower lens (there are OV5647 cameras with interchangeable lenses) |
+| Fine in daytime, but 9 or fewer when dark | Add photos taken in the dark hours and train again. If that does not help, guard only while it is light |
+| `No result arrived` | There is no model in the AI camera, or the ribbon cable is loose |
+
+For the balcony, go on once **5 m** gives 18 or more. The 10 m number is for choosing the lens of the product in a cowshed, so write it down. Remember that the board does not move, so it is easier to find than a real crow.
 
 ### Fitting it to the pan-tilt head
 
@@ -960,7 +1044,7 @@ Once it is written, first check the connection. Open Serial Monitor and show the
 
 Measure where in the picture the crow appears when the water hits it (`TX`, `TY`). The picture is 192×192 dots and its middle is (96, 96). Water drops more the further it flies, so the nozzle points a little above the crow. The camera points up with it, so the crow appears a little below the middle of the picture.
 
-1. **Print a crow photo** and put it where crows often perch (the handrail, for example)
+1. Put the **crow board** you made in "Checking distance and darkness" where crows often perch (the handrail, for example)
 2. Plug the AC adapter into the socket and connect USB to the PC. Open Serial Monitor
 3. Point the nozzle at the printed crow with `a` `d` (left/right) and `w` `s` (up/down). Pressing `f` sprays for just 0.3 seconds, so adjust until it hits the crow
 4. When it hits, note down the x and y of the `crow x 98 y 121` shown at that moment
@@ -1098,7 +1182,7 @@ The shape in this appendix is for checking how it works on your own balcony. To 
 | Mounting | [role:hw] | Clamp and ball head on a handrail | Brackets (U-bolts and so on) on a barn's posts, beams or scaffold pipes. One person can fit it from a stepladder |
 | Look | [role:hw] | The pan-tilt servos and tube are outside | The pan-tilt also goes inside one cover. Only two things come out: the power cable and the hose |
 | Wires and hose | [role:hw] | Gathered into one PF conduit, fixed to the handrail with cable ties | Cows chew them and catch their necks and horns on them, so gather them into one metal or rigid plastic pipe and fix it flat against the post with brackets. Leave no hanging loops. The pan-tilt's wires run only inside the cover |
-| Camera | [role:both] | One camera on the pan-tilt head (while the head is turned, it cannot see elsewhere) | A fixed wide-angle camera watches the whole area, and the head camera aims. If the fixed camera is also an AI camera, connect it to the Pico's other I2C (i2c1). The head camera's cable bends every time the head turns, so limit how far it turns and give the cable a loose loop |
+| Camera | [role:both] | One camera on the pan-tilt head (while the head is turned, it cannot see elsewhere) | Choose the lens from the 10 m number in "Checking distance and darkness". If you also want to see while the head is turned, add a fixed camera that watches the whole area and aim with the head camera. If the added camera is also an AI camera, connect it to the Pico's other I2C (i2c1). With a wide-angle lens (160°), the 192×192-dot picture shows a crow 10 m away as only about 4 dots, so it cannot find it. The head camera's cable bends every time the head turns, so limit how far it turns and give the cable a loose loop |
 | Head case | [role:hw] | A waterproof box with a clear lid (IP65) | The window comes off for wiping, and is glass or a hard-coated sheet that does not scratch easily. The cable leaves downwards through a cable gland, and there is a vent |
 | Pan-tilt | [role:hw] | DS3218 waterproof servos | Stepper motors with quiet drivers. Little wears out, and they are less likely to startle cows (waterproof servos wear out their gears) |
 | Water | [role:hw] | PET bottle, pump and valve (can also try tap water) | Works with either a water supply or a tank. The unit always sprays through a solenoid valve, and a water supply connects straight to it (no pump, so it lasts longer). Where there is no water supply, a tank-and-pump set connects in its place (the pump runs only when spraying). The program is the same for both. Drain the water after spraying so it does not freeze. A rotary joint where the head turns, so the hose does not crack from bending |
@@ -1146,6 +1230,10 @@ E: Run the pump, and after 0.3 seconds, once the pressure is up, open the valve.
 Q: What is the AI camera's (Grove Vision AI V2) I2C address in hexadecimal?
 A: 0x62 | 62
 E: The Pico sends AT+… commands to 0x62 and receives the box messages.
+
+Q: How many dots wide is the picture the AI camera uses for recognising?
+A: 192 | 192 dots
+E: It is 192×192 dots. Because it is small, a crow 10 m away is only about 15 dots long with a 62° lens. That is why you measure how far away it can find a crow before fitting it to the pan-tilt.
 
 Q: When the water hits the crow, does the crow appear above or below the middle of the picture?
 A: below | Below | below the middle

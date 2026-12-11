@@ -6,8 +6,11 @@
 - books/pico/images/aim-wiring.svg     首振り（サーボ2つ）と水（12V のポンプと電磁弁）と電源の配線
 - books/pico/images/ai-wiring.svg      AI カメラ（Grove Vision AI V2）とピコの配線
 - books/pico/images/mount.svg          ベランダの手すりへの付け方（横から見た図）
+- books/pico/images/crow-size.svg      遠いカラスは、AI カメラの写真に何ドットで写るか
 作り直したら python3 tools/translate_figures.py pico で英語の図も作り直す。
 """
+import math
+
 from make_xmas_figures import OUT, PICO, PIN, SUB, line, svg, text
 
 POWER, GND, SCCB, SYNC, CLK, DATA = "#d93a3a", "#2b2f36", "#2e7d32", "#7b4fd6", "#e07b00", "#2f6fde"
@@ -385,8 +388,56 @@ def mount():
     return svg(860, 670, "手すりへの付け方（横から見た図）", b)
 
 
+# ---------------------------------------------------------------- 遠さと写る大きさ
+CROW_BODY = [(0, .23), (.10, .16), (.15, .09), (.22, .07), (.30, .11), (.38, .17), (.55, .20), (.75, .28), (1, .42), (.98, .47),
+             (.74, .42), (.60, .46), (.45, .47), (.32, .42), (.22, .32), (.13, .25)]          # くちばしの先から尾の先までを 1 とする
+CROW_LEGS = [[(.42, .44), (.45, .44), (.45, .60), (.42, .60)], [(.52, .44), (.55, .44), (.55, .60), (.52, .60)]]
+CROW_CM, DEG_PER_DOT = 57, 0.225      # カラスの長さと、写真の1ドットの角度（62度のレンズ・192×192 の見積もり）
+
+
+def inside(px, py, poly):
+    hit = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > py) != (y2 > py) and px < (x2 - x1) * (py - y1) / (y2 - y1) + x1:
+            hit = not hit
+    return hit
+
+
+def crow_dots(n):
+    """長さ n ドットのカラスを、ます目 (列, 行, 濃さ 0〜1) にする"""
+    out, k = [], 4
+    for r in range(int(n * .62) + 1):
+        for c in range(n):
+            hit = sum(any(inside((c + (i + .5) / k) / n, (r + (j + .5) / k) / n, q) for q in [CROW_BODY, *CROW_LEGS])
+                      for i in range(k) for j in range(k))
+            if hit:
+                out.append((c, r, hit / k / k))
+    return out
+
+
+def crow_size():
+    b, sky = [], (214, 226, 236)
+    def cell(x, y, a, size):
+        rgb = [round(v + (28 - v) * a) for v in sky]
+        return f'<rect x="{x:.2f}" y="{y:.2f}" width="{size + .15:.2f}" height="{size + .15:.2f}" fill="rgb({rgb[0]},{rgb[1]},{rgb[2]})"/>'
+    for i, m in enumerate((3, 5, 7, 10)):
+        n = round(2 * math.degrees(math.atan(CROW_CM / 200 / m)) / DEG_PER_DOT)
+        dots, x = crow_dots(n), 22 + i * 208
+        b += [text(x + 96, 62, f"{m}m 先", 15, "middle", 700),
+              f'<rect x="{x}" y="74" width="192" height="192" fill="rgb{sky}"/>']
+        b += [cell(x + 96 - n / 2 + c, 170 - n * .3 + r, a, 1) for c, r, a in dots]
+        b.append(f'<rect x="{x}" y="74" width="192" height="192" fill="none" stroke="#8a8f98" stroke-width="1.5"/>')
+        z = 160 / n                   # 下は、カラスが同じ大きさになるまで広げたところ
+        b.append(f'<rect x="{x}" y="304" width="192" height="130" fill="rgb{sky}"/>')
+        b += [cell(x + 16 + c * z, 320 + r * z, a, z) for c, r, a in dots]
+        b.append(f'<rect x="{x}" y="304" width="192" height="130" fill="none" stroke="#8a8f98" stroke-width="1.5"/>')
+        b.append(text(x + 96, 458, f"長さ 約{n}ドット", 14, "middle", 700, "#d93a3a" if n <= 16 else "#1f2328"))
+    b += [text(22, 292, "下は、カラスの所を広げたもの", 13)]
+    return svg(860, 476, "AI カメラが見る写真（192×192 ドット）に写るカラス", b)
+
+
 def main():
-    figs = {"aim-wiring": aim_wiring, "ai-wiring": ai_wiring, "mount": mount}
+    figs = {"aim-wiring": aim_wiring, "ai-wiring": ai_wiring, "mount": mount, "crow-size": crow_size}
     for name, make in figs.items():
         (OUT / f"{name}.svg").write_text(make())
     print("・".join(f"{n}.svg" for n in figs), "を作りました")
