@@ -95,7 +95,7 @@ def servo_wiring():
                 ("① USB を外し、AC アダプターをコンセントから抜いておく", 3),
                 ("② 降圧モジュール: OUT− → − の列、OUT+ → ＋ の列。コンデンサも", 5),
                 ("③ − の列 → 38番（GND）。1N5819 は帯を 39番（VSYS）の側に", 5),
-                ("④ サーボ: オレンジ → 9番・10番、赤 → ＋ の列、茶 → − の列", 7),
+                ("④ サーボ: オレンジ → 9番・10番、赤 → OUT+、茶 → OUT−", 7),
                 ("アダプターを差して書き込み、A を送ると左右のサーボが 5度回る", 6.5)])
     last = 5
     press_A = st.starts[last] + 3.0                            # A を送った時刻
@@ -106,6 +106,10 @@ def servo_wiring():
         b += group(water, opacity=0.25)                        # 水の部品は、あとでつなぐ
         b += group(drawn(wires, ("in",)), opacity=1 if i == last else DONE)   # 5V に合わせたときの線
         b += wires_at(st, t, wires, SERVO_STEP, last)
+        if i >= 4:
+            for (x, y), color, name in dots:
+                if name == "servo":                           # 2つのサーボの赤どうし・茶どうしが合う所
+                    b.append(f'<circle cx="{x}" cy="{y}" r="5" fill="{color}" opacity="{st.p(t, 4, 0.3, 3.6):.2f}"/>')
         b += extras_at(st, t, extra, SERVO_EXTRA, last)
         turn = st.p(t, last, 0.6, 3.0) if i == last else 0.0   # A で 5度（見やすく大きめに回す）
         b += arm(*HORNS[0], -40 * turn) + arm(*HORNS[1], 0)

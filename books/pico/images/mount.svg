@@ -1,54 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 580" font-family="system-ui, 'Noto Sans JP', sans-serif" font-size="13">
-<rect width="800" height="580" rx="10" fill="#ffffff"/>
-<text x="400.0" y="26.0" font-size="16" text-anchor="middle" font-weight="700" fill="#2b2f36">手すりへの付け方（横から見た図）</text>
-<g transform="translate(40 80)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 670" font-family="system-ui, 'Noto Sans JP', sans-serif" font-size="13">
+<rect width="860" height="670" rx="10" fill="#ffffff"/>
+<text x="430.0" y="26.0" font-size="16" text-anchor="middle" font-weight="700" fill="#2b2f36">手すりへの付け方（横から見た図）</text>
+<g transform="translate(60 176)">
 <circle cx="69" cy="120" r="20" fill="#c9ced6" stroke="#8a8f98" stroke-width="2"/>
 <rect x="62" y="140" width="14" height="300" fill="#c9ced6"/>
-<text x="69.0" y="80.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2b2f36">手すり</text>
-<rect x="-20" y="440" width="760" height="14" fill="#d6cfbd"/>
-<text x="690.0" y="434.0" font-size="12" text-anchor="end" font-weight="700" fill="#555c66">ベランダの床</text>
-<text x="-20.0" y="474.0" font-size="12" text-anchor="start" font-weight="700" fill="#c62828">← 外（下の階・道）</text>
-<text x="420.0" y="474.0" font-size="12" text-anchor="middle" font-weight="700" fill="#2e7d32">自分のベランダの中 →</text>
+<text x="44.0" y="92.0" font-size="13" text-anchor="end" font-weight="700" fill="#2b2f36">手すり</text>
+<rect x="-40" y="440" width="820" height="14" fill="#d6cfbd"/>
+<text x="-40.0" y="474.0" font-size="12" text-anchor="start" font-weight="700" fill="#c62828">← 外（下の階・道）</text>
+<text x="330.0" y="474.0" font-size="12" text-anchor="middle" font-weight="700" fill="#2e7d32">自分のベランダの中 →</text>
+<rect x="664" y="200" width="10" height="240" fill="#b9a98c"/>
+<text x="690.0" y="216.0" font-size="12" text-anchor="start" font-weight="700" fill="#555c66">部屋の中</text>
 <rect x="40" y="96" width="58" height="12" rx="3" fill="#3a3f47"/>
 <rect x="40" y="132" width="58" height="12" rx="3" fill="#3a3f47"/>
 <rect x="92" y="96" width="12" height="48" rx="3" fill="#3a3f47"/>
-<rect x="104" y="114" width="26" height="12" rx="3" fill="#3a3f47"/>
-<text x="90.0" y="166.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">スーパークランプ</text>
-<rect x="130" y="110" width="22" height="20" rx="3" fill="#5a606a"/>
-<circle cx="164" cy="120" r="13" fill="#5a606a"/>
-<rect x="174" y="114" width="16" height="12" fill="#5a606a"/>
-<text x="160.0" y="96.0" font-size="12" text-anchor="middle" font-weight="700" fill="#2b2f36">自由雲台</text>
-<rect x="190" y="70" width="170" height="100" rx="6" fill="#eef1f5" stroke="#8a8f98" stroke-width="2"/>
-<rect x="204" y="110" width="90" height="44" rx="3" fill="#f2efe6" stroke="#d6cfbd" stroke-width="1.5"/>
-<rect x="220" y="120" width="58" height="22" rx="3" fill="#1f7a3d"/>
-<text x="275.0" y="188.0" font-size="12" text-anchor="middle" font-weight="700" fill="#2b2f36">箱（ふたが上）</text>
-<rect x="250" y="36" width="40" height="34" rx="4" fill="#1d3557"/>
-<rect x="254" y="8" width="32" height="28" rx="4" fill="#26427a"/>
-<path d="M286 20 L340 12" stroke="#8a8f98" stroke-width="6" stroke-linecap="round"/>
-<rect x="252" y="-26" width="64" height="32" rx="4" fill="#eef1f5" stroke="#8a8f98" stroke-width="2"/>
-<rect x="316" y="-18" width="8" height="14" rx="2" fill="#15181d"/>
-<text x="296.0" y="58.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">首振りの台</text>
-<text x="346.0" y="4.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">ノズル</text>
-<text x="330.0" y="-30.0" font-size="12" text-anchor="start" font-weight="700" fill="#2f6fae">AI カメラ（ケースの中）</text>
-<circle cx="346.0" cy="12.0" r="3.5" fill="#4aa3df"/>
-<circle cx="372.0" cy="9.0" r="3.4" fill="#4aa3df"/>
-<circle cx="398.0" cy="10.0" r="3.3" fill="#4aa3df"/>
-<circle cx="424.0" cy="15.0" r="3.1" fill="#4aa3df"/>
-<circle cx="450.0" cy="24.0" r="3.0" fill="#4aa3df"/>
-<circle cx="476.0" cy="37.0" r="2.9" fill="#4aa3df"/>
-<circle cx="502.0" cy="54.0" r="2.8" fill="#4aa3df"/>
-<circle cx="528.0" cy="75.0" r="2.7" fill="#4aa3df"/>
-<circle cx="554.0" cy="100.0" r="2.5" fill="#4aa3df"/>
-<circle cx="580.0" cy="129.0" r="2.4" fill="#4aa3df"/>
-<path d="M76 210 C 120 250 200 240 210 170" stroke="#c62828" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
-<text x="150.0" y="262.0" font-size="11" text-anchor="middle" font-weight="700" fill="#c62828">落下防止ワイヤー</text>
-<path d="M574 316 L590 316 L590 328 Q604 338 604 356 L604 434 Q604 440 598 440 L566 440 Q560 440 560 434 L560 356 Q560 338 574 328 Z" fill="#ffffff" stroke="#8a8f98" stroke-width="2"/>
-<path d="M562 366 L602 366 L602 434 Q602 438 598 438 L566 438 Q562 438 562 434 Z" fill="#bfe3f7"/>
-<rect x="470" y="396" width="60" height="44" rx="6" fill="#3a3f47"/>
-<text x="500.0" y="422.0" font-size="11" text-anchor="middle" font-weight="700" fill="#ffffff">ポンプ</text>
-<path d="M530 426 C 560 426 560 430 582 430" stroke="#8fb8d8" stroke-width="5" fill="none"/>
-<path d="M470 406 C 420 396 420 300 84 300 L84 150" stroke="#8fb8d8" stroke-width="5" fill="none"/>
-<path d="M84 150 C 84 40 290 0 290 20" stroke="#8fb8d8" stroke-width="5" fill="none"/>
-<text x="300.0" y="292.0" font-size="11" text-anchor="middle" font-weight="700" fill="#2f6fae">チューブ（手すりに結束バンドで止める）</text>
+<rect x="104" y="114" width="100" height="12" rx="3" fill="#3a3f47"/>
+<rect x="192" y="104" width="24" height="18" rx="3" fill="#5a606a"/>
+<circle cx="204" cy="96" r="12" fill="#5a606a"/>
+<rect x="198" y="80" width="12" height="10" fill="#5a606a"/>
+<text x="226.0" y="118.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">スーパークランプと自由雲台</text>
+<rect x="130" y="0" width="150" height="80" rx="6" fill="#eef1f5" stroke="#8a8f98" stroke-width="2"/>
+<rect x="126" y="-6" width="158" height="12" rx="4" fill="#d5dae2" stroke="#8a8f98" stroke-width="1.5"/>
+<rect x="164" y="44" width="100" height="28" rx="3" fill="#f2efe6" stroke="#d6cfbd" stroke-width="1.5"/>
+<rect x="178" y="50" width="62" height="14" rx="3" fill="#1f7a3d"/>
+<text x="292.0" y="36.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">下の箱（防水）</text>
+<text x="292.0" y="52.0" font-size="11" text-anchor="start" font-weight="400" fill="#555c66">ピコなど</text>
+<rect x="118" y="23" width="12" height="14" rx="3" fill="#15181d"/>
+<rect x="113" y="25" width="5" height="10" rx="2" fill="#3a3f47"/>
+<rect x="179" y="-34" width="52" height="28" rx="4" fill="#1d3557"/>
+<rect x="183" y="-62" width="44" height="28" rx="4" fill="#26427a"/>
+<path d="M225 -52 L275 -59" stroke="#8a8f98" stroke-width="6" stroke-linecap="round"/>
+<rect x="191" y="-118" width="46" height="54" rx="4" fill="#eef1f5" stroke="#8a8f98" stroke-width="2"/>
+<rect x="237" y="-118" width="8" height="54" rx="2" fill="#bfe3f7" stroke="#8a8f98" stroke-width="1.5"/>
+<rect x="225" y="-98" width="12" height="14" rx="2" fill="#15181d"/>
+<path d="M235 -120 L263 -116" stroke="#3a3f47" stroke-width="4" stroke-linecap="round"/>
+<text x="239.0" y="-14.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">首振り（防水サーボ2つ）</text>
+<text x="283.0" y="-58.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">ノズル</text>
+<text x="271.0" y="-96.0" font-size="12" text-anchor="start" font-weight="700" fill="#2f6fae">AI カメラ（透明なふたの防水の箱）</text>
+<rect x="179" y="-81" width="12" height="14" rx="3" fill="#15181d"/>
+<rect x="174" y="-79" width="5" height="10" rx="2" fill="#3a3f47"/>
+<circle cx="331.0" cy="-60.0" r="3.5" fill="#4aa3df"/>
+<circle cx="354.0" cy="-60.1" r="3.4" fill="#4aa3df"/>
+<circle cx="377.0" cy="-56.4" r="3.3" fill="#4aa3df"/>
+<circle cx="400.0" cy="-48.9" r="3.1" fill="#4aa3df"/>
+<circle cx="423.0" cy="-37.6" r="3.0" fill="#4aa3df"/>
+<circle cx="446.0" cy="-22.5" r="2.9" fill="#4aa3df"/>
+<circle cx="469.0" cy="-3.6" r="2.8" fill="#4aa3df"/>
+<circle cx="492.0" cy="19.1" r="2.7" fill="#4aa3df"/>
+<circle cx="515.0" cy="45.6" r="2.5" fill="#4aa3df"/>
+<circle cx="538.0" cy="75.9" r="2.4" fill="#4aa3df"/>
+<rect x="150" y="340" width="190" height="94" rx="6" fill="#eef1f5" stroke="#8a8f98" stroke-width="2"/>
+<rect x="146" y="334" width="198" height="12" rx="4" fill="#d5dae2" stroke="#8a8f98" stroke-width="1.5"/>
+<rect x="254" y="380" width="60" height="40" rx="6" fill="#3a3f47"/>
+<text x="284.0" y="404.0" font-size="11" text-anchor="middle" font-weight="700" fill="#ffffff">ポンプ</text>
+<rect x="184" y="386" width="52" height="34" rx="5" fill="#c9a227"/>
+<text x="210.0" y="407.0" font-size="11" text-anchor="middle" font-weight="700" fill="#2b2f36">電磁弁</text>
+<rect x="164" y="430" width="10" height="6" fill="#ffffff" stroke="#8a8f98" stroke-width="1"/>
+<text x="248.0" y="326.0" font-size="12" text-anchor="middle" font-weight="700" fill="#2b2f36">水の箱（防水）</text>
+<rect x="340" y="367" width="12" height="14" rx="3" fill="#15181d"/>
+<rect x="352" y="369" width="5" height="10" rx="2" fill="#3a3f47"/>
+<rect x="340" y="399" width="12" height="14" rx="3" fill="#15181d"/>
+<rect x="352" y="401" width="5" height="10" rx="2" fill="#3a3f47"/>
+<path d="M444 316 L460 316 L460 328 Q474 338 474 356 L474 434 Q474 440 468 440 L436 440 Q430 440 430 434 L430 356 Q430 338 444 328 Z" fill="#ffffff" stroke="#8a8f98" stroke-width="2"/>
+<path d="M432 366 L472 366 L472 434 Q472 438 468 438 L436 438 Q432 438 432 434 Z" fill="#bfe3f7"/>
+<path d="M150 370 L118 370 Q94 370 94 344 L94 196" stroke="#4b525c" stroke-width="20" fill="none" stroke-linejoin="round"/>
+<path d="M150 370 L118 370 Q94 370 94 344 L94 196" stroke="#9aa3ae" stroke-width="16" fill="none" stroke-dasharray="4 2"/>
+<path d="M94 196 L94 186" stroke="#15181d" stroke-width="20"/>
+<rect x="58" y="222" width="50" height="5" rx="2" fill="#15181d"/>
+<rect x="58" y="270" width="50" height="5" rx="2" fill="#15181d"/>
+<rect x="58" y="318" width="50" height="5" rx="2" fill="#15181d"/>
+<text x="120.0" y="262.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">保護管（PF管）1本</text>
+<text x="120.0" y="279.0" font-size="11" text-anchor="start" font-weight="400" fill="#555c66">中に チューブ・12V・ポンプと電磁弁の線</text>
+<path d="M98 186 C 100 160 108 60 113 30" stroke="#3a3f47" stroke-width="5" fill="none"/>
+<path d="M90 186 C 84 130 20 60 40 -40 C 54 -84 120 -54 183 -50" stroke="#8fb8d8" stroke-width="6" fill="none"/>
+<path d="M113 34 C 60 70 60 -40 174 -74" stroke="#3a3f47" stroke-width="3.5" fill="none"/>
+<path d="M357 406 C 384 400 372 286 420 286 C 452 286 452 300 452 424" stroke="#8fb8d8" stroke-width="6" fill="none"/>
+<path d="M357 374 C 372 374 360 262 440 262 C 560 262 590 410 720 410" stroke="#3a3f47" stroke-width="4" fill="none"/>
+<rect x="706" y="398" width="54" height="26" rx="5" fill="#15181d"/>
+<text x="734.0" y="390.0" font-size="11" text-anchor="middle" font-weight="700" fill="#2b2f36">AC アダプター</text>
+<text x="550.0" y="276.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">外へ出すのは 12V だけ</text>
+<path d="M76 152 C 100 182 190 178 204 82" stroke="#c62828" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+<text x="150.0" y="184.0" font-size="11" text-anchor="start" font-weight="700" fill="#c62828">落下防止ワイヤー</text>
 </g>
 </svg>

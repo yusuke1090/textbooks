@@ -75,7 +75,7 @@
 | 写真 | 撮影者 | ライセンス |
 | --- | --- | --- |
 | [ハシブトガラス（大阪）](https://commons.wikimedia.org/wiki/File:Large-billed_crow_at_Tenn%C5%8Dji_Park,_Osaka,_Japan,_December_2023_-_4408.jpg) | Laitche | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| [サーボモーター（SG90。MG90S も同じ形）](https://commons.wikimedia.org/wiki/File:Tower_Pro_SG90_micro_servo_motor.jpg) | Suyash Dwivedi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [サーボモーター（SG90）](https://commons.wikimedia.org/wiki/File:Tower_Pro_SG90_micro_servo_motor.jpg) | Suyash Dwivedi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 
 ## 付録I. 牛の行動モニタリングセンサーを作る
 

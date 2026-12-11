@@ -24,14 +24,16 @@ Pico               moves the head until the crow is where the water hits in the 
 
 The Pico alone cannot run an AI that recognises crows (it has only 264 KB of memory). So an AI camera, whose microcontroller has a chip for AI (an NPU), does the recognising, and the Pico just aims and sprays.
 
+It stands outdoors, so even the prototype is built to take rain. The boards, camera and pump go in boxes with a rubber gasket (IP65), the servos are waterproof ones, and the wires and hose are gathered into one protective conduit.
+
 ## Building it as two people
 
 If you split it into hardware (circuit and body) and software (AI and programs), two people can work at the same time. Each section and thing to buy is marked with who does it. On the textbook site, the buttons at the top show only the hardware or software part.
 
 | Who | What they make | What they buy |
 | --- | --- | --- |
-| [role:hw] | The pan-tilt and water circuit, the AI camera's wiring and head case, fixing it to the handrail | Everything in What you need, plus the pin headers, jumper wires and head case from the AI camera's list |
-| [role:sw] | The AI that recognises crows (collect photos, train, and put it in the AI camera) | The AI camera and camera, and the USB-C cable and charger |
+| [role:hw] | The pan-tilt and water circuit, the AI camera's wiring and head case, waterproofing, fixing it to the handrail | Everything in What you need, plus the pin headers, jumper wires and head case from the AI camera's list |
+| [role:sw] | The AI that recognises crows (collect photos, train, and put it in the AI camera) | The AI camera and camera, and the USB-C cable |
 | [role:both] | The Pico program (decide together who writes it). Lining up the aim and leaving it on guard | — |
 
 Decide on one home for testing. The balcony tests and the AI camera's photo collecting both happen there, so the hardware person takes what they build to that home.
@@ -46,16 +48,16 @@ Decide on one home for testing. The balcony tests and the AI camera's photo coll
 | --- | --- | --- | --- | --- |
 | [buy:pico] | Pico | 1 | [Amazon](https://www.amazon.co.jp/s?k=Raspberry+Pi+Pico) · [AliExpress](https://www.aliexpress.com/w/wholesale-raspberry-pi-pico-rp2040.html) | Your current RP2040 one. No wireless needed |
 | [buy:breadboard] | Breadboard | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%96%E3%83%AC%E3%83%83%E3%83%89%E3%83%9C%E3%83%BC%E3%83%89+%E3%83%8F%E3%83%BC%E3%83%95) · [AliExpress](https://www.aliexpress.com/w/wholesale-half-breadboard-400.html) | The one from Appendix G |
-| [buy:mg90s] | MG90S servo | 2 | [Amazon](https://www.amazon.co.jp/s?k=MG90S+%E3%82%B5%E3%83%BC%E3%83%9C) · [AliExpress](https://www.aliexpress.com/w/wholesale-mg90s-servo.html) | For the pan-tilt. Metal gears, so moving the tube does not break them easily. About 300 yen each on AliExpress (**MG90S servo**) |
-| [buy:pantilt] | Pan-tilt bracket (for SG90/MG90S) | 1 set | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%91%E3%83%B3%E3%83%81%E3%83%AB%E3%83%88+%E3%83%96%E3%83%A9%E3%82%B1%E3%83%83%E3%83%88+SG90) · [AliExpress](https://www.aliexpress.com/w/wholesale-pan-tilt-bracket-sg90.html) | A stand that two servos turn left/right and up/down. About 200 yen (**pan tilt bracket SG90**) |
+| [buy:ds3218] | DS3218 waterproof servo (the **180°** one) | 2 | [Amazon](https://www.amazon.co.jp/s?k=DS3218+%E9%98%B2%E6%B0%B4+%E3%82%B5%E3%83%BC%E3%83%9C+180%E5%BA%A6) · [AliExpress](https://www.aliexpress.com/w/wholesale-ds3218-waterproof-servo-180.html) | For the pan-tilt. Stands up to rain and spray (IP66). There is also a 270° version, so choose 180°. About 1,500–2,500 yen each (**DS3218 servo 180**) |
+| [buy:pantilt-std] | Pan-tilt bracket (aluminium, for standard-size servos) and 25-tooth metal servo horns | 1 set (2 horns) | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%91%E3%83%B3%E3%83%81%E3%83%AB%E3%83%88+%E3%83%96%E3%83%A9%E3%82%B1%E3%83%83%E3%83%88+MG996R+%E3%82%A2%E3%83%AB%E3%83%9F) · [AliExpress](https://www.aliexpress.com/w/wholesale-pan-tilt-bracket-mg996r-25t-horn.html) | A stand that two servos turn left/right and up/down. A set that includes the horns is easiest. About 1,000–1,500 yen (**pan tilt bracket MG996R 25T**) |
 | [buy:pump] | 12 V diaphragm pump (RS-385 or similar) | 1 | [Amazon](https://www.amazon.co.jp/s?k=385+%E3%83%80%E3%82%A4%E3%83%A4%E3%83%95%E3%83%A9%E3%83%A0%E3%83%9D%E3%83%B3%E3%83%97+12V) · [AliExpress](https://www.aliexpress.com/w/wholesale-385-diaphragm-pump-12v.html) | Sucks water up and pushes it out. It does not need to sit in the water (self-priming). About 700 yen (**385 diaphragm pump 12V**) |
 | [buy:valve] | 12 V solenoid valve (direct-acting, normally closed; 2W025-08 or similar) | 1 | [Amazon](https://www.amazon.co.jp/s?k=2W025-08+%E9%9B%BB%E7%A3%81%E5%BC%81+12V) · [AliExpress](https://www.aliexpress.com/w/wholesale-2w025-08-solenoid-valve-12v.html) | Opens only while powered and lets the water through. About 1,000–1,500 yen (**2W025-08 12V solenoid valve**) |
 | [buy:barb] | Hose barbs (1/4-inch thread → 8 mm tube) and sealing tape | 2 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%9B%E3%83%BC%E3%82%B9%E3%83%8B%E3%83%83%E3%83%97%E3%83%AB+1%2F4+8mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-1-4-bsp-hose-barb-8mm.html) | For the valve's two ports. Wrap sealing tape round the thread before tightening |
-| [buy:tube] | Silicone tube (8 mm inner diameter) | 2 m | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3%E3%83%81%E3%83%A5%E3%83%BC%E3%83%96+%E5%86%85%E5%BE%848mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-silicone-tube-8mm-id.html) | Joins the pump, valve and nozzle. Choose a soft one (easier for the servos to move) |
+| [buy:tube] | Silicone tube (8 mm inner, 12 mm outer diameter) | 3 m | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3%E3%83%81%E3%83%A5%E3%83%BC%E3%83%96+%E5%86%85%E5%BE%848mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-silicone-tube-8mm-id.html) | Joins the pump, valve and nozzle. Choose a soft one (easier for the servos to move) |
 | [buy:nozzle] | Nozzle | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E7%9C%9F%E9%8D%AE+%E3%83%8E%E3%82%BA%E3%83%AB+8mm+%E3%83%9B%E3%83%BC%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-brass-nozzle-8mm-hose-barb.html) | Push it into the end of the tube. A metal nozzle with a 1–2 mm hole, or a ballpoint pen barrel |
 | [buy:bottle] | 2 L plastic bottle | 1 | — | Holds the water |
-| [buy:adapter] | 12 V 3 A AC adapter and a DC jack screw terminal | 1 set | [Amazon](https://www.amazon.co.jp/s?k=AC%E3%82%A2%E3%83%80%E3%83%97%E3%82%BF%E3%83%BC+12V+3A+PSE+DC%E3%82%B8%E3%83%A3%E3%83%83%E3%82%AF+%E7%AB%AF%E5%AD%90%E5%8F%B0) · [AliExpress](https://www.aliexpress.com/w/wholesale-dc-female-jack-screw-terminal-5.5x2.1.html) | Power for the pump, valve and servos. They all run at once, hence 3 A. Choose one with the PSE mark |
-| [buy:lm2596] | DC-DC step-down module (LM2596) | 1 | [Amazon](https://www.amazon.co.jp/s?k=LM2596+%E9%99%8D%E5%9C%A7+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-lm2596-step-down-module.html) | Makes the 5 V for the servos and the Pico from 12 V. About 200 yen |
+| [buy:adapter5a] | 12 V 5 A AC adapter (5.5×2.1 mm plug) and a DC jack screw terminal | 1 set | [Amazon](https://www.amazon.co.jp/s?k=AC%E3%82%A2%E3%83%80%E3%83%97%E3%82%BF%E3%83%BC+12V+5A+PSE+DC%E3%82%B8%E3%83%A3%E3%83%83%E3%82%AF+%E7%AB%AF%E5%AD%90%E5%8F%B0) · [AliExpress](https://www.aliexpress.com/w/wholesale-dc-female-jack-screw-terminal-5.5x2.1.html) | Power for the pump, valve and servos. They all run at once, hence 5 A. Choose one with the PSE mark |
+| [buy:buck5a] | DC-DC step-down module (5 A, with screw terminals; XL4015 or similar) | 1 | [Amazon](https://www.amazon.co.jp/s?k=XL4015+5A+%E9%99%8D%E5%9C%A7+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-xl4015-5a-step-down-module.html) | Makes the 5 V for the servos, AI camera and Pico from 12 V. Each servo draws about 2 A as it starts moving, so a 3 A LM2596 is not enough. About 300 yen |
 | [buy:mosfet] | MOSFET module (D4184 or similar) | 2 | [Amazon](https://www.amazon.co.jp/s?k=D4184+MOSFET+%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-d4184-mosfet-module.html) | One for the pump and one for the valve. Choose ones that work with a **3.3 V** signal |
 | [buy:1n4007] | Diode 1N4007 | 2 | [Amazon](https://www.amazon.co.jp/s?k=1N4007+%E3%83%80%E3%82%A4%E3%82%AA%E3%83%BC%E3%83%89) · [AliExpress](https://www.aliexpress.com/w/wholesale-1n4007-diode.html) | One beside the pump and one beside the valve. Protects the Pico from the reverse voltage when they switch off |
 | [buy:1n5819] | Schottky diode 1N5819 | 1 | [Amazon](https://www.amazon.co.jp/s?k=1N5819+%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88%E3%82%AD%E3%83%BC%E3%83%80%E3%82%A4%E3%82%AA%E3%83%BC%E3%83%89) · [AliExpress](https://www.aliexpress.com/w/wholesale-1n5819-schottky-diode.html) | From 5 V into the Pico's VSYS. Even with the PC's USB still connected, the two supplies do not fight |
@@ -63,9 +65,9 @@ Decide on one home for testing. The balcony tests and the AI camera's photo coll
 | [buy:jumper-mm] | Jumper wires | About 15 male–male | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%82%AA%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-male.html) | For the servo connectors (female) and the screw terminals |
 | [buy:tester] | Multimeter | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%87%E3%82%B8%E3%82%BF%E3%83%AB+%E3%83%86%E3%82%B9%E3%82%BF%E3%83%BC) · [AliExpress](https://www.aliexpress.com/w/wholesale-digital-multimeter.html) | To set the step-down module's voltage (Chapter 2) |
 
-![Servo motor (SG90; the MG90S has the same shape)](images/h-servo.jpg)
+![Servo motor (the photo is the small SG90; the DS3218 is bigger, 40×20×40 mm, with the same three wires)](images/h-servo.jpg)
 
-- A servo has three wires: **orange is the signal, red is + (5 V), brown is − (GND)**
+- A servo has three wires: **orange is the signal, red is + (5 V), brown is − (GND)**. On some, white is the signal and black is −
 - Do not choose a MOSFET module with an **IRF520**. With a 3.3 V signal it barely lets current through, and neither the pump nor the valve works
 - Choose a **direct-acting** solenoid valve. Cheap plastic ones (pilot-operated) do not open when the water pressure is low
 
@@ -74,11 +76,26 @@ Decide on one home for testing. The balcony tests and the AI camera's photo coll
 | Bought | Item | How many | Where to buy | Notes |
 | --- | --- | --- | --- | --- |
 | [buy:clamp] | Super clamp (for cameras, with a 1/4-inch screw) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%97+%E3%82%AB%E3%83%A1%E3%83%A9+1%2F4) · [AliExpress](https://www.aliexpress.com/w/wholesale-super-clamp-camera-mount.html) | Grips the handrail. Measure the handrail and choose one that opens wide enough (15–50 mm, for example). About 1,000 yen |
-| [buy:ballhead] | Mini ball head (1/4 inch) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%9F%E3%83%8B+%E8%87%AA%E7%94%B1%E9%9B%B2%E5%8F%B0+1%2F4) · [AliExpress](https://www.aliexpress.com/w/wholesale-mini-ball-head-camera.html) | Lets you turn the box and lock it. About 500 yen |
-| [buy:box] | Plastic box with a lid (about 11.5×9×5.5 cm) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+%E3%83%97%E3%83%A9%E3%82%B9%E3%83%81%E3%83%83%E3%82%AF+115x90x55) · [AliExpress](https://www.aliexpress.com/w/wholesale-waterproof-junction-box-115x90x55.html) | Holds the breadboard, step-down module and MOSFET module. From a 100-yen shop |
-| [buy:nut] | 1/4-inch nut (for cameras) and washer | 1 set | [Amazon](https://www.amazon.co.jp/s?k=1%2F4%E3%82%A4%E3%83%B3%E3%83%81+%E3%83%8A%E3%83%83%E3%83%88+%E3%82%AB%E3%83%A1%E3%83%A9) · [AliExpress](https://www.aliexpress.com/w/wholesale-camera-1-4-inch-nut.html) | Fixes the bottom of the box to the ball head |
+| [buy:ballhead] | Mini ball head (1/4 inch) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%9F%E3%83%8B+%E8%87%AA%E7%94%B1%E9%9B%B2%E5%8F%B0+1%2F4) · [AliExpress](https://www.aliexpress.com/w/wholesale-mini-ball-head-camera.html) | Lets you turn the box and lock it. The box and pan-tilt weigh about 800 g, so choose one that holds 2 kg or more. About 1,000 yen |
+| [buy:box-ip65] | Waterproof box (**IP65**, about 11.5×9×5.5 cm) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+IP65+115x90x55) · [AliExpress](https://www.aliexpress.com/w/wholesale-waterproof-junction-box-115x90x55.html) | One whose lid has a rubber gasket and closes with screws. Holds the breadboard, step-down module and MOSFET modules. About 600 yen |
+| [buy:nut] | 1/4-inch nut (for cameras) and washer | 1 set | [Amazon](https://www.amazon.co.jp/s?k=1%2F4%E3%82%A4%E3%83%B3%E3%83%81+%E3%83%8A%E3%83%83%E3%83%88+%E3%82%AB%E3%83%A1%E3%83%A9) · [AliExpress](https://www.aliexpress.com/w/wholesale-camera-1-4-inch-nut.html) | Fixes the bottom of the box to the ball head. Put a rubber washer inside the box too |
 | [buy:safetywire] | Safety wire (for cameras) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%AB%E3%83%A1%E3%83%A9+%E8%90%BD%E4%B8%8B%E9%98%B2%E6%AD%A2%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC) · [AliExpress](https://www.aliexpress.com/w/wholesale-camera-safety-wire.html) | Ties the box to the handrail, so it does not fall even if the clamp comes off |
-| [buy:ties] | Cable ties | A few | [Amazon](https://www.amazon.co.jp/s?k=%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89+%E8%80%90%E5%80%99%E6%80%A7) · [AliExpress](https://www.aliexpress.com/w/wholesale-uv-resistant-cable-ties.html) | Fix the tube and wires to the handrail |
+| [buy:ties] | Cable ties | A few | [Amazon](https://www.amazon.co.jp/s?k=%E7%B5%90%E6%9D%9F%E3%83%90%E3%83%B3%E3%83%89+%E8%80%90%E5%80%99%E6%80%A7) · [AliExpress](https://www.aliexpress.com/w/wholesale-uv-resistant-cable-ties.html) | Fix the conduit and cables to the handrail. Black ones that stand up to sunlight |
+
+### For waterproofing
+
+| Bought | Item | How many | Where to buy | Notes |
+| --- | --- | --- | --- | --- |
+| [buy:waterbox] | Waterproof box (**IP65**, about 20×15×10 cm) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+IP65+200x150x100) · [AliExpress](https://www.aliexpress.com/w/wholesale-waterproof-junction-box-200x150x100.html) | The "water box". Holds the pump and valve and stands on the floor. With a clear lid you see leaks at once. About 1,500 yen |
+| [buy:glands] | Cable glands PG9 (for 4–8 mm cables) and PG16 (for 10–14 mm) | 6 PG9, 1 PG16 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%89+PG9+PG16+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://www.aliexpress.com/w/wholesale-pg9-pg16-cable-gland.html) | Parts that fit in a hole in the box and squeeze rubber round the cable. A set of mixed sizes is about 1,000 yen |
+| [buy:pf28] | PF conduit 28 (28 mm inside) and a PF conduit connector 28 | 1.5 m, 1 connector | [Amazon](https://www.amazon.co.jp/s?k=PF%E7%AE%A1+28+%E3%82%B3%E3%83%8D%E3%82%AF%E3%82%BF) · [AliExpress](https://www.aliexpress.com/w/wholesale-flexible-corrugated-conduit-28mm.html) | The protective pipe that gathers the wires and hose into one. Choose one for outdoor use that stands up to sunlight. Also in the electrical section of DIY shops. About 1,000 yen |
+| [buy:cable4c] | Round 4-core cable (VCTF 0.3 mm², about 5 mm thick) | 3 m | [Amazon](https://www.amazon.co.jp/s?k=VCTF+0.3sq+4%E8%8A%AF+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-4-core-round-cable-22awg.html) | For the AI camera (60 cm) and for the pump and valve (2 m) |
+| [buy:cable2c] | Round 2-core cable (VCTF 0.75 mm², about 6.6 mm thick) | From the indoor socket to the box, plus 1 m | [Amazon](https://www.amazon.co.jp/s?k=VCTF+0.75sq+2%E8%8A%AF+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB) · [AliExpress](https://www.aliexpress.com/w/wholesale-2-core-round-cable-18awg.html) | Carries the 12 V from indoors to the box |
+| [buy:dcpair] | DC jack and DC plug screw terminals (5.5×2.1 mm) | 1 of each | [Amazon](https://www.amazon.co.jp/s?k=DC%E3%83%97%E3%83%A9%E3%82%B0+DC%E3%82%B8%E3%83%A3%E3%83%83%E3%82%AF+%E7%AB%AF%E5%AD%90%E5%8F%B0+5.5x2.1) · [AliExpress](https://www.aliexpress.com/w/wholesale-dc-power-plug-jack-screw-terminal-5.5x2.1.html) | For the two ends of the 12 V cable: the jack indoors, the plug at the box |
+| [buy:stepdrill] | Step drill bit (up to about 35 mm) | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B9%E3%83%86%E3%83%83%E3%83%97%E3%83%89%E3%83%AA%E3%83%AB+35mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-step-drill-bit-35mm.html) | Makes round holes in the boxes: 16 mm for PG9, 22 mm for PG16, 34 mm for the PF conduit connector |
+| [buy:sealant] | Self-fusing tape and silicone sealant (oxime or alkoxy type) | 1 of each | [Amazon](https://www.amazon.co.jp/s?k=%E8%87%AA%E5%B7%B1%E8%9E%8D%E7%9D%80%E3%83%86%E3%83%BC%E3%83%97+%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%BC%E3%83%A9%E3%83%B3%E3%83%88+%E8%84%B1%E3%82%A2%E3%83%AB%E3%82%B3%E3%83%BC%E3%83%AB%E5%9E%8B) · [AliExpress](https://www.aliexpress.com/w/wholesale-self-fusing-silicone-tape.html) | Close the gaps. Do not choose sealant that smells of vinegar (acetic type): it rusts metal |
+| [buy:rubberwasher] | Rubber washers (for 1/4 inch) and heat-shrink tubing | 1 set | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B4%E3%83%A0%E3%83%AF%E3%83%83%E3%82%B7%E3%83%A3%E3%83%BC+6mm+%E7%86%B1%E5%8F%8E%E7%B8%AE%E3%83%81%E3%83%A5%E3%83%BC%E3%83%96+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://www.aliexpress.com/w/wholesale-rubber-washer-m6.html) | Stop water at the bottom screw hole, and cover the soldered joints |
+| [buy:silicagel] | Desiccant (silica gel) | 5 packets | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B7%E3%83%AA%E3%82%AB%E3%82%B2%E3%83%AB+%E4%B9%BE%E7%87%A5%E5%89%A4+%E5%B0%8F%E8%A2%8B) · [AliExpress](https://www.aliexpress.com/w/wholesale-silica-gel-packets.html) | Takes the damp out of the boxes, so the front of the lens does not mist up |
 
 ## Making the pan-tilt and water
 
@@ -129,13 +146,13 @@ A Pico pin gives only 3.3 V and a tiny current, so it cannot run the servos, pum
 | Power | How it is made | What uses it |
 | --- | --- | --- |
 | 12 V | The AC adapter | The pump and valve (the MOSFET modules switch them on and off) |
-| 5 V | The step-down module makes it from 12 V | The two servos and the Pico's VSYS |
+| 5 V | The step-down module makes it from 12 V | The two servos, the AI camera and the Pico's VSYS |
 
 First, set the step-down module's output to 5 V. If you connect the servos or the Pico before setting it, nearly 12 V reaches them and they break.
 
 1. Push the AC adapter's plug into the DC jack screw terminal, and fix the terminal's + to the module's IN+ and − to IN−
 2. Plug the adapter into the wall, set the multimeter to DC voltage (V⎓) and touch the probes to OUT+ and OUT−
-3. Turn the small screw on top of the blue part with a screwdriver. Stop at **5.0 V** (on most modules, turning it left lowers the voltage)
+3. Turn the small screw on top of the blue part with a screwdriver. Stop at **5.0 V** (on most modules, turning it left lowers the voltage). If there are two blue parts, it is the one that changes the voltage
 4. Unplug the adapter from the wall
 
 ![Wiring the pan-tilt and the water](images/en/aim-wiring.svg)
@@ -151,15 +168,16 @@ The figures also show the two MOSFET modules, the pump and the valve, which you 
 | Bottom − rail | The Pico pin 38 (GND) column |
 | Schottky diode 1N5819 | Side without the band to the bottom + rail, banded side to the Pico pin 39 (VSYS) column |
 | Pan servo orange, tilt servo orange | Pico pin 9 (GP6) column, pin 10 (GP7) column |
-| Servo red and brown (both servos) | Bottom + rail and − rail |
+| Servo red and brown (both servos) | Step-down module OUT+ and OUT− (three wires in each terminal, with the ones to the breadboard) |
 
 1. Unplug USB and unplug the AC adapter from the wall
 2. Connect the step-down module's OUT+ to the bottom + rail and OUT− to the bottom − rail (fix male–male wires in the screw terminals and push them in). Also push the capacitor in between the + and − rails
 3. Connect the bottom − rail to the pin 38 column (hole i). Push the 1N5819 diode in with the side without the band in the bottom + rail and the banded side in the pin 39 (VSYS) column
-4. Push three male–male wires into each servo connector (female) to extend it. Put the pan servo's orange in the pin 9 (GP6) column and the tilt servo's orange in the pin 10 (GP7) column (holes a or b), red in the bottom + rail and brown in the bottom − rail
+4. Push three male–male wires into each servo connector (female) to extend it. Put the pan servo's orange in the pin 9 (GP6) column and the tilt servo's orange in the pin 10 (GP7) column (holes a or b). Screw the two reds into the step-down module's OUT+ and the two browns into OUT−, together with the wires from step 2
 
 ![Video: wiring the pan-tilt, up to the servos turning](videos/en/servo-wiring.mp4)
 
+- Do not push the servos' red and brown into the breadboard rails. Each servo draws about 2 A as it starts moving, and the breadboard's thin springs get hot
 - Do not take the servos' 5 V from the Pico's 3V3 or VBUS. Servos draw a large current when they start moving, and the Pico stops
 - Join the GNDs (Pico, servos, step-down module). If they are not joined, the servos cannot read the signal
 
@@ -250,6 +268,8 @@ int main() {
 2. Open Serial Monitor. Every key is typed in the input box at the bottom and sent with Enter
 3. Sending `A` (capital) turns the pan servo, and `W` turns the tilt servo, 5 degrees at a time
 
+The DS3218 is strong, so while the power is on, keep your fingers out of the pan-tilt bracket.
+
 ```text
 Check: a d left/right, w s up/down (capitals = 5 degrees), f water
 aim pan 95 tilt 90              ← sent A (the pan servo turns)
@@ -287,13 +307,13 @@ The pump and the valve are 12 V, so MOSFET modules switch them on and off. A **M
 3. Also fix the DC jack screw terminal's + to the pump MOSFET module's VIN+ and − to VIN− (two wires each, with the ones to the step-down module). From that VIN+ and VIN−, run one wire each on to the valve MOSFET module's VIN+ and VIN−
 4. Fix the pump's + and − and the valve's two wires to OUT+ and OUT− on their own MOSFET modules, and put the legs of a 1N4007 diode into the same terminals (banded side in OUT+)
 5. Wrap sealing tape round the hose barbs and tighten them into the valve's two ports
-6. Join the tubes in this order: bottle → pump → valve → nozzle. The inlet tube goes down to the bottom of the bottle. Fix the nozzle to the tilt servo's bracket with a cable tie. Keep the valve near the pump (on the pan-tilt it is too heavy for the servos)
+6. Join the tubes in this order: bottle → pump → valve → nozzle. The inlet tube goes down to the bottom of the bottle. Fix the nozzle to the tilt servo's bracket with a cable tie. Keep the valve near the pump (on the pan-tilt its weight makes the head shake)
 
 ![Video: wiring the water, up to water coming out](videos/en/pump-wiring.mp4)
 
 - If the 1N4007 diode is the wrong way round, it shorts the adapter. If the pump does not run and the diode gets hot, unplug at once and turn the diode round
 - Which side of the pump is the inlet is shown by an arrow or IN/OUT on its body. Connect the valve so that the water flows the way the arrow on its body points (the wrong way round, it leaks even when closed)
-- If there is a tap on the balcony, you can connect a hose from the tap to the valve instead of the pump and bottle (the same layout as a farm with a water supply). Tap pressure pushes silicone tube off, so use a hose from the tap to the valve and tighten each joint with a hose clamp. Turn the tap off when not in use
+- If there is a tap on the balcony, you can connect a hose from the tap to the valve instead of the pump and bottle (the same layout as a farm with a water supply). Tap pressure pushes silicone tube off, so use pressure hose (about 8 mm inside, 13 mm outside) from the tap to the valve and tighten each joint with a hose clamp. Turn the tap off when not in use
 
 Put a bucket or a bowl in front of the nozzle and check that water comes out. You do not need to write the program again.
 
@@ -316,7 +336,7 @@ If the pump runs, the valve opens with a click, and water comes out of the nozzl
 
 ## Making the AI camera
 
-The camera is the **Grove Vision AI V2**, which has a chip for AI. **Put it in a small case on the pan-tilt head, right above the nozzle**. The AI camera finds "crow boxes" and "person boxes" and sends them to the Pico over I2C. The Pico moves the head until the crow is at "the place where the water hits" in the picture, and then sprays. It does not spray while a person is in view.
+The camera is the **Grove Vision AI V2**, which has a chip for AI. **Put it in a small waterproof box with a clear lid, on the pan-tilt head right above the nozzle**. The AI camera finds "crow boxes" and "person boxes" and sends them to the Pico over I2C. The Pico moves the head until the crow is at "the place where the water hits" in the picture, and then sprays. It does not spray while a person is in view.
 
 Because the camera moves with the nozzle, you get these benefits:
 
@@ -333,16 +353,16 @@ On the other hand, while the head is turned one way, it cannot see anywhere else
 | [buy:grove-ai] | Grove Vision AI Module V2 | 1 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=Grove+Vision+AI+Module+V2) · [AliExpress](https://www.aliexpress.com/w/wholesale-grove-vision-ai-v2.html) | Seeed's AI camera board (camera sold separately). About 2,500–3,500 yen (Switch Science and others) |
 | [buy:ov5647] | OV5647-62 FOV camera (for Raspberry Pi) | 1 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=OV5647+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A9%E3%82%BA%E3%83%91%E3%82%A4+62%E5%BA%A6) · [AliExpress](https://www.aliexpress.com/w/wholesale-ov5647-62-fov-camera.html) | A camera joined by a ribbon cable. About 8 dollars from Seeed |
 | [buy:header] | Pin headers (1 row, 7 pins) | 2 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | Solder them into the AI camera's XIAO holes |
-| [buy:usbc] | USB-C cable and USB charger (5 V, 1 A or more) | 1 set | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E5%85%85%E9%9B%BB%E5%99%A8+%E3%82%BB%E3%83%83%E3%83%88) · [AliExpress](https://www.aliexpress.com/w/wholesale-usb-c-cable-charger-5v.html) | Power for the AI camera. It moves with the head, so use a thin, flexible cable (1 m or more). Use the PC while you build it |
-| [buy:jumper-mf] | Male–female jumper wires (30 cm) | 3 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | Join the AI camera to the Pico. Long enough not to pull when the head moves |
-| [buy:headcase] | Small plastic case (bigger than 45×28×26 mm inside, up to about 55×35×35 mm outside) | 1 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%97%E3%83%A9%E3%82%B9%E3%83%81%E3%83%83%E3%82%AF%E3%82%B1%E3%83%BC%E3%82%B9+%E5%B0%8F%E5%9E%8B+%E9%9B%BB%E5%AD%90%E5%B7%A5%E4%BD%9C) · [AliExpress](https://www.aliexpress.com/w/wholesale-small-plastic-project-box.html) | Holds the AI board and camera on the pan-tilt head. Pick a light one. A small case from a 100-yen shop is fine |
+| [buy:usbc] | USB-C cable (one that carries data) | 1 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E3%83%87%E3%83%BC%E3%82%BF%E8%BB%A2%E9%80%81) · [AliExpress](https://www.aliexpress.com/w/wholesale-usb-c-data-cable.html) | Only for connecting to the PC (collecting photos, sending the model). On guard, the power comes from the 5 V inside the box, so no charger is needed |
+| [buy:jumper-mf] | Male–female jumper wires | 4 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | Cut them in half and fit them to the two ends of the 4-core cable (female at the AI camera, male at the Pico) |
+| [buy:headcase-ip65] | Small waterproof box with a clear lid (**IP65**, about 6.3×5.8×3.5 cm) | 1 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+IP65+%E9%80%8F%E6%98%8E+63x58x35) · [AliExpress](https://www.aliexpress.com/w/wholesale-clear-cover-waterproof-box-63x58x35.html) | Holds the AI board and camera on the pan-tilt head. The camera looks through the clear lid, so no lens hole is needed. About 500–1,000 yen |
 
 ### Getting the AI camera ready
 
 [role:sw]
 
 1. Lift the black latch of the AI camera's ribbon socket, push the camera's ribbon cable all the way in with the gold side facing the board, and close the latch
-2. Solder the pin headers into the XIAO holes on the back of the board (2 rows of 7) (Chapter 2). Use the printing beside the holes to find **D4 (SDA), D5 (SCL) and GND**
+2. Solder the pin headers into the XIAO holes on the back of the board (2 rows of 7) (Chapter 2). Use the printing beside the holes to find **D4 (SDA), D5 (SCL), GND and 5V** (5V is at the end of a row, next to GND)
 3. Connect it to the PC with USB-C and open [SenseCraft AI](https://sensecraft.seeed.cc/ai/) in Chrome. Choose **Grove Vision AI V2**, press **Connect** and choose the port that appears
 4. Choose a ready-made model (such as **Person Detection**, which finds people) and send it. Wait 1–2 minutes without closing the page
 5. If the camera's picture appears on the right and a box appears around you, it worked
@@ -468,31 +488,37 @@ vela --accelerator-config ethos-u55-64 --config vela_config.ini --system-config 
 
 [role:hw]
 
-Put the AI camera (board and camera) in a small case and fit it right above the nozzle. The camera is not left bare: only the lens looks out of a hole in the front of the case. With the case it weighs only about 30 g, so the MG90S servos can still move it.
+Put the AI camera (board and camera) in the waterproof box with a clear lid, and fit it right above the nozzle. The camera looks through the clear lid, so you do not make a lens hole. The only hole is the one for the cable.
 
-1. Make a hole for the lens (about 10 mm across) in the middle of the front of the case, and a hole in the back for the wires
-2. Fix the AI camera board to the bottom of the case with double-sided tape. Fix the camera inside the front, with double-sided tape, so the lens looks out of the front hole. Check on the SenseCraft AI screen that the picture is not upside down. The nozzle is right below, so fill the gap around the lens with hot glue or similar to keep the spray out
-3. Fix the case on top of the nozzle plate (the tilt servo's bracket) with double-sided tape and a cable tie. Run the nozzle under the case, so that from above the lens and the nozzle sit on one line (in the middle, left to right) and face the same way
-4. Make a loose loop of the 3 jumper wires and the USB-C cable behind the pan-tilt, and fix it to the base with a cable tie
-5. Before turning the power on, slowly turn the head by hand all the way left, right, up and down, and check that the wires do not pull and the case does not hit anything
+1. Make a 16 mm hole low on the back of the box with the step drill, and fit a PG9 cable gland (rubber ring outside the box, nut inside)
+2. Pour water on it while it is empty and check that the inside stays dry (see "Pouring water on it to check"). Put the AI camera in only after it passes
+3. Cut 60 cm of the 4-core cable and pass it through the gland. Cut the 4 male–female wires in half, solder the female halves to the end inside the box and the male halves to the other end, and cover the joints with heat-shrink tubing. Colours: red is 5V, black is GND, white is SDA, green is SCL
+4. Fix the AI camera board to the back of the box with double-sided tape. Fix the camera with foam double-sided tape, so far forward that the lens almost touches the clear lid (with a gap, reflections make the picture white). Push on the female ends as in the table in "Connecting it to the Pico", and put in 1 packet of desiccant
+5. Check on the SenseCraft AI screen that the picture is not upside down and the edge of the lid is not in it. Then unplug USB-C and screw the lid down. Tighten the gland until the cable does not move when you pull it
+6. Fix a piece of plastic along the top edge of the lid, sticking out about 2 cm, as a visor (fewer raindrops land in front of the lens)
+7. Fix the box on top of the nozzle plate (the tilt servo's bracket) with screws, or with double-sided tape and cable ties. Run the nozzle under the box, so that from above the lens and the nozzle sit on one line (in the middle, left to right) and face the same way
+8. Make a loose loop of the cable and tube behind the pan-tilt, and fix it to the base with a cable tie. Before turning the power on, slowly turn the head by hand all the way left, right, up and down, and check that nothing pulls and the box does not hit anything
 
 ### Connecting it to the Pico
 
 [role:hw]
 
-Connect the AI camera's 3 wires to the Pico.
+Connect the AI camera's 4-core cable to the breadboard.
 
 ![Wiring the AI camera to the Pico](images/en/ai-wiring.svg)
 
 ![Schematic of the AI camera and the Pico](images/en/ai-sch.svg)
 
-| AI camera (XIAO holes) | Pico | Pin number |
+| AI camera (XIAO holes) | Wire colour | Where to |
 | --- | --- | --- |
-| D4 (SDA) | GP12 | 16 |
-| D5 (SCL) | GP13 | 17 |
-| GND | GND | 38 |
+| D4 (SDA) | White | Pico pin 16 (GP12) column |
+| D5 (SCL) | Green | Pico pin 17 (GP13) column |
+| GND | Black | Bottom − rail |
+| 5V | Red | Bottom + rail (5 V) |
 
-Run the wires through the loop behind the pan-tilt and into the box. The AI camera takes its power from USB-C (the PC while you build it, a USB charger on the balcony).
+The AI camera takes its power from the same 5 V as the servos, so no USB-C cable has to go outside. The "5V" hole reaches the board's power through a diode, so the two supplies do not fight even while USB-C is connected to the PC.
+
+Do not put the red wire in the Pico's 3V3 or the AI camera's 3V3 hole.
 
 ## Aiming at crows
 
@@ -956,10 +982,10 @@ crow x 101 y 70 confidence 71 (person too)
 
 | What appears | Cause and fix |
 | --- | --- |
-| `AI camera not found` again and again | Check whether SDA (pin 16) and SCL (pin 17) are swapped, the GND, and the AI camera's USB-C power. Make sure you are using the XIAO holes, not the Grove socket |
+| `AI camera not found` again and again | Check whether SDA (pin 16) and SCL (pin 17) are swapped, the GND, and the AI camera's 5V (red wire). With the AC adapter unplugged, the AI camera has no power. Make sure you are using the XIAO holes, not the Grove socket |
 | Nothing appears (even when you show it a crow) | There is no model in the AI camera. Check on the SenseCraft AI page that a box appears round a crow |
-| `Lost the AI camera` | The AI camera's USB-C power went off. Plug it back in: `AI camera is back` appears and it goes back to guarding by itself |
-| `AI camera cannot see. Check the ribbon cable` | The camera's ribbon cable came out or is upside down. Unplug the AI camera's USB-C, reseat the ribbon cable, then plug USB-C back in (the AI camera looks for its camera at power-on). When fixed, `AI camera can see again` appears |
+| `Lost the AI camera` | The AI camera's 5V or GND wire came out. Put it back in: `AI camera is back` appears and it goes back to guarding by itself |
+| `AI camera cannot see. Check the ribbon cable` | The camera's ribbon cable came out or is upside down. Unplug the AC adapter, reseat the ribbon cable, then plug the adapter back in (the AI camera looks for its camera at power-on). When fixed, `AI camera can see again` appears |
 | `crow …` appears but the confidence is always low | Not enough training photos. Add photos taken on the balcony and train again |
 | People are shown as `crow` too | The class numbers of `crow` and `person` are swapped. Look at the order in `classes.txt` and fix `CROW` and `PERSON` |
 | `follow …` appears many times and the head swings back and forth | It moves too far each time. Make `GAIN` smaller (0.4, for example) |
@@ -1005,16 +1031,53 @@ spray pan 80 tilt 95
 
 ![How to fix it to the handrail (seen from the side)](images/en/mount.svg)
 
-1. Drill a 6.5 mm hole in the middle of the bottom of the box
-2. Pass the ball head's screw up through the hole and tighten it from inside the box with the washer and nut
-3. Fix the pan-tilt to the middle of the box lid with screws or double-sided tape. Pass the servo wires into the box through a small hole in the lid
-4. Clamp the super clamp onto the handrail, tighten it and attach the ball head. Turn the box so the camera and nozzle face **into your own balcony** (where crows come), and tighten the ball head's knob
-5. Pass the safety wire through the handrail and a hole in the box and fasten it
-6. Put the pump, valve and plastic bottle on the floor. Fix the tube from the valve along the handrail with cable ties and run it to the nozzle
-7. Plug the AC adapter into a socket indoors, and run the wire where rain does not reach it
+Once everything works indoors, make the boxes waterproof and fix it to the handrail. There are three boxes: the head box (AI camera), the lower box under the pan-tilt (Pico and the rest), and the water box on the floor (pump and valve). Drill the lower box and the water box while they are empty, pour water on them, and put the parts in only after you have checked that they stay dry.
+
+### Making holes in the boxes
+
+Rain collects on the lid, so make no cable holes there. The cables go in through the side that faces the handrail.
+
+Lower box:
+
+1. In the side facing the handrail, make four 16 mm holes in a row with the step drill. Fit PG9 cable glands with the rubber ring outside the box, and tighten the nuts from inside
+2. Drill a 6.5 mm hole in the middle of the bottom. Put the safety wire's loop on the ball head's screw, pass the screw up through the hole, and tighten it inside the box with the rubber washer, the metal washer and the nut, in that order
+3. Fix the pan-tilt to the middle of the lid with screws. Put silicone sealant round the screw holes before tightening
+
+Water box:
+
+1. Make a 34 mm hole high on one side and fit the PF conduit connector
+2. On the opposite side, make a 16 mm hole for the 12 V cable (PG9) and a 22 mm hole for the tube to the bottle (PG16), and fit the glands
+3. Make one 5 mm drain hole in a corner of the bottom. Even if a tube comes off, water does not collect
+4. The pump and valve go in later, raised about 1 cm off the bottom (on rubber feet or plastic spacers)
+
+### Pouring water on it to check
+
+1. Pass the cables and tubes you will use through the glands and tighten them. Wrap the two servo cables in self-fusing tape to make one round cable before passing them through. Fill any hole you are not using yet with a short piece of cable
+2. Spread tissue paper inside the box and close the lid, tightening the screws a little at a time in diagonal order
+3. Pour water on it from a watering can, from above and from the sides, for about 5 minutes. If you used sealant, wait a day until it has set
+4. Wipe the outside dry before opening it. If the tissue is dry, it passes
+
+| Where it is wet | Cause and fix |
+| --- | --- |
+| Round the lid | The gasket is out of its groove, or dirt is caught in it. Wipe it, refit it and tighten the screws in diagonal order |
+| Below a gland | The gland is not tight enough, or the cable is too thin. Wrap the cable in self-fusing tape to make it thicker and tighten again |
+| At the bottom screw or the lid screws | The rubber washer is missing, or the sealant has a gap. Take it off and seal it again |
+
+IP65 means it stands up to rain and spray. It does not stand up to being put under water or to a pressure washer. Nobody guarantees that a box you have drilled is still IP65, so always pour water on it and check for yourself.
+
+### Putting the parts in and fixing it to the handrail
+
+1. Put the pump and valve in the water box, solder them to the 4-core cable and cover the joints with heat-shrink tubing. Red and black are the pump's + and −, white and green are the valve
+2. Push the PF conduit into the water box's connector, and pass three things up through it: the tube, the 4-core cable and the 12 V cable. The 12 V cable enters through the gland on the opposite side of the water box
+3. Fix the breadboard, step-down module and MOSFET modules to the bottom of the lower box with double-sided tape, and put in 2 packets of desiccant. Pass the cables through the glands before connecting them: from the left, the 12 V, the pump and valve (4-core), the AI camera (4-core) and the two servo cables. Fit the DC plug to the end of the 12 V cable and push it into the DC jack inside the box. Tighten all the glands and the lid
+4. Clamp the super clamp onto the handrail, tighten it and attach the ball head. Turn the box so the camera and nozzle face **into your own balcony** (where crows come), and tighten the ball head's knob. Pass the other end of the safety wire round the handrail and fasten it
+5. Put the water box at the foot of the handrail, stand the PF conduit along an upright bar and fix it with 3 cable ties. Run the top of the conduit to just below the box, and wrap it in self-fusing tape to close it
+6. Tie the cables and tube that come out of the conduit into one bundle. Let the cables hang below the glands once before they go in (water running along a cable drips off at the low point). Only the tube and cable to the pan-tilt head keep a loose loop, for the head's movement
+7. Fit the DC jack to the indoor end of the 12 V cable and plug the AC adapter into it (match + and − with the plug at the box). Keep the adapter and the 100 V socket indoors, so that only the 12 V cable goes outside
 
 - Spray water only inside your own balcony. Narrow the head's range with `PAN_MIN` and the others so water does not go to the flat below, next door or the street
-- This prototype is not waterproof (the box and the case have holes, and the MG90S servos are not waterproof either). On rainy days, at night and while you are out, unplug it to stop it. Face the box's holes down or sideways so rain does not get in
+- At night and while you are out, unplug it to stop it. Before a typhoon, and on nights when it freezes, drain the pump and valve and bring everything indoors (a frozen pump or valve cracks)
+- Once a month, open the boxes, check that they are dry inside and change the desiccant. Wipe the water marks off the clear lid too
 - In blocks of flats, check the building rules on whether you may attach things to the handrail
 - You must not hurt or catch crows (Japan's Wildlife Protection and Hunting Management Act). This device is for startling them with water and keeping them away
 
@@ -1025,12 +1088,13 @@ The shape in this appendix is for checking how it works on your own balcony. To 
 | Part | Who | This appendix | Product |
 | --- | --- | --- | --- |
 | Mounting | [role:hw] | Clamp and ball head on a handrail | Brackets (U-bolts and so on) on a barn's posts, beams or scaffold pipes. One person can fit it from a stepladder |
-| Look | [role:hw] | Servos, tube and wires are outside | The pan-tilt also goes inside one cover. Only two things come out: the power cable and the hose |
+| Look | [role:hw] | The pan-tilt servos and tube are outside | The pan-tilt also goes inside one cover. Only two things come out: the power cable and the hose |
+| Wires and hose | [role:hw] | Gathered into one PF conduit, fixed to the handrail with cable ties | Cows chew them and catch their necks and horns on them, so gather them into one metal or rigid plastic pipe and fix it flat against the post with brackets. Leave no hanging loops. The pan-tilt's wires run only inside the cover |
 | Camera | [role:both] | One camera on the pan-tilt head (while the head is turned, it cannot see elsewhere) | A fixed wide-angle camera watches the whole area, and the head camera aims. If the fixed camera is also an AI camera, connect it to the Pico's other I2C (i2c1). The head camera's cable bends every time the head turns, so limit how far it turns and give the cable a loose loop |
-| Head case | [role:hw] | A small plastic case (not waterproof) | It takes rain and its own spray, so make it as waterproof as the box: a window with a gasket in front of the lens, the cable exit facing down and tightened with a cable gland, and a vent |
-| Pan-tilt | [role:hw] | MG90S | Stepper motors with quiet drivers. Little wears out, and they are less likely to startle cows (waterproof servos wear out their gears) |
+| Head case | [role:hw] | A waterproof box with a clear lid (IP65) | The window comes off for wiping, and is glass or a hard-coated sheet that does not scratch easily. The cable leaves downwards through a cable gland, and there is a vent |
+| Pan-tilt | [role:hw] | DS3218 waterproof servos | Stepper motors with quiet drivers. Little wears out, and they are less likely to startle cows (waterproof servos wear out their gears) |
 | Water | [role:hw] | PET bottle, pump and valve (can also try tap water) | Works with either a water supply or a tank. The unit always sprays through a solenoid valve, and a water supply connects straight to it (no pump, so it lasts longer). Where there is no water supply, a tank-and-pump set connects in its place (the pump runs only when spraying). The program is the same for both. Drain the water after spraying so it does not freeze. A rotary joint where the head turns, so the hose does not crack from bending |
-| Power | [role:hw] | AC adapter (indoors) | A waterproof power supply with the PSE mark, from the barn's 100 V |
+| Power | [role:hw] | A 12 V cable from an AC adapter indoors | A waterproof power supply with the PSE mark, from the barn's 100 V. Keep the supply and the 100 V wires out of the cows' reach and send only 12 V to the unit. The fuse goes at the supply end |
 | Circuit | [role:hw] | Breadboard | One circuit board (drawn in KiCad), with a fuse, protection against wiring the power backwards, and waterproof connectors. A vent in the box (against condensation) and a coating on the board (against rust) |
 | Setting the aim | [role:sw] | PC Serial Monitor | A phone screen or buttons |
 | What you can see | [role:both] | Serial Monitor | A lamp showing whether it is working (green, red), and a button to press for "stop for 1 hour" when working nearby |
@@ -1043,11 +1107,12 @@ Even when making it cheaper, do not cut the fuse, the PSE-marked power supply, t
 
 ## Summary
 
-- The Grove Vision AI V2, in a case on the pan-tilt head, sends the Pico the boxes of the crows and people it has learned, over I2C. It sprays only when there is a crow and no person
+- The Grove Vision AI V2, in a waterproof box with a clear lid on the pan-tilt head, sends the Pico the boxes of the crows and people it has learned, over I2C. It sprays only when there is a crow and no person
 - The pan-tilt is two servos (GP6, GP7). A 0.5–2.5 ms pulse every 20 ms sets the angle
 - The camera moves with the head, so it moves the head until the crow is at the place in the picture where the water hits (`TX`, `TY`), and then sprays
-- The pump and the valve are 12 V. MOSFET modules (GP22 and GP26) switch them on and off, each with a 1N4007 diode across it. The pump starts first, and the valve opens 0.3 seconds later. The 5 V for the servos and Pico is made from 12 V with a step-down module
+- The pump and the valve are 12 V. MOSFET modules (GP22 and GP26) switch them on and off, each with a 1N4007 diode across it. The pump starts first, and the valve opens 0.3 seconds later. The 5 V for the servos, AI camera and Pico is made from 12 V with a 5 A step-down module
 - Connect the AI camera to the Pico with the SDA and SCL on the XIAO holes (3.3 V), not the Grove socket (5 V)
+- It stands outdoors, so use waterproof boxes (IP65), cable glands and waterproof servos, and gather the wires and hose into one conduit. After drilling, pour water on the boxes and check them before putting the parts in
 - Spray only inside your own balcony, and limit the head's range in the program
 - To make it a product, change to brackets for barn posts, one cover, a long-lasting pan-tilt (stepper motors), a solenoid valve that works with a water supply or a tank, a box that does not collect condensation, a circuit board and setting the aim from a phone. Keep the NPU board for the AI to lower the cost
 
@@ -1081,4 +1146,12 @@ E: Water drops more the further it flies, so the nozzle points a little above th
 Q: At how many volts do the SDA and SCL of the AI camera's Grove 4-wire socket work?
 A: 5V | 5 | 5 V
 E: The Grove socket's SDA and SCL work at 5 V. Pico pins take only up to 3.3 V, so connect to the SDA and SCL on the XIAO holes (3.3 V).
+
+Q: On guard, which of the XIAO holes does the AI camera's power go into?
+A: 5V | the 5V hole | 5V hole
+E: The red wire brings 5 V from inside the box to the "5V" hole. USB-C is used only when you connect to the PC to collect photos or send the model.
+
+Q: Do you make the holes for the cables (cable glands) in the lid or in the side of the box?
+A: side | the side | in the side
+E: Rain collects on the lid, so make them in the side. If a cable hangs below the gland once before it goes in, water running along it does not get into the box.
 ```

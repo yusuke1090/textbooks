@@ -225,7 +225,7 @@ def aim():
     b += jp
     b += [wire(jpin["＋"], (jpin["＋"][0] + 30, jpin["＋"][1]))] + pwr(jpin["＋"][0] + 30, jpin["＋"][1], "12V", V12)
     b += [wire(jpin["−"], (jpin["−"][0] + 30, jpin["−"][1]))] + gnd(jpin["−"][0] + 30, jpin["−"][1])
-    up, upin, _ = ic(320, y0, 110, [("", "IN+"), ("", "IN−")], [("", "OUT+"), ("", "OUT−")], "U1", "降圧モジュール（LM2596）", pitch=40)
+    up, upin, _ = ic(320, y0, 110, [("", "IN+"), ("", "IN−")], [("", "OUT+"), ("", "OUT−")], "U1", "降圧モジュール（5A）", pitch=40)
     b += up
     b += [wire(upin["IN+"], (upin["IN+"][0] - 30, upin["IN+"][1]))] + pwr(upin["IN+"][0] - 30, upin["IN+"][1], "12V", V12)
     b += [wire(upin["IN−"], (upin["IN−"][0] - 30, upin["IN−"][1]))] + gnd(upin["IN−"][0] - 30, upin["IN−"][1])
@@ -241,13 +241,17 @@ def aim():
 
 def ai():
     pitch = 50
-    b, pp, h = box(150, 70, 100, 1, [(0, "16", "GP12"), (1, "17", "GP13"), (2, "38", "GND")], 3, pitch, "ピコ")
-    c, cp, _ = box(480, 70, 140, -1, [(0, "", "D4（SDA）"), (1, "", "D5（SCL）"), (2, "", "GND")], 3, pitch,
+    b, pp, _ = box(150, 70, 100, 1, [(0, "16", "GP12"), (1, "17", "GP13")], 2, pitch, "ピコ")
+    c, cp, h = box(480, 70, 140, -1, [(0, "", "D4（SDA）"), (1, "", "D5（SCL）"), (2, "", "GND"), (3, "", "5V")], 4, pitch,
                    "AI カメラ", "Grove Vision AI V2（XIAO 用の穴）")
     b += c
-    for a, z in (("GP12", "D4（SDA）"), ("GP13", "D5（SCL）"), ("GND", "GND")):
+    for a, z in (("GP12", "D4（SDA）"), ("GP13", "D5（SCL）")):
         b.append(wire(pp[a], cp[z]))
-    b.append(note(70 + h + 54, "SDA・SCL は 3.3V。ピコの中のプルアップ抵抗（gpio_pull_up）を使う。AI カメラの電気は USB-C から"))
+    xg, yg = cp["GND"]
+    b += [wire((xg, yg), (xg - 24, yg))] + gnd(xg - 24, yg)
+    xv, yv = cp["5V"]
+    b += [wire((xv, yv), (xv - 70, yv))] + pwr(xv - 70, yv, "5V", "#d93a3a")
+    b.append(note(70 + h + 54, "SDA・SCL は 3.3V。ピコの中のプルアップ抵抗（gpio_pull_up）を使う。5V は降圧モジュールから"))
     return svg(760, 70 + h + 74, "AI カメラとピコの回路図", b)
 
 

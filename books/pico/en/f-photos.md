@@ -75,7 +75,7 @@ The photos come from Wikimedia Commons. Authors and licences are listed below. T
 | Photo | Author | Licence |
 | --- | --- | --- |
 | [Large-billed crow (Osaka)](https://commons.wikimedia.org/wiki/File:Large-billed_crow_at_Tenn%C5%8Dji_Park,_Osaka,_Japan,_December_2023_-_4408.jpg) | Laitche | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| [Servo motor (SG90; the MG90S has the same shape)](https://commons.wikimedia.org/wiki/File:Tower_Pro_SG90_micro_servo_motor.jpg) | Suyash Dwivedi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [Servo motor (SG90)](https://commons.wikimedia.org/wiki/File:Tower_Pro_SG90_micro_servo_motor.jpg) | Suyash Dwivedi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 
 ## Appendix I. Building a cow behaviour sensor
 

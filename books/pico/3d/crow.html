@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>カラス撃退のシステム（3D）</title>
 <!-- 付録H「カラス撃退のシステムを作る」の出来上がりの 3D。?en で英語。寸法は cm（手すりの高さ 108cm、箱 11.5×9×5.5cm）。
-     形は付録H の「ベランダの手すりに付ける」と images/mount.svg に合わせる: 手すり → スーパークランプ → 自由雲台 → 箱（ふたの真ん中に首振り）、床にポンプ・電磁弁・ペットボトル。
-     AI カメラは小さなケースに入れて首振りの頭（ノズルの真上）に。箱は雲台で、カラスの来る左の手すりのほうへ回してある。🧴 タンク・🚰 水道 で、水の取り方を切り替える -->
+     形は付録H の「ベランダの手すりに付ける」と images/mount.svg に合わせる: 手すり → スーパークランプ → 自由雲台 → 下の箱（防水。ふたの真ん中に首振り）、床に水の箱（防水。ポンプと電磁弁）とペットボトル。
+     AI カメラは透明なふたの防水の箱に入れて首振りの頭（ノズルの真上）に。線は箱のうしろの面のグランドから入れ、線とチューブは保護管（PF管）1本にまとめる。AC アダプターは部屋の中。
+     下の箱は雲台で、カラスの来る左の手すりのほうへ回してある。🧴 タンク・🚰 水道 で、水の取り方を切り替える -->
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe2ee; font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; touch-action: none; }
@@ -51,42 +52,45 @@ if (EN) { document.documentElement.lang = "en"; document.title = "Crow-chasing s
 const T = EN
   ? { tank: "🧴 Tank", tap: "🚰 Tap", inside: "📦 Inside", explode: "🧩 Exploded", play: "▶ Play", stop: "■ Stop", whole: "🏠 Whole", near: "🔍 Device", hint: "Drag to turn · tap a part for its name and size · the blue pyramid is what the camera sees",
       tankInfo: ["🧴 Tank", "The pump draws water from the bottle (a tank in a barn) and pushes it to the valve. It starts 0.3 s before each spray"],
-      tapInfo: ["🚰 Tap water", "The hose from the faucet goes straight to the valve. No pump. The program is the same (the pump's MOSFET has nothing connected, so it only lights up)"] }
+      tapInfo: ["🚰 Tap water", "The hose from the faucet goes into the water box, straight to the valve. No pump. The program is the same (the pump's MOSFET has nothing connected, so it only lights up)"] }
   : { tank: "🧴 タンク", tap: "🚰 水道", inside: "📦 箱の中", explode: "🧩 分解", play: "▶ 動かす", stop: "■ 止める", whole: "🏠 全体", near: "🔍 装置", hint: "ドラッグで回す・部品を押すと名前と寸法・青い四角すいはカメラに写る所",
       tankInfo: ["🧴 タンク", "ボトル（牛舎ではタンク）の水を、ポンプが吸い上げて電磁弁へ押し出す。ポンプは水を出す 0.3秒前から回る"],
-      tapInfo: ["🚰 水道", "蛇口からのホースを、電磁弁にそのままつなぐ。ポンプはいらない。プログラムは同じ（ポンプの MOSFET は、何もつながっていないので光るだけ）"] };
+      tapInfo: ["🚰 水道", "蛇口からのホースを、水の箱の電磁弁にそのままつなぐ。ポンプはいらない。プログラムは同じ（ポンプの MOSFET は、何もつながっていないので光るだけ）"] };
 // 部品: [名前, 役目]（日本語・英語）、5つ目は寸法（[日本語, 英語] か、どちらも同じ文字）
 const PARTS = {
   rail: ["手すり", "ベランダの手すり。クランプで挟んで付ける。カラスもよくとまる", "Handrail", "The balcony handrail. The clamp grips it, and crows like to perch on it", ["太さ 50mm・床から上まで 1,105mm（この 3D）", "50 mm thick, 1,105 mm from the floor to the top (in this 3D)"]],
   clamp: ["スーパークランプ", "手すりを挟んで、下のつまみのねじで締める", "Super clamp", "Grips the handrail; tighten the screw below", ["挟める幅 15〜50mm", "Grips 15–50 mm"]],
   ballhead: ["ミニ自由雲台", "箱をカラスの来るほうへ向けて、つまみで止める。箱の底にナットで付ける", "Mini ball head", "Turns the box toward where crows come and locks with the knob. Bolted to the box bottom", ["ねじ 1/4 インチ", "1/4-inch screw"]],
-  box: ["箱（ふた付き）", "中にブレッドボードと、降圧・MOSFET のモジュール。ふたの真ん中に首振り", "Box with lid", "Holds the breadboard and the buck and MOSFET modules. The pan-tilt sits in the middle of the lid", "115 × 90 × 55 mm"],
+  box: ["下の箱（防水・IP65）", "ふたにゴムのパッキンが付いた箱。ピコ・降圧・MOSFET が入る。雨のたまるふたには線の穴をあけず、うしろの面のグランドから入れる", "Lower box (waterproof, IP65)", "A box with a rubber gasket under its lid. Holds the Pico, buck and MOSFET modules. No cable holes in the lid, where rain collects: cables enter through the glands at the back", "115 × 90 × 55 mm"],
+  glands: ["ケーブルグランド PG9", "線のまわりをゴムで締めて、雨を止める。左から 12V、ポンプと電磁弁、AI カメラ、サーボ", "Cable glands PG9", "Squeeze rubber round each cable to keep rain out. From the left: 12 V, pump and valve, AI camera, servos", ["4〜8mm の線用・穴は 16mm", "For 4–8 mm cables, 16 mm holes"]],
   breadboard: ["ブレッドボード", "ピコと線を差してつなぐ。はんだ付けしない", "Breadboard", "Holds the Pico and the wires, no soldering", ["約 82 × 55 × 8.5 mm", "About 82 × 55 × 8.5 mm"]],
   pico: ["ピコ", "カメラが見つけた場所から首振りの角度を決めて、水を出す", "Pico", "Decides the pan and tilt angles from the spot the camera found, then fires the water", "51 × 21 mm"],
-  buck: ["降圧モジュール（LM2596）", "12V から、サーボとピコの 5V を作る", "Buck module (LM2596)", "Makes 5 V for the servos and the Pico from 12 V", ["約 43 × 21 × 14 mm", "About 43 × 21 × 14 mm"]],
+  buck: ["降圧モジュール（5A）", "12V から、サーボ・AI カメラ・ピコの 5V を作る。サーボの赤と茶は、ここのねじ端子に直接", "Buck module (5 A)", "Makes 5 V for the servos, AI camera and Pico from 12 V. The servos' red and brown go straight to its screw terminals", ["約 54 × 23 × 15 mm", "About 54 × 23 × 15 mm"]],
   mosfet: ["MOSFET モジュール（ポンプ）", "GP22 の合図で 12V のポンプを入れたり切ったりする。回す間は赤く光る", "MOSFET module (pump)", "Switches the 12 V pump on GP22's signal. Lights red while the pump runs", ["約 34 × 17 × 12 mm", "About 34 × 17 × 12 mm"]],
   mosfet2: ["MOSFET モジュール（電磁弁）", "GP26 の合図で 12V の電磁弁を開けたり閉めたりする。水を出す間は赤く光る", "MOSFET module (valve)", "Opens and closes the 12 V valve on GP26's signal. Lights red while spraying", ["約 34 × 17 × 12 mm", "About 34 × 17 × 12 mm"]],
   cap: ["電解コンデンサ 470µF", "サーボが動き出すときの、5V の落ち込みをならす", "Capacitor 470 µF", "Smooths the 5 V dip when the servos start", ["直径 約 10mm・高さ 約 13mm", "About 10 mm across, 13 mm tall"]],
-  jack: ["DC ジャックのねじ端子", "AC アダプターの 12V が入る所", "DC jack terminal", "Where the adapter's 12 V comes in", ["プラグ 5.5 × 2.1 mm 用", "For a 5.5 × 2.1 mm plug"]],
+  jack: ["DC ジャックとプラグ", "部屋から来た 12V のケーブルを、ここで差す。抜けば、箱ごと外せる", "DC jack and plug", "Where the 12 V cable from indoors plugs in. Unplug it to take the whole box off", ["プラグ 5.5 × 2.1 mm", "5.5 × 2.1 mm plug"]],
   jumpers: ["ジャンパーワイヤー", "ブレッドボードと、モジュール・サーボをつなぐ", "Jumper wires", "Connect the breadboard to the modules and servos", ["長さ 10〜20cm", "10–20 cm long"]],
-  pan: ["首振り・左右（サーボ GP6）", "MG90S で左右に回る", "Pan (servo on GP6)", "An MG90S turns it left and right", ["サーボ 約 22.8 × 12.2 × 28.5 mm", "Servo about 22.8 × 12.2 × 28.5 mm"]],
-  tilt: ["首振り・上下（サーボ GP7）", "MG90S で上下に向く", "Tilt (servo on GP7)", "An MG90S points it up and down", ["サーボ 約 22.8 × 12.2 × 28.5 mm", "Servo about 22.8 × 12.2 × 28.5 mm"]],
+  pan: ["首振り・左右（サーボ GP6）", "防水サーボ DS3218 で左右に回る", "Pan (servo on GP6)", "A DS3218 waterproof servo turns it left and right", ["サーボ 約 40 × 20 × 40.5 mm", "Servo about 40 × 20 × 40.5 mm"]],
+  tilt: ["首振り・上下（サーボ GP7）", "防水サーボ DS3218 で上下に向く", "Tilt (servo on GP7)", "A DS3218 waterproof servo points it up and down", ["サーボ 約 40 × 20 × 40.5 mm", "Servo about 40 × 20 × 40.5 mm"]],
+  servowires: ["サーボの線", "2本を自己融着テープで丸く巻いて、1つのグランドから入れる", "Servo cables", "The two are wrapped in self-fusing tape into one round cable and enter through one gland"],
   nozzle: ["ノズル", "チューブの先。上下のサーボの台に結束バンドで止める", "Nozzle", "The end of the tube, zip-tied to the tilt plate", ["穴 1〜2mm", "1–2 mm hole"]],
-  cam2: ["カメラ OV5647", "頭のケースに入れ、ノズルの真上からノズルと同じ向きを見る。AI の基板と帯の線でつなぐ", "OV5647 camera", "In the head case right above the nozzle, looking the same way. Joined to the AI board by a ribbon cable", ["約 25 × 24 mm", "About 25 × 24 mm"]],
-  ai: ["AI の基板", "Grove Vision AI V2。頭のケースに入れる。カラスと人の枠を、3本の線（I2C）でピコへ送る", "AI board", "Grove Vision AI V2, in the head case. Sends crow and person boxes to the Pico over 3 wires (I2C)", ["約 40 × 20 mm", "About 40 × 20 mm"]],
-  headcase: ["頭のケース", "AI の基板とカメラを入れる小さなプラスチックのケース。前の穴からレンズを出す。ノズルの真上に、柱4本で止める", "Head case", "A small plastic case for the AI board and camera. The lens looks out of a hole in front. Fixed right above the nozzle on four posts", ["約 50 × 32 × 30 mm", "About 50 × 32 × 30 mm"]],
-  aiwires: ["AI カメラの線（I2C）", "SDA・SCL・GND の3本。首が動いても引っぱられないように、ゆるい輪にして箱の中のピコへ", "AI camera wires (I2C)", "SDA, SCL and GND. A loose loop so they do not pull when the head moves, then into the box to the Pico", ["長さ 30cm", "30 cm long"]],
-  usb: ["USB-C のケーブル", "AI カメラの電源。首振りのうしろでゆるい輪にして、部屋の USB の充電器へ", "USB-C cable", "Powers the AI camera. A loose loop behind the pan-tilt, then to a USB charger indoors"],
+  cam2: ["カメラ OV5647", "頭の箱の透明なふた越しに、ノズルと同じ向きを見る。AI の基板と帯の線でつなぐ", "OV5647 camera", "Looks the same way as the nozzle through the clear lid of the head box. Joined to the AI board by a ribbon cable", ["約 25 × 24 mm", "About 25 × 24 mm"]],
+  ai: ["AI の基板", "Grove Vision AI V2。カラスと人の枠を、I2C でピコへ送る。電気は下の箱の 5V から", "AI board", "Grove Vision AI V2. Sends crow and person boxes to the Pico over I2C. Powered from the 5 V in the lower box", ["約 40 × 20 mm", "About 40 × 20 mm"]],
+  headcase: ["頭の箱（防水・透明なふた）", "AI の基板とカメラを入れる IP65 の箱。レンズの穴はなく、透明なふた越しに見る。上のひさしで、雨の粒が付きにくい", "Head box (waterproof, clear lid)", "An IP65 box for the AI board and camera. No lens hole: it looks through the clear lid. The visor keeps raindrops off", ["約 63 × 58 × 35 mm", "About 63 × 58 × 35 mm"]],
+  aiwires: ["AI カメラのケーブル（4芯）", "5V・GND・SDA・SCL の4本が1本に入っている。首が動く分だけ、ゆるい輪にする", "AI camera cable (4-core)", "Holds 5 V, GND, SDA and SCL in one cable. A loose loop, just enough for the head to move", ["太さ 約 5mm・長さ 60cm", "About 5 mm thick, 60 cm long"]],
+  waterbox: ["水の箱（防水・IP65）", "ポンプと電磁弁を、底から少し浮かせて入れる。底のすみに水抜きの穴。透明なふたなら、水もれがすぐわかる", "Water box (waterproof, IP65)", "Holds the pump and valve, raised a little off the bottom. A drain hole in one corner. With a clear lid you see leaks at once", "200 × 150 × 100 mm"],
+  conduit: ["保護管（PF管 28）", "チューブ・12V・ポンプと電磁弁の線を1本にまとめて、手すりの縦の棒に止める。牛のいる所（売る物）では、かまれない金属の管にして柱にぴったり留める", "Conduit (PF 28)", "Gathers the tube, 12 V and the pump and valve cable into one, fixed to an upright bar. Near cows (the product), use a metal pipe they cannot chew, flat against the post", ["内径 28mm・外径 36.5mm", "28 mm inside, 36.5 mm outside"]],
   pump: ["ポンプ（RS-385、12V）", "ペットボトルの水を吸って、電磁弁へ押し出す。撃つ 0.3秒前から回る", "Pump (RS-385, 12 V)", "Draws water from the bottle and pushes it to the valve. Starts 0.3 s before each shot", ["約 90 × 40 × 35 mm", "About 90 × 40 × 35 mm"]],
   bottle: ["2L のペットボトル", "水を入れておく。吸う口のチューブを底まで入れる", "2 L bottle", "Holds the water. The suction tube reaches the bottom", ["直径 約 105mm・高さ 約 310mm", "About 105 mm across, 310 mm tall"]],
-  hose: ["チューブ", "手すりに結束バンドで止めて、ノズルまで通す", "Tube", "Zip-tied along the railing up to the nozzle", ["内径 8mm・外径 約 12mm・長さ 2m", "8 mm inside, about 12 mm outside, 2 m long"]],
+  hose: ["チューブ", "保護管の中を通って、ノズルまで。管の上からノズルまでは、首が動く分のゆるい輪", "Tube", "Runs inside the conduit up to the nozzle. Above the conduit it has a loose loop for the head's movement", ["内径 8mm・外径 約 12mm", "8 mm inside, about 12 mm outside"]],
   faucet: ["蛇口（水道）", "水道の圧で水が来るので、ポンプはいらない。使わないときは閉める", "Faucet (tap water)", "Tap pressure pushes the water, so no pump is needed. Turn it off when not in use"],
-  taphose: ["ホース（水道）", "蛇口から電磁弁へ。水道の圧でシリコンチューブは外れるので、ホースにして継ぎ目をホースバンドで締める", "Hose (tap water)", "From the faucet to the valve. Tap pressure pushes silicone tube off, so use hose and tighten the joints with hose clamps", ["内径 15mm くらい", "About 15 mm inside"]],
+  taphose: ["耐圧ホース（水道）", "蛇口から水の箱の電磁弁へ。水道の圧でシリコンチューブは外れるので、耐圧ホースにして継ぎ目をホースバンドで締める", "Pressure hose (tap water)", "From the faucet to the valve in the water box. Tap pressure pushes silicone tube off, so use pressure hose and tighten the joints with hose clamps", ["内径 8mm・外径 13mm くらい", "About 8 mm inside, 13 mm outside"]],
   valve: ["電磁弁（12V・直動式・ふだんは閉じる）", "電気が流れている間だけ開いて、水をノズルへ通す。水道なら、蛇口からのホースをここにつなぐ", "Solenoid valve (12 V, direct-acting, normally closed)", "Opens only while powered, letting water through to the nozzle. On tap water, the hose from the faucet connects here"],
-  pumpcable: ["ポンプの線", "ポンプの MOSFET モジュールの OUT＋・OUT− へ", "Pump wires", "To the pump MOSFET module's OUT+ and OUT−"],
-  valvecable: ["電磁弁の線", "電磁弁の MOSFET モジュールの OUT＋・OUT− へ", "Valve wires", "To the valve MOSFET module's OUT+ and OUT−"],
-  wire: ["落下防止ワイヤー", "クランプが外れても、箱が下に落ちない", "Safety wire", "Keeps the box from falling if the clamp slips"],
-  adapter: ["AC アダプター 12V 3A", "部屋のコンセントへ。線は雨のかからない所を通す", "AC adapter 12 V 3 A", "Plugs in indoors. Keep the cord out of the rain", ["プラグ 5.5 × 2.1 mm", "5.5 × 2.1 mm plug"]],
+  watercable: ["ポンプと電磁弁のケーブル（4芯）", "赤と黒がポンプ、白と緑が電磁弁。保護管を通って、下の箱の MOSFET モジュールの OUT へ", "Pump and valve cable (4-core)", "Red and black for the pump, white and green for the valve. Runs through the conduit to the MOSFET modules' OUT in the lower box", ["太さ 約 5mm", "About 5 mm thick"]],
+  power: ["12V のケーブル（2芯）", "部屋の AC アダプターから、水の箱と保護管を通って下の箱へ。外へ出る電気は 12V だけ", "12 V cable (2-core)", "From the adapter indoors, through the water box and conduit to the lower box. Only 12 V goes outside", ["太さ 約 6.6mm", "About 6.6 mm thick"]],
+  wire: ["落下防止ワイヤー", "クランプが外れても、箱が下に落ちない。輪を、箱の底のねじにはさんである", "Safety wire", "Keeps the box from falling if the clamp slips. Its loop is held by the screw under the box"],
+  adapter: ["AC アダプター 12V 5A", "部屋の中に置く。100V は外に出さない", "AC adapter 12 V 5 A", "Stays indoors. The 100 V never goes outside", ["プラグ 5.5 × 2.1 mm", "5.5 × 2.1 mm plug"]],
   crow: ["カラス", "手すりにとまったカラスに水をかけて、追い払う（傷つけない）", "Crow", "Sprayed with water to chase it off from the rail (never harmed)", ["全長 約 57cm（ハシブトガラス）", "About 57 cm long (jungle crow)"]],
   water: ["水", "本当は 0.3秒だけ。ここでは、ゆっくりにして見せている", "Water", "Really just 0.3 s; shown here in slow motion"],
 };
@@ -178,6 +182,7 @@ mesh(BOX(233, 4, 200), concrete, scene, 53.5, -2, 80);
 mesh(BOX(233, 10, 14), curb, scene, 53.5, 5, -3);
 mesh(BOX(14, 10, 183), curb, scene, SIDE_X - 3, 5, 88.5);
 mesh(BOX(233, 2.5, 6), alu, scene, 53.5, 1.25, 177);   // 部屋の入り口のサッシ
+mesh(BOX(233, 4, 40), mat(0xb98d5f, { roughness: 0.7 }), scene, 53.5, 0.5, 200);   // 部屋の床（上は y=2.5）
 mesh(CYL(2.5, 230, "x", 32), alu, scene, 55, RAIL_Y, 0, "rail");
 mesh(CYL(2.5, 180, "z", 32), alu, scene, SIDE_X, RAIL_Y, 90, "rail");
 mesh(new THREE.SphereGeometry(2.5, 24, 16), alu, scene, SIDE_X, RAIL_Y, 0, "rail");
@@ -219,11 +224,25 @@ mesh(BOX(3.2, 2.4, 180), alu, scene, SIDE_X, 11.2, 90, "rail");
   scene.add(tag(h, "ballhead"));
 }
 
-// ---------- 箱（15×10×7cm）: 底 y=112.4、z=5〜15。前の面（+z）にカメラの窓 ----------
+// ---------- 下の箱（11.5×9×5.5cm）: 底 y=112.4、z=5.5〜14.5。うしろの面（手すりの側）にグランド4つ ----------
 const B = { x: 0, y0: 112.4, z: 10, w: 11.5, h: 5.5, d: 9, t: 0.25 };
 const FY = B.y0 + B.t, LID_TOP = B.y0 + B.h + 0.6;
 const PX = 0, PZ = 10.5;   // 首振りの軸: ふたの真ん中
-const boxMats = [mat(0xeef2f4, { roughness: 0.5, transparent: true, opacity: 0.96 }), mat(0xdde5ea, { roughness: 0.5, transparent: true, opacity: 0.96 })];
+// 「箱の中」で透ける材質: 下の箱・そのふた・頭の箱・水の箱（押した箱だけ光るように、別々にする）
+const boxMats = [0xeef2f4, 0xdde5ea, 0xeef2f4, 0xe6ebee].map((c) => mat(c, { roughness: 0.5, transparent: true, opacity: 0.96 }));
+const clearM = () => mat(0xd8ecf6, { roughness: 0.06, transparent: true, opacity: 0.24, depthWrite: false });   // 透明なふた
+const GLAND_Y = B.y0 + 3.7, GLAND_X = [-4.0, -1.4, 1.2, 3.8];   // 左から 12V・水（4芯）・AI カメラ（4芯）・サーボ
+// ケーブルグランド: 面の外へ（d は軸の向き、±1）。r は線の太さ
+function gland(parent, x, y, z, axis, d, part, k = 1) {
+  const g = new THREE.Group(), m = mat(0x17181b, { roughness: 0.55 }), put = (o, t) => { o.position[axis] = t * d; };
+  g.position.set(x, y, z);
+  put(mesh(CYL(0.95 * k, 0.35, axis, 6), m, g), 0.18);
+  put(mesh(CYL(0.72 * k, 0.6, axis, 24), m, g), 0.6);
+  put(mesh(CYL(0.85 * k, 0.6, axis, 6), m, g), 1.1);
+  put(mesh(CYL(0.6 * k, 0.3, axis, 20), m, g), 1.5);
+  put(mesh(CYL(0.9 * k, 0.4, axis, 6), m, g), -0.45);   // 箱の中のナット
+  parent.add(tag(g, part));
+}
 const boxG = new THREE.Group();
 let lid;
 {
@@ -235,6 +254,7 @@ let lid;
   mesh(BOX(w, h, t), m, boxG, 0, yc, zf);
   lid = mesh(RB(w + 0.4, 0.6, d + 0.4, 0.2), boxMats[1], boxG, 0, y0 + h + 0.3, B.z);
   devIn.add(tag(boxG, "box"));
+  for (const x of GLAND_X) gland(devIn, x, GLAND_Y, B.z - d / 2, "z", -1, "glands");
 }
 
 // ---------- 箱の中: ブレッドボード・ピコ・降圧・MOSFET・コンデンサ・DC ジャック ----------
@@ -243,7 +263,7 @@ devIn.add(inner);
 const BT = FY + 0.85;   // ブレッドボードの上
 let led, led2;   // MOSFET モジュールの LED（ポンプは回す間、電磁弁は水を出す間、赤く光る）
 {
-  // うしろ左にブレッドボード、右に降圧（縦向き）と DC ジャック、前の左右に MOSFET
+  // うしろ左にブレッドボード、右に降圧（縦向き）、前の左右に MOSFET、その上に DC ジャックとプラグ
   const BX = -1.25, BZ = 8.6;   // ブレッドボードの真ん中
   const bb = new THREE.Group();
   mesh(RB(8.3, 0.85, 5.5, 0.12), mat(0xf3f2ec, { roughness: 0.8 }), bb, BX, FY + 0.425, BZ);
@@ -262,13 +282,14 @@ let led, led2;   // MOSFET モジュールの LED（ポンプは回す間、電�
   mesh(CYL(0.48, 0.05, "y", 20), alu, cap, BX + 3.4, BT + 1.32, BZ - 2.0);
   inner.add(tag(cap, "cap"));
   const buck = new THREE.Group();   // 長い辺を前うしろに
-  buck.position.set(4.15, 0, 8.05);
+  buck.position.set(4.2, 0, 8.5);
   buck.rotation.y = -Math.PI / 2;
-  mesh(BOX(4.3, 0.16, 2.1), mat(0x1f57c3, { roughness: 0.5 }), buck, 0, FY + 0.6, 0);
-  mesh(CYL(0.65, 0.75, "y", 20), mat(0x3a3a3a, { roughness: 0.4 }), buck, -0.5, FY + 1.06, 0);
-  mesh(BOX(0.95, 0.45, 0.95), mat(0x2a64d8), buck, 1.2, FY + 0.9, -0.5);
-  mesh(CYL(0.12, 0.2, "y", 10), mat(0xc9a24a, { metalness: 0.7 }), buck, 1.2, FY + 1.2, -0.5);
-  for (const x of [-1.6, 1.6]) mesh(CYL(0.35, 0.9, "y", 14), mat(0x2b2b2b), buck, x, FY + 1.13, 0.5);
+  mesh(BOX(5.4, 0.16, 2.3), mat(0x1f57c3, { roughness: 0.5 }), buck, 0, FY + 0.5, 0);
+  mesh(CYL(0.75, 0.8, "y", 20), mat(0x3a3a3a, { roughness: 0.4 }), buck, -0.2, FY + 0.98, 0.1);
+  mesh(BOX(0.95, 0.45, 0.95), mat(0x2a64d8), buck, 1.1, FY + 0.8, -0.6);
+  mesh(CYL(0.12, 0.2, "y", 10), mat(0xc9a24a, { metalness: 0.7 }), buck, 1.1, FY + 1.1, -0.6);
+  mesh(BOX(0.9, 0.6, 0.9), mat(0x2b2d31, { metalness: 0.5 }), buck, 1.1, FY + 0.88, 0.55);                // 放熱の板
+  for (const x of [-2.25, 2.25]) mesh(BOX(0.8, 0.9, 2.0), mat(0x2e9d4a, { roughness: 0.5 }), buck, x, FY + 1.03, 0);   // ねじ端子（OUT と IN）
   inner.add(tag(buck, "buck"));
   const term = mat(0x2e9d4a, { roughness: 0.5 });
   const mosfet = (x) => {
@@ -283,21 +304,41 @@ let led, led2;   // MOSFET モジュールの LED（ポンプは回す間、電�
   const [mos, l1] = mosfet(-3.65), [mos2, l2] = mosfet(3.65);
   led = l1; led2 = l2;
   inner.add(tag(mos, "mosfet"), tag(mos2, "mosfet2"));
-  const jack = new THREE.Group();
-  mesh(BOX(1.4, 0.9, 1.2), mat(0x1c1c1c), jack, 4.8, FY + 0.45, 11.0);
-  mesh(BOX(0.8, 0.7, 1.0), term, jack, 3.8, FY + 0.35, 11.0);
+  const jack = new THREE.Group(), JY = FY + 2.55, JZ = 12.6;   // DC ジャック（右）に、12V のケーブルのプラグ（左）を差す。MOSFET の上に寝かせる
+  mesh(RB(2.2, 1.2, 1.3, 0.15), mat(0x1c1c1c), jack, 1.3, JY, JZ);
+  mesh(BOX(1.1, 1.0, 1.2), term, jack, 2.9, JY, JZ);
+  mesh(CYL(0.5, 1.6, "x", 20), mat(0x1c1c1c), jack, -0.5, JY, JZ);
+  mesh(RB(1.2, 1.2, 1.3, 0.15), mat(0x1c1c1c), jack, -1.8, JY, JZ);
+  mesh(BOX(1.0, 1.0, 1.2), term, jack, -2.9, JY, JZ);
   inner.add(tag(jack, "jack"));
   const jw = (pts, c) => tube(pts, 0.06, mat(c, { roughness: 0.5 }), inner, "jumpers", 30);
-  jw([[3.5, FY + 0.75, 6.3], [3.0, BT + 0.9, 6.2], [2.5, BT + 0.05, BZ - 2.45]], 0xd23b3b);   // 降圧 → ＋の列
-  jw([[3.5, FY + 0.75, 6.8], [3.0, BT + 0.9, 9.6], [2.5, BT + 0.05, BZ + 2.45]], 0x222222);   // 降圧 → −の列
+  const RED = 0xd23b3b, BLACK = 0x222222, WHITE = 0xf4f4f0, GREEN = 0x3aa357, ORANGE = 0xf08a24, BROWN = 0x6b4226, GY = GLAND_Y, GZ = 5.9;
+  jw([[3.6, FY + 1.5, 6.2], [3.0, BT + 1.3, 6.2], [2.5, BT + 0.05, BZ - 2.45]], RED);      // 降圧の OUT+ → ＋の列
+  jw([[4.0, FY + 1.5, 6.2], [3.2, BT + 1.6, 9.0], [2.5, BT + 0.05, BZ + 2.45]], BLACK);    // 降圧の OUT− → −の列
   jw([[-2.4, FY + 1.3, 12.2], [-1.2, BT + 1.2, 11.8], [BX + 1.1, BT + 0.05, BZ + 1.5]], 0xf2c230);   // ポンプの MOSFET ← GP22
-  jw([[-2.4, FY + 1.3, 12.8], [-0.8, BT + 1.0, 12.0], [BX + 1.8, BT + 0.05, BZ + 2.45]], 0x222222);
-  jw([[2.4, FY + 1.3, 12.2], [1.4, BT + 1.3, 11.6], [BX + 1.6, BT + 0.05, BZ + 1.7]], 0xf2c230);    // 電磁弁の MOSFET ← GP26
-  jw([[2.4, FY + 1.3, 12.8], [2.0, BT + 1.1, 12.0], [BX + 3.0, BT + 0.05, BZ + 2.45]], 0x222222);
-  for (const [x0, c] of [[-4.6, 0xf08a24], [-4.2, 0xd23b3b], [-3.8, 0x6b4226], [-1.2, 0xf08a24], [-0.8, 0xd23b3b], [-0.4, 0x6b4226]]) {
-    const x = x0 + 1.35;
-    jw([[x, BT + 0.05, x0 < -2 ? 6.6 : 10.6], [x * 0.8, B.y0 + 4.2, 9.8], [PX + (x0 + 2.6) * 0.15, B.y0 + B.h, 10.4]], c);
+  jw([[-2.4, FY + 1.3, 12.8], [-0.8, BT + 1.0, 12.0], [BX + 1.8, BT + 0.05, BZ + 2.45]], BLACK);
+  jw([[2.4, FY + 1.3, 12.2], [1.4, BT + 1.0, 11.6], [BX + 1.6, BT + 0.05, BZ + 1.7]], 0xf2c230);    // 電磁弁の MOSFET ← GP26
+  jw([[2.4, FY + 1.3, 12.8], [2.0, BT + 0.9, 12.0], [BX + 3.0, BT + 0.05, BZ + 2.45]], BLACK);
+  // サーボ（グランドから）: オレンジはピコの GP6・GP7 の列、赤と茶は降圧のねじ端子へ
+  for (const [k, x] of [-3.25, 0.15].entries()) jw([[x, BT + 0.05, 6.6], [x + 1.4, GY - 0.6, 6.5], [3.7, GY + 0.1 * k, GZ]], ORANGE);
+  for (const k of [0, 1]) {
+    jw([[4.5 + 0.12 * k, FY + 1.5, 6.1], [4.4, GY - 0.9, 6.5], [3.9, GY, GZ]], RED);
+    jw([[4.9 + 0.12 * k, FY + 1.5, 6.1], [4.8, GY - 0.8, 6.5], [4.0, GY, GZ]], BROWN);
   }
+  // AI カメラ（グランドから）: 白 SDA・緑 SCL はピコの GP12・GP13 の列、黒は −の列、赤は ＋の列
+  jw([[1.1, GY, GZ], [-1.5, GY + 0.5, 9.0], [-4.05, BT + 0.05, 10.6]], WHITE);
+  jw([[1.2, GY, GZ], [-1.1, GY + 0.6, 9.3], [-3.65, BT + 0.05, 10.6]], GREEN);
+  jw([[1.2, GY - 0.1, GZ], [-0.4, GY + 0.3, 9.0], [-2.4, BT + 0.05, BZ + 2.45]], BLACK);
+  jw([[1.2, GY - 0.2, GZ], [1.2, GY - 1.0, 6.5], [0.9, BT + 0.05, BZ - 2.45]], RED);
+  // ポンプと電磁弁（グランドから）: それぞれの MOSFET モジュールの OUT へ
+  for (const [c, x, z] of [[RED, -5.0, 12.1], [BLACK, -5.0, 12.8], [WHITE, 5.0, 12.1], [GREEN, 5.0, 12.8]])
+    jw([[-1.4, GY, GZ], [(x < 0 ? -4.2 : 2.4) + (z - 12.4) * 0.5, GY + 0.7, 8.6], [x * 1.02, GY - 0.6 + (z - 12.4) * 0.4, 11.2], [x, FY + 1.5, z]], c);
+  // 12V: グランド → プラグ、ジャック → 降圧の IN と MOSFET の VIN
+  tube([[-4.0, GY, GZ - 0.6], [-4.4, GY + 0.1, 7.5], [-4.9, GY - 0.3, 11.2], [-4.4, JY, 12.5], [-3.4, JY, JZ]], 0.3, mat(0x1c1c1c, { roughness: 0.5 }), inner, "power", 40);
+  jw([[3.4, JY + 0.3, 12.4], [4.4, JY + 0.2, 12.0], [4.4, FY + 1.5, 10.9]], RED);
+  jw([[3.4, JY + 0.3, 12.8], [4.9, JY + 0.1, 12.2], [4.8, FY + 1.5, 10.9]], BLACK);
+  jw([[3.4, JY - 0.1, 12.4], [4.3, JY - 0.4, 13.4], [4.8, FY + 1.5, 12.0]], RED);
+  jw([[3.4, JY - 0.1, 12.8], [4.4, JY - 0.4, 13.6], [4.9, FY + 1.5, 12.9]], BLACK);
 }
 
 // ---------- AI カメラ（首振りの頭に載せる。下の「首振り」のあと）----------
@@ -308,78 +349,88 @@ const lensM = mat(0x111111, { roughness: 0.3 }), glass = mat(0x223344, { roughne
 // ---------- 首振り（ふたの上）: 左右の台（GP6）の上に、上下の台（GP7）とノズル ----------
 const panG = new THREE.Group(), tiltG = new THREE.Group();
 let panBase;
-// サーボ MG90S（22.8 × 12.2 × 28.5 mm）: 原点は底の、出力軸の真下。+y が軸、x が長い辺
+// 防水サーボ DS3218（40 × 20 × 40.5 mm）: 原点は底の、出力軸の真下。+y が軸、x が長い辺
 function servo(m) {
   const s = new THREE.Group();
-  for (const o of [mesh(RB(2.28, 2.27, 1.22, 0.08), m, s, -0.57, 1.135, 0),
-    mesh(CYL(0.6, 0.4, "y", 24), m, s, 0, 2.47, 0),                    // 軸のまわりの出っぱり
-    mesh(CYL(0.32, 0.3, "y", 20), m, s, -0.75, 2.42, 0),
-    mesh(CYL(0.24, 0.18, "y", 16), mat(0xd8d2c4, { metalness: 0.6, roughness: 0.35 }), s, 0, 2.76, 0)]) o.userData.servo = true;   // 軸
-  mesh(BOX(3.22, 0.25, 1.22), m, s, -0.57, 1.72, 0);                    // ねじで止める耳
+  for (const o of [mesh(RB(4.0, 3.7, 2.0, 0.12), m, s, -1.0, 1.85, 0), mesh(CYL(0.9, 0.35, "y", 28), m, s, 0, 3.875, 0)]) o.userData.servo = true;   // 本体と、軸のまわりの出っぱり
+  mesh(CYL(0.29, 0.5, "y", 16), mat(0xd8d2c4, { metalness: 0.6, roughness: 0.35 }), s, 0, 4.25, 0);   // 軸
+  mesh(BOX(5.4, 0.25, 2.0), m, s, -1.0, 2.85, 0);                       // ねじで止める耳
+  mesh(BOX(4.02, 0.5, 2.02), mat(0xb0b5bb, { metalness: 0.6, roughness: 0.35 }), s, -1.0, 2.2, 0);   // アルミの帯
   return s;
 }
+const TILT_Y = 3.1, NY = 1.95;   // 上下の軸の高さ（左右の台から）と、ノズルの高さ（上下の軸から）
 {
-  const g = new THREE.Group(), blk = mat(0x24272d, { roughness: 0.55 }), navy = mat(0x22345c, { roughness: 0.45 });
-  mesh(BOX(3.5, 0.3, 1.9), blk, g, PX - 0.57, LID_TOP + 0.15, PZ);     // 台
-  for (const x of [-1.945, 0.805]) mesh(BOX(0.45, 1.6, 1.22), blk, g, PX + x, LID_TOP + 1.1, PZ);   // 耳を止める柱
+  const g = new THREE.Group(), blk = mat(0x2a2d33, { roughness: 0.4, metalness: 0.45 }), navy = mat(0x1d1f24, { roughness: 0.45 }), blkT = blk.clone(), navyT = navy.clone();   // T は上下のほう（押したとき、別々に光るように）
+  mesh(BOX(6.4, 0.2, 3.0), blk, g, PX - 1.0, LID_TOP + 0.1, PZ);       // 台（アルミ）。ふたにねじで止める
+  for (const x of [-3.4, 1.4]) mesh(BOX(0.5, 2.65, 1.9), blk, g, PX + x, LID_TOP + 1.5, PZ);   // 耳を止める柱
+  for (const x of [-3.9, 1.9]) for (const z of [-1.2, 1.2]) mesh(CYL(0.22, 0.15, "y", 12), alu, g, PX + x, LID_TOP + 0.27, PZ + z);   // ねじ
   const sv = servo(navy);
-  sv.position.set(PX, LID_TOP + 0.3, PZ);
+  sv.position.set(PX, LID_TOP + 0.2, PZ);
   g.add(sv);
-  mesh(CYL(1.0, 0.15, "y", 24), mat(0xf2f2ee), g, PX, LID_TOP + 3.225, PZ);   // ホーン（上の台を回す）
+  mesh(CYL(1.2, 0.2, "y", 28), alu, g, PX, LID_TOP + 4.75, PZ);        // 金属のホーン（上の台を回す）
   devIn.add(tag(g, "pan"));
   panBase = g;
-  panG.position.set(PX, LID_TOP + 3.3, PZ);
-  mesh(BOX(3.6, 0.3, 2.4), blk, panG, 0, 0.15, 0, "pan");
-  mesh(BOX(0.3, 3.3, 2.4), blk, panG, -1.65, 1.95, 0, "pan");
-  mesh(BOX(0.3, 3.3, 2.4), blk, panG, 1.65, 1.95, 0, "pan");
+  panG.position.set(PX, LID_TOP + 4.85, PZ);
+  mesh(BOX(5.6, 0.2, 2.6), blk, panG, 0, 0.1, 0, "pan");
+  for (const x of [-2.7, 2.7]) mesh(BOX(0.2, 4.2, 2.6), blk, panG, x, 2.2, 0, "pan");
   devIn.add(panG);
-  tiltG.position.set(0, 2.4, 0);
+  tiltG.position.set(0, TILT_Y, 0);
   panG.add(tiltG);
-  const tsv = servo(navy);            // 上下のサーボ: 軸は +x（右の腕のホーン）、長い辺は z
+  const tsv = servo(navyT);            // 上下のサーボ: 軸は +x（右の腕のホーン）、長い辺は z
   tsv.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 1), V(1, 0, 0), V(0, 1, 0)));
-  tsv.position.set(-1.5, 0, 0);
+  tsv.position.set(-2.1, 0, 0);
   tiltG.add(tag(tsv, "tilt"));
-  mesh(CYL(0.9, 0.15, "x", 24), mat(0xf2f2ee), panG, 1.425, 2.4, 0, "tilt");   // ホーン（右の腕に止める）
-  mesh(BOX(2.8, 0.3, 3.8), blk, tiltG, 0, 0.76, 0.4, "tilt");           // ノズルの台
+  mesh(CYL(1.1, 0.2, "x", 28), alu, panG, 2.5, TILT_Y, 0, "tilt");      // ホーン（右の腕に止める）
+  mesh(CYL(0.45, 0.5, "x", 20), alu, panG, -2.4, TILT_Y, 0, "tilt");    // 左の腕の軸受け
+  mesh(BOX(3.6, 0.2, 5.2), blkT, tiltG, 0, 1.12, 0.2, "tilt");           // ノズルの台
   const steel = mat(0xb8bec4, { metalness: 0.8, roughness: 0.25 });
-  mesh(CYL(0.22, 5.0, "z", 16), steel, tiltG, 0, 1.13, 1.6, "nozzle");
-  mesh(CYL(0.12, 0.6, "z", 16, 0.3), mat(0xc9a24a, { metalness: 0.8, roughness: 0.3 }), tiltG, 0, 1.13, 4.4, "nozzle");
-  for (const z of [0.2, 2.4]) { const tie = mesh(new THREE.TorusGeometry(0.42, 0.08, 8, 20), mat(0xf4f4f0), tiltG, 0, 0.93, z, "nozzle"); tie.scale.set(1, 1.3, 1); }
+  mesh(CYL(0.4, 1.2, "z", 20), mat(0xc9a24a, { metalness: 0.8, roughness: 0.3 }), tiltG, 0, NY, -0.4, "nozzle");
+  mesh(CYL(0.24, 4.6, "z", 16), steel, tiltG, 0, NY, 2.3, "nozzle");
+  mesh(CYL(0.12, 0.6, "z", 16, 0.32), mat(0xc9a24a, { metalness: 0.8, roughness: 0.3 }), tiltG, 0, NY, 4.9, "nozzle");
+  for (const z of [-0.4, 1.9]) { const tie = mesh(new THREE.TorusGeometry(0.62, 0.08, 8, 20), mat(0x17181b), tiltG, 0, 1.68, z, "nozzle"); tie.scale.set(0.9, 1.1, 1); }
 }
-const NOZ_TIP = V(0, 1.13, 4.7), HOSE_A = V(0, 1.13, 0.3), HOSE_B = V(0, 1.13, -2.2);
+const NOZ_TIP = V(0, NY, 5.2), HOSE_A = V(0, NY, -0.8), HOSE_B = V(0, NY, -4.4);
 const PP = D(PX, 0, PZ);   // 首振りの軸の、回したあとの場所
 
-// ---------- AI カメラ（Grove Vision AI V2 ＋ OV5647）を小さなケースに入れ、ノズルの真上に載せる。首といっしょに動く ----------
+// ---------- AI カメラ（Grove Vision AI V2 ＋ OV5647）を透明なふたの防水の箱（63 × 58 × 35 mm）に入れ、ノズルの真上に載せる。首といっしょに動く ----------
 tiltG.add(stage2);
+const HC = { w: 6.3, h: 5.8, d: 3.5, y0: 2.75, z0: -0.5 };   // 頭の箱: y0 は底、z0 はうしろの面
+const LENS_Y = HC.y0 + 3.1, HG_Y = HC.y0 + 1.0;             // レンズと、うしろのグランドの高さ
 {
-  const blk = mat(0x24272d, { roughness: 0.55 }), dark = mat(0x1b1d22, { roughness: 0.5 });
-  for (const x of [-0.75, 0.75]) for (const z of [-0.9, 1.6]) mesh(BOX(0.22, 0.54, 0.22), blk, stage2, x, 1.18, z, "headcase");   // 台からケースを持ち上げる柱（間をノズルが通る）
-  // ケース（約 50 × 32 × 30 mm）: 前の面の穴からレンズを出す。箱と同じ材質なので「箱の中」で透ける
-  const cm = boxMats[0], CW = 3.2, CY0 = 1.45, CH = 3.0, CZ0 = -2.15, CD = 5.0, ct = 0.15, cy = CY0 + CH / 2, cz = CZ0 + CD / 2, zf = CZ0 + CD - ct / 2;
-  mesh(BOX(CW, ct, CD), cm, stage2, 0, CY0 + ct / 2, cz, "headcase");
-  mesh(BOX(CW, ct, CD), cm, stage2, 0, CY0 + CH - ct / 2, cz, "headcase");
-  for (const x of [-1, 1]) mesh(BOX(ct, CH, CD), cm, stage2, x * (CW - ct) / 2, cy, cz, "headcase");
-  mesh(BOX(CW, CH, ct), cm, stage2, 0, cy, CZ0 + ct / 2, "headcase");
-  const hy = 3.05, hs = 1.1;   // 前の穴（レンズの所）
-  for (const x of [-1, 1]) mesh(BOX((CW - hs) / 2, CH, ct), cm, stage2, x * (CW + hs) / 4, cy, zf, "headcase");
-  mesh(BOX(hs, CY0 + CH - (hy + hs / 2), ct), cm, stage2, 0, (hy + hs / 2 + CY0 + CH) / 2, zf, "headcase");
-  mesh(BOX(hs, hy - hs / 2 - CY0, ct), cm, stage2, 0, (CY0 + hy - hs / 2) / 2, zf, "headcase");
-  mesh(RB(2.0, 0.14, 4.0, 0.05), dark, stage2, 0, 1.85, 0.2, "ai");                                  // 基板（長い辺を前うしろに）
-  mesh(BOX(0.7, 0.12, 0.7), mat(0x0e0f12), stage2, 0, 1.98, 0.5, "ai");
-  mesh(BOX(1.4, 0.3, 0.5), mat(0xf2f2ee), stage2, 0, 2.07, -1.45, "ai");                             // うしろの口
-  mesh(BOX(0.9, 0.3, 0.4), mat(0xc0c4c8, { metalness: 0.7, roughness: 0.3 }), stage2, 0, 1.72, -1.6, "ai");   // USB-C
-  mesh(BOX(1.6, 0.04, 0.55), mat(0xc98a2b, { roughness: 0.6 }), stage2, 0, 1.95, 2.0, "cam2");       // 帯の線
-  mesh(BOX(2.5, 2.4, 0.12), mat(0x1d7a46, { roughness: 0.5 }), stage2, 0, 2.95, 2.35, "cam2");       // カメラの基板（前を向く）
-  mesh(BOX(1.0, 1.0, 0.5), lensM, stage2, 0, 3.05, 2.65, "cam2");
-  mesh(CYL(0.5, 0.8, "z", 20), lensM, stage2, 0, 3.05, 3.3, "cam2");
-  mesh(CYL(0.36, 0.05, "z", 20), glass, stage2, 0, 3.05, 3.71, "cam2");
+  const blk = mat(0x2a2d33, { roughness: 0.4, metalness: 0.45 }), cm = boxMats[2], { w, h, d, y0, z0 } = HC, t = 0.2, lt = 0.7, cy = y0 + h / 2, zb = z0 + d - lt, body = [];
+  for (const x of [-1.5, 1.5]) mesh(BOX(0.3, y0 - 1.22, 2.0), blk, stage2, x, (y0 + 1.22) / 2, 1.2, "tilt");   // 台から箱を持ち上げる柱（間をノズルが通る）
+  body.push(mesh(BOX(w, t, d - lt), cm, stage2, 0, y0 + t / 2, z0 + (d - lt) / 2, "headcase"), mesh(BOX(w, t, d - lt), cm, stage2, 0, y0 + h - t / 2, z0 + (d - lt) / 2, "headcase"),
+    mesh(BOX(w, h, t), cm, stage2, 0, cy, z0 + t / 2, "headcase"));
+  for (const x of [-1, 1]) body.push(mesh(BOX(t, h, d - lt), cm, stage2, x * (w - t) / 2, cy, z0 + (d - lt) / 2, "headcase"));
+  for (const [gw, gh, gx, gy] of [[w, 0.12, 0, y0 + 0.06], [w, 0.12, 0, y0 + h - 0.06], [0.12, h, -w / 2 + 0.06, cy], [0.12, h, w / 2 - 0.06, cy]]) mesh(BOX(gw + 0.03, gh + 0.03, 0.12), mat(0x17181b, { roughness: 0.9 }), stage2, gx, gy, zb, "headcase");   // ゴムのパッキン
+  const lidM = mesh(RB(w, h, lt, 0.15), clearM(), stage2, 0, cy, z0 + d - lt / 2, "headcase");   // 透明なふた
+  lidM.castShadow = false;
+  lidM.userData.clear = true;
+  body.push(lidM);
+  body.forEach((o) => { o.userData.body = true; });
+  for (const x of [-1, 1]) for (const y of [-1, 1]) mesh(CYL(0.2, 0.1, "z", 12), alu, stage2, x * (w / 2 - 0.45), cy + y * (h / 2 - 0.45), z0 + d + 0.03, "headcase");   // ふたのねじ
+  const visor = mesh(BOX(w + 0.2, 0.12, 2.6), blk.clone(), stage2, 0, y0 + h + 0.0, z0 + d + 0.9, "headcase");   // ひさし
+  visor.rotation.x = 0.12;
+  gland(stage2, 0, HG_Y, z0, "z", -1, "glands");
+  // 中: 基板はうしろの面に、カメラは透明なふたのすぐうしろに
+  mesh(RB(4.0, 2.0, 0.14, 0.05), mat(0x1b1d22, { roughness: 0.5 }), stage2, 0, y0 + 4.2, z0 + 0.5, "ai");
+  mesh(BOX(0.7, 0.7, 0.12), mat(0x0e0f12), stage2, 0.4, y0 + 4.2, z0 + 0.64, "ai");
+  mesh(BOX(0.4, 0.9, 0.3), mat(0xc0c4c8, { metalness: 0.7, roughness: 0.3 }), stage2, -1.9, y0 + 4.2, z0 + 0.7, "ai");   // USB-C
+  mesh(BOX(1.6, 0.55, 0.3), mat(0xf2f2ee), stage2, 0.2, y0 + 3.4, z0 + 0.7, "ai");
+  const ZC = zb - 0.35;
+  mesh(BOX(2.5, 2.4, 0.12), mat(0x1d7a46, { roughness: 0.5 }), stage2, 0, LENS_Y, ZC, "cam2");
+  mesh(BOX(1.0, 1.0, 0.4), lensM, stage2, 0, LENS_Y, ZC + 0.25, "cam2");
+  mesh(CYL(0.5, 0.45, "z", 20), lensM, stage2, 0, LENS_Y, ZC + 0.6, "cam2");
+  mesh(CYL(0.36, 0.05, "z", 20), glass, stage2, 0, LENS_Y, ZC + 0.83, "cam2");
+  tube([[0.2, y0 + 3.3, z0 + 0.9], [0.2, y0 + 1.6, z0 + 1.1], [0.1, y0 + 1.1, ZC - 0.5], [0, LENS_Y - 1.1, ZC - 0.1]], 0.1, mat(0xc98a2b, { roughness: 0.6 }), stage2, "cam2", 30);   // 帯の線
+  for (const [k, c] of [0xd23b3b, 0x222222, 0xf4f4f0, 0x3aa357].entries()) tube([[0.05 * k, HG_Y, z0 + 0.3], [-0.8 + 0.2 * k, HG_Y + 0.5, z0 + 1.0], [-1.2 + 0.25 * k, y0 + 3.2, z0 + 0.7]], 0.06, mat(c, { roughness: 0.5 }), stage2, "aiwires", 24);
   const cone = viewCone(26 * RAD, 20 * RAD, 120);   // OV5647-62: 対角 約62°
-  cone.position.set(0, 3.05, 3.75);
+  cone.position.set(0, LENS_Y, z0 + d + 0.05);
   stage2.add(cone);
 }
-// AI カメラの線（I2C の3本と USB-C）: AI カメラのうしろから、首振りのうしろでゆるい輪にして、箱の中のピコと部屋へ。首に合わせて作り直す
-const AIW = [0x3aa357, 0xf2c230, 0x222222].map((c) => ({ m: mat(c, { roughness: 0.5 }), o: null }));
-const usbW = { m: mat(0xf2f2ee, { roughness: 0.5 }), o: null };
+// 首に合わせて作り直す線: AI カメラの4芯のケーブルと、サーボの線2本。首振りのうしろでゆるい輪にして、下の箱のうしろのグランドへ
+const black = () => mat(0x1f2125, { roughness: 0.5 });
+const aiW = { m: black(), o: null }, tiltW = { m: black(), o: null }, panW = { m: black(), o: null };
 function setTube(w, pts, r, part, seg) {
   const geo = new THREE.TubeGeometry(curve(pts), seg, r, 6, false);
   if (w.o) { w.o.geometry.dispose(); w.o.geometry = geo; } else { w.o = new THREE.Mesh(geo, w.m); w.o.castShadow = true; w.o.userData.part = part; stage2w.add(w.o); }
@@ -388,20 +439,38 @@ function buildWires() {
   if (!stage2w.visible) return;
   tiltG.updateWorldMatrix(true, false);
   inner.updateWorldMatrix(true, false);
-  AIW.forEach((w, k) => {
-    const a = tiltG.localToWorld(V(-0.5 + k * 0.4, 2.0, -1.7)), b = tiltG.localToWorld(V(-0.5 + k * 0.4, 1.6, -3.2));
-    const end = inner.localToWorld(V(-4.05 + k * 0.4, BT + 0.05, 10.9)), up = inner.localToWorld(V(-3.5 + k * 0.4, BT + 2.4, 10.0));
-    setTube(w, [a, b, D(-2.0 + k * 0.4, LID_TOP + 2.4, 4.6), D(-3.8 + k * 0.4, LID_TOP + 0.4, 6.4), D(-3.8 + k * 0.4, LID_TOP - 0.3, 7.6), up, end], 0.06, "aiwires", 60);
-  });
-  const a = tiltG.localToWorld(V(0, 1.72, -1.85)), b = tiltG.localToWorld(V(0, 1.5, -3.4));
-  setTube(usbW, [a, b, D(-1.8, LID_TOP + 2.0, 4.0), D(-5.2, LID_TOP - 0.4, 4.6), D(-6.4, B.y0 + 2.5, 6.5), V(-10.5, 95, 11), V(-10, 30, 10), V(-8, 3, 14), V(-2, 0.3, 40), V(25, 0.3, 120), V(40, 0.3, 176)], 0.2, "usb", 200);
+  const T3 = (x, y, z) => tiltG.localToWorld(V(x, y, z)), [, , ga, gs] = GLAND_X;
+  setTube(aiW, [T3(0, HG_Y, HC.z0 - 1.3), T3(0, HG_Y - 0.4, HC.z0 - 3.4), D(2.0, LID_TOP + 4.5, 1.6), D(1.7, LID_TOP - 1.5, 0.9), D(ga, GLAND_Y - 1.1, 2.0), D(ga, GLAND_Y, 3.7), D(ga, GLAND_Y, 5.2)], 0.26, "aiwires", 120);
+  setTube(tiltW, [T3(-1.6, -0.3, -2.9), T3(-1.2, -0.9, -4.2), D(3.4, LID_TOP + 2.4, 3.0), D(4.4, LID_TOP - 0.6, 1.8), D(gs + 0.1, GLAND_Y - 0.6, 2.3), D(gs + 0.1, GLAND_Y, 3.7), D(gs + 0.1, GLAND_Y, 5.2)], 0.2, "servowires", 100);
+  const P3 = (x, y, z) => panBase.localToWorld(V(x, y, z));
+  setTube(panW, [P3(PX + 0.9, LID_TOP + 0.75, PZ - 0.9), P3(PX + 2.4, LID_TOP + 0.5, PZ - 2.2), D(4.2, LID_TOP + 0.4, 5.6), D(4.7, LID_TOP - 1.0, 3.2), D(gs - 0.1, GLAND_Y - 0.4, 2.6), D(gs - 0.1, GLAND_Y, 3.7), D(gs - 0.1, GLAND_Y, 5.2)], 0.2, "servowires", 80);
 }
 
-// ---------- 床: ポンプ・電磁弁・ペットボトル、チューブ、線 ----------
-const PUMP = V(-24, 0, 16), BOTTLE = V(-38, 0, 22), VALVE = V(-19.5, 0, 9);
+// ---------- 床: 水の箱（ポンプ・電磁弁）とペットボトル、保護管、チューブ、線 ----------
+// 水の箱（20×15×10cm）: x −32.5〜−12.5、z 5.5〜20.5。右の面に保護管、左の面に 12V（グランド PG9）とボトルのチューブ（PG16）
+const WB = { x: -22.5, z: 13, w: 20, h: 10, d: 15 }, PIPE_IN = V(-12.5, 6.4, 13), IN_W = V(-32.5, 6.6, 16.6), IN_P = V(-32.5, 6.4, 9);
+const PUMP = V(-30, 1.1, 15.6), BOTTLE = V(-43, 0, 23), VALVE = V(-17.6, 1.1, 12);
 const tankG = new THREE.Group(), tapG = new THREE.Group();   // 🧴 タンク（ボトルとポンプ）と 🚰 水道（蛇口とホース）。どちらかだけ見せる
 scene.add(tankG, tapG);
 tapG.visible = false;
+{
+  const g = new THREE.Group(), m = boxMats[3], { x, z, w, h, d } = WB, t = 0.3, lt = 1.0, hb = h - lt, body = [];
+  g.position.set(x, 0, z);
+  body.push(mesh(BOX(w, t, d), m, g, 0, t / 2, 0));
+  for (const k of [-1, 1]) body.push(mesh(BOX(w, hb, t), m, g, 0, hb / 2, k * (d - t) / 2), mesh(BOX(t, hb, d), m, g, k * (w - t) / 2, hb / 2, 0));
+  for (const k of [-1, 1]) { mesh(BOX(w + 0.05, 0.14, 0.3), mat(0x17181b, { roughness: 0.9 }), g, 0, hb, k * (d - 0.3) / 2); mesh(BOX(0.3, 0.14, d), mat(0x17181b, { roughness: 0.9 }), g, k * (w - 0.3) / 2, hb, 0); }   // ゴムのパッキン
+  const top = mesh(RB(w, lt, d, 0.25), clearM(), g, 0, h - lt / 2, 0);   // 透明なふた
+  top.castShadow = false;
+  top.userData.clear = true;
+  body.push(top);
+  body.forEach((o) => { o.userData.body = true; });
+  for (const a of [-1, 1]) for (const b of [-1, 1]) mesh(CYL(0.32, 0.1, "y", 14), alu, g, a * (w / 2 - 0.7), h + 0.03, b * (d / 2 - 0.7));
+  mesh(CYL(0.25, 0.05, "y", 16), mat(0x0b0b0c), g, w / 2 - 1.2, t + 0.03, d / 2 - 1.2);   // 水抜きの穴
+  for (const [px, pz] of [[PUMP.x + 0.2, PUMP.z], [PUMP.x + 4.6, PUMP.z], [VALVE.x, VALVE.z]]) mesh(BOX(1.6, 0.85, 2.6), mat(0x2b2d31, { roughness: 0.9 }), g, px - x, t + 0.42, pz - z);   // ゴムの足
+  scene.add(tag(g, "waterbox"));
+  gland(scene, IN_P.x, IN_P.y, IN_P.z, "x", -1, "glands");
+  gland(scene, IN_W.x, IN_W.y, IN_W.z, "x", -1, "glands", 1.35);
+}
 const pumpG = new THREE.Group();
 {
   pumpG.position.copy(PUMP);
@@ -428,8 +497,8 @@ const pumpG = new THREE.Group();
   scene.add(tag(vg, "valve"));
 }
 const hoseM = mat(0xbcd8e6, { roughness: 0.45 }), R_HOSE = 0.6;   // 外径 12mm
-tube([[PUMP.x, 5, PUMP.z + 0.75], [PUMP.x, 9, PUMP.z + 1.5], [-31, 38, 20], [BOTTLE.x, 35, BOTTLE.z], [BOTTLE.x, 20, BOTTLE.z], [BOTTLE.x, 1.5, BOTTLE.z]], R_HOSE, hoseM, tankG, "hose", 80);
-tube([[PUMP.x, 5, PUMP.z - 0.75], [PUMP.x, 7.5, PUMP.z - 1.5], [-21, 5, 13.5], [VALVE.x, 1.1, VALVE.z + 2.9]], R_HOSE, hoseM, tankG, "hose", 40);   // ポンプ → 電磁弁
+tube([[PUMP.x, 6.0, PUMP.z + 0.75], [PUMP.x - 0.6, 7.6, PUMP.z + 0.9], [IN_W.x, IN_W.y, IN_W.z], [-35.2, 7.2, 17.4], [-38, 22, 20], [-41.5, 35, 22.5], [BOTTLE.x, 33, BOTTLE.z], [BOTTLE.x, 20, BOTTLE.z], [BOTTLE.x, 1.5, BOTTLE.z]], R_HOSE, hoseM, tankG, "hose", 120);
+tube([[PUMP.x, 6.0, PUMP.z - 0.75], [PUMP.x + 1.2, 7.9, PUMP.z - 1.6], [-25, 7.4, 13.6], [-20.5, 5.4, 17.6], [VALVE.x - 0.6, 2.6, 18.2], [VALVE.x, VALVE.y + 1.1, VALVE.z + 2.9]], R_HOSE, hoseM, tankG, "hose", 60);   // ポンプ → 電磁弁
 // 水道: 手すりのそばの立水栓の蛇口から、ホースで電磁弁へ（ポンプとボトルはいらない）
 const TAP = V(-50, 0, 64);
 {
@@ -443,32 +512,61 @@ const TAP = V(-50, 0, 64);
   mesh(BOX(2.6, 0.4, 0.5), mat(0x2f62c8, { roughness: 0.4 }), f, 4.6, 68.8, 0);
   tapG.add(tag(f, "faucet"));
 }
-tube([[TAP.x + 7.0, 61, TAP.z], [TAP.x + 8.5, 50, TAP.z - 1], [TAP.x + 9.5, 12, TAP.z - 4], [TAP.x + 12, 1.0, TAP.z - 12], [-32, 1.0, 28], [-22, 1.0, 16], [VALVE.x, 1.1, VALVE.z + 3.6], [VALVE.x, 1.1, VALVE.z + 2.9]], 0.85, mat(0x3e8a52, { roughness: 0.5 }), tapG, "taphose", 120);
-// 電磁弁からノズルへ: 手すりの柱を上り、手すりに沿って箱のうしろへ。ノズルに近い所は首振りに合わせて作り直す
-const HOSE_FIXED = [D(-7.0, 116, 4.4), D(-7.6, 112.5, 3.6), [-11, 109, 3.1], [-14.5, 107, 2.4], [-16.5, 101, 1.7], [-16.5, 60, 1.6], [-16.5, 16, 1.7], [-18.3, 5, 4.6], [VALVE.x, 1.1, VALVE.z - 2.9]].map((p) => (p.isVector3 ? p : V(...p)));
+tube([[TAP.x + 7.0, 61, TAP.z], [TAP.x + 8.5, 50, TAP.z - 1], [TAP.x + 9.5, 12, TAP.z - 4], [TAP.x + 12, 0.8, TAP.z - 12], [-38.5, 0.8, 34], [-37, 3.0, 20.5], [-35, 6.2, 17.2], [IN_W.x, IN_W.y, IN_W.z], [-27, 6.2, 17.2], [-20.5, 4.4, 18.6], [VALVE.x - 0.4, 2.6, 18.0], [VALVE.x, VALVE.y + 1.1, VALVE.z + 2.9]], 0.65, mat(0x3e8a52, { roughness: 0.5 }), tapG, "taphose", 120);
+// 保護管（PF管 28）: 水の箱の右の面から、手すりの縦の棒（x=−5.5）に沿って、手すりのすぐ下まで。中をチューブ・12V・4芯のケーブルが通る
+const PIPE = [[-5.5, 100, 3.7], [-5.5, 80, 3.7], [-5.5, 40, 3.7], [-5.5, 21, 3.7], [-5.8, 13.5, 4.9], [-7.2, 8.6, 8.4], [-9.6, 6.6, 11.7], [PIPE_IN.x + 0.4, PIPE_IN.y, PIPE_IN.z]];
+const inPipe = (dx, dz) => PIPE.map(([x, y, z]) => [x + dx, y, z + dz]);
+const R_PIPE = 1.825;
+const pipeM = mat(0x555b63, { roughness: 0.7 }), pipe = tube(PIPE, R_PIPE - 0.12, pipeM, scene, "conduit", 160);
+{
+  const path = pipe.geometry.parameters.path, n = Math.round(path.getLength() / 0.62), ring = new THREE.InstancedMesh(new THREE.TorusGeometry(R_PIPE - 0.12, 0.15, 6, 20), pipeM, n), q = new THREE.Quaternion(), z = V(0, 0, 1), one = V(1, 1, 1);
+  for (let i = 0; i < n; i++) ring.setMatrixAt(i, new THREE.Matrix4().compose(path.getPointAt((i + 0.5) / n), q.setFromUnitVectors(z, path.getTangentAt((i + 0.5) / n)), one));   // 波の形
+  ring.castShadow = true;
+  ring.userData.part = "conduit";
+  scene.add(ring);
+  mesh(CYL(R_PIPE + 0.15, 1.8, "y", 24), mat(0x17181b, { roughness: 0.8 }), scene, PIPE[0][0], 99.8, PIPE[0][2], "conduit");   // 上の口をふさぐ自己融着テープ
+  mesh(CYL(2.2, 1.4, "x", 24), pipeM, scene, PIPE_IN.x + 0.7, PIPE_IN.y, PIPE_IN.z, "conduit");                                  // 箱のコネクタ
+  for (const y of [32, 62, 92]) {   // 結束バンド
+    const t = mesh(new THREE.TorusGeometry(2.2, 0.13, 8, 32), mat(0x17181b), scene, PIPE[0][0], y, 2.4, "conduit");
+    t.rotation.x = Math.PI / 2;
+    t.scale.set(0.96, 1.5, 1.6);
+  }
+}
+// 電磁弁からノズルへ: 保護管を通って、下の箱の左を上る。ノズルに近い所は首振りに合わせて作り直す
+const HOSE_FIXED = [D(-8.2, 117.5, 5.4), [-6.9, 112, 4.4], [-6.3, 106, 4.5], ...inPipe(-0.65, 0), [-14.2, 5.4, 10.6], [-15.6, 3.2, 7.4], [VALVE.x, VALVE.y + 1.1, VALVE.z - 3.6], [VALVE.x, VALVE.y + 1.1, VALVE.z - 2.9]].map((p) => (p.isVector3 ? p : V(...p)));
 let hose = null;
 function buildHose() {
   tiltG.updateWorldMatrix(true, false);
   const a = tiltG.localToWorld(HOSE_A.clone()), b = tiltG.localToWorld(HOSE_B.clone());
-  const pts = [a, b, D(-5.5, LID_TOP + 3.2, 6.2), ...HOSE_FIXED];
-  const geo = new THREE.TubeGeometry(curve(pts), 220, R_HOSE, 8, false);
+  const pts = [a, b, D(-5.0, LID_TOP + 6.0, 3.4), ...HOSE_FIXED];
+  const geo = new THREE.TubeGeometry(curve(pts), 320, R_HOSE, 8, false);
   if (hose) { hose.geometry.dispose(); hose.geometry = geo; } else { hose = new THREE.Mesh(geo, hoseM); hose.castShadow = true; hose.userData.part = "hose"; scene.add(hose); }
   buildWires();
 }
-for (const [x, y, z, ry] of [[-16.5, 40, 0.8, 0], [-16.5, 85, 0.8, 0], [-12.5, 108, 1.4, 1]]) {   // 結束バンド（柱と手すりにチューブを止める）
-  const t = mesh(new THREE.TorusGeometry(ry ? 3.7 : 2.0, 0.12, 8, 28), mat(0xf4f4f0), scene, x, y, z, "hose");
-  t.rotation.set(ry ? 0 : Math.PI / 2, ry ? Math.PI / 2 : 0, 0);
+// 下の箱のうしろへ行く線: 保護管の上から、グランドより低い所を回って入る（線を伝った水が、箱に入る前に落ちる）
+const toGland = (k) => [[-5.0, 106, 4.6], [-4.3, 111.2, 3.9], D(GLAND_X[k] - 1.3, GLAND_Y - 2.2, 1.5), D(GLAND_X[k] - 0.1, GLAND_Y - 0.5, 2.4), D(GLAND_X[k], GLAND_Y, 3.7), D(GLAND_X[k], GLAND_Y, 5.2)];
+const cableM = black(), R_4C = 0.26, R_2C = 0.33;
+// 4芯のケーブル: 水の箱の中で、ポンプ（赤・黒）と電磁弁（白・緑）に分かれる
+const SPLIT = [-19.6, 8.0, 8.6];
+tube([SPLIT, [-16, 7.6, 9.6], [-13.8, 6.2, 12.2], ...inPipe(0.5, 0.7).reverse(), ...toGland(1)], R_4C, cableM, scene, "watercable", 240);
+for (const [k, c] of [0xf4f4f0, 0x3aa357].entries()) tube([SPLIT, [-19.2 + 0.4 * k, 7.6, 10], [VALVE.x - 0.3 + 0.6 * k, 6.7, VALVE.z]], 0.08, mat(c), scene, "watercable", 24);
+for (const [k, c] of [0xd23b3b, 0x222222].entries()) tube([SPLIT, [-21.6, 7.4 - 0.3 * k, 11], [PUMP.x + 6.3, PUMP.y + 2.2 - 0.8 * k, PUMP.z]], 0.08, mat(c), tankG, "watercable", 24);
+// 12V のケーブル: 部屋のアダプター → サッシの上 → 床 → 水の箱 → 保護管 → 下の箱
+tube([[8, 3.2, 192], [4, 2.9, 182], [2, 2.9, 176], [0, 1.0, 170], [-6, 0.35, 150], [-22, 0.35, 80], [-29, 0.35, 34], [-34.6, 0.4, 23], [-36.6, 1.6, 14.5], [-36, 5.4, 9.8], [IN_P.x - 1.2, IN_P.y, IN_P.z], [-29, 7.6, 8], [-20, 8.2, 7.2], [-14, 6.8, 11.6], ...inPipe(0.5, -0.6).reverse(), ...toGland(0)], R_2C, cableM, scene, "power", 420);
+{
+  const tie = mesh(new THREE.TorusGeometry(1.35, 0.12, 8, 24), mat(0x17181b), scene, -5.6, 105, 4.5, "watercable");   // 管の上で1つに束ねる
+  tie.rotation.x = Math.PI / 2;
 }
-tube([[PUMP.x + 6.2, 1.8, PUMP.z], [PUMP.x + 8, 1.2, PUMP.z - 3], [-15.3, 6, 3], [-15.2, 30, 1.9], [-15.2, 100, 1.9], [-12, 107.5, 3.6], D(-6.9, 112.5, 4.6), D(-4.5, FY + 0.6, 5.6)], 0.22, mat(0x2a2a2a, { roughness: 0.5 }), tankG, "pumpcable", 120);
-tube([[VALVE.x, 5.8, VALVE.z], [VALVE.x + 0.5, 7.5, VALVE.z - 2], [-14.8, 9, 3.2], [-14.7, 30, 2.4], [-14.7, 100, 2.4], [-11.6, 107.3, 4.0], D(-6.5, 112.4, 5.0), D(-3.9, FY + 0.6, 5.6)], 0.22, mat(0x2a2a2a, { roughness: 0.5 }), scene, "valvecable", 120);
-tube([D(5.75, FY + 0.5, 11.0), D(7.8, 112, 10.6), [11, 100, 7], [12, 60, 5.5], [13, 8, 6], [17, 0.3, 22], [40, 0.3, 90], [60, 0.3, 150], [62, 0.3, 157]], 0.25, mat(0x1c1c1c, { roughness: 0.5 }), scene, "adapter", 160);
-mesh(RB(6, 3.2, 10, 0.6), mat(0x1c1c1c, { roughness: 0.5 }), scene, 62, 1.6, 162, "adapter");
-tube([[62, 1.0, 167], [62, 0.4, 172], [64, 0.4, 182]], 0.22, mat(0x1c1c1c), scene, "adapter", 20);
+mesh(RB(6, 3.2, 10, 0.6), mat(0x1c1c1c, { roughness: 0.5 }), scene, 10, 4.1, 197, "adapter");
+mesh(CYL(0.6, 2.4, "z", 16), mat(0x1c1c1c), scene, 8.4, 3.3, 191.4, "adapter");
+tube([[10, 3.4, 202], [10, 2.9, 207], [13, 2.9, 218]], 0.22, mat(0x1c1c1c), scene, "adapter", 20);
 {
   const red = mat(0xc0392b, { roughness: 0.4 });
-  const loop = mesh(new THREE.TorusGeometry(3.0, 0.12, 8, 32), red, scene, -4.5, RAIL_Y, 0, "wire");
+  const loop = mesh(new THREE.TorusGeometry(3.0, 0.12, 8, 32), red, scene, 4.6, RAIL_Y, 0, "wire");
   loop.rotation.y = Math.PI / 2;
-  tube([[-4.5, RAIL_Y - 3, 0.2], [-5.6, 103.8, 2.8], [-7.2, 104.5, 5.6], D(-6.2, 108.5, 7.2), D(-5.8, 112.9, 7.4)], 0.12, red, scene, "wire", 40);
+  tube([[4.6, RAIL_Y - 3, 0.2], [5.4, 103.4, 2.8], [5.2, 104.2, 6.4], [3.4, 109.4, 8.8], [2.0, 112.3, 9.6]], 0.12, red, scene, "wire", 40);
+  const eye = mesh(new THREE.TorusGeometry(1.2, 0.12, 8, 24), red, scene, 0.8, 112.32, 9.6, "wire");   // 箱の底のねじにはさむ輪
+  eye.rotation.x = Math.PI / 2;
 }
 
 // ---------- カラス: 前が +x。足もとが原点 ----------
@@ -563,7 +661,7 @@ const AIM = (() => {
 const REST = { pan: 0, tilt: 0.12 };
 
 // ---------- 分解: 箱はそのまま、中の部品・ふた・首振りを上へ離す（cm）----------
-const layers = [[inner, 11], [lid, 15], [panBase, 19], [panG, 22]].map(([o, d]) => ({ o, d, home: o.position.clone() }));
+const layers = [[inner, 12], [lid, 17], [panBase, 20], [panG, 23]].map(([o, d]) => ({ o, d, home: o.position.clone() }));
 function setLayers(k) { layers.forEach((l) => { l.o.position.copy(l.home).add(V(0, l.d * k, 0)); }); }
 // 寸法（分解のとき）: 箱 115・90・55mm
 const dims = new THREE.Group();
@@ -597,10 +695,10 @@ function dim(a, b, off, text, g = dims, front = false, r = 0.1) {   // front: �
 
 // ---------- 押した部品の寸法を、その部品のまわりに線で出す（mm。長い辺から順に当てる）----------
 // pick: その部品のうち、測る物（首振りはサーボだけ。台や金具は入れない）。custom: 自分で線を引く（手すり・チューブ）
-const SERVO = { mm: [28.5, 22.8, 12.2], pick: (o) => o.userData.servo };
-const DIMS = { box: [115, 90, 55], headcase: [50, 32, 30], breadboard: [82, 55, 8.5], pico: [51, 21], buck: [43, 21, 14], mosfet: [34, 17, 12], mosfet2: [34, 17, 12], cap: [13, 10],
+const SERVO = { mm: [40.5, 40, 20], pick: (o) => o.userData.servo }, BODY = (o) => o.userData.body;
+const DIMS = { box: [115, 90, 55], headcase: { mm: [63, 58, 35], pick: BODY }, waterbox: { mm: [200, 150, 100], pick: BODY }, breadboard: [82, 55, 8.5], pico: [51, 21], buck: [54, 23, 15], mosfet: [34, 17, 12], mosfet2: [34, 17, 12], cap: [13, 10],
   cam2: [25, 24], ai: [40, 20], pump: [90, 40, 35], bottle: [310, 105], pan: SERVO, tilt: SERVO,
-  rail: { custom: railDims }, hose: { custom: hoseDims } };
+  rail: { custom: railDims }, hose: { custom: tubeDims, of: () => hose, r: R_HOSE, mm: "12 mm" }, conduit: { custom: tubeDims, of: () => pipe, r: R_PIPE, mm: "36.5 mm" } };
 let pdims = null;
 function clearPartDims() {
   if (!pdims) return;
@@ -664,14 +762,14 @@ function railDims(hit) {
   dim(at(0), at(RAIL_Y + 2.5), n.clone().multiplyScalar(12), "1,105 mm", pdims, true, 0.4);
   return { frame: scene, lo: at(0).addScalar(-3), hi: at(RAIL_Y + 2.5).addScalar(3), whole: true, side: n.clone().add(V(front ? 0.5 : 0, 0.3, front ? 0 : 0.5)).normalize() };
 }
-// チューブ: 押した所で、太さ（外径）を横切る線
-function hoseDims(hit) {
-  const t = hit.obj.geometry.type === "TubeGeometry" ? hit.obj : hose, path = t.geometry.parameters.path, q = hit.point || path.getPointAt(0.5);   // 結束バンドを押したら、近くのチューブ
+// チューブと保護管: 押した所で、太さ（外径）を横切る線
+function tubeDims(hit, { of, r, mm }) {
+  const t = hit.obj.geometry.type === "TubeGeometry" ? hit.obj : of(), path = t.geometry.parameters.path, q = hit.point || path.getPointAt(0.5);   // 管の波や結束バンドを押したら、その管
   let u = 0, best = Infinity;
   for (let i = 0; i <= 400; i++) { const d = path.getPointAt(i / 400).distanceToSquared(q); if (d < best) { best = d; u = i / 400; } }
   const c = path.getPointAt(u), along = path.getTangentAt(u), across = V(0, 0, 0).crossVectors(along, cam.position.clone().sub(c)).normalize();
-  dim(c.clone().addScaledVector(across, -R_HOSE), c.clone().addScaledVector(across, R_HOSE), along.clone().multiplyScalar(2.5), "12 mm", pdims, true, 0.06);
-  return { frame: scene, lo: c.clone().addScalar(-2), hi: c.clone().addScalar(2) };
+  dim(c.clone().addScaledVector(across, -r), c.clone().addScaledVector(across, r), along.clone().multiplyScalar(2.5), mm, pdims, true, 0.06);
+  return { frame: scene, lo: c.clone().addScalar(-2 * r - 1), hi: c.clone().addScalar(2 * r + 1) };
 }
 
 // ---------- 動き: 見張る → カラスへ向く → 水 → カラスが逃げる → 戻る ----------
@@ -697,13 +795,13 @@ function pose(t) {
   const pumping = t >= 3.1 && t < 4.4;
   led.material.emissive.setHex(pumping ? 0xff2a2a : 0x000000);
   led2.material.emissive.setHex(spray ? 0xff2a2a : 0x000000);
-  pumpG.position.y = pumping ? (Math.random() - 0.5) * 0.12 : 0;
+  pumpG.position.y = PUMP.y + (pumping ? (Math.random() - 0.5) * 0.12 : 0);
   return spray;
 }
-function still() { setAim(AIM.pan, AIM.tilt); placeCrow(0); foldWings(); led.material.emissive.setHex(0); led2.material.emissive.setHex(0); pumpG.position.y = 0; buildHose(); }
+function still() { setAim(AIM.pan, AIM.tilt); placeCrow(0); foldWings(); led.material.emissive.setHex(0); led2.material.emissive.setHex(0); pumpG.position.y = PUMP.y; buildHose(); }
 
 // ---------- 見る所: 装置に寄る・ベランダの全体 ----------
-const VIEWS = { near: { p: D(36, 137, 54), t: D(-2, 116, 9) }, whole: { p: V(130, 190, 250), t: V(-20, 70, 50) }, explode: { p: D(47, 155, 69), t: D(-1, 130, 10) } };
+const VIEWS = { near: { p: D(42, 140, 60), t: D(-2, 118, 9) }, whole: { p: V(130, 190, 250), t: V(-20, 70, 50) }, explode: { p: D(58, 162, 84), t: D(-1, 135, 10) } };
 let viewName = "near", tween = null;
 cam.position.copy(VIEWS.near.p);
 controls.target.copy(VIEWS.near.t);
@@ -795,7 +893,8 @@ renderer.domElement.addEventListener("pointerup", (e) => {
   const r = renderer.domElement.getBoundingClientRect();
   ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, cam);
-  const hit = ray.intersectObjects(scene.children, true).find((h) => h.object.userData.part && shown(h.object) && !(seeIn && h.object.userData.part === "box"));
+  const hits = ray.intersectObjects(scene.children, true).filter((h) => h.object.userData.part && shown(h.object) && !(seeIn && ["box", "waterbox", "headcase"].includes(h.object.userData.part)));
+  const hit = hits.find((h) => !h.object.userData.clear) || hits[0];   // 透明なふたは、すぐうしろの物を選ぶ
   pick(hit ? { part: hit.object.userData.part, obj: hit.object, point: hit.point } : null);
 });
 

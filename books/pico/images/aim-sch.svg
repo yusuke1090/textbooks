@@ -197,7 +197,7 @@
 <path d="M176.0 627.0 L196.0 627.0 L186.0 638.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
 <rect x="320" y="565" width="110" height="68" fill="#fff8d6" stroke="#2b2f36" stroke-width="2"/>
 <text x="320.0" y="558.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">U1</text>
-<text x="320.0" y="649.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">降圧モジュール（LM2596）</text>
+<text x="320.0" y="649.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">降圧モジュール（5A）</text>
 <path d="M320.0 579.0 L294.0 579.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="315.0" y="575.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66"></text>
 <text x="326.0" y="583.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">IN+</text>
