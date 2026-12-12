@@ -69,11 +69,11 @@ Read this guide on [the textbook site](https://yusuke1090.github.io/textbooks/?b
 | ◀ ▶ | Go to the previous or next chapter |
 | Tap a figure | Shows it large (on a phone you can scroll sideways or pinch to zoom) |
 | `#ch=9` in the address | Opens that chapter directly (the number is its order in the table of contents) |
-| 🔖 | Opens the list of sticky notes, highlights and notes (explained below) |
+| 🔖 | Opens the list of bookmarks, highlights and notes (explained below) |
 
 When you open it again, it shows the chapter you were reading, at the place you were reading.
 
-### Adding sticky notes, highlights and notes
+### Adding bookmarks, highlights and notes
 
 Like a paper book or a PDF, you can mark how far you have read and what is important.
 
@@ -81,13 +81,13 @@ Like a paper book or a PDF, you can mark how far you have read and what is impor
 | --- | --- |
 | Highlight something important | Select text → press a color (yellow, pink, green, blue) on the buttons that appear |
 | Write a note | Select text → **📝 メモ** (note) → write (saved automatically). A 📝 appears after the highlight, and hovering over the highlight shows the note |
-| Put a marker where you stopped reading | Select text → **📌 付箋** (sticky note). Or 🔖 → **今見ている所に付箋を貼る** (put a sticky note where I am now). You can write on it, like "read up to here" or "try from here" |
-| Change the color or delete | Tap the highlight or sticky note → press a color, or 🗑 |
+| Put a marker where you stopped reading | Select text → **📌 栞** (bookmark). You can write on it, like "read up to here" or "try from here". There is only one bookmark across all the textbooks: adding a new one removes the old one |
+| Change the color or delete | Tap the highlight or bookmark → press a color, or 🗑 |
 | Find in the list and jump | Press 🔖. Items are listed by chapter; tap one to jump there. ✕ deletes it |
 
-- Chapters with sticky notes also show 📌 in the table of contents (next to the chapter name)
+- The chapter with the bookmark also shows 📌 in the table of contents (next to the chapter name)
 - You can highlight inside code too. Clicking a word inside a highlight still shows its explanation
-- Sticky notes, highlights and notes are saved in the browser you are using (iPhone and PC are separate)
+- Bookmarks, highlights and notes are saved in the browser you are using. If you log in with "☁ ログイン" (log in) at the top right of the bookshelf, they are the same on your phone and PC
 - Even if the guide's text is changed later, they stay in the same place as long as the selected text remains. Ones whose text has changed and cannot be found are shown in the list as "場所が見つかりません" (location not found)
 
 
@@ -97,4 +97,4 @@ Like a paper book or a PDF, you can mark how far you have read and what is impor
 - Pico Studio is a tool for checking the connection and the development environment. You can also try MicroPython quickly
 - Beginners should read Chapters 0–7 in order. If you get stuck, see Appendix B
 - Code labels tell you how to use the code. Click a word to see its meaning
-- Select text to add highlights, notes and sticky notes. Open the list with 🔖
+- Select text to add highlights, notes and bookmarks. Open the list with 🔖

@@ -7,7 +7,7 @@
 // - ログインしていれば、変わったキーを 8秒ごと（とページを離れるとき）に users/{uid}/kv/{キー} へ書く。中身は { v: 文字列, t: 変えた時刻, dev: 端末 }
 // - ほかの端末が書いたものは onSnapshot で受け取り、新しいほう（t が大きいほう）を使う
 // - 勉強時間（textbooks-study）だけは端末ごとに study-dev-{端末} に置き、ほかの端末の分を textbooks-study-others に入れて足し合わせる
-// - 同期を始める前から両方にあった記録は、最初の1回だけ合わせる（付箋・練習問題・単語のチェック・今勉強中の並び）
+// - 同期を始める前から両方にあった記録は、最初の1回だけ合わせる（栞・練習問題・単語のチェック・今勉強中の並び）
 import config from "./firebase-config.js";
 
 const CDN = "https://www.gstatic.com/firebasejs/10.12.2/";
@@ -72,7 +72,10 @@ function mergeFirst(k, local, remote) {
   const a = parse(local, null), b = parse(remote, null);
   if (k === "textbooks-notes" && Array.isArray(a) && Array.isArray(b)) {
     const seen = new Set(b.map((x) => x && x.id));
-    return JSON.stringify(b.concat(a.filter((x) => x && !seen.has(x.id))));
+    const all = b.concat(a.filter((x) => x && !seen.has(x.id)));
+    // 栞は教科書全体で1つだけ。両方にあれば、新しくはさんだほうを残す
+    const last = all.filter((x) => x && x.type === "sticky").sort((p, q) => String(q.created).localeCompare(String(p.created)))[0];
+    return JSON.stringify(all.filter((x) => !(x && x.type === "sticky") || x === last));
   }
   if ((k === "textbooks-studying" || /^textbooks-words-(?!view-|hide)/.test(k)) && Array.isArray(a) && Array.isArray(b)) {
     return JSON.stringify(b.concat(a.filter((x) => !b.includes(x))));
@@ -170,7 +173,7 @@ function draw() {
   if (!user) {
     el.innerHTML = `<button type="button" class="acct-btn" aria-expanded="false" title="スマホと PC の記録を合わせる">☁ ログイン</button>`
       + `<form class="acct-menu acct-form" hidden autocomplete="on">`
-      + `<p class="m">同じ ID とパスワードでログインすると、スマホと PC の記録（勉強時間・続き・練習問題・単語・付箋）がそろいます</p>`
+      + `<p class="m">同じ ID とパスワードでログインすると、スマホと PC の記録（勉強時間・続き・練習問題・単語・栞）がそろいます</p>`
       + `<label>ID<input name="loginid" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="半角の英数字（3文字以上）" required></label>`
       + `<label>パスワード<input name="loginpw" type="password" autocomplete="current-password" placeholder="6文字以上" required></label>`
       + `<p class="acct-err" hidden></p>`

@@ -336,7 +336,7 @@ footer .wrap { padding-top: 14px; }
 #tip .tip-sub { color: var(--muted); font-size: 12.5px; }
 #tip details { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
 
-/* 付箋・線・メモ */
+/* 栞・線・メモ */
 .c-yellow { --hl: var(--hl-yellow); --st: var(--st-yellow); } .c-pink { --hl: var(--hl-pink); --st: var(--st-pink); }
 .c-green { --hl: var(--hl-green); --st: var(--st-green); } .c-blue { --hl: var(--hl-blue); --st: var(--st-blue); }
 mark.hl { color: inherit; background: linear-gradient(transparent 40%, var(--hl) 40%); padding: 0; border-radius: 2px;
@@ -588,7 +588,7 @@ li > .sticky-bar { margin-top: 4px; }
       <button type="button" id="tocBtn" aria-expanded="false"><span class="t" id="chTitle"></span><span class="caret">▼</span></button>
       <button type="button" class="step" id="next" aria-label="次の章">▶</button>
       <button type="button" id="findBtn" aria-expanded="false" title="この教科書の中を探す" aria-label="この教科書の中を探す">🔍</button>
-      <button type="button" id="annoBtn" aria-expanded="false" title="付箋・線・メモの一覧">🔖</button>
+      <button type="button" id="annoBtn" aria-expanded="false" title="栞・線・メモの一覧">🔖</button>
       <button type="button" id="camBtn" class="cam-open" hidden title="カメラ" aria-label="カメラ">📷</button>
     </div>
     <div class="drop toc" id="toc" hidden><div class="wrap"><div class="drop-in" id="tocIn"></div></div></div>
@@ -2050,7 +2050,7 @@ li > .sticky-bar { margin-top: 4px; }
   }
 
   // =====================================================================
-  // 付箋・線・メモ（このブラウザの localStorage に保存。場所は選んだ文字と前後の文字で覚える）
+  // 栞・線・メモ（このブラウザの localStorage に保存。場所は選んだ文字と前後の文字で覚える）
   // =====================================================================
   const COLORS = { yellow: "黄", pink: "ピンク", green: "緑", blue: "青" };
   const NOTES_KEY = "textbooks-notes", MEMO_SIZE = "textbooks-memo-size";
@@ -2107,7 +2107,7 @@ li > .sticky-bar { margin-top: 4px; }
     return best < 0 ? null : { start: best, end: best + a.exact.length };
   }
   // 本文が変わって、選んだ文字がそのままでは見つからないとき、近い所を探す。
-  // ① 選んだ文字の一部（10文字）が残っていれば、そこを前後に伸ばした所 ② 付箋だけは、前か後ろの文字のとなり、それもなければ、もとの何文字目かの近く
+  // ① 選んだ文字の一部（10文字）が残っていれば、そこを前後に伸ばした所 ② 栞だけは、前か後ろの文字のとなり、それもなければ、もとの何文字目かの近く
   function relocate(idx, a, sticky) {
     const tx = idx.text, ex = a.exact || "", pos = a.pos || 0;
     let best = null, bestScore = -Infinity;
@@ -2154,7 +2154,7 @@ li > .sticky-bar { margin-top: 4px; }
     const el0 = document.createElement("div");
     el0.className = "sticky-bar c-" + it.color;
     el0.dataset.annoUi = ""; el0.dataset.id = it.id;
-    el0.innerHTML = `<span>📌 ${esc(it.note || "付箋")}</span><span class="st-date">${fmtDate(it.created)}</span>`;
+    el0.innerHTML = `<span>📌 ${esc(it.note || "栞")}</span><span class="st-date">${fmtDate(it.created)}</span>`;
     const el = node.parentElement, big = el.closest(".codeblock, .tbl, blockquote, li, figure");
     if (el === root || !root.contains(el)) return root.prepend(el0);
     if (big && big.tagName === "LI") return big.prepend(el0);
@@ -2210,6 +2210,13 @@ li > .sticky-bar { margin-top: 4px; }
     return it;
   }
   function removeItem(id) { anno.items = anno.items.filter((x) => x.id !== id); saveAnno(); }
+  // 栞は教科書全体で1つだけ。新しくはさむ前に、前の栞を外す（ほかの本の分も）
+  function dropStickies() {
+    anno.items = anno.items.filter((x) => x.type !== "sticky");
+    let all = [];
+    try { all = JSON.parse(store.get(NOTES_KEY, "[]")) || []; } catch (e) { all = []; }
+    store.set(NOTES_KEY, JSON.stringify(all.filter((x) => x.type !== "sticky")));
+  }
   const findItem = (id) => anno.items.find((x) => x.id === id);
 
   // ---------- 吹き出し ----------
@@ -2232,7 +2239,7 @@ li > .sticky-bar { margin-top: 4px; }
   const swatches = (cur) => Object.entries(COLORS).map(([c, name]) =>
     `<button type="button" class="sw c-${c}${c === cur ? " on" : ""}" data-color="${c}" title="${name}" aria-label="${name}"></button>`).join("");
 
-  // 文字を選んだら、線・メモ・付箋・訳すのボタンを、選んだ所の下に出す（スマホは上にコピーなどのメニューが出るため）
+  // 文字を選んだら、線・メモ・栞・訳すのボタンを、選んだ所の下に出す（スマホは上にコピーなどのメニューが出るため）
   function selRange() {
     const sel = getSelection();
     if (!sel.rangeCount || sel.isCollapsed || document.activeElement?.matches?.("input, textarea")) return null;
@@ -2257,7 +2264,7 @@ li > .sticky-bar { margin-top: 4px; }
     anno.pending = { anchor: a, text: range.toString() };
     pop.dataset.kind = "sel";
     pop.innerHTML = `<div class="ap-row">${swatches("")}<span class="sep"></span>
-      <button type="button" data-act="memo">📝 メモ</button><button type="button" data-act="sticky">📌 付箋</button>
+      <button type="button" data-act="memo">📝 メモ</button><button type="button" data-act="sticky">📌 栞</button>
       ${window.agriTranslate ? '<button type="button" data-act="tr">🔤 訳す</button>' : ""}</div>`;
     pop.onclick = (e) => {
       const b = e.target.closest("button");
@@ -2269,6 +2276,7 @@ li > .sticky-bar { margin-top: 4px; }
       if (b.dataset.color) { addItem("mark", an, { color: b.dataset.color }); refreshAnno(); }
       else if (b.dataset.act === "memo") { const it = addItem("mark", an, { color: "blue" }); refreshAnno(); editMark(it.id, true); }
       else if (b.dataset.act === "sticky") {
+        dropStickies();
         const it = addItem("sticky", { ...an, exact: an.exact.slice(0, 40), suffix: (an.exact.slice(40) + an.suffix).slice(0, 32) }, { color: "pink" });
         refreshAnno(); editSticky(it.id, true);
       } else if (b.dataset.act === "tr" && window.agriTranslate) window.agriTranslate(text.trim());
@@ -2332,11 +2340,11 @@ li > .sticky-bar { margin-top: 4px; }
     if (!it || !el) return;
     closePop();
     pop.dataset.kind = "sticky";
-    pop.innerHTML = `<div class="ap-row"><strong>📌 付箋</strong><span class="grow"></span><button type="button" data-act="del">🗑 はがす</button></div>
+    pop.innerHTML = `<div class="ap-row"><strong>📌 栞</strong><span class="grow"></span><button type="button" data-act="del">🗑 はずす</button></div>
       <input type="text" id="annoLabel" maxlength="60" placeholder="例: ここまで読んだ、ここから試す" value="${esc(it.note || "")}">
       <div class="ap-row">${swatches(it.color)}<span class="grow"></span><button type="button" data-act="close" class="primary">OK</button></div>`;
     const label = $("annoLabel");
-    label.oninput = () => { it.note = label.value.trim(); saveAnno(); el.firstElementChild.textContent = "📌 " + (it.note || "付箋"); };
+    label.oninput = () => { it.note = label.value.trim(); saveAnno(); el.firstElementChild.textContent = "📌 " + (it.note || "栞"); };
     label.onkeydown = (e) => { if (e.key === "Enter") closePop(); };
     pop.onclick = (e) => {
       const b = e.target.closest("button");
@@ -2365,9 +2373,9 @@ li > .sticky-bar { margin-top: 4px; }
     const items = anno.items.filter((x) => x.book === book.id).sort((a, b) =>
       (order.get(a.file) ?? 1e9) - (order.get(b.file) ?? 1e9) || (a.pos || 0) - (b.pos || 0));
     const cut = (s, len) => (s.length > len ? s.slice(0, len) + "…" : s).replace(/\s+/g, " ");
-    // 付箋・メモ・線に分けて、それぞれ章ごとに並べる
+    // 栞・メモ・線に分けて、それぞれ章ごとに並べる
     const groups = [
-      ["📌 付箋", items.filter((x) => x.type === "sticky")],
+      ["📌 栞", items.filter((x) => x.type === "sticky")],
       ["📝 メモ", items.filter((x) => x.type !== "sticky" && x.note)],
       ["🖍 線", items.filter((x) => x.type !== "sticky" && !x.note)],
     ];
@@ -2384,14 +2392,14 @@ li > .sticky-bar { margin-top: 4px; }
         }
         const lost = it.file === chapters[state.idx].file && anno.lost.has(it.id) ? '<small class="lost">本文が変わって、場所が見つかりません</small>'
           : it.moved ? '<small class="lost">本文が変わったので、近い所に付け直しました</small>' : "";
-        const main = it.type === "sticky" ? esc(it.note || "付箋") : it.note ? esc(cut(it.note, 80)) : `「${esc(cut(it.exact, 60))}」`;
+        const main = it.type === "sticky" ? esc(it.note || "栞") : it.note ? esc(cut(it.note, 80)) : `「${esc(cut(it.exact, 60))}」`;
         const sub = it.type === "sticky" || it.note ? `「${esc(cut(it.exact, 50))}」${fmtDate(it.created)}` : fmtDate(it.created);
         html += `<div class="ap-item c-${esc(it.color)}"><button type="button" class="ap-go" data-go="${esc(it.id)}">${main}
           <small>${sub}</small>${lost}</button>
           <button type="button" class="ap-del" data-del="${esc(it.id)}" aria-label="消す">✕</button></div>`;
       }
     }
-    if (!items.length) html += '<p class="empty">文字を選ぶと、線・メモ・付箋を付けられます</p>';
+    if (!items.length) html += '<p class="empty">文字を選ぶと、線・メモ・栞を付けられます</p>';
     $("notesIn").innerHTML = html;
   }
   $("annoBtn").addEventListener("click", () => {
@@ -2808,7 +2816,7 @@ li > .sticky-bar { margin-top: 4px; }
       const lv = level(h);
       for (let e = h; e; e = e.nextElementSibling) {
         let n = e;
-        while (n && n.classList.contains("sticky-bar")) n = n.nextElementSibling;   // 次の節の付箋は、次の節のもの
+        while (n && n.classList.contains("sticky-bar")) n = n.nextElementSibling;   // 次の節の栞は、次の節のもの
         if (e !== h && level(n) && level(n) <= lv) break;
         e.classList.add("role-off");
       }
