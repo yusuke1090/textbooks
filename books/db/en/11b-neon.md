@@ -304,7 +304,25 @@ The numbers ② such as `32K` and `24K` are the size of each table, not the numb
 
 - DBeaver cannot read a string with the username and password in it (`postgresql://...`) as it is. Enter them one field at a time
 - Leave "**Keep-Alive (seconds)**" in the connection settings at **0 (off)**. If you set it, DBeaver sends SQL at fixed intervals, Neon never stops, and you use up the free running time
-- After 5 minutes unused, Neon stops and the connection drops. The next time you type, DBeaver reconnects by itself. If it does not, right-click `farm-neon` on the left → "Invalidate/Reconnect"
+- After 5 minutes unused, Neon stops and the connection drops. **It stops even while DBeaver stays connected**. After that, DBeaver does not reconnect by itself unless you touch it, so no running time is used (checked in December 2026 with the time Neon started, `select pg_postmaster_start_time();`)
+- When you next open a table or type SQL, DBeaver reconnects and Neon starts again. If it does not connect, right-click `farm-neon` on the left → "Invalidate/Reconnect"
+
+### Telling it apart from your PC (connection type)
+
+`farm` (your PC) and `farm-neon` sit side by side on the left, so to avoid changing real data by mistake, set the **connection type** of `farm-neon` to **Production**.
+
+1. Right-click `farm-neon` on the left → "**Edit Connection**" (F4)
+2. Under "Connection settings" on the left, choose "**General**" → set "**Connection type**" to "**Production**" and press "OK"
+
+The `farm-neon` screens turn red, and changes are no longer committed automatically.
+
+![The connection type set to Production (shown in Japanese)](images/dbeaver-neon-prod.png)
+
+| No. | Meaning |
+| --- | --- |
+| ① Commit | Makes changes final. After fixing rows, check them, then press it |
+| ② Rollback | Cancels changes |
+| ③ Green number | The number of steps not yet made final. If you only looked at a table (`select`), you can roll back |
 
 ## 9. Rules for two people
 
@@ -327,7 +345,8 @@ The numbers ② such as `32K` and `24K` are the size of each table, not the numb
 - It lives in Singapore (no Tokyo). Do not put customers' data in it; only your own farm's data during trials
 - The connection string is `NEON_URL` in `.env`. Turn Connection pooling off and use SSL
 - Invite your partner to the Neon organization. Never send the password
-- It stops after 5 minutes unused, so leave DBeaver's keep-alive interval at 0
+- It stops after 5 minutes unused (even with DBeaver connected). Leave DBeaver's keep-alive interval at 0
+- Set the connection type of `farm-neon` in DBeaver to Production to tell it apart from your PC
 
 ## Exercises
 
