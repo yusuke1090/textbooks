@@ -91,7 +91,7 @@ Neon は、インターネットの上で PostgreSQL を動かしてくれるサ
 2. 「Connection string」の枠の、`postgresql://` で始まる**1行を全部**コピーする。パスワードだけをコピーしない
 3. `~/apps/database/.env` の一番下に、`NEON_URL=` に続けて貼る
 
-![Connect の画面（パスワードとプロジェクトの番号は灰色で隠している）](images/neon-connect.png)
+![Connect の画面（つなぐ文字は灰色で隠している）](images/neon-connect.png)
 
 ① が「Connection pooling」のスイッチ（灰色ならオフ）、② がつなぐ文字です。
 

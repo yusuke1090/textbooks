@@ -91,7 +91,7 @@ Press "**Connect**" on the project page to see the string for connecting.
 2. In the "Connection string" box, copy **the whole line** that starts with `postgresql://`. Do not copy only the password
 3. Paste it at the bottom of `~/apps/database/.env`, right after `NEON_URL=`
 
-![The Connect dialog (password and project ID hidden in grey)](images/neon-connect.png)
+![The Connect dialog (connection string hidden in grey)](images/neon-connect.png)
 
 ① is the Connection pooling switch (grey means off), and ② is the connection string.
 
