@@ -6,7 +6,7 @@
 
 Build a device that recognises crows with an AI camera, points a nozzle at them and sprays water to chase them away. No PC or Raspberry Pi is needed: it runs on the AI camera and the Pico alone. First, try it fixed to the handrail of your own balcony. It is only water, so it does not hurt the crows, or any cows or people nearby.
 
-The AI camera (Grove Vision AI V2) learns crows and people, so it sprays only crows, and not while a person is in view. You build it in this order: the pan-tilt and water, then the AI camera, then aiming at crows. The pan-tilt and water can be checked without the AI camera.
+The AI camera (Grove Vision AI V2) learns crows and people, so it sprays only crows, and not while a person is in view. You build it in this order: the pan-tilt and water, then the AI camera, then the record, then aiming at crows. The pan-tilt and water can be checked without the AI camera.
 
 ## The overall shape
 
@@ -19,7 +19,8 @@ AI camera          recognises crows and people and gives their place in the pict
 Pico               moves the head until the crow is where the water hits in the picture, then sprays
    ├─ 2 servos           point the nozzle left/right and up/down
    ├─ MOSFET module      runs the 12 V pump to build water pressure (not needed on tap water)
-   └─ MOSFET module      opens the 12 V solenoid valve to spray water
+   ├─ MOSFET module      opens the 12 V solenoid valve to spray water
+   └─ microSD            writes down what happens (to find out later why it stopped or broke off)
 ```
 
 The Pico alone cannot run an AI that recognises crows (it has only 264 KB of memory). So an AI camera, whose microcontroller has a chip for AI (an NPU), does the recognising, and the Pico just aims and sprays.
@@ -32,7 +33,7 @@ If you split it into hardware (circuit and body) and software (AI and programs),
 
 | Who | What they make | What they buy |
 | --- | --- | --- |
-| [role:hw] | The pan-tilt and water circuit, the AI camera's wiring and head case, waterproofing, fixing it to the handrail | Everything in What you need, plus the pin headers, jumper wires and head case from the AI camera's list |
+| [role:hw] | The pan-tilt and water circuit, the AI camera's wiring and head case, the microSD wiring, waterproofing, fixing it to the handrail | Everything in What you need, plus the pin headers, jumper wires and head case from the AI camera's list, and everything in the record's list |
 | [role:sw] | The AI that recognises crows (train it on published photos and put it in the AI camera) | The AI camera and camera, and the USB-C cable |
 | [role:both] | The Pico program (decide together who writes it). Lining up the aim and leaving it on guard | — |
 
@@ -742,17 +743,661 @@ The AI camera takes its power from the same 5 V as the servos, so no USB-C cable
 
 Do not put the red wire in the Pico's 3V3 or the AI camera's 3V3 hole.
 
+## Keeping a record
+
+Left on the balcony for days, it may stop or fail to spray, and you will not know what happened at that moment. So the lines it prints to Serial Monitor are also written to a microSD card in the Pico's circuit. Reading the card on a PC later tells you when it broke off and gives a good guess at why.
+
+| Lines kept | When | What they tell you |
+| --- | --- | --- |
+| `Power came on`, `It hung, so it restarted (talking to the AI camera)` and so on | At start | Whether the power went off or the Pico hung. If it hung, what it was doing |
+| `running, lowest 5V 4.96V, I2C failures 0, …` | Every minute | It was running up to that time. Whether the 5V dropped, and whether talking to the AI camera failed |
+| `spray …`, `water off, lowest 5V 4.71V` | When it sprays | How low the 5V went while spraying |
+| `Lost the AI camera`, `AI camera is back (44 s)` and so on | Each time | The same lines as Serial Monitor. How many seconds the AI camera was gone |
+
+- No clock part is added. Send the time once from a PC and the lines after that carry the time ("Setting the clock"). Lines from before you sent it also get a time when you read them on the PC
+- It writes before spraying, so even if the power fails while spraying, the `spray` line stays
+- Without a microSD, or if it comes out partway, guarding carries on. It tries again every minute and carries on writing when the card is back
+- It writes about 200 KB a day. A 16 GB card holds years of it
+
+### What to buy
+
+| Bought | Item | Qty | Who | Where to buy | Notes |
+| --- | --- | --- | --- | --- | --- |
+| [buy:sd-slot] | microSD slot (AE-MICRO-SD-DIP) | 1 | [role:hw] | [Akizuki Denshi](https://akizukidenshi.com/catalog/g/g105488/) | A small board with 10 pins. The pin header comes with it, and you solder it yourself. 300 yen |
+| [buy:sd-card] | microSD card (16 GB) | 1 | [role:hw] | [Akizuki Denshi](https://akizukidenshi.com/catalog/g/g129380/) · [Amazon](https://www.amazon.co.jp/s?k=microSD+16GB) | Use it as bought, in FAT32. 1,450 yen |
+| [buy:r10k-2] | 10 kΩ resistor | 2 | [role:hw] | [Akizuki Denshi](https://akizukidenshi.com/catalog/g/g125103/) · [Amazon](https://www.amazon.co.jp/s?k=%E6%8A%B5%E6%8A%97+10k%CE%A9) | Halves the 5V so the Pico can measure it. 100 yen for 100 |
+| [buy:jumper-mf6] | Male-to-female jumper wires | 6 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://ja.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | Connect the slot to the Pico. Ones left over from the AI camera are fine |
+
+### Connecting the microSD
+
+[role:hw]
+
+1. Solder the pin header (10 pins) to the slot's board (Chapter 2)
+2. Unplug the USB, and pull the AC adapter out of the socket
+3. Push the female ends of the male-to-female jumper wires onto the slot's pins, and the male ends into the rows of the Pico pins in the table. First the 2 power wires (④ and ⑥), then the 4 signal wires
+
+![Wiring the microSD and the wire that measures 5V](images/en/sd-wiring.svg)
+
+![Schematic of the microSD and the wire that measures 5V](images/en/sd-sch.svg)
+
+| Slot | Pico | Pin number |
+| --- | --- | --- |
+| ④ VDD | 3V3 | Pin 36 |
+| ⑥ VSS | GND | Pin 23 |
+| ② CD/DAT3 (CS) | GP17 | Pin 22 |
+| ③ CMD (MOSI) | GP19 | Pin 25 |
+| ⑤ CLK (SCK) | GP18 | Pin 24 |
+| ⑦ DAT0 (MISO) | GP16 | Pin 21 |
+| ①, ⑧, ⑨, ⑩ | Not connected | — |
+
+- ④ VDD goes to **3V3 (pin 36)**. Connecting it to 5V (the + rail) breaks the card
+- Check the slot's numbers in the board's printing. The names in brackets are the ones used for SPI
+
+![Video: connecting the microSD and the 5V measuring wire one at a time, checking after each](videos/en/sd-wiring.mp4)
+
+### Checking the microSD
+
+[role:both]
+
+1. In the VS Code terminal, download the SD card library [no-OS-FatFS](https://github.com/carlk3/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico) into the project (the same one as Appendix I)
+
+```bash
+cd ~/dev/crow
+git clone --depth 1 --branch v3.6.2 https://github.com/carlk3/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico.git sdcard
+```
+
+Success if `ls sdcard/src` shows `CMakeLists.txt`.
+
+2. Change `CMakeLists.txt` in 3 places (`hw_config.c` in `add_executable`, one line above it, and 2 in `target_link_libraries`)
+
+```cmake
+add_subdirectory(sdcard/src)
+
+add_executable(crow crow.cpp hw_config.c)
+
+target_link_libraries(crow
+        pico_stdlib
+        hardware_pwm
+        hardware_i2c
+        hardware_adc
+        no-OS-FatFS-SD-SDIO-SPI-RPi-Pico)
+```
+
+| What changed | Meaning |
+| --- | --- |
+| `add_subdirectory(sdcard/src)` | Reads the library's `CMakeLists.txt` and builds it too |
+| `hw_config.c` | A file that tells the library which pins the microSD is on |
+| `hardware_adc` | Measures the 5V (Chapter 8) |
+| `no-OS-FatFS-SD-SDIO-SPI-RPi-Pico` | Writes files a PC can read to the SD card |
+
+3. Make `hw_config.c` in the same folder as `crow.cpp`
+
+```c
+// How the microSD is connected (the SD card library reads this)
+#include "hw_config.h"
+#include "sd_timeouts.h"
+
+static spi_t spi = {
+    .hw_inst = spi0,                 // GP16–GP19 are SPI0
+    .miso_gpio = 16,                 // GP16 (pin 21) ← the slot's ⑦ DAT0
+    .mosi_gpio = 19,                 // GP19 (pin 25) → the slot's ③ CMD
+    .sck_gpio = 18,                  // GP18 (pin 24) → the slot's ⑤ CLK
+    .baud_rate = 12 * 1000 * 1000,   // 12 MHz (with long wires, faster tends to fail)
+};
+
+static sd_spi_if_t spi_if = {
+    .spi = &spi,
+    .ss_gpio = 17,                   // GP17 (pin 22) → the slot's ② CD/DAT3
+};
+
+static sd_card_t sd_card = {
+    .type = SD_IF_SPI,
+    .spi_if_p = &spi_if,
+};
+
+size_t sd_get_num() { return 1; }
+
+sd_card_t *sd_get_by_num(size_t num) {
+    return num == 0 ? &sd_card : NULL;
+}
+
+// How long to wait when the card does not answer (milliseconds). With the library's defaults (2 seconds, 3 times),
+// one write would stop for several seconds when the card is out, so make them shorter
+sd_timeouts_t sd_timeouts = {
+    .sd_command = 500,
+    .sd_command_retries = 2,
+    .sd_lock = 2000,
+    .sd_spi_read = 500,
+    .sd_spi_write = 500,
+    .sd_spi_write_read = 500,
+    .spi_lock = 2000,
+    .rp2040_sdio_command_R1 = 10,
+    .rp2040_sdio_command_R2 = 2,
+    .rp2040_sdio_command_R3 = 2,
+    .rp2040_sdio_rx_poll = 1000,
+    .rp2040_sdio_tx_poll = 5000,
+    .sd_sdio_begin = 1000,
+    .sd_sdio_stopTransmission = 200,
+};
+```
+
+4. Make `sdlog.h` in the same folder. The record's workings are gathered here, and the real program ("Aiming at crows") uses it too
+
+```cpp
+#pragma once
+// The guard's record: the lines printed to Serial Monitor also go into CROW.CSV on the microSD (Appendix H, "Keeping a record")
+// Each row is "seconds since start,time,text". The time stays empty until a TIME line sets the clock (crow_sd.py on the PC fills it in later)
+#include <cstdarg>
+#include <cstdio>
+#include <cstring>
+#include <ctime>
+#include "pico/stdlib.h"
+#include "hardware/adc.h"
+#include "hardware/watchdog.h"
+#include "ff.h"
+#include "hw_config.h"
+
+const int DOG_MS = 3000;            // restart if watchdog_update() does not come for this long (watchdog)
+const uint V5 = 27;                 // GP27 (pin 32): 5V halved with two 10kΩ resistors
+const char *const LOG_NAME = "CROW.CSV";
+const uint32_t ALIVE = 0x43524f57;  // a mark that it has run since the power came on. Lost when the power goes off
+
+// The watchdog's scratch[0]–[3] survive a watchdog restart (they go back to 0 when the power goes off)
+// [0]: the time now (seconds since 1970), [1]: what it is doing now (where the text is), [3]: ALIVE
+
+// What it is doing now. If it hangs and restarts, the record says something like "(talking to the AI camera)"
+struct Doing {
+    uint32_t before;
+    explicit Doing(const char *what) : before(watchdog_hw->scratch[1]) { watchdog_hw->scratch[1] = (uint32_t)what; }
+    ~Doing() { watchdog_hw->scratch[1] = before; }
+};
+
+FATFS log_fs;
+FIL log_file;
+bool log_ok = false;                // the card can be written
+absolute_time_t log_retry;          // when it cannot write: when to try next
+char log_buf[4096];                 // where lines wait before going to the card
+int log_used = 0;
+int log_lost = 0;                   // lines thrown away because there was no room to keep them
+volatile uint32_t log_base = 0;     // the time (seconds since 1970) minus the seconds since start. 0 means the time is not known yet
+const char *log_why = "";           // why it started
+volatile uint16_t v5_minute = 4095, v5_shot = 4095;   // lowest 5V (ADC counts; for the once-a-minute line and for spraying)
+repeating_timer_t log_timer;
+
+uint32_t up_sec() {
+    return (uint32_t)(time_us_64() / 1000000);
+}
+
+// The time now as "2027-03-10 06:12:41". Empty if not known
+void time_text(char *out, size_t size) {
+    out[0] = '\0';
+    if (log_base == 0) return;
+    time_t t = (time_t)log_base + up_sec();
+    struct tm tm;
+    gmtime_r(&t, &tm);
+    strftime(out, size, "%Y-%m-%d %H:%M:%S", &tm);
+}
+
+// Print one line the same way as printf. It goes to Serial Monitor and is also kept for the microSD (log_write writes it)
+__attribute__((format(printf, 1, 2))) void note(const char *fmt, ...) {
+    char s[160];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(s, sizeof(s), fmt, ap);
+    va_end(ap);
+    printf("%s", s);
+    size_t n = strlen(s);
+    while (n > 0 && (s[n - 1] == '\n' || s[n - 1] == '\r')) s[--n] = '\0';
+    char when[24];
+    time_text(when, sizeof(when));
+    uint64_t ds = time_us_64() / 100000;                  // tenths of a second
+    int room = sizeof(log_buf) - log_used;
+    int k = snprintf(log_buf + log_used, room, "%lu.%u,%s,%s\n", (unsigned long)(ds / 10), (unsigned)(ds % 10), when, s);
+    if (k < room) log_used += k;
+    else log_lost++;                                      // no room left. Throw this line away
+}
+
+// Every 5ms, measure the 5V and remember the lowest, and put the time now into scratch[0] (runs in an interrupt)
+bool log_sample(repeating_timer_t *) {
+    uint32_t sum = 0;
+    for (int i = 0; i < 4; i++) sum += adc_read();
+    uint16_t v = sum / 4;
+    if (v < v5_minute) v5_minute = v;
+    if (v < v5_shot) v5_shot = v;
+    if (log_base != 0) watchdog_hw->scratch[0] = log_base + up_sec();
+    return true;
+}
+
+// The lowest 5V (V) since the last call. Pass v5_minute or v5_shot
+float v5_lowest(volatile uint16_t &low) {
+    uint16_t v = low;
+    low = 4095;
+    return v * 3.3f / 4095 * 2;                           // halved by two 10kΩ resistors, so double it back
+}
+
+// Make the card readable and open CROW.CSV to add to its end
+bool log_open() {
+    sd_get_by_num(0)->state.m_Status |= STA_NOINIT;      // start talking from the beginning, even with a card that was pulled out and put back
+    f_unmount("");
+    if (f_mount(&log_fs, "", 1) != FR_OK) return false;
+    if (f_open(&log_file, LOG_NAME, FA_OPEN_APPEND | FA_WRITE) != FR_OK) return false;
+    f_puts(f_size(&log_file) == 0 ? "up,time,line\n" : "\n", &log_file);   // an empty line separates it from what came before
+    return true;
+}
+
+// Write the kept lines to the microSD. true if written. Do not call it while spraying (a slow card can take seconds)
+bool log_write() {
+    if (log_used == 0) return log_ok;
+    if (!log_ok && absolute_time_diff_us(get_absolute_time(), log_retry) > 0) return false;   // wait until it is time to try again
+    Doing d("writing to the microSD");
+    bool dog = watchdog_hw->ctrl & WATCHDOG_CTRL_ENABLE_BITS;
+    if (dog) watchdog_enable(8000, true);                // stretch the watchdog to 8 seconds only while writing
+    bool was = log_ok;
+    if (!log_ok) log_ok = log_open();
+    UINT done = 0;
+    bool ok = log_ok && f_write(&log_file, log_buf, log_used, &done) == FR_OK && done == (UINT)log_used &&
+              f_sync(&log_file) == FR_OK;                // f_sync finishes writing to the card (it stays even if the power goes off)
+    if (dog) watchdog_enable(DOG_MS, true);
+    if (!ok) {
+        if (was) printf("Cannot write to the microSD (trying again every minute)\n");
+        log_ok = false;
+        log_retry = make_timeout_time_ms(60000);
+        return false;
+    }
+    log_used = 0;
+    if (log_lost > 0) {
+        int n = log_lost;
+        log_lost = 0;
+        note("Lines not written to the microSD: %d\n", n);
+    }
+    return true;
+}
+
+// true once every minute (to print the "running" line)
+bool log_minute() {
+    static absolute_time_t next = make_timeout_time_ms(60000);
+    if (absolute_time_diff_us(get_absolute_time(), next) > 0) return false;
+    next = delayed_by_ms(next, 60000);
+    return true;
+}
+
+// Read what follows the T of "TIME 2027-03-10 06:00:00" and set the clock (the T was read before calling)
+void log_read_time() {
+    char s[32];
+    int n = 0;
+    while (n < 23) {
+        int c = getchar_timeout_us(100 * 1000);
+        if (c == PICO_ERROR_TIMEOUT) break;
+        s[n++] = (char)c;
+    }
+    s[n] = '\0';
+    struct tm tm = {};
+    if (sscanf(s, "IME %d-%d-%d %d:%d:%d", &tm.tm_year, &tm.tm_mon, &tm.tm_mday, &tm.tm_hour, &tm.tm_min, &tm.tm_sec) != 6 ||
+        tm.tm_year < 2024) {
+        printf("Wrong time format. Send it as TIME 2027-03-10 06:00:00\n");
+        return;
+    }
+    tm.tm_year -= 1900;
+    tm.tm_mon -= 1;
+    uint32_t before = log_base;
+    log_base = (uint32_t)mktime(&tm) - up_sec();          // with no TZ, mktime turns the time into seconds as it is
+    if (before == 0) note("Clock set\n");
+    else note("Clock set (it was off by %+ld s)\n", (long)(log_base - before));
+}
+
+// Start. Put why it started into log_why, start measuring the 5V and open the card (carry on even without one)
+void log_begin() {
+    static char why[96];
+    if (watchdog_hw->scratch[3] != ALIVE) {
+        log_why = "Power came on";
+    } else if (watchdog_enable_caused_reboot()) {
+        uint32_t p = watchdog_hw->scratch[1];
+        bool ok = p >= XIP_BASE && p < XIP_BASE + PICO_FLASH_SIZE_BYTES;   // is it text inside the program?
+        snprintf(why, sizeof(why), "It hung, so it restarted (%s)", ok ? (const char *)p : "?");
+        log_why = why;
+        log_base = watchdog_hw->scratch[0];               // carry on from the time just before it stopped (about 1 second off)
+    } else {
+        log_why = "Restarted (an upload, or a program error)";
+    }
+    watchdog_hw->scratch[0] = 0;
+    watchdog_hw->scratch[1] = (uint32_t)"somewhere else";
+    watchdog_hw->scratch[3] = ALIVE;
+    adc_init();
+    adc_gpio_init(V5);
+    adc_select_input(V5 - 26);                            // GP26–29 are ADC0–3
+    add_repeating_timer_ms(5, log_sample, nullptr, &log_timer);
+    log_retry = get_absolute_time();
+    log_ok = log_open();
+    if (!log_ok) {
+        printf("Cannot read the microSD (trying again every minute)\n");
+        log_retry = make_timeout_time_ms(60000);
+    }
+}
+```
+
+- `note()` prints to Serial Monitor the same way as `printf`, and keeps the same line in `log_buf`. `log_write()` adds the kept lines to `CROW.CSV` and finishes writing them to the card with `f_sync`
+- Each row is `seconds since start,time,text`. The time is empty until the clock is set
+- The 5V is measured every 5ms and the lowest is remembered (`log_sample()`). It does not miss the brief dip when the servos move while spraying
+- The watchdog's `scratch` is memory that survives a watchdog restart and goes back to 0 when the power goes off. The mark in `scratch[3]` tells "Power came on" from "restarted", `scratch[1]` holds what it is doing now (`Doing`), and `scratch[0]` holds the time now
+- Only while writing to the card, the watchdog is stretched to 8 seconds. Some cards can take seconds to write
+
+5. As a test, make the contents of `crow.cpp` the following program, put in the microSD card, and write it with **Compile → Run (USB)**
+
+```cpp
+#include <cstdio>
+#include "pico/stdlib.h"
+#include "sdlog.h"
+
+// Check that the microSD can be written and the 5V can be measured (one line every 2 seconds)
+int main() {
+    stdio_init_all();
+    sleep_ms(3000);                               // wait for Serial Monitor to connect
+    log_begin();
+    note("%s\n", log_why);
+    for (int k = 1;; k++) {
+        for (int t = 0; t < 20; t++) {            // wait 2 seconds. If a TIME line comes meanwhile, set the clock
+            if (getchar_timeout_us(100 * 1000) == 'T') log_read_time();
+        }
+        note("test %d, lowest 5V %.2fV\n", k, v5_lowest(v5_minute));
+        printf(log_write() ? "  written to the microSD\n" : "  cannot write to the microSD\n");
+    }
+}
+```
+
+Open Serial Monitor and you see the following. The 5V number can be anything until the next step, "Connecting the wire that measures 5V".
+
+```text
+Power came on
+test 1, lowest 5V 0.41V
+  written to the microSD
+test 2, lowest 5V 0.38V
+  written to the microSD
+```
+
+Success if `written to the microSD` appears. If you write the program again, the first line becomes `Restarted (an upload, or a program error)`.
+
+| What appears | Cause and fix |
+| --- | --- |
+| `Cannot read the microSD (trying again every minute)` and `cannot write to the microSD` | The card is not all the way in (push until it clicks). ② and ⑦, or ③ and ⑤, swapped. Whether ④ is on 3V3 (pin 36). Whether the card is FAT32 or exFAT (format it again on a PC) |
+| It was writing, then `cannot write to the microSD` | The card came out or a wire worked loose. Once fixed, it is back to `written to the microSD` within a minute |
+| Build says `ff.h: No such file or directory` | The `sdcard` folder is not inside `~/dev/crow`. Do step 1 again |
+| Build says `undefined reference to 'sd_get_num'` | `hw_config.c` is not added to `add_executable` |
+
+### Connecting the wire that measures 5V
+
+[role:hw]
+
+1. Unplug the USB, and pull the AC adapter out of the socket
+2. Put one 10 kΩ resistor between the row of GP27 (pin 32) and the lower − rail
+3. Put the other between the row of GP27 (pin 32) and the lower + rail (5V). It steps over the − rail into the + rail
+4. Plug in the USB and you see about `lowest 5V 0.00V` (the AC adapter is not plugged in, so the + rail has no power)
+5. Plug in the AC adapter. Success if it becomes about `lowest 5V 4.95V`
+
+```text
+test 9, lowest 5V 0.00V
+  written to the microSD
+test 10, lowest 5V 4.96V
+  written to the microSD
+```
+
+It may be 0.1–0.2V off from what a tester shows between the + and − rails (the resistors and the Pico's 3.3V are not exact). The Pico can measure only up to 3.3V, so the 5V is halved to 2.5V by two 10 kΩ resistors before it goes into GP27, and the program doubles it back.
+
+| What appears | Cause and fix |
+| --- | --- |
+| Still `0.00V` with the AC adapter plugged in | A resistor leg is not in the row of pin 32. The resistor for the + rail is in the − rail |
+| `6.60V` | The resistor to the − rail is out. GP27 is getting nearly the full 5V, so pull out the adapter at once and fix it |
+| Lower than `4.5V` | The step-down module's output is low. Measure it with a tester and set it to 5.0V again ("Connecting the pan-tilt") |
+
+### Setting the clock
+
+[role:sw]
+
+The Pico has no clock that keeps going when the power is off. So you send the time now from a PC. After that, the clock runs inside the Pico and the lines carry the time.
+
+- In the box at the bottom of Serial Monitor, type the time now as `TIME 2027-03-10 06:00:00` and send it. Success if `Clock set` appears
+- From a terminal, close Serial Monitor and type `python3 crow_sd.py time` (`crow_sd.py` is made in "Reading the record". The first time, `sudo apt install python3-serial`)
+
+```text
+Clock set
+```
+
+| What appears | Cause and fix |
+| --- | --- |
+| `Wrong time format. Send it as TIME 2027-03-10 06:00:00` | One space between the date and the time. `TIME` in capitals |
+| `No answer. …` (crow_sd.py) | Serial Monitor is open. Close it, then type it |
+| The second time, `Clock set (it was off by +4 s)` | Since it was last set, the Pico's clock fell 4 seconds behind. It can drift by about a minute a month |
+
+- If it hangs and restarts, the time carries on. It is lost when the power goes off, so lines after a power cut have no time until you set it again
+- If you send the time when you go to look at it, the lines of that start from before you sent it also get a time when you read them on the PC
+
+### Reading the record
+
+[role:sw]
+
+This program reads `CROW.CSV` on a PC and sums up where it broke off and the counts. Make `crow_sd.py` in `~/dev/crow`.
+
+```python
+#!/usr/bin/env python3
+"""Read the crow repeller's record (CROW.CSV on the microSD) and sum up where it broke off and the counts. Also sets the Pico's clock.
+
+Usage:
+  python3 crow_sd.py time [port]              send the time now to the Pico (/dev/ttyACM0 if no port is given)
+  python3 crow_sd.py CROW.CSV                 read the record and print where it broke off and the counts
+  python3 crow_sd.py CROW.CSV --csv folder    also write CSVs to put into the database, one per day (database book, chapter 11)
+"""
+import csv
+import re
+import sys
+import time
+from collections import Counter
+from datetime import datetime, timedelta
+from pathlib import Path
+
+BOOT = ("Power came on", "It hung, so it restarted", "Restarted")    # lines printed at start
+TROUBLE = ("AI camera", "Lost the AI camera", "Cannot", "Lines not written", "Lost the crow (the AI", "Lost the crow (it could",
+           "Lost the crow (no result")
+V5 = re.compile(r"lowest 5V ([\d.]+)V")
+LOW = 4.5                                  # point it out if the 5V went below this
+GAP = 90                                   # point it out if there are no lines for this many seconds ("running" comes every minute)
+# rows to put into the database (the same columns as tools/crow_log.py in the database repository)
+COLUMNS = ["at", "kind", "x", "y", "score", "pan", "tilt", "line"]
+PATTERNS = [("crow", re.compile(r"^crow x (?P<x>\d+) y (?P<y>\d+) confidence (?P<score>\d+)")),
+            ("shot", re.compile(r"^spray pan (?P<pan>\d+) tilt (?P<tilt>\d+)")),
+            ("restarted", re.compile(r"^It hung, so it restarted"))]
+
+
+def send_time(port):
+    import serial                          # sudo apt install python3-serial
+    with serial.Serial(port, 115200, timeout=0.5) as s:
+        s.write(f"TIME {datetime.now():%Y-%m-%d %H:%M:%S}\n".encode())
+        end = time.time() + 3
+        while time.time() < end:
+            line = s.readline().decode("utf-8", "replace").strip()
+            if line.startswith(("Clock", "Wrong time")):
+                print(line)
+                return
+    print("No answer. Check that the Pico program is running and that Serial Monitor is closed")
+
+
+def read(path):
+    """Split the lines by start. [[[seconds, time, text], …], …]. Rows with no time get one from a timed row of the same start"""
+    boots, prev = [], None
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for raw in f:
+            parts = raw.rstrip("\n").split(",", 2)
+            if len(parts) < 3 or parts[0] == "up":
+                continue
+            try:
+                up = float(parts[0])
+                when = datetime.strptime(parts[1], "%Y-%m-%d %H:%M:%S") if parts[1] else None
+            except ValueError:
+                continue                   # a line cut off when the power went off
+            if not boots or parts[2].startswith(BOOT) or up < prev:
+                boots.append([])
+            boots[-1].append([up, when, parts[2]])
+            prev = up
+    for rows in boots:
+        base = next((w - timedelta(seconds=u) for u, w, _ in rows if w), None)
+        if base:
+            for r in rows:
+                r[1] = base + timedelta(seconds=r[0])
+    return boots
+
+
+def hm(t):
+    return f"{t:%m-%d %H:%M:%S}" if t else "no time"
+
+
+def length(sec):
+    sec = int(sec)
+    return f"{sec // 3600} h {sec // 60 % 60} min" if sec >= 3600 else f"{sec // 60} min {sec % 60} s" if sec >= 60 else f"{sec} s"
+
+
+def report(boots):
+    print("== Where it broke off")
+    found = 0
+    for i, rows in enumerate(boots):
+        start, said = rows[0], []                  # said: [(seconds since start, text to print)]
+        if i > 0:
+            last = boots[i - 1][-1]
+            s = f"{hm(start[1])}  {start[2]}. The line before was \"{last[2]}\" at {hm(last[1])}"
+            if start[2] == "Power came on":
+                if start[1] and last[1]:
+                    s += f" (about {length((start[1] - last[1]).total_seconds())} later)"
+                s += ("\n    → it went down while spraying or moving the head. Likely the 5V dropped (adapter, buck module, capacitor)"
+                      if last[2].startswith(("spray", "follow")) else "\n    → likely a power cut, or the plug or adapter came out")
+            said.append((start[0], s))
+        for a, b in zip(rows, rows[1:]):
+            if b[0] - a[0] > GAP:
+                said.append((a[0], f"{hm(a[1])}  no lines for {length(b[0] - a[0])} (the Pico was stopped, or could not write to the microSD)"))
+        for up, when, text in rows[1:]:
+            m = V5.search(text)
+            low = m and float(m[1]) < LOW
+            if text.startswith(TROUBLE) or low:
+                said.append((up, f"{hm(when)}  {text}" + (f"  ← the 5V went below {LOW}V" if low else "")))
+        for _, s in sorted(said, key=lambda x: x[0]):
+            print(s)
+        found += len(said)
+    if found == 0:
+        print("none")
+
+    n, lows = Counter(), []
+    for rows in boots:
+        n["seconds"] += rows[-1][0] - rows[0][0]
+        n[rows[0][2].split(" (")[0]] += 1
+        for _, _, text in rows:
+            for key in ("crow x", "spray", "Could not line up", "Lost the crow", "A person is there", "Lost the AI camera",
+                        "AI camera cannot see"):
+                n[key] += text.startswith(key)
+            for key in ("I2C failures", "dropped messages"):
+                m = re.search(key + r" (\d+)", text)
+                n[key] += int(m[1]) if m else 0
+            lows += [float(v) for v in V5.findall(text)]
+    print("\n== Counts")
+    print(f"starts {len(boots)} (power came on {n['Power came on']}, hung {n['It hung, so it restarted']}, "
+          f"upload or error {n['Restarted']}), running time {length(n['seconds'])}")
+    print(f"crows found {n['crow x']}, sprays {n['spray']}, could not line up {n['Could not line up']}, "
+          f"lost the crow {n['Lost the crow']}, stopped for a person {n['A person is there']}")
+    print(f"lost the AI camera {n['Lost the AI camera']}, camera cannot see {n['AI camera cannot see']}, "
+          f"I2C failures {n['I2C failures']}, dropped messages {n['dropped messages']}")
+    if lows:
+        print(f"lowest 5V {min(lows):.2f}V")
+
+
+def write_csv(boots, folder):
+    """Write the rows whose time is known as CSVs with the same columns as crow_log.py in the database repository, one file per day (date-sd.csv)"""
+    days = {}
+    for rows in boots:
+        for _, when, text in rows:
+            if not when:
+                continue
+            row = dict.fromkeys(COLUMNS, "")
+            row.update(at=when.astimezone().isoformat(timespec="milliseconds"), kind="other", line=text)
+            for kind, pattern in PATTERNS:
+                m = pattern.match(text)
+                if m:
+                    row.update(kind=kind, **m.groupdict())
+                    break
+            days.setdefault(when.date(), []).append(row)
+    folder.mkdir(parents=True, exist_ok=True)
+    for day, rows in sorted(days.items()):
+        path = folder / f"{day}-sd.csv"
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, COLUMNS)
+            w.writeheader()
+            w.writerows(rows)
+        print(path, f"{len(rows)} rows")
+
+
+def main():
+    args = sys.argv[1:]
+    if not args:
+        print(__doc__)
+    elif args[0] == "time":
+        send_time(args[1] if len(args) > 1 else "/dev/ttyACM0")
+    else:
+        boots = read(args[0])
+        report(boots)
+        if "--csv" in args:
+            write_csv(boots, Path(args[args.index("--csv") + 1]).expanduser())
+
+
+if __name__ == "__main__":
+    main()
+```
+
+1. Pull the AC adapter out of the socket, then take out the microSD card (taking it out while writing can damage what is on the card)
+2. Put it in the PC, and copy `CROW.CSV` to `~/dev/crow/sd/` in the file manager (make the `sd` folder)
+3. Put the card back in and plug in the adapter. You do not need to delete what is on it (it keeps adding to the end)
+4. Read it in a terminal
+
+```bash
+cd ~/dev/crow
+python3 crow_sd.py sd/CROW.CSV
+```
+
+```text
+== Where it broke off
+03-11 05:56:10  Power came on. The line before was "spray pan 86 tilt 88" at 03-11 05:56:04 (about 5 s later)
+    → it went down while spraying or moving the head. Likely the 5V dropped (adapter, buck module, capacitor)
+03-11 07:26:07  Lost the AI camera
+03-11 07:26:51  AI camera is back (44 s)
+03-11 22:21:43  It hung, so it restarted (talking to the AI camera). The line before was "running, lowest 5V 4.96V, I2C failures 0, dropped messages 0, results 0, guarding" at 03-11 22:21:10
+
+== Counts
+starts 3 (power came on 2, hung 1, upload or error 0), running time 40 h 40 min
+crows found 2, sprays 2, could not line up 0, lost the crow 0, stopped for a person 0
+lost the AI camera 1, camera cannot see 0, I2C failures 2, dropped messages 1
+lowest 5V 4.70V
+```
+
+If `== Where it broke off` shows `none`, it ran the whole time. Read the lines that appear like this.
+
+| Line | Likely cause | Fix |
+| --- | --- | --- |
+| `Power came on`, after `spray` or `follow` | The 5V dropped while spraying or moving the head, and the Pico went down | Check that the step-down module is a 5 A one, the 470 µF capacitor is in, and the AC adapter is 5 A |
+| `Power came on`, after `running` | A power cut, or the plug, adapter or DC jack came out | Check the plug and the DC jack's screws |
+| `It hung, so it restarted (talking to the AI camera)` | The I2C wires picked up noise | Pins 16, 17 and 38 working loose. Keep the AI camera's 4-core cable away from the pump and valve wires |
+| `It hung, so it restarted (writing to the microSD)` | The card stopped answering | Reseat the card. If that does not fix it, use another card |
+| `It hung, so it restarted (somewhere else)` | It stopped somewhere in the program | Look at the line before, and look into that part of the program |
+| `no lines for …` | The Pico was stopped, or could not write to the microSD | Look at the lines around it. If no `Power came on` follows, the card came out or worked loose |
+| `Lost the AI camera` often | The AI camera's 5V or GND broke off | The red and black wires working loose |
+| `the 5V went below 4.5V` | Not enough power while spraying or moving the head | The same as the first row (the Pico went down) |
+| `I2C failures` many times every day | The I2C wires are long, or there is noise | Keep the AI camera's cable away from the pump and valve wires |
+
+Add `--csv folder` and it writes the rows whose time is known as CSVs, one per day, in the shape that goes into the database (the same columns as [Chapter 11 of the Database Textbook](https://yusuke1090.github.io/textbooks/?b=db#ch=10)). Do not put in days you also recorded with the PC connected, or the same lines go in twice.
+
 ## Aiming at crows
 
-Once the pan-tilt, water and AI camera are ready, replace the Pico program with the real one, measure where the water hits, and leave it on guard.
+Once the pan-tilt, water, AI camera and record are ready, replace the Pico program with the real one, measure where the water hits, and leave it on guard.
 
 ### The Pico program
 
 [role:both]
 
-Replace the contents of `crow.cpp` with this program and write it with **Compile → Run (USB)**. It is the "Checking the pan-tilt" program with the AI camera exchange and crow following added.
+Replace the contents of `crow.cpp` with this program and write it with **Compile → Run (USB)**. It is the "Checking the pan-tilt" program with the AI camera exchange, crow following and the record added. `sdlog.h`, `hw_config.c` and `CMakeLists.txt` are the ones made in "Keeping a record", as they are.
 
-```cpp run
+```cpp
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -762,6 +1407,7 @@ Replace the contents of `crow.cpp` with this program and write it with **Compile
 #include "hardware/pwm.h"
 #include "hardware/watchdog.h"
 #include "tusb.h"
+#include "sdlog.h"                      // the record (microSD)
 
 // GPs used
 const uint PAN = 6, TILT = 7;       // servos
@@ -809,6 +1455,7 @@ int limit(int v, int lo, int hi) {
 }
 
 void shoot(int p, int t, int ms, int sweep) {
+    Doing d("spraying");
     servo_set(PAN, p);
     servo_set(TILT, t);
     gpio_put(PUMP, 1);
@@ -834,35 +1481,61 @@ void rest(int ms) {
 // ---- Talking to the AI camera (the same framing as Seeed's library Seeed_Arduino_SSCMA)
 // Each time, first send 0x10, a command (1: receive, 2: send, 3: how many characters) and a length (2 bytes)
 
+// Numbers for the once-a-minute "running" line
+int i2c_errors = 0;                 // times an I2C exchange failed partway
+int dropped = 0;                    // messages thrown away because they were cut off or overflowed
+int results = 0;                    // recognition results that came from the AI camera
+
+// Send or receive over I2C. Give up if there is no answer within 50ms (even if a wire is bad, it does not stop here)
+bool ai_check(int r, int n) {
+    if (r == n) return true;
+    i2c_errors++;
+    if (r == PICO_ERROR_TIMEOUT) i2c_init(i2c0, 100 * 1000);   // restart the stuck I2C
+    return false;
+}
+
+bool ai_send(const uint8_t *b, int n) {
+    return ai_check(i2c_write_timeout_us(i2c0, AI, b, n, false, 50 * 1000), n);
+}
+
+bool ai_recv(uint8_t *b, int n) {
+    return ai_check(i2c_read_timeout_us(i2c0, AI, b, n, false, 50 * 1000), n);
+}
+
 // Send a command string to the AI camera (starts with AT+… and ends with \r\n)
 void ai_write(const char *s) {
+    Doing d("talking to the AI camera");
     uint8_t buf[4 + 64];
     size_t n = strlen(s);
     if (n > 64) return;
     buf[0] = 0x10; buf[1] = 2; buf[2] = n >> 8; buf[3] = n & 0xFF;
     memcpy(buf + 4, s, n);
     sleep_ms(2);                                  // give the AI camera a moment to be ready
-    i2c_write_blocking(i2c0, AI, buf, 4 + n, false);
+    ai_send(buf, 4 + n);
 }
 
 // How many characters the AI camera wants to send. -1 if it does not answer
 int ai_available() {
+    Doing d("talking to the AI camera");
     const uint8_t cmd[6] = {0x10, 3, 0, 0, 0, 0};
     sleep_ms(2);
-    if (i2c_write_blocking(i2c0, AI, cmd, 6, false) != 6) return -1;
+    int r = i2c_write_timeout_us(i2c0, AI, cmd, 6, false, 50 * 1000);
+    if (r == PICO_ERROR_TIMEOUT) i2c_init(i2c0, 100 * 1000);
+    if (r != 6) return -1;                        // no answer (its power went off, or a wire came out)
     uint8_t n[2] = {0, 0};
     sleep_ms(2);
-    i2c_read_blocking(i2c0, AI, n, 2, false);
+    if (!ai_recv(n, 2)) return 0;
     return (n[0] << 8) | n[1];
 }
 
-// Receive len characters (up to 250) from the AI camera
-void ai_read(char *out, int len) {
+// Receive len characters (up to 250) from the AI camera. true if it worked
+bool ai_read(char *out, int len) {
+    Doing d("talking to the AI camera");
     const uint8_t cmd[6] = {0x10, 1, (uint8_t)(len >> 8), (uint8_t)(len & 0xFF), 0, 0};
     sleep_ms(2);
-    i2c_write_blocking(i2c0, AI, cmd, 6, false);
+    if (!ai_send(cmd, 6)) return false;
     sleep_ms(2);
-    i2c_read_blocking(i2c0, AI, (uint8_t *)out, len, false);
+    return ai_recv((uint8_t *)out, len);
 }
 
 // Put one message from the AI camera (shaped \r{…}\n) into msg. 1: done, 0: not complete yet, -1: the AI camera does not answer
@@ -874,8 +1547,15 @@ int ai_message(char *msg, int size) {
     if (n < 0) return -1;
     while (n > 0) {
         int k = n < 250 ? n : 250;
-        if (rx_len + k >= (int)sizeof(rx)) rx_len = 0;    // throw it away if it overflows
-        ai_read(rx + rx_len, k);
+        if (rx_len + k >= (int)sizeof(rx)) {          // throw it away if it overflows
+            rx_len = 0;
+            dropped++;
+        }
+        if (!ai_read(rx + rx_len, k)) {               // it failed partway. Throw away the half-arrived message too
+            if (rx_len > 0) dropped++;
+            rx_len = 0;
+            return 0;
+        }
         rx_len += k;
         n -= k;
     }
@@ -959,9 +1639,9 @@ void watch() {
     ai_write("AT+INVOKE=-1,1,1\r\n");
 }
 
-// Ask it to recognise the picture once, now that the head has stopped. true if a result came
+// Ask it to recognise the picture once, now that the head has stopped. nullptr if a result came, otherwise the reason
 // Use only a result that comes after the reply to the command (earlier results are pictures from before the head moved)
-bool look(Box *crow, bool *found, bool *person) {
+const char *look(Box *crow, bool *found, bool *person) {
     static char m[2048];
     while (ai_message(m, sizeof(m)) == 1) {
     }                                             // throw away messages that piled up
@@ -971,7 +1651,7 @@ bool look(Box *crow, bool *found, bool *person) {
     while (absolute_time_diff_us(t0, get_absolute_time()) < 2000 * 1000LL) {
         watchdog_update();
         int got = ai_message(m, sizeof(m));
-        if (got < 0) return false;                // the AI camera does not answer
+        if (got < 0) return "the AI camera does not answer";
         if (got == 0) {
             sleep_ms(20);
             continue;
@@ -979,12 +1659,13 @@ bool look(Box *crow, bool *found, bool *person) {
         int type = read_int(m, "\"type\"");
         if (type == 0) replied = true;
         if (type == 1 && replied) {
-            if (read_int(m, "\"code\"") > 0) return false;   // it could not take a picture
+            if (read_int(m, "\"code\"") > 0) return "it could not take a picture";
+            results++;
             *found = pick(m, crow, person);
-            return true;
+            return nullptr;
         }
     }
-    return false;
+    return "no result within 2 seconds";
 }
 
 // Turn a gap (in dots) into how far to move the head. No move within NEAR_PX. Always at least 1 degree otherwise
@@ -1000,31 +1681,50 @@ void chase(Box crow, int &pan, int &tilt) {
     while (true) {
         int dx = crow.x - TX, dy = crow.y - TY;
         if (abs(dx) <= NEAR_PX && abs(dy) <= NEAR_PX) {
-            printf("spray pan %d tilt %d\n", pan, tilt);
+            note("spray pan %d tilt %d\n", pan, tilt);
+            log_write();                          // write before spraying (it stays even if the power fails while spraying)
+            v5_lowest(v5_shot);
             shoot(pan, tilt, SHOT_MS, SWEEP);
+            note("water off, lowest 5V %.2fV\n", v5_lowest(v5_shot));
             rest(REST_MS);
             return;
         }
         if (absolute_time_diff_us(t0, get_absolute_time()) > CHASE_MS * 1000LL) {
-            printf("Could not line up (outside the head's range, or the crow kept moving)\n");
+            note("Could not line up (outside the head's range, or the crow kept moving)\n");
             return;
         }
         pan = limit(pan - deg_for(dx), PAN_MIN, PAN_MAX);       // crow on the right (larger x): turn right (smaller angle)
         tilt = limit(tilt - deg_for(dy), TILT_MIN, TILT_MAX);   // crow lower down (larger y): turn down
         servo_set(PAN, pan);
         servo_set(TILT, tilt);
-        printf("follow pan %d tilt %d (gap x %d y %d)\n", pan, tilt, dx, dy);
+        note("follow pan %d tilt %d (gap x %d y %d)\n", pan, tilt, dx, dy);
         rest(SETTLE_MS);
         bool found = false, person = false;
-        if (!look(&crow, &found, &person) || !found) {
-            printf("Lost the crow\n");
+        const char *why = look(&crow, &found, &person);
+        if (why != nullptr || !found) {
+            note("Lost the crow (%s)\n", why != nullptr ? why : "no crow");
             return;
         }
         if (person) {
-            printf("A person is there, so stop\n");
+            note("A person is there, so stop\n");
             return;
         }
     }
+}
+
+// How many seconds have passed
+int secs_since(absolute_time_t t) {
+    return (int)(absolute_time_diff_us(t, get_absolute_time()) / 1000000);
+}
+
+// Print the "running" line once a minute, and write the kept lines to the microSD
+void keep_log(bool guard) {
+    if (log_minute()) {
+        note("running, lowest 5V %.2fV, I2C failures %d, dropped messages %d, results %d%s\n", v5_lowest(v5_minute),
+             i2c_errors, dropped, results, guard ? ", guarding" : "");
+        i2c_errors = dropped = results = 0;
+    }
+    log_write();
 }
 
 int main() {
@@ -1046,13 +1746,16 @@ int main() {
     gpio_pull_up(SDA);
     gpio_pull_up(SCL);
     sleep_ms(3000);                               // wait for Serial Monitor to connect
-    if (watchdog_enable_caused_reboot()) printf("It hung, so it restarted\n");
-    while (ai_available() < 0) {
-        printf("AI camera not found\n");
+    log_begin();                                  // start the record (carry on even without a microSD)
+    note("%s\n", log_why);                        // Power came on, It hung, so it restarted, and so on
+    for (int k = 0; ai_available() < 0; k++) {
+        if (k == 0) note("AI camera not found\n");
+        else printf("AI camera not found\n");
+        keep_log(false);
         sleep_ms(1000);
     }
     check_camera();                               // first check that it can see (then switch to guarding)
-    watchdog_enable(3000, true);                  // restart if watchdog_update() does not come for 3 seconds
+    watchdog_enable(DOG_MS, true);                // restart if watchdog_update() does not come for 3 seconds
     printf("Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard\n");
 
     static char msg[2048];
@@ -1063,10 +1766,16 @@ int main() {
     int spot = 0;                                 // which direction of the look-around
     bool lost = false;                            // the AI camera does not answer (its power went off)
     bool blind = false;                           // cannot see (the ribbon cable came out)
+    absolute_time_t lost_at = start, blind_at = start;   // when it lost the AI camera, when the camera stopped seeing
     absolute_time_t heard = start;                // when the last message came from the AI camera
     while (true) {
         watchdog_update();
+        keep_log(guard);
         int c = getchar_timeout_us(0);
+        if (c == 'T') {                           // TIME 2027-03-10 06:00:00 (set the clock)
+            log_read_time();
+            continue;
+        }
         if (c != PICO_ERROR_TIMEOUT && c != '\r' && c != '\n') {
             touched = true;
             int step = (c >= 'A' && c <= 'Z') ? 5 : 1;
@@ -1081,7 +1790,7 @@ int main() {
             if (c == 'f') shoot(pan, tilt, 300, 0);
             if (c == 'g') {
                 guard = !guard;
-                printf(guard ? "Guarding\n" : "Aim\n");
+                note(guard ? "Guarding\n" : "Aim\n");
             } else {
                 printf("aim pan %d tilt %d\n", pan, tilt);
             }
@@ -1089,7 +1798,7 @@ int main() {
         // while connected to a PC over USB (tud_mounted), do not start guarding by itself
         if (!guard && !touched && !tud_mounted() && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
             guard = true;
-            printf("Guarding\n");
+            note("Guarding\n");
         }
         // While guarding, look around by turning the head left, middle, right, middle (the camera moves with the head)
         // Do not turn while checking whether the camera can see (checking)
@@ -1107,13 +1816,16 @@ int main() {
 
         int got = ai_message(msg, sizeof(msg));
         if (got < 0) {                                // no I2C answer (its power went off)
-            if (!lost) printf("Lost the AI camera\n");
+            if (!lost) {
+                note("Lost the AI camera\n");
+                lost_at = get_absolute_time();
+            }
             lost = true;
             sleep_ms(20);
             continue;
         }
         if (lost) {                                   // power is back. It has forgotten the command, so start with a check
-            printf("AI camera is back\n");
+            note("AI camera is back (%d s)\n", secs_since(lost_at));
             rest(3000);                               // wait for it to start up
             lost = false;
             check_camera();
@@ -1121,7 +1833,10 @@ int main() {
         }
         if (got == 0) {                               // no message yet
             if (checking && absolute_time_diff_us(asked, get_absolute_time()) > 3000 * 1000LL) {   // no result after 3 seconds
-                if (!blind) printf("AI camera cannot see. Check the ribbon cable\n");
+                if (!blind) {
+                    note("AI camera cannot see. Check the ribbon cable\n");
+                    blind_at = get_absolute_time();
+                }
                 blind = true;
                 checking = false;
                 heard = get_absolute_time();
@@ -1131,7 +1846,10 @@ int main() {
             continue;
         }
         if (read_int(msg, "\"code\"") > 0) {          // the AI camera could not take a picture
-            if (!blind) printf("AI camera cannot see. Check the ribbon cable\n");
+            if (!blind) {
+                note("AI camera cannot see. Check the ribbon cable\n");
+                blind_at = get_absolute_time();
+            }
             blind = true;
             checking = false;
             heard = get_absolute_time();
@@ -1139,7 +1857,8 @@ int main() {
         }
         if (read_int(msg, "\"type\"") != 1) continue; // a reply to a command, not a recognition result
         heard = get_absolute_time();
-        if (blind) printf("AI camera can see again\n");
+        results++;
+        if (blind) note("AI camera can see again (%d s)\n", secs_since(blind_at));
         blind = false;
         if (checking) {                               // the check result came. Switch back to guarding
             checking = false;
@@ -1152,7 +1871,7 @@ int main() {
             if (absolute_time_diff_us(shown, get_absolute_time()) < 1000 * 1000) continue;
             shown = get_absolute_time();
         }
-        printf("crow x %d y %d confidence %d%s\n", crow.x, crow.y, crow.score, person ? " (person too)" : "");
+        note("crow x %d y %d confidence %d%s\n", crow.x, crow.y, crow.score, person ? " (person too)" : "");
         if (guard && !person) {
             chase(crow, pan, tilt);
             watch();                                  // back to guarding (from the one-off recognitions asked for while following)
@@ -1174,7 +1893,12 @@ int main() {
 - When its power goes off, the AI camera forgets the command. When the Pico gets no I2C answer it prints `Lost the AI camera`, and when the answer comes back it starts with a check
 - `shoot()` starts the pump while pointing the head, and opens the valve 0.3 seconds later, once the pressure is up. It swings left and right by `SWEEP` (4 degrees) while spraying, so that a slightly wrong aim still hits somewhere. After spraying it rests for `REST_MS` (10 seconds)
 - `tud_mounted()` tells whether it is connected to a PC over USB. While it is, it never starts guarding by itself, so no water comes out next to the PC while you are testing at your desk
-- `watchdog_enable(3000, true)` restarts the Pico if `watchdog_update()` does not come for 3 seconds, treating it as hung (the watchdog, chapter 17). Left on the balcony, it does not stay stopped
+- `watchdog_enable(DOG_MS, true)` restarts the Pico if `watchdog_update()` does not come for 3 seconds (`DOG_MS`), treating it as hung (the watchdog, chapter 17). Left on the balcony, it does not stay stopped
+- Lines to keep in the record are printed with `note()` instead of `printf`. The same line also appears in Serial Monitor. Lines only for lining up the aim, such as `Aim: …` and `aim …`, stay as `printf`
+- `keep_log()` prints the `running …` line once a minute and writes the kept lines to the microSD. Before spraying, `log_write()` also writes them first
+- `Doing d("spraying")` is a mark that remembers what it is doing now. If it hangs inside it, `It hung, so it restarted (spraying)` appears after the restart
+- I2C with the AI camera gives up if there is no answer within 50ms (`i2c_write_timeout_us`), so it does not stop waiting for an answer when a wire is bad. The number of failures appears as `I2C failures` in the once-a-minute line
+- When a line starting with `T` (`TIME …`) comes, it sets the clock ("Setting the clock")
 
 Once it is written, first check the connection. Open Serial Monitor and show the camera a printed crow photo. If something like `crow x 52 y 47 confidence 82` appears, everything from the AI camera to the Pico is connected.
 
@@ -1198,6 +1922,7 @@ const int TX = 98, TY = 121;        // example of the numbers you noted down
 #### Reading Serial Monitor
 
 ```text
+Restarted (an upload, or a program error)
 Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard
 crow x 52 y 47 confidence 82        ← printed crow put in place
 aim pan 96 tilt 84
@@ -1214,14 +1939,15 @@ crow x 101 y 70 confidence 71 (person too)
 | --- | --- |
 | `AI camera not found` again and again | Check whether SDA (pin 16) and SCL (pin 17) are swapped, the GND, and the AI camera's 5V (red wire). With the AC adapter unplugged, the AI camera has no power. Make sure you are using the XIAO holes, not the Grove socket |
 | Nothing appears (even when you show it a crow) | There is no model in the AI camera. Check on the SenseCraft AI page that a box appears round a crow |
-| `Lost the AI camera` | The AI camera's 5V or GND wire came out. Put it back in: `AI camera is back` appears and it goes back to guarding by itself |
-| `AI camera cannot see. Check the ribbon cable` | The camera's ribbon cable came out or is upside down. Unplug the AC adapter, reseat the ribbon cable, then plug the adapter back in (the AI camera looks for its camera at power-on). When fixed, `AI camera can see again` appears |
+| `Lost the AI camera` | The AI camera's 5V or GND wire came out. Put it back in: `AI camera is back (12 s)` appears with how long it was gone, and it goes back to guarding by itself |
+| `AI camera cannot see. Check the ribbon cable` | The camera's ribbon cable came out or is upside down. Unplug the AC adapter, reseat the ribbon cable, then plug the adapter back in (the AI camera looks for its camera at power-on). When fixed, `AI camera can see again (… s)` appears |
+| `Cannot read the microSD (trying again every minute)` | No card is in. Nothing is recorded, but guarding works as before ("Checking the microSD") |
 | `crow …` appears but the confidence is always low | Not enough training photos. Add photos taken on the balcony and train again ("Adding photos it missed") |
 | People are shown as `crow` too | The class numbers of `crow` and `person` are swapped. Look at `names` in `data/data.yaml` and fix `CROW` and `PERSON` |
 | `follow …` appears many times and the head swings back and forth | It moves too far each time. Make `GAIN` smaller (0.4, for example) |
 | The head turns away from the crow | Check that `a` turns it left and `w` turns it up. If not, change `PAN_FLIP` or `TILT_FLIP`. If they are right, the camera is upside down. Refit it so the picture is the right way up on the SenseCraft AI screen |
 | `Could not line up` appears often | The crow is outside the head's range (`PAN_MIN` and the others). Turn the pipe beside the handrail so the box faces the perch and it is inside the range |
-| `Lost the crow` appears often | The picture is blurred after the head moves. Make `SETTLE_MS` larger (500, for example) |
+| `Lost the crow (no crow)` appears often | The picture is blurred after the head moves. Make `SETTLE_MS` larger (500, for example) |
 | Every time the head turns, `crow …` and `Lost the crow` appear with nothing there | The head is still shaking after it looks around. Make `TURN_MS` larger (1000, for example). Also check that the clamp and the pipe saddles are not loose |
 | The water passes above or below the crow | The crow is at a different distance from when you lined it up (the further, the more the water drops). Line it up again where crows often perch |
 | Turning the head pulls the wires | Make the loop behind the pan-tilt bigger |
@@ -1230,20 +1956,22 @@ crow x 101 y 70 confidence 71 (person too)
 
 [role:both]
 
-When you have lined up the aim, press `g` to start guarding. When it runs on the AC adapter alone without the PC, it starts guarding by itself 10 seconds after switching on (the Pico's power comes from the step-down module through the 1N5819 diode into VSYS). To keep a record of what it found and when it sprayed, let it guard while connected to a PC by USB. See [Chapter 11 of the Database Textbook](https://yusuke1090.github.io/textbooks/?b=db#ch=10) (a program on the PC sends `g`).
+When you have lined up the aim, press `g` to start guarding. When it runs on the AC adapter alone without the PC, it starts guarding by itself 10 seconds after switching on (the Pico's power comes from the step-down module through the 1N5819 diode into VSYS). What it found and when it sprayed are kept in `CROW.CSV` on the microSD ("Reading the record"). If you let it guard while connected to a PC by USB, they can also go straight into the database. See [Chapter 11 of the Database Textbook](https://yusuke1090.github.io/textbooks/?b=db#ch=10) (a program on the PC sends `g`).
 
 ```text
 Guarding
 crow x 150 y 90 confidence 74
 follow pan 83 tilt 94 (gap x 52 y -31)
 spray pan 80 tilt 95
+water off, lowest 5V 4.71V
+running, lowest 5V 4.71V, I2C failures 0, dropped messages 0, results 3, guarding
 ```
 
 | What appears | Cause and fix |
 | --- | --- |
 | `spray` appears when nothing is there | It is taking something that is not a crow (a black bag, another bird) as `crow`. Make `SCORE` bigger (70, for example). Add photos of that thing to the training data and train again |
 | No `crow …` appears when a crow comes | It is far away and small, or dark. Make `SCORE` smaller (50, for example). Add crow photos taken on the balcony and train again ("Adding photos it missed") |
-| `It hung, so it restarted` appears | The Pico stopped for more than 3 seconds and the watchdog restarted it. Check that the AI camera's wires (pins 16, 17 and 38) have not worked loose |
+| `It hung, so it restarted (…)` appears | The Pico stopped for more than 3 seconds and the watchdog restarted it. The brackets say what it was doing. If it is `talking to the AI camera`, check that the AI camera's wires (pins 16, 17 and 38) have not worked loose |
 
 ### Measuring the energy used
 
@@ -1279,6 +2007,7 @@ Where there is no mains socket, it runs on a solar panel and a battery. To choos
 | Spraying further | Use a nozzle with a smaller hole. Change to a stronger diaphragm pump for sprayers (0.5 MPa or more) and an AC adapter that can give its current |
 | How sure it must be that it is a crow | `SCORE` (for stopping for a person, `PERSON_SCORE`) |
 | How fast it looks around | `LOOK_MS` (milliseconds) |
+| Keep another line in the record | Change that line's `printf` to `note` |
 
 ## Fixing it to the balcony handrail
 
@@ -1325,7 +2054,7 @@ IP65 means it stands up to rain and spray. It does not stand up to being put und
 
 1. Put the pump and valve in the water box, solder them to the 4-core cable and cover the joints with heat-shrink tubing. Red and black are the pump's + and −, white and green are the valve
 2. Push the PF conduit into the water box's connector, and pass three things up through it: the tube, the 4-core cable and the 12 V cable. The 12 V cable enters through the gland on the opposite side of the water box
-3. Fix the breadboard, step-down module and MOSFET modules to the bottom of the Pico box with double-sided tape (the breadboard towards the front), and put in 2 packets of desiccant. Pass the cables up through the glands before connecting them: from the left, seen from the front, the 12 V, the pump and valve (4-core), the AI camera (4-core) and the two servo cables. Fit the DC plug to the end of the 12 V cable and push it into the DC jack inside the box. Tighten all the glands and the lid
+3. Fix the breadboard, step-down module and MOSFET modules to the bottom of the Pico box with double-sided tape (the breadboard towards the front), and put in 2 packets of desiccant. Fix the microSD slot where you can pull the card out once the lid is open. Pass the cables up through the glands before connecting them: from the left, seen from the front, the 12 V, the pump and valve (4-core), the AI camera (4-core) and the two servo cables. Fit the DC plug to the end of the 12 V cable and push it into the DC jack inside the box. Tighten all the glands and the lid
 4. Grip the handrail with one jaw of the double clamp, and the box's pipe, upright, with the other. Set the bottom of the box about 25 cm above the handrail. Turn the head by hand all the way left, right, up and down, and check that it does not hit the handrail or the pipe. Turn the pipe so the camera and nozzle face **into your own balcony** (where crows come), and tighten the clamp
 5. Fit the 2 safety wires: one between the handrail and a saddle on the box, the other between a screw of the pan-tilt base and the bracket at the head (just loose enough for the head to move)
 6. Put the water box at the foot of the handrail, stand the PF conduit along an upright bar and fix it with 3 cable ties. Run the top of the conduit up the handrail side of the pipe (away from the pan-tilt, so the head does not hit it) to just below the box, tie it to the pipe, and wrap it in self-fusing tape to close it. The cables that come out go straight up into the glands from below, so water running along them does not get into the box. Only the tube and cable to the pan-tilt head keep a loose loop, for the head's movement
@@ -1333,8 +2062,8 @@ IP65 means it stands up to rain and spray. It does not stand up to being put und
 
 - Spray water only inside your own balcony. Narrow the head's range with `PAN_MIN` and the others so water does not go to the flat below, next door or the street
 - At night and while you are out, unplug it to stop it. Before a typhoon, and on nights when it freezes, drain the pump and valve and bring everything indoors (a frozen pump or valve cracks)
-- To line up the aim again, change the program or keep the log, pick a day without rain, lift the Pico box's lid and connect USB to the Pico. Let the cable out at the side and tighten the lid lightly. When you finish, unplug the cable and tighten the lid as before
-- Once a month, open the boxes, check that they are dry inside and change the desiccant. Wipe the water marks off the clear lid too
+- To line up the aim again, change the program or set the clock, pick a day without rain, lift the Pico box's lid and connect USB to the Pico. Let the cable out at the side and tighten the lid lightly. When you finish, unplug the cable and tighten the lid as before
+- Once a month, open the boxes, check that they are dry inside and change the desiccant. Wipe the water marks off the clear lid too. Copy `CROW.CSV` from the microSD and read it ("Reading the record"), and set the clock
 - In blocks of flats, check the building rules on whether you may attach things to the handrail
 - You must not hurt or catch crows (Japan's Wildlife Protection and Hunting Management Act). This device is for startling them with water and keeping them away
 
@@ -1370,6 +2099,7 @@ Even when making it cheaper, do not cut the fuse, the PSE-marked power supply, t
 - The pump and the valve are 12 V. MOSFET modules (GP22 and GP26) switch them on and off, each with a 1N4007 diode across it. The pump starts first, and the valve opens 0.3 seconds later. The 5 V for the servos, AI camera and Pico is made from 12 V with a 5 A step-down module
 - Connect the AI camera to the Pico with the SDA and SCL on the XIAO holes (3.3 V), not the Grove socket (5 V)
 - It stands outdoors, so hang the pan-tilt below the Pico box, which is its roof, and also use waterproof boxes (IP65), cable glands and waterproof servos, and gather the wires and hose into one conduit. After drilling, pour water on the boxes and check them before putting the parts in
+- The lines printed to Serial Monitor are also written to a microSD (SPI, GP16–19). The once-a-minute `running` line, why it started and the lowest 5V (GP27) show on a PC when and why it broke off. The time is sent from a PC
 - Spray only inside your own balcony, and limit the head's range in the program
 - To make it a product, change to brackets for barn posts, one cover, a long-lasting pan-tilt (stepper motors), a solenoid valve that works with a water supply or a tank, power from a mains socket or the sun, a box that does not collect condensation, a circuit board and setting the aim from a phone. Keep the NPU board for the AI to lower the cost
 
@@ -1411,6 +2141,14 @@ E: The Grove socket's SDA and SCL work at 5 V. Pico pins take only up to 3.3 V, 
 Q: On guard, which of the XIAO holes does the AI camera's power go into?
 A: 5V | the 5V hole | 5V hole
 E: The red wire brings 5 V from inside the box to the "5V" hole. USB-C is used only when you connect to the PC to send the model or measure distance.
+
+Q: The 5V is halved with two 10 kΩ resistors and goes into GP27. When the 5V is 4.8V, how many V is GP27?
+A: 2.4 | 2.4V
+E: Half, 2.4V. The Pico's ADC can measure only up to 3.3V, so it is halved before it goes in, and the program doubles it back. If the resistor to the − rail comes out, GP27 gets nearly the full 5V, so take care.
+
+Q: To put the time on the record, what word does the line sent from the PC to the Pico start with?
+A: TIME | time
+E: Send it as `TIME 2027-03-10 06:00:00`. The Pico has no clock that keeps going when the power is off, so after a power cut there is no time until you send it again.
 
 Q: Do you make the holes for the cables (cable glands) in the lid or in the bottom of the Pico box?
 A: bottom | the bottom | in the bottom

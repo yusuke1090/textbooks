@@ -6,13 +6,14 @@
 
 - servo-wiring   首振り（サーボ2つ）と 5V の配線と、A でサーボが回るまで
 - pump-wiring    水（12V のポンプと電磁弁・MOSFET モジュール2つ）の配線と、f で水を出すまで
+- sd-wiring      microSD の差し込み口と 5V を測る抵抗2本の配線と、つなぐたびに確かめるところ
 
 ブレッドボードは make_breadboard_figures.py と同じ（ピコは USB を右にして 11〜30列）。
 """
 import sys
 
-from make_camera_figures import aim_layout, path_d
-from video import Steps, frame, group, draw_path, render, text
+from make_camera_figures import aim_layout, path_d, sd_layout
+from video import Steps, clamp, frame, group, draw_path, render, text
 
 
 def monitor(lines, x=470, y=66, w=316):
@@ -172,7 +173,67 @@ def pump_wiring():
     return f, st.duration
 
 
-VIDEOS = {"servo-wiring": servo_wiring, "pump-wiring": pump_wiring}
+# ---------------------------------------------------------------- microSD と 5V を測る線
+SS, SX, SY = 0.9, 10, -50                # 配線図（make_camera_figures.sd_layout）を縮めて置く
+SD_STEP = {"power": 2, "spi": 3, "adc": 5}
+
+
+def sd_wiring():
+    parts, wires, extra, dots = sd_layout()
+    st = Steps([("microSD の差し込み口と、5V を測る抵抗2本をつなぐ。1つつないだら確かめる", 3.5),
+                ("① USB を外し、AC アダプターをコンセントから抜いておく", 3),
+                ("② 電気: 3V3（36番）→ ④ VDD、GND（23番）→ ⑥ VSS", 4.5),
+                ("③ 信号: GP17 → ②、GP19 → ③、GP18 → ⑤、GP16 → ⑦", 6),
+                ("カードを差して、ためしのプログラムを書き込む。「microSD に書いた」が出れば OK", 6.5),
+                ("④ 10kΩ: GP27（32番）の列から − の列へ1本、＋ の列へ1本", 6),
+                ("USB を差すと 0.00V。AC アダプターも差すと 5V の最低が 4.96V くらいになる", 7)])
+    check, last = 4, 6
+    plug = st.starts[last] + 3.5                               # AC アダプターを差した時刻
+
+    def f(t):
+        i = st.index(t)
+        b = list(parts)
+        for name, color, pts in wires:                         # 手順ごとに線を引く。抵抗をつなぐ間は、前の線を薄く
+            step = SD_STEP[name]
+            if i < step:
+                continue
+            k = sum(1 for n, *_ in wires[:wires.index((name, color, pts))] if n == name)
+            q = st.p(t, step, 0.9, 0.55 * k)
+            d = path_d(pts)
+            w = draw_path(d, "#ffffff", q, 8) + draw_path(d, color, q, 3)
+            b += group(w, opacity=DONE) if step < i == 5 else w
+        for key, step in (("labels_power", 2), ("labels_spi", 3), ("resistors", 5)):
+            if i >= step:
+                q = st.p(t, step, 0.5, 2.0 if key == "resistors" else 0.6)
+                b += group(extra[key], opacity=q * (DONE if step < i == 5 else 1))
+        if i >= 5:
+            for (x, y), color, _ in dots:
+                b.append(f'<circle cx="{x}" cy="{y}" r="5" fill="{color}" opacity="{st.p(t, 5, 0.3, 2.4):.2f}"/>')
+        if i >= check:                                         # microSD カードを差し込み口に入れる
+            q = st.p(t, check, 0.8, 0.2)
+            y = 172 - 40 * (1 - q)
+            b += group([f'<rect x="712" y="{y:.1f}" width="60" height="66" rx="5" fill="#2a3b8f"/>',
+                        f'<rect x="712" y="{y:.1f}" width="60" height="14" rx="5" fill="#3f51b5"/>',
+                        text(742, y + 44, "16GB", 12, "middle", 700, "#ffffff")], opacity=q)
+        if t >= plug:                                          # アダプターを差した。＋ の列に 5V が来る
+            b.append(f'<rect x="30" y="425" width="440" height="22" rx="4" fill="#e03131" opacity="{0.25 * clamp((t - plug) / 0.4):.2f}"/>')
+        body = group(b, extra=f" translate({SX} {SY}) scale({SS})")
+        lines = []
+        if i == check and t >= st.starts[check] + 2.6:
+            lines = [("ためし 1 回め 5V の最低 0.41V", "#e6edf3")]
+            if t >= st.starts[check] + 3.2:
+                lines.append(("  microSD に書いた", "#7ee787"))
+        if i == last and t >= st.starts[last] + 1.2:
+            lines = ([("ためし 10 回め 5V の最低 4.96V", "#ffb454")] if t >= plug + 0.8 else
+                     [("ためし 9 回め 5V の最低 0.00V", "#e6edf3")])
+            lines.append(("  microSD に書いた", "#7ee787"))
+        if lines:
+            body += monitor(lines, x=472, y=318, w=318)
+        return frame(body, st.caption(t))
+    return f, st.duration
+
+
+VIDEOS = {"servo-wiring": servo_wiring, "pump-wiring": pump_wiring, "sd-wiring": sd_wiring}
 
 
 def still(out, name, times):

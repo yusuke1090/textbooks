@@ -8,6 +8,7 @@
 - books/pico/images/mount.svg          ベランダの手すりへの付け方（横から見た図）
 - books/pico/images/crow-size.svg      遠いカラスは、AI カメラの写真に何ドットで写るか
 - books/pico/images/watt-wiring.svg    電気の量を測るときの、DC 電力計のつなぎ方
+- books/pico/images/sd-wiring.svg      記録の microSD の差し込み口と、5V を測る線の配線
 作り直したら python3 tools/translate_figures.py pico で英語の図も作り直す。
 """
 import math
@@ -15,6 +16,7 @@ import math
 from make_xmas_figures import OUT, PICO, PIN, SUB, line, svg, text
 
 POWER, GND, SCCB, SYNC, CLK, DATA = "#d93a3a", "#2b2f36", "#2e7d32", "#7b4fd6", "#e07b00", "#2f6fde"
+ADC = "#e07b00"
 
 
 # ---------------------------------------------------------------- 首振りと水
@@ -492,8 +494,81 @@ def watt_wiring():
     return svg(860, 276, "電力計を、AC アダプターと装置の間にはさむ", b)
 
 
+# ---------------------------------------------------------------- 記録（microSD と 5V を測る線）
+def sd_layout():
+    """microSD の差し込み口と、5V を測る抵抗の配線図の部品と線。動画（make_camera_videos.py）でも使う。
+    (部品, 線 [(手順の名前, 色, 点の並び)], 足す物 {名前: [svg]}, つなぎ目 [((x, y), 色, 手順の名前)]) を返す。
+    手順の名前: power（3V3・GND）、spi（信号4本）、adc（10kΩ 2本と GP27）"""
+    px, mx = 230, 580                    # ピコの右の辺、差し込み口の足の x
+    y_of = {k: 92 + 28 * (k - 1) for k in range(1, 11)}      # 差し込み口の ①〜⑩ の高さ
+    marks = "①②③④⑤⑥⑦⑧⑨⑩"
+    # (ピコのピン, 差し込み口の番号, 差し込み口の名前, 色, 線の上の字, 手順)
+    rows = [("GP17（22番）", 2, "CD/DAT3", DATA, "CS", "spi"), ("GP19（25番）", 3, "CMD", DATA, "MOSI", "spi"),
+            ("3V3（36番）", 4, "VDD", POWER, "3.3V", "power"), ("GP18（24番）", 5, "CLK", DATA, "SCK", "spi"),
+            ("GND（23番）", 6, "VSS", GND, "GND", "power"), ("GP16（21番）", 7, "DAT0", DATA, "MISO", "spi")]
+    y27, yg, yv = 330, 404, 436           # GP27、下の − の列、下の ＋ の列
+    parts = [f'<rect x="30" y="64" width="{px - 30}" height="300" rx="8" fill="{PICO}"/>',
+             text(84, 226, "ピコ", 18, "middle", 700, "#ffffff"),
+             f'<rect x="{mx - 20}" y="64" width="250" height="306" rx="10" fill="#1d3557"/>',
+             f'<rect x="{mx + 110}" y="150" width="104" height="124" rx="6" fill="#c9ced6"/>',
+             f'<rect x="{mx + 124}" y="162" width="76" height="84" rx="3" fill="#3a3f47"/>',
+             text(mx + 162, 294, "microSD の", 12, "middle", 700, "#ffffff"),
+             text(mx + 162, 310, "差し込み口", 12, "middle", 700, "#ffffff"),
+             text(mx + 162, 328, "AE-MICRO-SD-DIP", 10, "middle", 400, "#c9d3e0"),
+             text(mx + 105, 390, "①⑧⑨⑩ はつながない", 12, "middle", 700, SUB)]
+    used = {k for _, k, *_ in rows}
+    names = {1: "DAT2", 8: "DAT1", 9: "検出", 10: "検出"}
+    for k, y in y_of.items():
+        on = k in used
+        parts += [f'<circle cx="{mx}" cy="{y}" r="{5 if on else 4}" fill="{PIN if on else "#5a6b80"}"/>',
+                  text(mx + 12, y + 4, f"{marks[k - 1]} " + (next(n for _, kk, n, *_ in rows if kk == k) if on else names[k]),
+                       12, "start", 700 if on else 400, "#ffffff" if on else "#8a9bb0")]
+    wires, dots = [], []
+    for pin, k, _, color, label, step in rows:
+        y = y_of[k]
+        parts += [text(px - 10, y + 4, pin, 12, "end", 700, "#ffffff"), f'<circle cx="{px}" cy="{y}" r="5" fill="{PIN}"/>']
+        wires.append((step, color, [(px + 6, y), (mx - 6, y)]))
+    labels = {"power": [], "spi": []}
+    for _, k, _, color, label, step in rows:
+        labels[step].append(text(400, y_of[k] - 7, label, 11, "middle", 700, SUB))
+    # 5V を 10kΩ 2本で半分にして GP27 へ（＋ の列 → R → GP27 → R → − の列）
+    parts += [text(px - 10, y27 + 4, "GP27（32番）", 12, "end", 700, "#ffffff"), f'<circle cx="{px}" cy="{y27}" r="5" fill="{PIN}"/>',
+              f'<rect x="30" y="{yg - 11}" width="440" height="22" rx="4" fill="#e6ebf5"/>',
+              text(40, yg + 5, "下の − の列（GND）", 12, "start", 700, GND),
+              f'<rect x="30" y="{yv - 11}" width="440" height="22" rx="4" fill="#fbe3e3"/>',
+              text(40, yv + 5, "下の ＋ の列（5V）", 12, "start", 700, POWER)]
+    xa, xb = 330, 400                     # 2本の抵抗の x（GND へ・5V へ）
+    wires += [("adc", ADC, [(px + 6, y27), (xb, y27)]),
+              ("adc", ADC, [(xa, y27), (xa, y27 + 14)]), ("adc", GND, [(xa, yg - 22), (xa, yg)]),
+              ("adc", ADC, [(xb, y27), (xb, y27 + 14)]), ("adc", POWER, [(xb, yv - 40), (xb, yv)])]
+    dots += [((xa, y27), ADC, "adc"), ((xa, yg), GND, "adc"), ((xb, yv), POWER, "adc")]
+
+    def resistor(x, y1, y2):              # 縦の 10kΩ（茶・黒・橙）
+        return ([f'<rect x="{x - 7}" y="{y1}" width="14" height="{y2 - y1}" rx="6" fill="#e9d8b4" stroke="#b9a37a"/>'] +
+                [f'<rect x="{x - 7}" y="{y1 + 8 + j * 7}" width="14" height="3" fill="{c}"/>'
+                 for j, c in enumerate(("#8b4513", "#222222", "#f08c00"))])
+    extra = {"labels_power": labels["power"], "labels_spi": labels["spi"],
+             "resistors": resistor(xa, y27 + 14, yg - 22) + resistor(xb, y27 + 14, yv - 40) +
+                          [text(xa - 12, y27 + 36, "10kΩ", 11, "end", 700), text(xb + 12, y27 + 36, "10kΩ", 11, "start", 700),
+                           text(xb + 14, yv - 50, "− の列をまたぐ", 10, "start", 400, SUB)]}
+    return parts, wires, extra, dots
+
+
+def sd_wiring():
+    parts, wires, extra, dots = sd_layout()
+    b = list(parts)
+    for _, color, pts in wires:
+        b += halo(path_d(pts), color)
+    for (x, y), color, _ in dots:
+        b.append(f'<circle cx="{x}" cy="{y}" r="5" fill="{color}"/>')
+    for v in extra.values():
+        b += v
+    return svg(840, 470, "microSD と、5V を測る線の配線", b)
+
+
 def main():
-    figs = {"aim-wiring": aim_wiring, "ai-wiring": ai_wiring, "mount": mount, "crow-size": crow_size, "watt-wiring": watt_wiring}
+    figs = {"aim-wiring": aim_wiring, "ai-wiring": ai_wiring, "mount": mount, "crow-size": crow_size, "watt-wiring": watt_wiring,
+            "sd-wiring": sd_wiring}
     for name, make in figs.items():
         (OUT / f"{name}.svg").write_text(make())
     print("・".join(f"{n}.svg" for n in figs), "を作りました")

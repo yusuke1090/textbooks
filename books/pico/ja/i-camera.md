@@ -6,7 +6,7 @@
 
 AI カメラでカラスを見分け、そこへノズルを向けて水をかけ、追い払う装置を作ります。PC もラズパイもいりません。AI カメラとピコだけで動きます。まず家のベランダの手すりに付けて試します。水なので、カラスにも、近くにいる牛や人にもけがはさせません。
 
-AI カメラ（Grove Vision AI V2）にカラスと人を学習させるので、カラスにだけ水を出し、人がいるときは出しません。作る順は、首振りと水 → AI カメラ → カラスをねらう、です。首振りと水は、AI カメラがなくても確かめられます。
+AI カメラ（Grove Vision AI V2）にカラスと人を学習させるので、カラスにだけ水を出し、人がいるときは出しません。作る順は、首振りと水 → AI カメラ → 記録 → カラスをねらう、です。首振りと水は、AI カメラがなくても確かめられます。
 
 ## 全体の形
 
@@ -19,7 +19,8 @@ AI カメラ          カラスと人を見分け、写真の中の場所を出�
 ピコ               カラスが写真の水の当たる所に来るまで首を動かし、水を出す
    ├─ サーボ 2つ          ノズルを左右・上下に向ける
    ├─ MOSFET モジュール   12V のポンプを回して、水の圧を上げる（水道なら、いらない）
-   └─ MOSFET モジュール   12V の電磁弁を開けて、水を出す
+   ├─ MOSFET モジュール   12V の電磁弁を開けて、水を出す
+   └─ microSD             起きたことを書き残す（止まった・途切れたわけを、あとで調べる）
 ```
 
 ピコだけでは、カラスを見分ける AI は回りません（メモリが 264KB しかない）。そこで、AI 用のチップ（NPU）が付いたマイコンの載った AI カメラに見分けてもらい、ピコはねらって水を出す役に回ります。
@@ -32,7 +33,7 @@ AI カメラ          カラスと人を見分け、写真の中の場所を出�
 
 | 担当 | 作る物 | 買う物 |
 | --- | --- | --- |
-| [role:hw] | 首振りと水の回路、AI カメラの配線と頭のケース、防水、手すりへの取り付け | 用意するもの（全部）、AI カメラの買う物のうちピンヘッダー・ジャンパーワイヤー・頭のケース |
+| [role:hw] | 首振りと水の回路、AI カメラの配線と頭のケース、microSD の配線、防水、手すりへの取り付け | 用意するもの（全部）、AI カメラの買う物のうちピンヘッダー・ジャンパーワイヤー・頭のケース、記録の買う物（全部） |
 | [role:sw] | カラスを見分ける AI（公開の写真で学習し、AI カメラに入れる） | AI カメラとカメラ、USB-C のケーブル |
 | [role:both] | ピコのプログラム（どちらが書くかは2人で決める）。ねらいを合わせて見張らせる | — |
 
@@ -742,17 +743,660 @@ AI カメラの電気は、サーボと同じ 5V から取ります。だから�
 
 赤い線を、ピコの 3V3 や AI カメラの 3V3 の穴に入れないでください。
 
+## 記録を残す
+
+ベランダに置いたまま何日も動かすと、止まっていた・水が出なかったことがあっても、そのとき何が起きたかはわかりません。そこで、Serial Monitor に出す行を、ピコにさした microSD カードにも書いておきます。あとでカードを PC で読むと、いつ途切れたかと、そのわけの見当がつきます。
+
+| 残る行 | いつ | わかること |
+| --- | --- | --- |
+| `電源が入った`・`固まったので、やり直した（AI カメラとのやりとり）` など | 起動したとき | 電源が切れたのか、ピコが固まったのか。固まったときは、そのとき何をしていたか |
+| `動いている 5V の最低 4.96V 通信の失敗 0回 …` | 1分ごと | その時刻までは動いていた。5V が下がっていないか、AI カメラとのやりとりが失敗していないか |
+| `水を出す …`・`水を止めた 5V の最低 4.71V` | 水を出したとき | 水を出す間に、5V がどこまで下がったか |
+| `AI カメラにつながらない`・`AI カメラが戻った（44秒）` など | そのつど | Serial Monitor と同じ行。AI カメラが何秒途切れたか |
+
+- 時計の部品は付けません。PC から時刻を1回送ると、そのあとの行に時刻が付きます（「時刻を合わせる」）。送る前の行にも、PC で読むときに時刻が付きます
+- 水を出す前に書いておくので、水を出している間に電源が落ちても、`水を出す` の行は残ります
+- microSD が入っていなくても、途中で抜けても、見張りは続けます。1分ごとに試し直し、戻ったら続きから書きます
+- 1日に書くのは 200KB くらいです。16GB のカードなら、何年分も入ります
+
+### 買う物
+
+| 購入済 | もの | 数 | 担当 | 買う所 | メモ |
+| --- | --- | --- | --- | --- | --- |
+| [buy:sd-slot] | microSD の差し込み口（AE-MICRO-SD-DIP） | 1個 | [role:hw] | [秋月電子](https://akizukidenshi.com/catalog/g/g105488/) | 足が10本の小さな基板。ピンヘッダーは付いてくるので、自分ではんだ付けする。300円 |
+| [buy:sd-card] | microSD カード（16GB） | 1枚 | [role:hw] | [秋月電子](https://akizukidenshi.com/catalog/g/g129380/) · [Amazon](https://www.amazon.co.jp/s?k=microSD+16GB) | 買ったままの FAT32 で使う。1,450円 |
+| [buy:r10k-2] | 抵抗 10kΩ | 2本 | [role:hw] | [秋月電子](https://akizukidenshi.com/catalog/g/g125103/) · [Amazon](https://www.amazon.co.jp/s?k=%E6%8A%B5%E6%8A%97+10k%CE%A9) | 5V を半分にして、ピコで測る。100本で 100円 |
+| [buy:jumper-mf6] | オス-メスのジャンパーワイヤー | 6本 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://ja.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | 差し込み口とピコをつなぐ。AI カメラで買った物の残りでよい |
+
+### microSD をつなぐ
+
+[role:hw]
+
+1. 差し込み口の基板に、ピンヘッダー（10本）をはんだ付けする（2章）
+2. USB を外し、AC アダプターをコンセントから抜く
+3. 差し込み口のピンに、オス-メスのジャンパーワイヤーのメスを差し、オスを表のピコのピンの列に差す。まず電気の2本（④・⑥）、次に信号の4本
+
+![microSD と、5V を測る線の配線](images/sd-wiring.svg)
+
+![microSD と、5V を測る線の回路図](images/sd-sch.svg)
+
+| 差し込み口 | ピコ | ピンの番号 |
+| --- | --- | --- |
+| ④ VDD | 3V3 | 36番 |
+| ⑥ VSS | GND | 23番 |
+| ② CD/DAT3（CS） | GP17 | 22番 |
+| ③ CMD（MOSI） | GP19 | 25番 |
+| ⑤ CLK（SCK） | GP18 | 24番 |
+| ⑦ DAT0（MISO） | GP16 | 21番 |
+| ①・⑧・⑨・⑩ | つながない | — |
+
+- ④ VDD は **3V3（36番）** です。5V（＋ の列）につなぐと、カードが壊れます
+- 差し込み口の番号は、基板の印字で確かめます。（ ）の中は、SPI でつなぐときの名前です
+
+![動画: microSD と 5V を測る線を1つずつつなぎ、つなぐたびに確かめる](videos/sd-wiring.mp4)
+
+### microSD を確かめる
+
+[role:both]
+
+1. VS Code のターミナルで、SD カードのライブラリ [no-OS-FatFS](https://github.com/carlk3/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico) をプロジェクトの中にダウンロードする（付録I と同じ物）
+
+```bash
+cd ~/dev/crow
+git clone --depth 1 --branch v3.6.2 https://github.com/carlk3/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico.git sdcard
+```
+
+`ls sdcard/src` で `CMakeLists.txt` が見えれば成功です。
+
+2. `CMakeLists.txt` を3か所変える（`add_executable` に `hw_config.c`、その上に1行、`target_link_libraries` に2つ）
+
+```cmake
+add_subdirectory(sdcard/src)
+
+add_executable(crow crow.cpp hw_config.c)
+
+target_link_libraries(crow
+        pico_stdlib
+        hardware_pwm
+        hardware_i2c
+        hardware_adc
+        no-OS-FatFS-SD-SDIO-SPI-RPi-Pico)
+```
+
+| 変えたところ | 意味 |
+| --- | --- |
+| `add_subdirectory(sdcard/src)` | ライブラリの `CMakeLists.txt` を読んで、いっしょにビルドする |
+| `hw_config.c` | microSD をどのピンにつないだかを、ライブラリに教えるファイル |
+| `hardware_adc` | 5V を測る（8章） |
+| `no-OS-FatFS-SD-SDIO-SPI-RPi-Pico` | SD カードに、PC で読めるファイルを書く |
+
+3. `crow.cpp` と同じフォルダに `hw_config.c` を作る
+
+```c
+// microSD のつなぎ方（SD カードのライブラリが読む）
+#include "hw_config.h"
+#include "sd_timeouts.h"
+
+static spi_t spi = {
+    .hw_inst = spi0,                 // GP16〜GP19 は SPI0
+    .miso_gpio = 16,                 // GP16（21番）← 差し込み口の ⑦ DAT0
+    .mosi_gpio = 19,                 // GP19（25番）→ 差し込み口の ③ CMD
+    .sck_gpio = 18,                  // GP18（24番）→ 差し込み口の ⑤ CLK
+    .baud_rate = 12 * 1000 * 1000,   // 12MHz（線が長いと、速くすると失敗しやすい）
+};
+
+static sd_spi_if_t spi_if = {
+    .spi = &spi,
+    .ss_gpio = 17,                   // GP17（22番）→ 差し込み口の ② CD/DAT3
+};
+
+static sd_card_t sd_card = {
+    .type = SD_IF_SPI,
+    .spi_if_p = &spi_if,
+};
+
+size_t sd_get_num() { return 1; }
+
+sd_card_t *sd_get_by_num(size_t num) {
+    return num == 0 ? &sd_card : NULL;
+}
+
+// カードが返事をしないときに待つ長さ（ミリ秒）。ライブラリのまま（2秒・3回）だと、
+// カードが抜けたときに 1回書くだけで何秒も止まるので、短くする
+sd_timeouts_t sd_timeouts = {
+    .sd_command = 500,
+    .sd_command_retries = 2,
+    .sd_lock = 2000,
+    .sd_spi_read = 500,
+    .sd_spi_write = 500,
+    .sd_spi_write_read = 500,
+    .spi_lock = 2000,
+    .rp2040_sdio_command_R1 = 10,
+    .rp2040_sdio_command_R2 = 2,
+    .rp2040_sdio_command_R3 = 2,
+    .rp2040_sdio_rx_poll = 1000,
+    .rp2040_sdio_tx_poll = 5000,
+    .sd_sdio_begin = 1000,
+    .sd_sdio_stopTransmission = 200,
+};
+```
+
+4. 同じフォルダに `sdlog.h` を作る。記録の仕組みはここにまとめてあり、本番のプログラム（「カラスをねらう」）もこれを使う
+
+```cpp
+#pragma once
+// 見張りの記録: Serial Monitor に出す行を、microSD の CROW.CSV にも残す（付録H「記録を残す」）
+// 1行は「起動からの秒,時刻,文」。時刻は TIME の行で合わせるまで空（PC の crow_sd.py が、あとで付ける）
+#include <cstdarg>
+#include <cstdio>
+#include <cstring>
+#include <ctime>
+#include "pico/stdlib.h"
+#include "hardware/adc.h"
+#include "hardware/watchdog.h"
+#include "ff.h"
+#include "hw_config.h"
+
+const int DOG_MS = 3000;            // これだけ watchdog_update() がなければ、やり直す（ウォッチドッグ）
+const uint V5 = 27;                 // GP27（32番）: 5V を 10kΩ 2本で半分にしてつないだ
+const char *const LOG_NAME = "CROW.CSV";
+const uint32_t ALIVE = 0x43524f57;  // 電源が入ってから一度でも動いた印。電源が切れると消える
+
+// ウォッチドッグの scratch[0]〜[3] は、ウォッチドッグでやり直しても消えない（電源が切れると 0 に戻る）
+// [0]: 今の時刻（1970年からの秒）、[1]: 今していること（文字の場所）、[3]: ALIVE
+
+// 今していること。固まってやり直したとき、記録に「（AI カメラとのやりとり）」のように出す
+struct Doing {
+    uint32_t before;
+    explicit Doing(const char *what) : before(watchdog_hw->scratch[1]) { watchdog_hw->scratch[1] = (uint32_t)what; }
+    ~Doing() { watchdog_hw->scratch[1] = before; }
+};
+
+FATFS log_fs;
+FIL log_file;
+bool log_ok = false;                // カードに書ける
+absolute_time_t log_retry;          // 書けないとき、次に試す時刻
+char log_buf[4096];                 // カードに書く前に、ためておく所
+int log_used = 0;
+int log_lost = 0;                   // ためきれずに捨てた行
+volatile uint32_t log_base = 0;     // 時刻（1970年からの秒）− 起動からの秒。0 は、まだ時刻を知らない
+const char *log_why = "";           // 起動したわけ
+volatile uint16_t v5_minute = 4095, v5_shot = 4095;   // 5V の最低（ADC の数。1分ごとの行の分と、水を出した分）
+repeating_timer_t log_timer;
+
+uint32_t up_sec() {
+    return (uint32_t)(time_us_64() / 1000000);
+}
+
+// 今の時刻を "2027-03-10 06:12:41" の形で。知らなければ空
+void time_text(char *out, size_t size) {
+    out[0] = '\0';
+    if (log_base == 0) return;
+    time_t t = (time_t)log_base + up_sec();
+    struct tm tm;
+    gmtime_r(&t, &tm);
+    strftime(out, size, "%Y-%m-%d %H:%M:%S", &tm);
+}
+
+// printf と同じ形で1行出す。Serial Monitor に出し、microSD に書く分にもためる（書くのは log_write）
+__attribute__((format(printf, 1, 2))) void note(const char *fmt, ...) {
+    char s[160];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(s, sizeof(s), fmt, ap);
+    va_end(ap);
+    printf("%s", s);
+    size_t n = strlen(s);
+    while (n > 0 && (s[n - 1] == '\n' || s[n - 1] == '\r')) s[--n] = '\0';
+    char when[24];
+    time_text(when, sizeof(when));
+    uint64_t ds = time_us_64() / 100000;                  // 0.1秒の数
+    int room = sizeof(log_buf) - log_used;
+    int k = snprintf(log_buf + log_used, room, "%lu.%u,%s,%s\n", (unsigned long)(ds / 10), (unsigned)(ds % 10), when, s);
+    if (k < room) log_used += k;
+    else log_lost++;                                      // ためる所がいっぱい。この行は捨てる
+}
+
+// 5ms ごとに 5V を測って最低を覚え、今の時刻を scratch[0] に入れておく（割り込みで動く）
+bool log_sample(repeating_timer_t *) {
+    uint32_t sum = 0;
+    for (int i = 0; i < 4; i++) sum += adc_read();
+    uint16_t v = sum / 4;
+    if (v < v5_minute) v5_minute = v;
+    if (v < v5_shot) v5_shot = v;
+    if (log_base != 0) watchdog_hw->scratch[0] = log_base + up_sec();
+    return true;
+}
+
+// 前に呼んでからの 5V の最低（V）。v5_minute か v5_shot を渡す
+float v5_lowest(volatile uint16_t &low) {
+    uint16_t v = low;
+    low = 4095;
+    return v * 3.3f / 4095 * 2;                           // 10kΩ 2本で半分にしてあるので、2倍に戻す
+}
+
+// カードを読めるようにして、CROW.CSV を足していく形で開く
+bool log_open() {
+    sd_get_by_num(0)->state.m_Status |= STA_NOINIT;      // 抜き差ししたカードでも、初めから話し直す
+    f_unmount("");
+    if (f_mount(&log_fs, "", 1) != FR_OK) return false;
+    if (f_open(&log_file, LOG_NAME, FA_OPEN_APPEND | FA_WRITE) != FR_OK) return false;
+    f_puts(f_size(&log_file) == 0 ? "up,time,line\n" : "\n", &log_file);   // 空の行で、前の分と分ける
+    return true;
+}
+
+// ためた行を microSD に書く。書けたら true。水を出している間は呼ばない（カードが遅いと数秒かかる）
+bool log_write() {
+    if (log_used == 0) return log_ok;
+    if (!log_ok && absolute_time_diff_us(get_absolute_time(), log_retry) > 0) return false;   // 次に試す時刻まで待つ
+    Doing d("microSD に書く");
+    bool dog = watchdog_hw->ctrl & WATCHDOG_CTRL_ENABLE_BITS;
+    if (dog) watchdog_enable(8000, true);                // 書く間だけ、ウォッチドッグを 8秒に延ばす
+    bool was = log_ok;
+    if (!log_ok) log_ok = log_open();
+    UINT done = 0;
+    bool ok = log_ok && f_write(&log_file, log_buf, log_used, &done) == FR_OK && done == (UINT)log_used &&
+              f_sync(&log_file) == FR_OK;                // f_sync でカードに書き切る（電源が切れても残る）
+    if (dog) watchdog_enable(DOG_MS, true);
+    if (!ok) {
+        if (was) printf("microSD に書けない（1分ごとに試し直す）\n");
+        log_ok = false;
+        log_retry = make_timeout_time_ms(60000);
+        return false;
+    }
+    log_used = 0;
+    if (log_lost > 0) {
+        int n = log_lost;
+        log_lost = 0;
+        note("microSD に書けなかった行 %d\n", n);
+    }
+    return true;
+}
+
+// 1分ごとに1回 true（「動いている」の行を出す）
+bool log_minute() {
+    static absolute_time_t next = make_timeout_time_ms(60000);
+    if (absolute_time_diff_us(get_absolute_time(), next) > 0) return false;
+    next = delayed_by_ms(next, 60000);
+    return true;
+}
+
+// "TIME 2027-03-10 06:00:00" の、T のあとを読んで、時計を合わせる（T は呼ぶ前に読んである）
+void log_read_time() {
+    char s[32];
+    int n = 0;
+    while (n < 23) {
+        int c = getchar_timeout_us(100 * 1000);
+        if (c == PICO_ERROR_TIMEOUT) break;
+        s[n++] = (char)c;
+    }
+    s[n] = '\0';
+    struct tm tm = {};
+    if (sscanf(s, "IME %d-%d-%d %d:%d:%d", &tm.tm_year, &tm.tm_mon, &tm.tm_mday, &tm.tm_hour, &tm.tm_min, &tm.tm_sec) != 6 ||
+        tm.tm_year < 2024) {
+        printf("時刻の形がちがう。TIME 2027-03-10 06:00:00 の形で送る\n");
+        return;
+    }
+    tm.tm_year -= 1900;
+    tm.tm_mon -= 1;
+    uint32_t before = log_base;
+    log_base = (uint32_t)mktime(&tm) - up_sec();          // TZ がないので、mktime は時刻をそのまま秒にする
+    if (before == 0) note("時刻を合わせた\n");
+    else note("時刻を合わせた（ずれ %+ld秒）\n", (long)(log_base - before));
+}
+
+// 始める。起動したわけを log_why に入れ、5V を測り始め、カードを開く（なくても先へ進む）
+void log_begin() {
+    static char why[96];
+    if (watchdog_hw->scratch[3] != ALIVE) {
+        log_why = "電源が入った";
+    } else if (watchdog_enable_caused_reboot()) {
+        uint32_t p = watchdog_hw->scratch[1];
+        bool ok = p >= XIP_BASE && p < XIP_BASE + PICO_FLASH_SIZE_BYTES;   // プログラムの中の文字か
+        snprintf(why, sizeof(why), "固まったので、やり直した（%s）", ok ? (const char *)p : "?");
+        log_why = why;
+        log_base = watchdog_hw->scratch[0];               // 止まる直前の時刻から続ける（1秒くらいずれる）
+    } else {
+        log_why = "やり直した（書き込みか、プログラムのエラー）";
+    }
+    watchdog_hw->scratch[0] = 0;
+    watchdog_hw->scratch[1] = (uint32_t)"ほかの所";
+    watchdog_hw->scratch[3] = ALIVE;
+    adc_init();
+    adc_gpio_init(V5);
+    adc_select_input(V5 - 26);                            // GP26〜29 が ADC0〜3
+    add_repeating_timer_ms(5, log_sample, nullptr, &log_timer);
+    log_retry = get_absolute_time();
+    log_ok = log_open();
+    if (!log_ok) {
+        printf("microSD が読めない（1分ごとに試し直す）\n");
+        log_retry = make_timeout_time_ms(60000);
+    }
+}
+```
+
+- `note()` は `printf` と同じ形で Serial Monitor に出し、同じ行を `log_buf` にためます。`log_write()` が、ためた行を `CROW.CSV` に足して、`f_sync` でカードに書き切ります
+- 1行は `起動からの秒,時刻,文` です。時刻は、合わせるまでは空です
+- 5V は、5ms ごとに測って最低を覚えておきます（`log_sample()`）。水を出してサーボが動いた一瞬の落ち込みも、のがしません
+- ウォッチドッグの `scratch` は、ウォッチドッグでやり直しても消えず、電源が切れると 0 に戻る記憶です。`scratch[3]` の印で「電源が入った」と「やり直した」を分け、`scratch[1]` に今していること（`Doing`）、`scratch[0]` に今の時刻を入れておきます
+- カードに書いている間だけ、ウォッチドッグを 8秒に延ばします。カードによっては、書くのに数秒かかることがあるからです
+
+5. ためしに、`crow.cpp` の中身を次のプログラムにして、microSD カードを差し、**Compile → Run (USB)** で書き込む
+
+```cpp
+#include <cstdio>
+#include "pico/stdlib.h"
+#include "sdlog.h"
+
+// microSD に書けるか・5V を測れるかを確かめる（2秒ごとに1行）
+int main() {
+    stdio_init_all();
+    sleep_ms(3000);                               // Serial Monitor がつながるのを待つ
+    log_begin();
+    note("%s\n", log_why);
+    for (int k = 1;; k++) {
+        for (int t = 0; t < 20; t++) {            // 2秒待つ。その間に TIME の行が来たら、時刻を合わせる
+            if (getchar_timeout_us(100 * 1000) == 'T') log_read_time();
+        }
+        note("ためし %d 回め 5V の最低 %.2fV\n", k, v5_lowest(v5_minute));
+        printf(log_write() ? "  microSD に書いた\n" : "  microSD に書けない\n");
+    }
+}
+```
+
+Serial Monitor を開くと、次のように出ます。5V の数は、次の「5V を測る線をつなぐ」までは、でたらめでかまいません。
+
+```text
+電源が入った
+ためし 1 回め 5V の最低 0.41V
+  microSD に書いた
+ためし 2 回め 5V の最低 0.38V
+  microSD に書いた
+```
+
+`microSD に書いた` が出れば成功です。1行めは、もう一度書き込むと `やり直した（書き込みか、プログラムのエラー）` になります。
+
+| 出たもの | 原因と直し方 |
+| --- | --- |
+| `microSD が読めない（1分ごとに試し直す）` と、`microSD に書けない` | カードが奥まで入っていない（カチッと鳴るまで押す）。②と⑦、③と⑤の入れ違い。④ が 3V3（36番）か。カードが FAT32 か exFAT か（PC でフォーマットし直す） |
+| 書けていたのに、`microSD に書けない` になった | カードが抜けたか、線がゆるんだ。直すと、1分以内に `microSD に書いた` に戻る |
+| ビルドで `ff.h: No such file or directory` | `sdcard` のフォルダが `~/dev/crow` の中にない。手順1をやり直す |
+| ビルドで `undefined reference to 'sd_get_num'` | `add_executable` に `hw_config.c` を足していない |
+
+### 5V を測る線をつなぐ
+
+[role:hw]
+
+1. USB を外し、AC アダプターをコンセントから抜く
+2. 10kΩ の1本を、GP27（32番）の列と、下の − の列の間に差す
+3. もう1本を、GP27（32番）の列と、下の ＋ の列（5V）の間に差す。− の列をまたいで、＋ の列に差す
+4. USB を差すと、`5V の最低 0.00V` くらいが出る（AC アダプターを差していないので、＋ の列には電気が来ていない）
+5. AC アダプターを差すと、`5V の最低 4.95V` くらいになれば成功
+
+```text
+ためし 9 回め 5V の最低 0.00V
+  microSD に書いた
+ためし 10 回め 5V の最低 4.96V
+  microSD に書いた
+```
+
+テスターで ＋ と − の列を測った数と、0.1〜0.2V ずれていてもかまいません（抵抗と、ピコの 3.3V のずれ）。ピコが測れるのは 3.3V までなので、5V を 10kΩ 2本で半分の 2.5V にしてから GP27 に入れ、プログラムで2倍に戻しています。
+
+| 出たもの | 原因と直し方 |
+| --- | --- |
+| アダプターを差しても `0.00V` のまま | 抵抗の足が 32番の列からずれている。＋ の列への抵抗が、− の列に差さっている |
+| `6.60V` | − の列への抵抗が抜けている。GP27 に 5V がそのまま入りかけているので、すぐにアダプターを抜いて直す |
+| `4.5V` より低い | 降圧モジュールの出口が低い。テスターで測り、5.0V に合わせ直す（「首振りをつなぐ」） |
+
+### 時刻を合わせる
+
+[role:sw]
+
+ピコには、電源が切れても動く時計がありません。そこで PC から今の時刻を送ります。送ったあとは、ピコの中で時計が進み、行に時刻が付きます。
+
+- Serial Monitor の下の欄に、`TIME 2027-03-10 06:00:00` の形で今の時刻を打って送る。`時刻を合わせた` が出れば成功
+- ターミナルからなら、Serial Monitor を閉じて `python3 crow_sd.py time` と打つ（`crow_sd.py` は「記録を読む」で作る。初めてのときは `sudo apt install python3-serial`）
+
+```text
+時刻を合わせた
+```
+
+| 出たもの | 原因と直し方 |
+| --- | --- |
+| `時刻の形がちがう。TIME 2027-03-10 06:00:00 の形で送る` | 年月日と時刻の間は空白1つ。`TIME` は大文字 |
+| `返事がない。…`（crow_sd.py） | Serial Monitor が開いている。閉じてから打つ |
+| 2回めに `時刻を合わせた（ずれ +4秒）` | 前に合わせてから、ピコの時計が4秒遅れた。1か月で1分くらいずれることがある |
+
+- 固まってやり直しても、時刻は続きます。電源が切れると消えるので、停電のあとの行は、また合わせるまで時刻なしになります
+- 見に行ったときに時刻を送れば、その起動の分は、時刻を送る前の行にも、PC で読むときに時刻が付きます
+
+### 記録を読む
+
+[role:sw]
+
+PC で `CROW.CSV` を読んで、途切れた所と数をまとめるプログラムです。`~/dev/crow` に `crow_sd.py` を作ります。
+
+```python
+#!/usr/bin/env python3
+"""カラス撃退器の記録（microSD の CROW.CSV）を読んで、途切れた所と数をまとめる。ピコの時計も合わせる。
+
+使い方:
+  python3 crow_sd.py time [ポート]            ピコに今の時刻を送る（ポートを書かなければ /dev/ttyACM0）
+  python3 crow_sd.py CROW.CSV                 記録を読んで、途切れた所と数を出す
+  python3 crow_sd.py CROW.CSV --csv フォルダ    データベースに入れる CSV も、日ごとに作る（データベースの教科書 11章）
+"""
+import csv
+import re
+import sys
+import time
+from collections import Counter
+from datetime import datetime, timedelta
+from pathlib import Path
+
+BOOT = ("電源が入った", "固まったので、やり直した", "やり直した")    # 起動したときの行
+TROUBLE = ("AI カメラ", "microSD", "見失った（AI", "見失った（写真", "見失った（2秒")
+V5 = re.compile(r"5V の最低 ([\d.]+)V")
+LOW = 4.5                                  # 5V がこれより下がったら知らせる
+GAP = 90                                   # 行がこれだけ（秒）なければ知らせる（「動いている」は1分ごと）
+# データベースに入れる行（database の tools/crow_log.py と同じ形）
+COLUMNS = ["at", "kind", "x", "y", "score", "pan", "tilt", "line"]
+PATTERNS = [("crow", re.compile(r"^カラス x (?P<x>\d+) y (?P<y>\d+) 確かさ (?P<score>\d+)")),
+            ("shot", re.compile(r"^水を出す 左右 (?P<pan>\d+) 上下 (?P<tilt>\d+)")),
+            ("restarted", re.compile(r"^固まったので、やり直した"))]
+
+
+def send_time(port):
+    import serial                          # sudo apt install python3-serial
+    with serial.Serial(port, 115200, timeout=0.5) as s:
+        s.write(f"TIME {datetime.now():%Y-%m-%d %H:%M:%S}\n".encode())
+        end = time.time() + 3
+        while time.time() < end:
+            line = s.readline().decode("utf-8", "replace").strip()
+            if line.startswith("時刻"):
+                print(line)
+                return
+    print("返事がない。ピコのプログラムが動いているか、Serial Monitor を閉じたかを確かめる")
+
+
+def read(path):
+    """行を起動ごとに分ける。[[[秒, 時刻, 文], …], …]。時刻のない行には、同じ起動の時刻のある行から付ける"""
+    boots, prev = [], None
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for raw in f:
+            parts = raw.rstrip("\n").split(",", 2)
+            if len(parts) < 3 or parts[0] == "up":
+                continue
+            try:
+                up = float(parts[0])
+                when = datetime.strptime(parts[1], "%Y-%m-%d %H:%M:%S") if parts[1] else None
+            except ValueError:
+                continue                   # 電源が切れて、途中で終わった行
+            if not boots or parts[2].startswith(BOOT) or up < prev:
+                boots.append([])
+            boots[-1].append([up, when, parts[2]])
+            prev = up
+    for rows in boots:
+        base = next((w - timedelta(seconds=u) for u, w, _ in rows if w), None)
+        if base:
+            for r in rows:
+                r[1] = base + timedelta(seconds=r[0])
+    return boots
+
+
+def hm(t):
+    return f"{t:%m-%d %H:%M:%S}" if t else "時刻なし"
+
+
+def length(sec):
+    sec = int(sec)
+    return f"{sec // 3600}時間{sec // 60 % 60}分" if sec >= 3600 else f"{sec // 60}分{sec % 60}秒" if sec >= 60 else f"{sec}秒"
+
+
+def report(boots):
+    print("== 途切れた所")
+    found = 0
+    for i, rows in enumerate(boots):
+        start, said = rows[0], []                  # said: [(起動からの秒, 出す文)]
+        if i > 0:
+            last = boots[i - 1][-1]
+            s = f"{hm(start[1])}  {start[2]}。直前の行は {hm(last[1])} の「{last[2]}」"
+            if start[2] == "電源が入った":
+                if start[1] and last[1]:
+                    s += f"（そこから 約{length((start[1] - last[1]).total_seconds())}）"
+                s += ("\n    → 水を出す・首を動かす所で落ちた。5V が下がった見込み（アダプター・降圧モジュール・コンデンサ）"
+                      if last[2].startswith(("水を出す", "追う")) else "\n    → 停電か、コンセント・アダプターが抜けた見込み")
+            said.append((start[0], s))
+        for a, b in zip(rows, rows[1:]):
+            if b[0] - a[0] > GAP:
+                said.append((a[0], f"{hm(a[1])}  {length(b[0] - a[0])} 行がない（ピコが止まっていたか、microSD に書けなかった）"))
+        for up, when, text in rows[1:]:
+            m = V5.search(text)
+            low = m and float(m[1]) < LOW
+            if text.startswith(TROUBLE) or low:
+                said.append((up, f"{hm(when)}  {text}" + (f"  ← 5V が {LOW}V より下がった" if low else "")))
+        for _, s in sorted(said, key=lambda x: x[0]):
+            print(s)
+        found += len(said)
+    if found == 0:
+        print("なし")
+
+    n, lows = Counter(), []
+    for rows in boots:
+        n["動いていた秒"] += rows[-1][0] - rows[0][0]
+        n[rows[0][2].split("（")[0]] += 1
+        for _, _, text in rows:
+            for key in ("カラス x", "水を出す", "合わなかった", "見失った", "人がいるので止める", "AI カメラにつながらない",
+                        "AI カメラが映らない"):
+                n[key] += text.startswith(key)
+            for key in ("通信の失敗", "捨てた知らせ"):
+                m = re.search(key + r" (\d+)回", text)
+                n[key] += int(m[1]) if m else 0
+            lows += [float(v) for v in V5.findall(text)]
+    print("\n== 数")
+    print(f"起動 {len(boots)}回（電源が入った {n['電源が入った']}・固まった {n['固まったので、やり直した']}・"
+          f"書き込みかエラー {n['やり直した']}）、動いていた時間 {length(n['動いていた秒'])}")
+    print(f"カラスを見つけた {n['カラス x']}回、水を出した {n['水を出す']}回、合わなかった {n['合わなかった']}回、"
+          f"見失った {n['見失った']}回、人がいて止めた {n['人がいるので止める']}回")
+    print(f"AI カメラにつながらない {n['AI カメラにつながらない']}回、映らない {n['AI カメラが映らない']}回、"
+          f"通信の失敗 {n['通信の失敗']}回、捨てた知らせ {n['捨てた知らせ']}回")
+    if lows:
+        print(f"5V の最低 {min(lows):.2f}V")
+
+
+def write_csv(boots, folder):
+    """時刻のわかる行を、database の crow_log.py と同じ列の CSV にして、日ごとのファイル（日付-sd.csv）に書く"""
+    days = {}
+    for rows in boots:
+        for _, when, text in rows:
+            if not when:
+                continue
+            row = dict.fromkeys(COLUMNS, "")
+            row.update(at=when.astimezone().isoformat(timespec="milliseconds"), kind="other", line=text)
+            for kind, pattern in PATTERNS:
+                m = pattern.match(text)
+                if m:
+                    row.update(kind=kind, **m.groupdict())
+                    break
+            days.setdefault(when.date(), []).append(row)
+    folder.mkdir(parents=True, exist_ok=True)
+    for day, rows in sorted(days.items()):
+        path = folder / f"{day}-sd.csv"
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, COLUMNS)
+            w.writeheader()
+            w.writerows(rows)
+        print(path, f"{len(rows)}行")
+
+
+def main():
+    args = sys.argv[1:]
+    if not args:
+        print(__doc__)
+    elif args[0] == "time":
+        send_time(args[1] if len(args) > 1 else "/dev/ttyACM0")
+    else:
+        boots = read(args[0])
+        report(boots)
+        if "--csv" in args:
+            write_csv(boots, Path(args[args.index("--csv") + 1]).expanduser())
+
+
+if __name__ == "__main__":
+    main()
+```
+
+1. AC アダプターをコンセントから抜いてから、microSD カードを抜く（書いている途中で抜くと、カードの中がこわれることがある）
+2. PC に差し、ファイルの画面で `CROW.CSV` を `~/dev/crow/sd/` にコピーする（`sd` のフォルダは作る）
+3. カードをピコに戻し、アダプターを差す。中は消さなくてよい（続きに足していく）
+4. ターミナルで読む
+
+```bash
+cd ~/dev/crow
+python3 crow_sd.py sd/CROW.CSV
+```
+
+```text
+== 途切れた所
+03-11 05:56:10  電源が入った。直前の行は 03-11 05:56:04 の「水を出す 左右 86 上下 88」（そこから 約5秒）
+    → 水を出す・首を動かす所で落ちた。5V が下がった見込み（アダプター・降圧モジュール・コンデンサ）
+03-11 07:26:07  AI カメラにつながらない
+03-11 07:26:51  AI カメラが戻った（44秒）
+03-11 22:21:43  固まったので、やり直した（AI カメラとのやりとり）。直前の行は 03-11 22:21:10 の「動いている 5V の最低 4.96V 通信の失敗 0回 捨てた知らせ 0回 見分けた結果 0回 見張り中」
+
+== 数
+起動 3回（電源が入った 2・固まった 1・書き込みかエラー 0）、動いていた時間 40時間40分
+カラスを見つけた 2回、水を出した 2回、合わなかった 0回、見失った 0回、人がいて止めた 0回
+AI カメラにつながらない 1回、映らない 0回、通信の失敗 2回、捨てた知らせ 1回
+5V の最低 4.70V
+```
+
+`== 途切れた所` が `なし` なら、ずっと動いていました。出た行は、次のように読みます。
+
+| 出た行 | 見当 | 直し方 |
+| --- | --- | --- |
+| `電源が入った`。直前が `水を出す`・`追う` | 水を出す・首を動かすときに 5V が下がり、ピコが落ちた | 降圧モジュールが 5A のものか、470µF が差さっているか、AC アダプターが 5A か |
+| `電源が入った`。直前が `動いている` | 停電か、コンセント・アダプター・DC ジャックが抜けた | プラグと、DC ジャックのねじを確かめる |
+| `固まったので、やり直した（AI カメラとのやりとり）` | I2C の線が雑音を拾った | 16番・17番・38番のゆるみ。AI カメラの4芯のケーブルを、ポンプと電磁弁の線から離す |
+| `固まったので、やり直した（microSD に書く）` | カードが返事をしなくなった | カードを差し直す。直らなければ、別のカードにする |
+| `固まったので、やり直した（ほかの所）` | プログラムのどこかで止まった | 直前の行を見て、プログラムのその所を調べる |
+| `… 行がない` | ピコが止まっていたか、microSD に書けなかった | 前後の行を見る。そのあとに `電源が入った` がなければ、カードの抜けかゆるみ |
+| `AI カメラにつながらない` がよく出る | AI カメラの 5V か GND が途切れた | 赤と黒の線のゆるみ |
+| `5V が 4.5V より下がった` | 水を出す・首を動かすときに、電気が足りない | 1行め（ピコが落ちた）と同じ |
+| `通信の失敗` が毎日何回もある | I2C の線が長いか、雑音 | AI カメラのケーブルを、ポンプと電磁弁の線から離す |
+
+`--csv フォルダ` を付けると、時刻のわかる行を、データベースに入れる形（[データベースの教科書の11章](https://yusuke1090.github.io/textbooks/?b=db#ch=10)と同じ列）の CSV にして、日ごとに書きます。PC につないで記録した日の分は、同じ行が2つ入るので、入れません。
+
 ## カラスをねらう
 
-首振りと水、AI カメラができたら、ピコのプログラムを本番のものに入れかえ、水が当たる所を測って、見張らせます。
+首振りと水、AI カメラ、記録ができたら、ピコのプログラムを本番のものに入れかえ、水が当たる所を測って、見張らせます。
 
 ### ピコのプログラム
 
 [role:both]
 
-`crow.cpp` の中身を次のプログラムに入れかえて、**Compile → Run (USB)** で書き込みます。「首振りを確かめる」のプログラムに、AI カメラとのやりとりと、カラスを追う所を足したものです。
+`crow.cpp` の中身を次のプログラムに入れかえて、**Compile → Run (USB)** で書き込みます。「首振りを確かめる」のプログラムに、AI カメラとのやりとりと、カラスを追う所と、記録を足したものです。`sdlog.h`・`hw_config.c`・`CMakeLists.txt` は、「記録を残す」で作ったものをそのまま使います。
 
-```cpp run
+```cpp
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -762,6 +1406,7 @@ AI カメラの電気は、サーボと同じ 5V から取ります。だから�
 #include "hardware/pwm.h"
 #include "hardware/watchdog.h"
 #include "tusb.h"
+#include "sdlog.h"                      // 記録（microSD）
 
 // つないだ GP
 const uint PAN = 6, TILT = 7;       // サーボ
@@ -809,6 +1454,7 @@ int limit(int v, int lo, int hi) {
 }
 
 void shoot(int p, int t, int ms, int sweep) {
+    Doing d("水を出す");
     servo_set(PAN, p);
     servo_set(TILT, t);
     gpio_put(PUMP, 1);
@@ -834,35 +1480,61 @@ void rest(int ms) {
 // ---- AI カメラとのやりとり（Seeed のライブラリ Seeed_Arduino_SSCMA と同じ形）
 // 1回ごとに 0x10、命令（1: 受け取る、2: 送る、3: 何文字あるか）、長さ（2バイト）を先に送る
 
+// 1分ごとの「動いている」の行に出す数
+int i2c_errors = 0;                 // I2C のやりとりが途中で失敗した回数
+int dropped = 0;                    // 途中で切れたり、あふれたりして捨てた知らせ
+int results = 0;                    // AI カメラから来た、見分けた結果
+
+// I2C で送る・受け取る。50ms で返事がなければあきらめる（線がおかしくても、ここで止まらない）
+bool ai_check(int r, int n) {
+    if (r == n) return true;
+    i2c_errors++;
+    if (r == PICO_ERROR_TIMEOUT) i2c_init(i2c0, 100 * 1000);   // 止まった I2C を、やり直す
+    return false;
+}
+
+bool ai_send(const uint8_t *b, int n) {
+    return ai_check(i2c_write_timeout_us(i2c0, AI, b, n, false, 50 * 1000), n);
+}
+
+bool ai_recv(uint8_t *b, int n) {
+    return ai_check(i2c_read_timeout_us(i2c0, AI, b, n, false, 50 * 1000), n);
+}
+
 // AI カメラに命令の文字（AT+… で始まり \r\n で終わる）を送る
 void ai_write(const char *s) {
+    Doing d("AI カメラとのやりとり");
     uint8_t buf[4 + 64];
     size_t n = strlen(s);
     if (n > 64) return;
     buf[0] = 0x10; buf[1] = 2; buf[2] = n >> 8; buf[3] = n & 0xFF;
     memcpy(buf + 4, s, n);
     sleep_ms(2);                                  // AI カメラが受け取れるまで少し待つ
-    i2c_write_blocking(i2c0, AI, buf, 4 + n, false);
+    ai_send(buf, 4 + n);
 }
 
 // AI カメラが送りたい文字の数。返事がないときは -1
 int ai_available() {
+    Doing d("AI カメラとのやりとり");
     const uint8_t cmd[6] = {0x10, 3, 0, 0, 0, 0};
     sleep_ms(2);
-    if (i2c_write_blocking(i2c0, AI, cmd, 6, false) != 6) return -1;
+    int r = i2c_write_timeout_us(i2c0, AI, cmd, 6, false, 50 * 1000);
+    if (r == PICO_ERROR_TIMEOUT) i2c_init(i2c0, 100 * 1000);
+    if (r != 6) return -1;                        // 返事がない（電源が切れた・線が抜けた）
     uint8_t n[2] = {0, 0};
     sleep_ms(2);
-    i2c_read_blocking(i2c0, AI, n, 2, false);
+    if (!ai_recv(n, 2)) return 0;
     return (n[0] << 8) | n[1];
 }
 
-// AI カメラから len 文字（250 まで）受け取る
-void ai_read(char *out, int len) {
+// AI カメラから len 文字（250 まで）受け取る。うまくいけば true
+bool ai_read(char *out, int len) {
+    Doing d("AI カメラとのやりとり");
     const uint8_t cmd[6] = {0x10, 1, (uint8_t)(len >> 8), (uint8_t)(len & 0xFF), 0, 0};
     sleep_ms(2);
-    i2c_write_blocking(i2c0, AI, cmd, 6, false);
+    if (!ai_send(cmd, 6)) return false;
     sleep_ms(2);
-    i2c_read_blocking(i2c0, AI, (uint8_t *)out, len, false);
+    return ai_recv((uint8_t *)out, len);
 }
 
 // AI カメラからの知らせ（\r{…}\n の形）を1つ msg に入れる。1: 入れた、0: まだそろっていない、-1: AI カメラが返事をしない
@@ -874,8 +1546,15 @@ int ai_message(char *msg, int size) {
     if (n < 0) return -1;
     while (n > 0) {
         int k = n < 250 ? n : 250;
-        if (rx_len + k >= (int)sizeof(rx)) rx_len = 0;    // あふれたら捨てる
-        ai_read(rx + rx_len, k);
+        if (rx_len + k >= (int)sizeof(rx)) {          // あふれたら捨てる
+            rx_len = 0;
+            dropped++;
+        }
+        if (!ai_read(rx + rx_len, k)) {               // 途中で失敗した。途中まで来ている知らせも捨てる
+            if (rx_len > 0) dropped++;
+            rx_len = 0;
+            return 0;
+        }
         rx_len += k;
         n -= k;
     }
@@ -959,9 +1638,9 @@ void watch() {
     ai_write("AT+INVOKE=-1,1,1\r\n");
 }
 
-// 首を止めた今の写真を、1回だけ見分けてもらう。結果が来たら true
+// 首を止めた今の写真を、1回だけ見分けてもらう。結果が来たら nullptr、来なければそのわけを返す
 // 命令への返事（type 0）のあとに来た結果だけ使う（それより前の結果は、首を動かす前の写真）
-bool look(Box *crow, bool *found, bool *person) {
+const char *look(Box *crow, bool *found, bool *person) {
     static char m[2048];
     while (ai_message(m, sizeof(m)) == 1) {
     }                                             // たまっている知らせは捨てる
@@ -971,7 +1650,7 @@ bool look(Box *crow, bool *found, bool *person) {
     while (absolute_time_diff_us(t0, get_absolute_time()) < 2000 * 1000LL) {
         watchdog_update();
         int got = ai_message(m, sizeof(m));
-        if (got < 0) return false;                // AI カメラが返事をしない
+        if (got < 0) return "AI カメラが返事をしない";
         if (got == 0) {
             sleep_ms(20);
             continue;
@@ -979,12 +1658,13 @@ bool look(Box *crow, bool *found, bool *person) {
         int type = read_int(m, "\"type\"");
         if (type == 0) replied = true;
         if (type == 1 && replied) {
-            if (read_int(m, "\"code\"") > 0) return false;   // 写真が撮れなかった
+            if (read_int(m, "\"code\"") > 0) return "写真が撮れなかった";
+            results++;
             *found = pick(m, crow, person);
-            return true;
+            return nullptr;
         }
     }
-    return false;
+    return "2秒たっても結果が来ない";
 }
 
 // ずれ（点）を、首を動かす角度にする。NEAR_PX の中なら動かさない。小さくても1度は動かす
@@ -1000,31 +1680,50 @@ void chase(Box crow, int &pan, int &tilt) {
     while (true) {
         int dx = crow.x - TX, dy = crow.y - TY;
         if (abs(dx) <= NEAR_PX && abs(dy) <= NEAR_PX) {
-            printf("水を出す 左右 %d 上下 %d\n", pan, tilt);
+            note("水を出す 左右 %d 上下 %d\n", pan, tilt);
+            log_write();                          // 水を出す前に書いておく（出している間に電源が落ちても、残る）
+            v5_lowest(v5_shot);
             shoot(pan, tilt, SHOT_MS, SWEEP);
+            note("水を止めた 5V の最低 %.2fV\n", v5_lowest(v5_shot));
             rest(REST_MS);
             return;
         }
         if (absolute_time_diff_us(t0, get_absolute_time()) > CHASE_MS * 1000LL) {
-            printf("合わなかった（首の範囲の外か、カラスが動き続けた）\n");
+            note("合わなかった（首の範囲の外か、カラスが動き続けた）\n");
             return;
         }
         pan = limit(pan - deg_for(dx), PAN_MIN, PAN_MAX);       // カラスが右（x が大きい）なら、右（角度が小さいほう）へ
         tilt = limit(tilt - deg_for(dy), TILT_MIN, TILT_MAX);   // カラスが下（y が大きい）なら、下へ
         servo_set(PAN, pan);
         servo_set(TILT, tilt);
-        printf("追う 左右 %d 上下 %d（ずれ x %d y %d）\n", pan, tilt, dx, dy);
+        note("追う 左右 %d 上下 %d（ずれ x %d y %d）\n", pan, tilt, dx, dy);
         rest(SETTLE_MS);
         bool found = false, person = false;
-        if (!look(&crow, &found, &person) || !found) {
-            printf("見失った\n");
+        const char *why = look(&crow, &found, &person);
+        if (why != nullptr || !found) {
+            note("見失った（%s）\n", why != nullptr ? why : "カラスがいない");
             return;
         }
         if (person) {
-            printf("人がいるので止める\n");
+            note("人がいるので止める\n");
             return;
         }
     }
+}
+
+// 何秒たったか
+int secs_since(absolute_time_t t) {
+    return (int)(absolute_time_diff_us(t, get_absolute_time()) / 1000000);
+}
+
+// 1分ごとに「動いている」の行を出し、ためた行を microSD に書く
+void keep_log(bool guard) {
+    if (log_minute()) {
+        note("動いている 5V の最低 %.2fV 通信の失敗 %d回 捨てた知らせ %d回 見分けた結果 %d回%s\n", v5_lowest(v5_minute),
+             i2c_errors, dropped, results, guard ? " 見張り中" : "");
+        i2c_errors = dropped = results = 0;
+    }
+    log_write();
 }
 
 int main() {
@@ -1046,13 +1745,16 @@ int main() {
     gpio_pull_up(SDA);
     gpio_pull_up(SCL);
     sleep_ms(3000);                               // Serial Monitor がつながるのを待つ
-    if (watchdog_enable_caused_reboot()) printf("固まったので、やり直した\n");
-    while (ai_available() < 0) {
-        printf("AI カメラが見つからない\n");
+    log_begin();                                  // 記録を始める（microSD がなくても先へ進む）
+    note("%s\n", log_why);                        // 電源が入った・固まったので、やり直した など
+    for (int k = 0; ai_available() < 0; k++) {
+        if (k == 0) note("AI カメラが見つからない\n");
+        else printf("AI カメラが見つからない\n");
+        keep_log(false);
         sleep_ms(1000);
     }
     check_camera();                               // まず映っているかを確かめる（映っていたら見張りの形にする）
-    watchdog_enable(3000, true);                  // 3秒 watchdog_update() がなければ、やり直す
+    watchdog_enable(DOG_MS, true);                // 3秒 watchdog_update() がなければ、やり直す
     printf("合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る\n");
 
     static char msg[2048];
@@ -1063,10 +1765,16 @@ int main() {
     int spot = 0;                                 // 見回しの何か所めか
     bool lost = false;                            // AI カメラが返事をしない（電源が切れた）
     bool blind = false;                           // 映らない（帯の線が抜けた）
+    absolute_time_t lost_at = start, blind_at = start;   // つながらなくなった・映らなくなった時刻
     absolute_time_t heard = start;                // AI カメラから、最後に見分けた結果が来た時刻
     while (true) {
         watchdog_update();
+        keep_log(guard);
         int c = getchar_timeout_us(0);
+        if (c == 'T') {                           // TIME 2027-03-10 06:00:00（時計を合わせる）
+            log_read_time();
+            continue;
+        }
         if (c != PICO_ERROR_TIMEOUT && c != '\r' && c != '\n') {
             touched = true;
             int step = (c >= 'A' && c <= 'Z') ? 5 : 1;
@@ -1081,7 +1789,7 @@ int main() {
             if (c == 'f') shoot(pan, tilt, 300, 0);
             if (c == 'g') {
                 guard = !guard;
-                printf(guard ? "見張りを始める\n" : "合わせる\n");
+                note(guard ? "見張りを始める\n" : "合わせる\n");
             } else {
                 printf("ねらい 左右 %d 上下 %d\n", pan, tilt);
             }
@@ -1089,7 +1797,7 @@ int main() {
         // PC に USB でつながっている間（tud_mounted）は、ひとりでに見張らない
         if (!guard && !touched && !tud_mounted() && absolute_time_diff_us(start, get_absolute_time()) > WAIT_MS * 1000LL) {
             guard = true;
-            printf("見張りを始める\n");
+            note("見張りを始める\n");
         }
         // 見張りの間は、首を左・真ん中・右・真ん中と向けて見回す（カメラは首といっしょに動く）
         // 映っているかを確かめている間（checking）は、向きを変えない
@@ -1107,13 +1815,16 @@ int main() {
 
         int got = ai_message(msg, sizeof(msg));
         if (got < 0) {                                // I2C の返事がない（電源が切れた）
-            if (!lost) printf("AI カメラにつながらない\n");
+            if (!lost) {
+                note("AI カメラにつながらない\n");
+                lost_at = get_absolute_time();
+            }
             lost = true;
             sleep_ms(20);
             continue;
         }
         if (lost) {                                   // 電源が戻った。命令を忘れているので、確かめから始める
-            printf("AI カメラが戻った\n");
+            note("AI カメラが戻った（%d秒）\n", secs_since(lost_at));
             rest(3000);                               // 立ち上がるのを待つ
             lost = false;
             check_camera();
@@ -1121,7 +1832,10 @@ int main() {
         }
         if (got == 0) {                               // 知らせはまだない
             if (checking && absolute_time_diff_us(asked, get_absolute_time()) > 3000 * 1000LL) {   // 3秒たっても結果が来ない
-                if (!blind) printf("AI カメラが映らない。帯の線を確かめる\n");
+                if (!blind) {
+                    note("AI カメラが映らない。帯の線を確かめる\n");
+                    blind_at = get_absolute_time();
+                }
                 blind = true;
                 checking = false;
                 heard = get_absolute_time();
@@ -1131,7 +1845,10 @@ int main() {
             continue;
         }
         if (read_int(msg, "\"code\"") > 0) {          // AI カメラが写真を撮れなかった
-            if (!blind) printf("AI カメラが映らない。帯の線を確かめる\n");
+            if (!blind) {
+                note("AI カメラが映らない。帯の線を確かめる\n");
+                blind_at = get_absolute_time();
+            }
             blind = true;
             checking = false;
             heard = get_absolute_time();
@@ -1139,7 +1856,8 @@ int main() {
         }
         if (read_int(msg, "\"type\"") != 1) continue; // 命令への返事。見分けた結果ではない
         heard = get_absolute_time();
-        if (blind) printf("AI カメラが映った\n");
+        results++;
+        if (blind) note("AI カメラが映った（%d秒）\n", secs_since(blind_at));
         blind = false;
         if (checking) {                               // 確かめの結果が来た。見張りの形に戻す
             checking = false;
@@ -1152,7 +1870,7 @@ int main() {
             if (absolute_time_diff_us(shown, get_absolute_time()) < 1000 * 1000) continue;
             shown = get_absolute_time();
         }
-        printf("カラス x %d y %d 確かさ %d%s\n", crow.x, crow.y, crow.score, person ? "（人もいる）" : "");
+        note("カラス x %d y %d 確かさ %d%s\n", crow.x, crow.y, crow.score, person ? "（人もいる）" : "");
         if (guard && !person) {
             chase(crow, pan, tilt);
             watch();                                  // 見張りの形に戻す（追う間に頼んだ1回だけの見分けを、ずっとに）
@@ -1174,7 +1892,12 @@ int main() {
 - AI カメラは、電源が切れると命令を忘れます。ピコは I2C の返事がなくなったら `AI カメラにつながらない` と出し、返事が戻ったら確かめから始めます
 - `shoot()` は、首を向けながらポンプを回し、0.3秒たって水の圧が上がってから電磁弁を開けます。出している間は左右に `SWEEP`（4度）ずつ振ります。少しずれても、どこかで当たるようにするためです。水を出したら `REST_MS`（10秒）休みます
 - `tud_mounted()` は、USB で PC につながっているかです。つながっている間は、ひとりでに見張りを始めません。机で試しているときに、PC のそばで水が出ないようにするためです
-- `watchdog_enable(3000, true)` は、3秒 `watchdog_update()` がないと、ピコが固まったとみてやり直させます（ウォッチドッグ。17章）。ベランダに置きっぱなしでも、止まったままになりません
+- `watchdog_enable(DOG_MS, true)` は、3秒（`DOG_MS`）`watchdog_update()` がないと、ピコが固まったとみてやり直させます（ウォッチドッグ。17章）。ベランダに置きっぱなしでも、止まったままになりません
+- 記録に残す行は、`printf` のかわりに `note()` で出します。Serial Monitor にも同じ行が出ます。`合わせる: …` や `ねらい …` のように、合わせるときだけの行は `printf` のままです
+- `keep_log()` は、1分ごとに `動いている …` の行を出し、ためた行を microSD に書きます。水を出す前にも `log_write()` で書いてから出します
+- `Doing d("水を出す")` は、今していることを覚えておく印です。その中で固まると、やり直したあと `固まったので、やり直した（水を出す）` と出ます
+- AI カメラとの I2C は、50ms で返事がなければあきらめます（`i2c_write_timeout_us`）。線がおかしいときに、返事を待ったまま止まらないためです。失敗した回数は、1分ごとの行の `通信の失敗` に出ます
+- `T` で始まる行（`TIME …`）が来たら、時刻を合わせます（「時刻を合わせる」）
 
 書き込んだら、まずつながったかを確かめます。Serial Monitor を開き、印刷したカラスの写真をカメラに見せます。`カラス x 52 y 47 確かさ 82` のように出れば、AI カメラからピコまでつながっています。
 
@@ -1198,6 +1921,7 @@ const int TX = 98, TY = 121;        // 書き留めた数の例
 #### Serial Monitor の読み方
 
 ```text
+やり直した（書き込みか、プログラムのエラー）
 合わせる: a d で左右、w s で上下（大文字は5度）、f で水、g で見張る
 カラス x 52 y 47 確かさ 82        ← 印刷したカラスを置いた
 ねらい 左右 96 上下 84
@@ -1214,14 +1938,15 @@ const int TX = 98, TY = 121;        // 書き留めた数の例
 | --- | --- |
 | `AI カメラが見つからない` がくり返し出る | SDA（16番）と SCL（17番）の入れ違い、GND、AI カメラの 5V（赤い線）を確かめる。AC アダプターを差していないと、AI カメラに電気が来ない。Grove の口ではなく XIAO 用の穴につないでいるか |
 | 何も出ない（カラスを見せても） | AI カメラにモデルが入っていない。SenseCraft AI のページで、カラスに枠が付くか確かめる |
-| `AI カメラにつながらない` | AI カメラの 5V か GND の線が抜けた。差し直すと `AI カメラが戻った` と出て、ひとりでに見張りに戻る |
-| `AI カメラが映らない。帯の線を確かめる` | カメラの帯の線が抜けたか、裏返し。AC アダプターを抜いてから帯の線を差し直し、アダプターを差す（AI カメラは、電源を入れたときにカメラを探す）。直ると `AI カメラが映った` と出る |
+| `AI カメラにつながらない` | AI カメラの 5V か GND の線が抜けた。差し直すと `AI カメラが戻った（12秒）` のように途切れた長さが出て、ひとりでに見張りに戻る |
+| `AI カメラが映らない。帯の線を確かめる` | カメラの帯の線が抜けたか、裏返し。AC アダプターを抜いてから帯の線を差し直し、アダプターを差す（AI カメラは、電源を入れたときにカメラを探す）。直ると `AI カメラが映った（…秒）` と出る |
+| `microSD が読めない（1分ごとに試し直す）` | カードが入っていない。記録は残らないが、見張りはそのまま動く（「microSD を確かめる」） |
 | `カラス …` は出るのに、確かさがいつも低い | 学習の写真が足りない。ベランダで撮った写真を足して、学習し直す（「見逃した写真を足す」） |
 | 人にも `カラス` と出る | `crow` と `person` のクラスの番号が逆。`data/data.yaml` の `names` を見て、`CROW`・`PERSON` を直す |
 | `追う …` が何回も出て、首が行ったり来たりする | 1回に動かしすぎている。`GAIN` を小さく（0.4 など）する |
 | 首が、カラスから離れるほうへ動く | `a` で左、`w` で上を向くかを見る。逆なら `PAN_FLIP`・`TILT_FLIP` を変える。合っているなら、カメラが上下さかさま。SenseCraft AI の画面で、写真が正しい向きになるように付け直す |
 | `合わなかった` がよく出る | カラスが首の範囲（`PAN_MIN` など）の外にいる。とまる所が範囲に入るように、手すりの横のパイプを回して、箱の向きを直す |
-| `見失った` がよく出る | 首を動かしたあとの写真がぶれている。`SETTLE_MS` を大きく（500 など）する |
+| `見失った（カラスがいない）` がよく出る | 首を動かしたあとの写真がぶれている。`SETTLE_MS` を大きく（500 など）する |
 | 首を回すたびに、何もいないのに `カラス …` と `見失った` が出る | 見回しのあと、首がまだゆれている。`TURN_MS` を大きく（1000 など）する。クランプとサドルバンドのゆるみも見る |
 | 水がカラスの上や下を通る | カラスまでの遠さが、合わせたときと違う（遠いほど水は下に落ちる）。カラスがよくとまる所で合わせ直す |
 | 首を振ると、線が引っぱられる | 首振りのうしろの輪を大きくする |
@@ -1230,20 +1955,22 @@ const int TX = 98, TY = 121;        // 書き留めた数の例
 
 [role:both]
 
-合わせ終わったら、`g` を押すと見張りを始めます。PC につながずに AC アダプターだけで動かすときは、電源を入れて 10秒たつと、ひとりでに見張りを始めます（ピコの電気は、降圧モジュールからダイオード 1N5819 を通って VSYS に入ります）。見つけた・水を出した記録を残したいときは、PC を USB でつないだまま見張らせます。やり方は[データベースの教科書の11章](https://yusuke1090.github.io/textbooks/?b=db#ch=10)です（PC のプログラムが `g` を送ります）。
+合わせ終わったら、`g` を押すと見張りを始めます。PC につながずに AC アダプターだけで動かすときは、電源を入れて 10秒たつと、ひとりでに見張りを始めます（ピコの電気は、降圧モジュールからダイオード 1N5819 を通って VSYS に入ります）。見つけた・水を出した記録は、microSD の `CROW.CSV` に残ります（「記録を読む」）。PC を USB でつないだまま見張らせると、そのままデータベースに入れることもできます。やり方は[データベースの教科書の11章](https://yusuke1090.github.io/textbooks/?b=db#ch=10)です（PC のプログラムが `g` を送ります）。
 
 ```text
 見張りを始める
 カラス x 150 y 90 確かさ 74
 追う 左右 83 上下 94（ずれ x 52 y -31）
 水を出す 左右 80 上下 95
+水を止めた 5V の最低 4.71V
+動いている 5V の最低 4.71V 通信の失敗 0回 捨てた知らせ 0回 見分けた結果 3回 見張り中
 ```
 
 | 出たもの | 原因と直し方 |
 | --- | --- |
 | 何もいないのに `水を出す` が出る | カラスでない物（黒い袋・ほかの鳥）を `カラス` と見ている。`SCORE` を大きく（70 など）する。その物の写真も学習に足して、学習し直す |
 | カラスが来ても `カラス …` が出ない | 遠くて小さいか、暗い。`SCORE` を小さく（50 など）する。ベランダで撮ったカラスの写真を足して、学習し直す（「見逃した写真を足す」） |
-| `固まったので、やり直した` が出る | ピコが3秒以上止まり、ウォッチドッグがやり直させた。AI カメラの線（16番・17番・38番）がゆるんでいないかを見る |
+| `固まったので、やり直した（…）` が出る | ピコが3秒以上止まり、ウォッチドッグがやり直させた。（ ）の中が、そのときしていたこと。`AI カメラとのやりとり` なら、AI カメラの線（16番・17番・38番）がゆるんでいないかを見る |
 
 ### 電気の量を測る
 
@@ -1279,6 +2006,7 @@ const int TX = 98, TY = 121;        // 書き留めた数の例
 | もっと遠くまで飛ばす | ノズルの穴を小さくする。噴霧器用の強いダイヤフラムポンプ（0.5MPa 以上）と、その電流に合う AC アダプターに替える |
 | カラスと見る確かさ | `SCORE`（人で止める確かさは `PERSON_SCORE`） |
 | 見回す速さ | `LOOK_MS`（ミリ秒） |
+| 記録に残す行を足す | その行の `printf` を `note` にする |
 
 ## ベランダの手すりに付ける
 
@@ -1325,7 +2053,7 @@ IP65 は、雨や水しぶきに耐えるという印です。水に沈める、
 
 1. 水の箱にポンプと電磁弁を入れ、4芯のケーブルにはんだ付けして、熱収縮チューブをかぶせる。赤と黒がポンプの ＋ と −、白と緑が電磁弁
 2. PF管を水の箱のコネクタに差し、チューブ・4芯のケーブル・12V のケーブルの3本を、管に通して上から出す。12V のケーブルは、水の箱の反対の面のグランドから入れる
-3. ピコの箱の底に、ブレッドボード・降圧モジュール・MOSFET モジュールを両面テープで止め（ブレッドボードは前のほう）、乾燥剤を2袋入れる。線を下からグランドに通してからつなぐ。前から見て左から 12V、ポンプと電磁弁（4芯）、AI カメラ（4芯）、サーボの2本。12V のケーブルの先には DC プラグを付けて、箱の中の DC ジャックに差す。全部のグランドとふたを締める
+3. ピコの箱の底に、ブレッドボード・降圧モジュール・MOSFET モジュールを両面テープで止め（ブレッドボードは前のほう）、乾燥剤を2袋入れる。microSD の差し込み口は、ふたを開けたらカードを抜ける所に止める。線を下からグランドに通してからつなぐ。前から見て左から 12V、ポンプと電磁弁（4芯）、AI カメラ（4芯）、サーボの2本。12V のケーブルの先には DC プラグを付けて、箱の中の DC ジャックに差す。全部のグランドとふたを締める
 4. ダブルクランプの片方で手すりを挟み、もう片方で箱のパイプを縦に挟む。箱の底が手すりより 25cm くらい高くなるようにし、首振りの頭を手で左右・上下いっぱいに回して、手すりやパイプに当たらないかを見る。パイプを回して、ノズルとカメラを**自分のベランダの中**（カラスの来る所）に向け、クランプを締める
 5. 落下防止ワイヤーを2本付ける。1本は手すりと箱のサドルバンド、もう1本は首振りの台のねじと頭の金具（首が動く分だけゆるめる）
 6. 水の箱を手すりの足もとに置き、PF管を手すりの縦の棒に沿って立てて、結束バンド3本で止める。管の上の口は、パイプの手すり側（首振りの反対側。頭が当たらない）に沿って箱のすぐ下まで伸ばし、パイプに止め、自己融着テープを巻いてふさぐ。管から出た線は、そのまま下からグランドに入れる。下から入れるので、線を伝った水は箱に入らない。首振りの頭へ行くチューブとケーブルだけは、首が動く分のゆるい輪を残す
@@ -1333,8 +2061,8 @@ IP65 は、雨や水しぶきに耐えるという印です。水に沈める、
 
 - 水は、自分のベランダの中だけに出します。下の階・となり・道に出ないように、`PAN_MIN` などで首の範囲をしぼってください
 - 夜と留守のときは、コンセントを抜いて止めます。台風の前と、氷点下になる夜は、ポンプと電磁弁の水を抜いて、全部を部屋に入れます（凍るとポンプと電磁弁が割れる）
-- ねらいを合わせ直す、プログラムを書きかえる、記録を残すときは、雨の降らない日に、ピコの箱のふたを上げてピコに USB をつなぎます。ケーブルを横から出してふたを軽く締め、終わったらケーブルを抜いて、元どおりに締めます
-- 月に1回、箱を開けて、中がぬれていないかを見て、乾燥剤を替えます。透明なふたの水あかもふきます
+- ねらいを合わせ直す、プログラムを書きかえる、時刻を合わせるときは、雨の降らない日に、ピコの箱のふたを上げてピコに USB をつなぎます。ケーブルを横から出してふたを軽く締め、終わったらケーブルを抜いて、元どおりに締めます
+- 月に1回、箱を開けて、中がぬれていないかを見て、乾燥剤を替えます。透明なふたの水あかもふきます。microSD の `CROW.CSV` をコピーして読み（「記録を読む」）、時刻を合わせます
 - マンションなどでは、手すりに物を付けてよいかを、管理の決まりで確かめてください
 - カラスを傷つけたり捕まえたりしてはいけません（鳥獣保護管理法）。この装置は、水で驚かせて寄せつけないためのものです
 
@@ -1370,6 +2098,7 @@ IP65 は、雨や水しぶきに耐えるという印です。水に沈める、
 - ポンプと電磁弁は 12V。MOSFET モジュール（GP22・GP26）で入れたり切ったりし、それぞれにダイオード 1N4007 を付ける。ポンプを先に回し、0.3秒たってから電磁弁を開ける。サーボ・AI カメラ・ピコの 5V は、降圧モジュール（5A）で 12V から作る
 - AI カメラは、Grove の口（5V）ではなく、XIAO 用の穴の SDA・SCL（3.3V）でピコにつなぐ
 - 外に置くので、首振りをピコの箱の下に吊るして箱を屋根にし、防水の箱（IP65）・ケーブルグランド・防水サーボも使い、線とホースは保護管1本にまとめる。穴をあけたら、中身を入れる前に水をかけて確かめる
+- Serial Monitor に出す行を、microSD（SPI・GP16〜19）にも書き残す。1分ごとの `動いている` の行・起動したわけ・5V の最低（GP27）で、いつ・なぜ途切れたかを PC で調べる。時刻は PC から送る
 - 水は自分のベランダの中だけに出し、首の範囲をプログラムでしぼる
 - 売る物にするときは、牛舎の柱に付ける金具・1つのカバー・長持ちする首振り（ステッピングモーター）・水道でもタンクでも使える電磁弁・コンセントでもソーラーでも動く電源・結露しない箱・基板・スマホで合わせる形に変える。AI は NPU 付きのボードのままにして、原価を下げる
 
@@ -1411,6 +2140,14 @@ E: Grove の口の SDA・SCL は 5V で動きます。ピコのピンは 3.3V �
 Q: 見張らせるとき、AI カメラの電気は XIAO 用の穴のどこから入れますか。
 A: 5V | 5Vの穴 | 5V の穴
 E: 箱の中の 5V から、赤い線で「5V」の穴に入れます。USB-C は、PC とつないでモデルを送ったり、遠さを測ったりするときだけ使います。
+
+Q: 5V を 10kΩ 2本で半分にして GP27 に入れました。5V が 4.8V のとき、GP27 は何 V ですか。
+A: 2.4 | 2.4V
+E: 半分の 2.4V です。ピコの ADC は 3.3V までしか測れないので、半分にしてから入れ、プログラムで2倍に戻します。− の列への抵抗が抜けると、GP27 に 5V がそのまま入りかけるので気をつけます。
+
+Q: 記録に時刻を付けるため、PC からピコに送る行は、何という字で始まりますか。
+A: TIME | time
+E: `TIME 2027-03-10 06:00:00` の形で送ります。ピコには電源が切れても動く時計がないので、停電のあとは、また送るまで時刻なしになります。
 
 Q: ピコの箱に線を入れる穴（ケーブルグランド）は、ふたと底の、どちらにあけますか。
 A: 底 | そこ | 底の面

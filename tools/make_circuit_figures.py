@@ -10,6 +10,7 @@
 - books/pico/images/xmas-sch.svg        付録G イルミネーション（xmas-breadboard.svg の下）
 - books/pico/images/aim-sch.svg         付録H 首振りと水（aim-wiring.svg の下）
 - books/pico/images/ai-sch.svg          付録H AI カメラとピコ（ai-wiring.svg の下）
+- books/pico/images/sd-sch.svg          付録H 記録の microSD と 5V を測る線（sd-wiring.svg の下）
 作り直したら python3 tools/translate_figures.py pico で英語の図も作り直す。
 """
 from make_xmas_figures import OUT, INK, SUB, text, line, svg
@@ -255,9 +256,32 @@ def ai():
     return svg(760, 70 + h + 74, "AI カメラとピコの回路図", b)
 
 
+def sd():
+    pitch = 40
+    b, pp, _ = box(150, 70, 100, 1, [(0, "22", "GP17"), (1, "25", "GP19"), (2, "24", "GP18"), (3, "21", "GP16"), (7, "32", "GP27")],
+                   8, pitch, "ピコ")
+    c, cp, _ = box(500, 70, 130, -1, [(0, "②", "CD/DAT3"), (1, "③", "CMD"), (2, "⑤", "CLK"), (3, "⑦", "DAT0"), (4, "④", "VDD"),
+                                      (5, "⑥", "VSS")], 6, pitch, "J1", "microSD の差し込み口（AE-MICRO-SD-DIP）")
+    b += c
+    for a, z in (("GP17", "CD/DAT3"), ("GP19", "CMD"), ("GP18", "CLK"), ("GP16", "DAT0")):
+        b.append(wire(pp[a], cp[z]))
+    xv, yv = cp["VDD"]
+    b += [wire((xv, yv), (xv - 40, yv))] + pwr(xv - 40, yv, "3V3", "#d93a3a")
+    xg, yg = cp["VSS"]
+    b += [wire((xg, yg), (xg - 24, yg))] + gnd(xg - 24, yg)
+    # 5V → R1 → GP27 → R2 → GND（半分の電圧を測る）
+    xa, ya = pp["GP27"]
+    xn = xa + 60
+    b += [wire((xa, ya), (xn, ya)), dot(xn, ya)]
+    b += res(xn, ya - 80, xn, ya, "R1", "10kΩ") + pwr(xn, ya - 80, "5V", "#d93a3a")
+    b += res(xn, ya, xn, ya + 70, "R2", "10kΩ") + gnd(xn, ya + 70)
+    b.append(note(ya + 116, "5V を半分（2.5V）にして GP27（ADC1）で測る。3V3 は ピコの 36番。差し込み口の ①⑧⑨⑩ はつながない"))
+    return svg(760, ya + 136, "microSD と、5V を測る線の回路図", b)
+
+
 def main():
     figs = {"led-sch": led, "led-nowire-sch": led_nowire, "button-sch": button, "pot-sch": pot, "xmas-sch": xmas,
-            "aim-sch": aim, "ai-sch": ai}
+            "aim-sch": aim, "ai-sch": ai, "sd-sch": sd}
     for name, make in figs.items():
         (OUT / f"{name}.svg").write_text(make())
     print("・".join(f"{n}.svg" for n in figs), "を作りました")

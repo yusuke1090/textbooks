@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" font-family="system-ui, 'Noto Sans JP', sans-serif" font-size="13">
+<rect width="760" height="500" rx="10" fill="#ffffff"/>
+<text x="380.0" y="26.0" font-size="16" text-anchor="middle" font-weight="700" fill="#2b2f36">microSD と、5V を測る線の回路図</text>
+<rect x="150" y="70" width="100" height="308" fill="#fff8d6" stroke="#2b2f36" stroke-width="2"/>
+<text x="150.0" y="63.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">ピコ</text>
+<text x="150.0" y="394.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66"></text>
+<path d="M250.0 84.0 L276.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="255.0" y="80.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">22</text>
+<text x="244.0" y="88.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GP17</text>
+<path d="M250.0 124.0 L276.0 124.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="255.0" y="120.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">25</text>
+<text x="244.0" y="128.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GP19</text>
+<path d="M250.0 164.0 L276.0 164.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="255.0" y="160.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">24</text>
+<text x="244.0" y="168.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GP18</text>
+<path d="M250.0 204.0 L276.0 204.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="255.0" y="200.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">21</text>
+<text x="244.0" y="208.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GP16</text>
+<path d="M250.0 364.0 L276.0 364.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="255.0" y="360.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">32</text>
+<text x="244.0" y="368.0" font-size="11" text-anchor="end" font-weight="400" fill="#2b2f36">GP27</text>
+<rect x="500" y="70" width="130" height="228" fill="#fff8d6" stroke="#2b2f36" stroke-width="2"/>
+<text x="500.0" y="63.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">J1</text>
+<text x="500.0" y="314.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">microSD の差し込み口（AE-MICRO-SD-DIP）</text>
+<path d="M500.0 84.0 L474.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="495.0" y="80.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66">②</text>
+<text x="506.0" y="88.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">CD/DAT3</text>
+<path d="M500.0 124.0 L474.0 124.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="495.0" y="120.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66">③</text>
+<text x="506.0" y="128.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">CMD</text>
+<path d="M500.0 164.0 L474.0 164.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="495.0" y="160.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66">⑤</text>
+<text x="506.0" y="168.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">CLK</text>
+<path d="M500.0 204.0 L474.0 204.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="495.0" y="200.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66">⑦</text>
+<text x="506.0" y="208.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">DAT0</text>
+<path d="M500.0 244.0 L474.0 244.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="495.0" y="240.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66">④</text>
+<text x="506.0" y="248.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">VDD</text>
+<path d="M500.0 284.0 L474.0 284.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="495.0" y="280.0" font-size="10" text-anchor="end" font-weight="400" fill="#555c66">⑥</text>
+<text x="506.0" y="288.0" font-size="11" text-anchor="start" font-weight="400" fill="#2b2f36">VSS</text>
+<path d="M276.0 84.0 L474.0 84.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M276.0 124.0 L474.0 124.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M276.0 164.0 L474.0 164.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M276.0 204.0 L474.0 204.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M474.0 244.0 L434.0 244.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M434.0 244.0 L434.0 232.0" fill="none" stroke="#d93a3a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="424.0" y1="232.0" x2="444.0" y2="232.0" stroke="#d93a3a" stroke-width="2" stroke-linecap="round"/>
+<text x="434.0" y="226.0" font-size="12" text-anchor="middle" font-weight="700" fill="#d93a3a">3V3</text>
+<path d="M474.0 284.0 L450.0 284.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M450.0 284.0 L450.0 292.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M440.0 292.0 L460.0 292.0 L450.0 303.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<path d="M276.0 364.0 L336.0 364.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="336.0" cy="364.0" r="3.8" fill="#2b2f36"/>
+<path d="M336.0 284.0 L336.0 308.0 L330.0 312.0 L342.0 320.0 L330.0 328.0 L342.0 336.0 L336.0 340.0 L336.0 364.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="350.0" y="322.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">R1</text>
+<text x="350.0" y="337.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">10kΩ</text>
+<path d="M336.0 284.0 L336.0 272.0" fill="none" stroke="#d93a3a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="326.0" y1="272.0" x2="346.0" y2="272.0" stroke="#d93a3a" stroke-width="2" stroke-linecap="round"/>
+<text x="336.0" y="266.0" font-size="12" text-anchor="middle" font-weight="700" fill="#d93a3a">5V</text>
+<path d="M336.0 364.0 L336.0 383.0 L330.0 387.0 L342.0 395.0 L330.0 403.0 L342.0 411.0 L336.0 415.0 L336.0 434.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="350.0" y="397.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">R2</text>
+<text x="350.0" y="412.0" font-size="12" text-anchor="start" font-weight="400" fill="#555c66">10kΩ</text>
+<path d="M336.0 434.0 L336.0 442.0" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M326.0 442.0 L346.0 442.0 L336.0 453.0 Z" fill="none" stroke="#2b2f36" stroke-width="2" stroke-linejoin="round"/>
+<text x="380.0" y="480.0" font-size="12" text-anchor="middle" font-weight="400" fill="#555c66">5V を半分（2.5V）にして GP27（ADC1）で測る。3V3 は ピコの 36番。差し込み口の ①⑧⑨⑩ はつながない</text>
+</svg>

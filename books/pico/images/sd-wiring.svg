@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" font-family="system-ui, 'Noto Sans JP', sans-serif" font-size="13">
+<rect width="840" height="470" rx="10" fill="#ffffff"/>
+<text x="420.0" y="26.0" font-size="16" text-anchor="middle" font-weight="700" fill="#2b2f36">microSD と、5V を測る線の配線</text>
+<rect x="30" y="64" width="200" height="300" rx="8" fill="#1f7a3d"/>
+<text x="84.0" y="226.0" font-size="18" text-anchor="middle" font-weight="700" fill="#ffffff">ピコ</text>
+<rect x="560" y="64" width="250" height="306" rx="10" fill="#1d3557"/>
+<rect x="690" y="150" width="104" height="124" rx="6" fill="#c9ced6"/>
+<rect x="704" y="162" width="76" height="84" rx="3" fill="#3a3f47"/>
+<text x="742.0" y="294.0" font-size="12" text-anchor="middle" font-weight="700" fill="#ffffff">microSD の</text>
+<text x="742.0" y="310.0" font-size="12" text-anchor="middle" font-weight="700" fill="#ffffff">差し込み口</text>
+<text x="742.0" y="328.0" font-size="10" text-anchor="middle" font-weight="400" fill="#c9d3e0">AE-MICRO-SD-DIP</text>
+<text x="685.0" y="390.0" font-size="12" text-anchor="middle" font-weight="700" fill="#555c66">①⑧⑨⑩ はつながない</text>
+<circle cx="580" cy="92" r="4" fill="#5a6b80"/>
+<text x="592.0" y="96.0" font-size="12" text-anchor="start" font-weight="400" fill="#8a9bb0">① DAT2</text>
+<circle cx="580" cy="120" r="5" fill="#e0a800"/>
+<text x="592.0" y="124.0" font-size="12" text-anchor="start" font-weight="700" fill="#ffffff">② CD/DAT3</text>
+<circle cx="580" cy="148" r="5" fill="#e0a800"/>
+<text x="592.0" y="152.0" font-size="12" text-anchor="start" font-weight="700" fill="#ffffff">③ CMD</text>
+<circle cx="580" cy="176" r="5" fill="#e0a800"/>
+<text x="592.0" y="180.0" font-size="12" text-anchor="start" font-weight="700" fill="#ffffff">④ VDD</text>
+<circle cx="580" cy="204" r="5" fill="#e0a800"/>
+<text x="592.0" y="208.0" font-size="12" text-anchor="start" font-weight="700" fill="#ffffff">⑤ CLK</text>
+<circle cx="580" cy="232" r="5" fill="#e0a800"/>
+<text x="592.0" y="236.0" font-size="12" text-anchor="start" font-weight="700" fill="#ffffff">⑥ VSS</text>
+<circle cx="580" cy="260" r="5" fill="#e0a800"/>
+<text x="592.0" y="264.0" font-size="12" text-anchor="start" font-weight="700" fill="#ffffff">⑦ DAT0</text>
+<circle cx="580" cy="288" r="4" fill="#5a6b80"/>
+<text x="592.0" y="292.0" font-size="12" text-anchor="start" font-weight="400" fill="#8a9bb0">⑧ DAT1</text>
+<circle cx="580" cy="316" r="4" fill="#5a6b80"/>
+<text x="592.0" y="320.0" font-size="12" text-anchor="start" font-weight="400" fill="#8a9bb0">⑨ 検出</text>
+<circle cx="580" cy="344" r="4" fill="#5a6b80"/>
+<text x="592.0" y="348.0" font-size="12" text-anchor="start" font-weight="400" fill="#8a9bb0">⑩ 検出</text>
+<text x="220.0" y="124.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GP17（22番）</text>
+<circle cx="230" cy="120" r="5" fill="#e0a800"/>
+<text x="220.0" y="152.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GP19（25番）</text>
+<circle cx="230" cy="148" r="5" fill="#e0a800"/>
+<text x="220.0" y="180.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">3V3（36番）</text>
+<circle cx="230" cy="176" r="5" fill="#e0a800"/>
+<text x="220.0" y="208.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GP18（24番）</text>
+<circle cx="230" cy="204" r="5" fill="#e0a800"/>
+<text x="220.0" y="236.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GND（23番）</text>
+<circle cx="230" cy="232" r="5" fill="#e0a800"/>
+<text x="220.0" y="264.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GP16（21番）</text>
+<circle cx="230" cy="260" r="5" fill="#e0a800"/>
+<text x="220.0" y="334.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GP27（32番）</text>
+<circle cx="230" cy="330" r="5" fill="#e0a800"/>
+<rect x="30" y="393" width="440" height="22" rx="4" fill="#e6ebf5"/>
+<text x="40.0" y="409.0" font-size="12" text-anchor="start" font-weight="700" fill="#2b2f36">下の − の列（GND）</text>
+<rect x="30" y="425" width="440" height="22" rx="4" fill="#fbe3e3"/>
+<text x="40.0" y="441.0" font-size="12" text-anchor="start" font-weight="700" fill="#d93a3a">下の ＋ の列（5V）</text>
+<path d="M236.0 120.0 L574.0 120.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236.0 120.0 L574.0 120.0" stroke="#2f6fde" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236.0 148.0 L574.0 148.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236.0 148.0 L574.0 148.0" stroke="#2f6fde" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236.0 176.0 L574.0 176.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236.0 176.0 L574.0 176.0" stroke="#d93a3a" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236.0 204.0 L574.0 204.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236.0 204.0 L574.0 204.0" stroke="#2f6fde" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236.0 232.0 L574.0 232.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236.0 232.0 L574.0 232.0" stroke="#2b2f36" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236.0 260.0 L574.0 260.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236.0 260.0 L574.0 260.0" stroke="#2f6fde" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236.0 330.0 L400.0 330.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236.0 330.0 L400.0 330.0" stroke="#e07b00" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330.0 330.0 L330.0 344.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330.0 330.0 L330.0 344.0" stroke="#e07b00" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330.0 382.0 L330.0 404.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330.0 382.0 L330.0 404.0" stroke="#2b2f36" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400.0 330.0 L400.0 344.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400.0 330.0 L400.0 344.0" stroke="#e07b00" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400.0 396.0 L400.0 436.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400.0 396.0 L400.0 436.0" stroke="#d93a3a" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="330" cy="330" r="5" fill="#e07b00"/>
+<circle cx="330" cy="404" r="5" fill="#2b2f36"/>
+<circle cx="400" cy="436" r="5" fill="#d93a3a"/>
+<text x="400.0" y="169.0" font-size="11" text-anchor="middle" font-weight="700" fill="#555c66">3.3V</text>
+<text x="400.0" y="225.0" font-size="11" text-anchor="middle" font-weight="700" fill="#555c66">GND</text>
+<text x="400.0" y="113.0" font-size="11" text-anchor="middle" font-weight="700" fill="#555c66">CS</text>
+<text x="400.0" y="141.0" font-size="11" text-anchor="middle" font-weight="700" fill="#555c66">MOSI</text>
+<text x="400.0" y="197.0" font-size="11" text-anchor="middle" font-weight="700" fill="#555c66">SCK</text>
+<text x="400.0" y="253.0" font-size="11" text-anchor="middle" font-weight="700" fill="#555c66">MISO</text>
+<rect x="323" y="344" width="14" height="38" rx="6" fill="#e9d8b4" stroke="#b9a37a"/>
+<rect x="323" y="352" width="14" height="3" fill="#8b4513"/>
+<rect x="323" y="359" width="14" height="3" fill="#222222"/>
+<rect x="323" y="366" width="14" height="3" fill="#f08c00"/>
+<rect x="393" y="344" width="14" height="52" rx="6" fill="#e9d8b4" stroke="#b9a37a"/>
+<rect x="393" y="352" width="14" height="3" fill="#8b4513"/>
+<rect x="393" y="359" width="14" height="3" fill="#222222"/>
+<rect x="393" y="366" width="14" height="3" fill="#f08c00"/>
+<text x="318.0" y="366.0" font-size="11" text-anchor="end" font-weight="700" fill="#2b2f36">10kΩ</text>
+<text x="412.0" y="366.0" font-size="11" text-anchor="start" font-weight="700" fill="#2b2f36">10kΩ</text>
+<text x="414.0" y="386.0" font-size="10" text-anchor="start" font-weight="400" fill="#555c66">− の列をまたぐ</text>
+</svg>
