@@ -289,6 +289,12 @@ Choosing SSL in ⑥ adds the "SSL" tab ①. Set "SSL mode" ② to `require`. Lea
 
 ![The SSL tab (shown in Japanese)](images/dbeaver-neon-ssl.png)
 
+Once connected, ① "farm-neon" appears on the left, and "Databases" → "farm" → "Schemas" → "public" → "Tables" lists tables with the same names as on your PC.
+
+![Connected (host name hidden in grey; shown in Japanese)](images/dbeaver-neon-tree.png)
+
+The numbers ② such as `32K` and `24K` are the size of each table, not the number of rows. Even an empty table takes 8K to 64K for its indexes and so on. Seeing the tables does not mean the data on your PC was copied. Step 4 made empty tables, and the only rows are the one each in `farms` and `devices` from step 5. Open a table and check its "Data" tab.
+
 - DBeaver cannot read a string with the username and password in it (`postgresql://...`) as it is. Enter them one field at a time
 - Leave "**Keep-Alive (seconds)**" in the connection settings at **0 (off)**. If you set it, DBeaver sends SQL at fixed intervals, Neon never stops, and you use up the free running time
 - After 5 minutes unused, Neon stops and the connection drops. The next time you type, DBeaver reconnects by itself. If it does not, right-click `farm-neon` on the left → "Invalidate/Reconnect"
