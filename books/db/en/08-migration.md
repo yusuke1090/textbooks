@@ -162,7 +162,7 @@ The descriptions show up here:
 | --- | --- |
 | psql | `\d+ crow_shots` (the `+` adds Description at the right-hand end) |
 | DBeaver | The table's Properties → "Columns" → "Comment" |
-| The list (tbls, next) | Comment in `docs/schema` |
+| The list (next section) | "What it holds" in `docs/データ一覧.md` |
 
 ```text
     Column    |           Type           | … |  Description
@@ -176,55 +176,48 @@ The descriptions show up here:
 
 The columns in the middle are left out as "…". The descriptions in this repository are written in Japanese.
 
-### Make the list (tbls)
+### Make the list (データ一覧.md)
 
-**tbls** reads the database and writes a list of tables and columns as Markdown. If you write the list by hand, you forget to update it when a table changes, and it drifts from the real thing. Made from the database, it always matches.
+If you write the list by hand, you forget to update it when a table changes, and it drifts from the real thing. So make it automatically from the database. Run this in the `database` repository.
 
 ```bash
-docker compose run --rm tbls doc --force
+python3 tools/data_list.py
 ```
 
 ```text
-docs/schema/schema.svg
-docs/schema/public.farms.svg
-…
-docs/schema/public.crow_events.md
-docs/schema/schema.json
+docs/データ一覧.md を作りました（表 13・列 104）
 ```
 
-If it lists the files it made, it worked. `--force` means "overwrite the list made last time". Without it, you are refused with `output ER diagram files already exists`.
+If this one line appears ("made docs/データ一覧.md: 13 tables, 104 columns"), it worked, and `docs/データ一覧.md` (the data list) is rewritten. It contains:
 
-| File | What is in it |
+| Section | What is in it |
 | --- | --- |
-| `docs/schema/README.md` | The list of tables (name, number of columns, description) and a diagram of all the links |
-| `docs/schema/public.<table>.md` | That table's columns (name, type, whether it may be empty, description, what it points to), rules (primary key, foreign keys, check) and indexes |
-| `docs/schema/*.svg` | The link diagrams |
-| `docs/schema/schema.json` | The same contents, in a form programs can read |
+| つながり (links) | A diagram of how the tables link (foreign keys). It turns into a diagram when opened on GitHub |
+| 表 (tables) | Each table's name and what it holds |
+| One section per table | Column names, types, whether they may be empty and what they hold, plus the primary key, what it points to and the rules (`check`) |
 
-The settings (where to write, leaving out dbmate's `schema_migrations`, and so on) are in `.tbls.yml` in the `database` repository.
+Inside, `tools/data_list.py` runs a tool called **tbls** in Docker to read the tables and columns from the database. The first time, it waits a little while it fetches tbls.
 
 ### Find missing descriptions
 
-```bash
-docker compose run --rm tbls lint
-```
-
-If it prints nothing, every table and column has a description. If a column has none, you see:
+If a table or column has no description, the same command ends like this ("no description (comment on)"):
 
 ```text
-public.crow_shots.test_col: column comment required.
-
-1 detected
+docs/データ一覧.md を作りました（表 13・列 105）
+説明（comment on）がありません:
+  crow_shots.test_col
 ```
 
-When you push to GitHub, the Actions check "表と列の一覧を確かめる" runs `db/migrations` on an empty database and looks for missing descriptions and a `docs/schema` you forgot to remake. If it turns red, run `tbls doc --force` on your PC and commit again.
+Add a new file with the `comment on`, run it, and make the list again.
+
+When you push to GitHub, the Actions check "データ一覧を確かめる" runs `db/migrations` on an empty database and looks for missing descriptions and a `docs/データ一覧.md` you forgot to remake. If it turns red, run `python3 tools/data_list.py` on your PC and commit again.
 
 ## Rules
 
 - **Never rewrite a file that has been run.** If you fix it after running it on your PC, AWS runs the fixed version and your PC the old one, and they drift apart. To fix something, add a new file
 - A file that has not been run anywhere yet (before `dbmate up`) may be fixed
 - Always write `down` too, and check on your PC that `up` → `rollback` → `up` works before putting it in Git
-- When you add a table or column, write its description with `comment on` in the same file, and after running it remake the list with `tbls doc --force`. If the size changes a lot, also update "Capacity" in the README
+- When you add a table or column, write its description with `comment on` in the same file, and after running it remake the list with `python3 tools/data_list.py`. If the size changes a lot, also update "Capacity" in the README
 - Run changes on AWS only after checking them on your PC (Chapter 13)
 
 ## Changes to be careful with
@@ -241,7 +234,7 @@ When you push to GitHub, the Actions check "表と列の一覧を確かめる" r
 - Write table changes as files in `db/migrations` (`up` and `down`) and run them with dbmate
 - `new` → write the contents → `up` → check with `status`. Undo mistakes with `rollback`
 - Never rewrite a file that has been run. Fix things with a new file
-- Give tables and columns descriptions with `comment on`, and make the list from the database with `tbls doc`
+- Give tables and columns descriptions with `comment on`, and make the list from the database with `python3 tools/data_list.py`
 
 ## Exercises
 

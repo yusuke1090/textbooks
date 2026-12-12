@@ -180,6 +180,28 @@ farm=# select count(*) from crow_detections;
 | `docker compose down` | Stops it and cleans up. The data stays (the volume is kept) |
 | `docker compose down -v` | **Deletes the data too.** Only when you want to start over |
 
+## Changing the password
+
+`POSTGRES_PASSWORD` in `.env` is used **only the first time, when the volume is created**. Rewriting `.env` later does not change the database's password (only dbmate tries the new password, and is refused). To change it, make these three places match.
+
+1. Change the database's password
+
+```bash
+docker compose exec db psql -U postgres -d farm -c '\password postgres'
+```
+
+```text
+Enter new password for user "postgres":
+Enter it again:
+```
+
+Type the new password twice. What you type does not appear on screen. If you get back to the prompt with no message, it worked. Connecting from inside the container does not ask for a password, so you can change it even if you have forgotten the old one.
+
+2. Rewrite `POSTGRES_PASSWORD` in `.env` to the same text. dbmate and `tools/data_list.py` (Chapter 8), which makes the list of tables, connect with it
+3. In DBeaver, select `farm` on the left and press F4. Rewrite "Password" in the connection settings window, press "Test Connection", and when it says "Connected", press "OK"
+
+Finally, run `docker compose run --rm dbmate status`. If it shows `Pending: 0`, `.env` is right too.
+
 ## When it does not work
 
 | What appears | Cause and fix |
@@ -188,6 +210,7 @@ farm=# select count(*) from crow_detections;
 | `required variable POSTGRES_PASSWORD is missing a value: .env に POSTGRES_PASSWORD を書いてください` | There is no `.env` ("write POSTGRES_PASSWORD in .env"). Do step 3 |
 | `address already in use` (5432) | Another PostgreSQL is running. Stop it with `sudo systemctl stop postgresql`, or change the left-hand number in `compose.yaml` to `5433` or similar |
 | `connection refused` from `dbmate` | PostgreSQL has not finished starting. Wait until `docker compose ps` shows `(healthy)` |
+| `password authentication failed for user "postgres"` from `dbmate` | `.env` and the database have different passwords. Check that you changed it in step 1 of "Changing the password" and used the same text in step 2 |
 
 ## Summary
 

@@ -162,7 +162,7 @@ comment on column crow_shots.pan is '左右の角度（度）';
 | --- | --- |
 | psql | `\d+ crow_shots`（`+` を付けると、右の端に Description が出る） |
 | DBeaver | 表のプロパティ →「列」の「コメント」 |
-| 一覧（次の tbls） | `docs/schema` の Comment |
+| 一覧（次の節） | `docs/データ一覧.md` の「何を入れているか」 |
 
 ```text
     Column    |           Type           | … |  Description
@@ -176,55 +176,48 @@ comment on column crow_shots.pan is '左右の角度（度）';
 
 途中の列は「…」で省いています。
 
-### 一覧を作る（tbls）
+### 一覧を作る（データ一覧.md）
 
-**tbls**（ティービーエルエス）は、データベースを読んで、表と列の一覧を Markdown に書き出す道具です。一覧を手で書くと、表を変えたときに直し忘れて、中身と食いちがいます。データベースから作れば、いつも同じになります。
+一覧を手で書くと、表を変えたときに直し忘れて、中身と食いちがいます。そこで、データベースから自動で作ります。`database` のリポジトリで打ちます。
 
 ```bash
-docker compose run --rm tbls doc --force
+python3 tools/data_list.py
 ```
 
 ```text
-docs/schema/schema.svg
-docs/schema/public.farms.svg
-…
-docs/schema/public.crow_events.md
-docs/schema/schema.json
+docs/データ一覧.md を作りました（表 13・列 104）
 ```
 
-作ったファイルの名前が並べば成功です。`--force` は、前に作った一覧を上書きする印です。付けないと `output ER diagram files already exists` と断られます。
+この1行が出れば成功で、`docs/データ一覧.md` が書きかわります。中身は次のとおりです。
 
-| できるファイル | 中身 |
+| 節 | 中身 |
 | --- | --- |
-| `docs/schema/README.md` | 表の一覧（名前・列の数・説明）と、全部のつながりの図 |
-| `docs/schema/public.表の名前.md` | その表の列（名前・型・空でもよいか・説明・指す先）、決まり（主キー・外部キー・check）、索引 |
-| `docs/schema/*.svg` | つながりの図 |
-| `docs/schema/schema.json` | 同じ中身を、プログラムで読める形にしたもの |
+| つながり | 表と表のつながり（外部キー）の図。GitHub で開くと図になる |
+| 表 | 表の名前と、何を入れているか |
+| 表ごとの節 | 列の名前・型・空でもよいか・何を入れているか、主キー、指す先、決まり（`check`） |
 
-設定（書き出す場所、dbmate の `schema_migrations` を除く、など）は、`database` のリポジトリの `.tbls.yml` にあります。
+`tools/data_list.py` は、中で **tbls**（ティービーエルエス）という道具を Docker で動かして、データベースから表と列を読みます。初めてのときは、tbls を取ってくるので少し待ちます。
 
 ### 説明のもれを見つける
 
-```bash
-docker compose run --rm tbls lint
-```
-
-何も出なければ、全部の表と列に説明があります。説明のない列があると、こう出ます。
+説明のない表や列があると、同じコマンドの最後に、こう出ます。
 
 ```text
-public.crow_shots.test_col: column comment required.
-
-1 detected
+docs/データ一覧.md を作りました（表 13・列 105）
+説明（comment on）がありません:
+  crow_shots.test_col
 ```
 
-GitHub に上げると、Actions の「表と列の一覧を確かめる」が、空のデータベースに `db/migrations` を流して、説明のもれと、`docs/schema` の作り直し忘れを調べます。赤くなったら、手元で `tbls doc --force` をしてコミットし直します。
+新しいファイルを足して `comment on` を書き、流してから、もう一度作ります。
+
+GitHub に上げると、Actions の「データ一覧を確かめる」が、空のデータベースに `db/migrations` を流して、説明のもれと、`docs/データ一覧.md` の作り直し忘れを調べます。赤くなったら、手元で `python3 tools/data_list.py` をしてコミットし直します。
 
 ## 決まりごと
 
 - **一度流したファイルは書き換えない。** 手元で流したあとに直すと、AWS では直したほう、手元では前のほうが流れていて、食いちがいます。直すときは、新しいファイルを足します
 - まだどこにも流していない（`dbmate up` する前の）ファイルなら、直してよい
 - `down` も必ず書き、`up` → `rollback` → `up` が通るかを、手元で確かめてから Git に入れる
-- 表や列を足したら、同じファイルに `comment on` で説明を書き、流したあとに `tbls doc --force` で一覧を作り直す。容量が大きく変わるなら、README の「容量」も直す
+- 表や列を足したら、同じファイルに `comment on` で説明を書き、流したあとに `python3 tools/data_list.py` で一覧を作り直す。容量が大きく変わるなら、README の「容量」も直す
 - AWS に流すのは、手元で確かめてから（13章）
 
 ## 気をつける変更
@@ -241,7 +234,7 @@ GitHub に上げると、Actions の「表と列の一覧を確かめる」が�
 - 表の変更は、`db/migrations` のファイル（`up` と `down`）にして、dbmate で流す
 - `new` → 中身を書く → `up` → `status` で確かめる。まちがえたら `rollback`
 - 一度流したファイルは書き換えない。直すときは新しいファイル
-- 表と列には `comment on` で説明を付け、一覧は `tbls doc` でデータベースから作る
+- 表と列には `comment on` で説明を付け、一覧は `python3 tools/data_list.py` でデータベースから作る
 
 ## 練習問題
 

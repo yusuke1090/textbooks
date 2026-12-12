@@ -180,6 +180,28 @@ farm=# select count(*) from crow_detections;
 | `docker compose down` | 止めて片付ける。データは残る（ボリュームは消えない） |
 | `docker compose down -v` | **データも消える**。作り直したいときだけ |
 
+## パスワードを変える
+
+`.env` の `POSTGRES_PASSWORD` が使われるのは、**初めて動かして、ボリュームを作ったときだけ** です。あとから `.env` を書きかえても、データベースのパスワードは変わりません（dbmate だけが新しいパスワードでつなごうとして、断られます）。変えるときは、次の3か所を同じにします。
+
+1. データベースのパスワードを変える
+
+```bash
+docker compose exec db psql -U postgres -d farm -c '\password postgres'
+```
+
+```text
+Enter new password for user "postgres":
+Enter it again:
+```
+
+新しいパスワードを2回打ちます。打った文字は画面に出ません。何も出ずにもとの画面に戻れば成功です。コンテナの中からつなぐときはパスワードを聞かれないので、前のパスワードを忘れていても変えられます。
+
+2. `.env` の `POSTGRES_PASSWORD` を、同じ文字に書きかえる。dbmate と、一覧を作る `tools/data_list.py`（8章）は、これでつなぐ
+3. DBeaver で、左の `farm` を選んで F4 を押す。「接続 "farm" 構成」の画面の「パスワード」を書きかえ、「テスト接続」で「接続済み」と出たら「OK」
+
+最後に `docker compose run --rm dbmate status` を打って、`Pending: 0` が出れば、`.env` も合っています。
+
 ## うまくいかないとき
 
 | 出たもの | 原因と直し方 |
@@ -188,6 +210,7 @@ farm=# select count(*) from crow_detections;
 | `required variable POSTGRES_PASSWORD is missing a value: .env に POSTGRES_PASSWORD を書いてください` | `.env` がない。3 をする |
 | `address already in use`（5432） | ほかの PostgreSQL が動いている。`sudo systemctl stop postgresql` で止めるか、`compose.yaml` の左の番号を `5433` などに変える |
 | `dbmate` で `connection refused` | PostgreSQL がまだ起き上がっていない。`docker compose ps` で `(healthy)` になるまで待つ |
+| `dbmate` で `password authentication failed for user "postgres"` | `.env` とデータベースのパスワードがちがう。「パスワードを変える」の 1 で変えたか、2 で同じ文字にしたか |
 
 ## まとめ
 
