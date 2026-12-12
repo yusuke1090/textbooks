@@ -11,6 +11,7 @@
 - db-neon.svg       試験の間の形（Neon。13章）
 - db-aws.svg        AWS に出したときの形（14章）
 - dbeaver-名前.png  DBeaver のスクショに番号を付けたもの（4章。スクショを渡したときだけ作り直す）
+- neon-名前.png     Neon の画面のスクショに番号を付け、パスワードなどを隠したもの（13章。neon-名前=スクショ.png で渡す）
   名前は SHOTS の start（最初の画面）・connect（接続の設定）・data（表の一覧とデータ）・
   sql（SQL エディタ）・manual（手動コミット）。名前を付けずに渡すと start
 作り直したら python3 tools/translate_figures.py db で英語の図も作り直す。
@@ -223,16 +224,26 @@ SHOTS = {
                          (3, (404, 540, 725, 935), (752, 562))]),
     "manual": ((280, 28, 1130, 132), 1.6, 64, [(1, (268, 6, 314, 32), (291, None)), (2, (413, 6, 493, 32), (453, None)),
                                                (3, (22, 6, 112, 32), (67, None)), (4, (134, 6, 244, 32), (189, None))]),
+    # Neon の画面（13章）。5つめは灰色で隠す所（パスワード・プロジェクトの番号・人の名前）
+    "neon-use": (None, 1, 0, [(1, (316, 318, 990, 366), (1022, 342))]),
+    "neon-invite": (None, 1, 0, [(1, (300, 422, 395, 458), (425, 440))]),
+    "neon-name": (None, 1, 0, [(1, (316, 423, 990, 483), (1022, 453))]),
+    "neon-extras": (None, 1, 0, [(1, (613, 8, 987, 66), (1019, 37)), (2, (305, 660, 980, 712), (1012, 686))]),
+    "neon-ready": (None, 1, 0, [(1, (305, 623, 980, 708), (1012, 665))], [(636, 398, 862, 428), (472, 431, 769, 461)]),
+    "neon-connect": ((84, 0, 1140, 720), 1, 0, [(1, (542, 527, 808, 568), (838, 548)), (2, (60, 594, 1005, 650), (1030, 676))],
+                     [(338, 597, 758, 622)]),
 }
 
 
 def dbeaver_shot(name, src):
-    """DBeaver のスクショに、オレンジの枠と番号を付ける"""
+    """DBeaver・Neon のスクショに、オレンジの枠と番号を付ける（隠す所は灰色で塗る）"""
     from PIL import Image, ImageDraw, ImageFont
-    crop, scale, pad, marks = SHOTS[name]
+    crop, scale, pad, marks, *rest = SHOTS[name]
     img = Image.open(src).convert("RGB")
     if crop:
         img = img.crop(crop)
+    for box in (rest[0] if rest else []):
+        ImageDraw.Draw(img).rectangle(box, fill=(128, 128, 128))
     if scale != 1:
         img = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
     if pad:
@@ -248,7 +259,11 @@ def dbeaver_shot(name, src):
         d.ellipse((cx - 22, cy - 22, cx + 22, cy + 22), fill=(255, 140, 0), outline=(255, 255, 255), width=3)
         d.text((cx, cy), str(n), font=font, fill=(255, 255, 255), anchor="mm")
     img.thumbnail((1400, 1400))
-    img.save(OUT / f"dbeaver-{name}.png", optimize=True)
+    img.save(OUT / shot_file(name), optimize=True)
+
+
+def shot_file(name):
+    return f"{name}.png" if name.startswith("neon-") else f"dbeaver-{name}.png"
 
 
 def main():
@@ -259,7 +274,7 @@ def main():
     for arg in sys.argv[1:]:
         name, src = arg.split("=", 1) if "=" in arg else ("start", arg)
         dbeaver_shot(name, src)
-        figs[f"dbeaver-{name}"] = None
+        figs[shot_file(name)[:-4]] = None
     print("・".join(figs), "を作りました")
 
 

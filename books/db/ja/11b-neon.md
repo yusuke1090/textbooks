@@ -47,9 +47,28 @@ Neon は、インターネットの上で PostgreSQL を動かしてくれるサ
 ## 1. 登録して、プロジェクトを作る
 
 1. [neon.com](https://neon.com) で「Sign up」を押し、Google か GitHub のアカウントで入る（GitHub の組織のアカウントでは入れない）
-2. はじめての案内に答える。組織の名前は会社の名前（`Makini` など）、使い道は「Work」、仲間を招くのは「Not now」（表と本物を入れてから招く）。AI に渡す文（prompt）が出る画面は使わず、下の「My app is connected」で Neon の画面に進む
-3. 案内でプロジェクトを作ると、**Postgres の版を聞かれずに 18 になります**。プロジェクトの名前を聞かれたら「I don't need a project yet」で飛ばすか、できたものを「Settings」→「Delete project」で消す
-4. プロジェクトの一覧の「**New project**」を押して、次のように決める
+2. はじめての案内に答える。組織の名前は、会社の名前（`Makini` など）にする。何に使うかは ①「**Work**」
+
+![何に使うか（Work）](images/neon-use.png)
+
+3. 仲間を招くかは ①「**Not now**」。表と本物を入れてから招く（7）
+
+![仲間を招くか（Not now）](images/neon-invite.png)
+
+4. 使っている AI の道具を聞かれたら、どれを選んでもよい。プロジェクトの名前は ① の欄に `farm` と入れる。ただし、ここで作ると **Postgres の版を聞かれずに 18 になります**（8 で作り直す）。欄の下の「I don't need a project yet」で飛ばしてもよい
+
+![プロジェクトの名前](images/neon-name.png)
+
+5. 場所は ①「**AWS Asia Pacific 1 (Singapore)**」を選ぶ。ほかの機能は使わないので ②「**Just Postgres for now**」
+
+![場所と、ほかの機能](images/neon-extras.png)
+
+6. AI に渡す文（prompt）の画面は使わない。① の「**My app is connected**」で Neon の画面に進む
+
+![AI に渡す文の画面（番号は灰色で隠している）](images/neon-ready.png)
+
+7. 版が 18 のプロジェクトができていたら、左の「Settings」→「Delete project」で消す
+8. プロジェクトの一覧の「**New project**」を押して、次のように決める
 
 | 項目 | 選ぶもの | わけ |
 | --- | --- | --- |
@@ -64,6 +83,10 @@ Neon は、インターネットの上で PostgreSQL を動かしてくれるサ
 1. 「**Connection pooling**」を**切る**（オフにする）。最初はオンになっていることがある
 2. 「Connection string」の枠の、`postgresql://` で始まる**1行を全部**コピーする。パスワードだけをコピーしない
 3. `~/apps/database/.env` の一番下に、`NEON_URL=` に続けて貼る
+
+![Connect の画面（パスワードとプロジェクトの番号は灰色で隠している）](images/neon-connect.png)
+
+① が「Connection pooling」のスイッチ（灰色ならオフ）、② がつなぐ文字です。
 
 Connection pooling を切り忘れて、ホストに `-pooler` が付いたまま貼ったときは、`.env` の `-pooler` だけを消せば、まとめない口になります。
 
@@ -124,7 +147,7 @@ docker compose run --rm neon -c 'show server_version'
 (1 row)
 ```
 
-`18` で始まっていたら、1 の 3 に戻って、17 で作り直します。手元の `farm` と同じ名前にするため、`farm` を作ります。
+`18` で始まっていたら、1 の 7・8 に戻って、17 で作り直します。手元の `farm` と同じ名前にするため、`farm` を作ります。
 
 ```bash
 docker compose run --rm neon -c 'create database farm'

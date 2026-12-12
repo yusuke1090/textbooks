@@ -47,9 +47,28 @@ If you go over, this happens. No data is deleted.
 ## 1. Sign up and create a project
 
 1. On [neon.com](https://neon.com), press "Sign up" and sign in with a Google or GitHub account (a GitHub organization account cannot sign in)
-2. Answer the first-time questions. Use the company name (such as `Makini`) for the organization, choose "Work" for what you will use it for, and "Not now" for inviting your team (invite them after the tables and real data are in). Do not use the screen that shows a prompt for an AI; go on to Neon's screens with "My app is connected" below it
-3. If you create a project in those questions, **it is made with Postgres 18 without asking the version**. When asked for a project name, skip it with "I don't need a project yet", or delete the one made with "Settings" → "Delete project"
-4. Press "**New project**" in the project list and choose the following
+2. Answer the first-time questions. Use the company name (such as `Makini`) for the organization. For what you will use it for, choose ① "**Work**"
+
+![What you will use it for (Work)](images/neon-use.png)
+
+3. For inviting your team, choose ① "**Not now**". Invite them after the tables and real data are in (step 7)
+
+![Inviting your team (Not now)](images/neon-invite.png)
+
+4. If asked which AI tool you use, any choice is fine. Type `farm` as the project name in box ①. But a project made here **is made with Postgres 18 without asking the version** (make it again in step 8). You may also skip it with "I don't need a project yet" below the box
+
+![The project name](images/neon-name.png)
+
+5. For the region, choose ① "**AWS Asia Pacific 1 (Singapore)**". You use no other features, so choose ② "**Just Postgres for now**"
+
+![The region and other features](images/neon-extras.png)
+
+6. Do not use the screen with a prompt for an AI. Go on to Neon's screens with ① "**My app is connected**"
+
+![The screen with a prompt for an AI (IDs hidden in grey)](images/neon-ready.png)
+
+7. If a project with version 18 was made, delete it with "Settings" → "Delete project" on the left
+8. Press "**New project**" in the project list and choose the following
 
 | Item | Choose | Why |
 | --- | --- | --- |
@@ -64,6 +83,10 @@ Press "**Connect**" on the project page to see the string for connecting.
 1. Turn **Connection pooling** **off**. It may be on at first
 2. In the "Connection string" box, copy **the whole line** that starts with `postgresql://`. Do not copy only the password
 3. Paste it at the bottom of `~/apps/database/.env`, right after `NEON_URL=`
+
+![The Connect dialog (password and project ID hidden in grey)](images/neon-connect.png)
+
+① is the Connection pooling switch (grey means off), and ② is the connection string.
 
 If you forgot to turn Connection pooling off and pasted a host with `-pooler` in it, delete just `-pooler` in `.env` to use the door without bundling.
 
@@ -124,7 +147,7 @@ docker compose run --rm neon -c 'show server_version'
 (1 row)
 ```
 
-If it starts with `18`, go back to step 1.3 and make it again with 17. To use the same name as `farm` on your PC, create `farm`.
+If it starts with `18`, go back to steps 1.7 and 1.8 and make it again with 17. To use the same name as `farm` on your PC, create `farm`.
 
 ```bash
 docker compose run --rm neon -c 'create database farm'
