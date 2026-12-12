@@ -14,7 +14,7 @@ Neon is a service that runs PostgreSQL for you on the internet. Inside, it is or
 | --- | --- | --- | --- |
 | Who can connect | Only that PC | Anyone you invite, from anywhere | Only through the set route (bastion) |
 | Where it lives | Your PC | Singapore (no Tokyo) | Tokyo |
-| Cost | Free | Free within the free limits | Pay for running time and size |
+| Cost | Free | Free on the Free plan (it stops if you go over) | Pay for running time and size |
 | Used for | Practice, trying table changes first | Real data during trials | Customers' data |
 
 ### The free limits
@@ -36,6 +36,13 @@ If you go over, this happens. No data is deleted.
 | --- | --- |
 | Running time, data sent out | It stops until next month and you cannot connect |
 | Size | You can no longer write (reading and exporting still work) |
+
+Going over does not cost money. The Free plan has no card registered. You only pay if you do one of these:
+
+- Press "**Upgrade**", choose a paid plan (Launch or Scale) and register a card
+- Prepay "**AI gateway credits**" with a card
+
+Your plan is shown under the organization's "**Billing**" as "Free Plan" and "$0 / month". This month's usage is shown at the top of "**Projects**" and goes back to 0 on the 1st of each month.
 
 ## Why only during trials
 
@@ -306,6 +313,7 @@ The numbers ② such as `32K` and `24K` are the size of each table, not the numb
 | Changing tables | No `alter table` in DBeaver. One person writes `db/migrations`, checks it on their PC, then runs it with `dbmate-neon` (Chapter 8) |
 | Fixing or deleting rows | Tell the other person first. Use `begin`, check, then `commit` (Chapter 6) |
 | Before big changes | Export with `pg_dump` (Chapter 15). Neon can only go back 6 hours |
+| The plan | Do not press "Upgrade". You are both Admins, so either of you could switch to a paid plan. Decide together before changing it |
 
 ## When you move to AWS
 
