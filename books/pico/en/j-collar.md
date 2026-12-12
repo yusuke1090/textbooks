@@ -88,42 +88,40 @@ Before building the collar, connect only the IMU board to the Pico and check tha
 
 ![The IMU board (7 pins, printed side). The chip is on the back](images/imu-board.jpg)
 
-You need a Pico, the IMU board, a breadboard, 6 male-to-female jumper wires (a pin on one end, a socket on the other), a USB cable and a multimeter. If the board has no pins yet, solder a pin header on first (Chapter 2).
+You need a Pico, the IMU board, 6 female-to-female jumper wires (a socket on both ends), a USB cable and a multimeter. If the board has no pins yet, solder a pin header on first (Chapter 2).
 
 ### Connect the IMU board
 
 ![Connecting the IMU board (7 pins)](images/en/imu-wiring.svg)
 
-![Video: connecting the IMU board to the Pico on the breadboard one wire at a time and checking along the way](videos/en/imu-wiring.mp4)
+![Video: connecting the IMU board to the upside-down Pico one wire at a time and checking along the way](videos/en/imu-wiring.mp4)
 
-As in Chapter 10, put the Pico across the groove in columns 11 to 30 (USB on the right). Each vertical line of 5 holes is connected inside, so a wire pushed into a free hole (a/b or i/j) in the same column as a Pico pin connects to that pin.
+Do not put the Pico into a breadboard: turn it upside down so its pins point up. The pin names (GP4, GND and so on) are printed on the back. Connect the board's pins straight to the Pico's pins with female-to-female wires. With wires, you can also hold the board and tilt or turn it while you test.
 
-Do not push the IMU board into the breadboard; connect it with male-to-female wires (socket end on the board's pin, pin end in a hole). The spacing between the board's two rows of pins may not match the breadboard holes. With wires, you can also hold the board and tilt or turn it while you test.
+| IMU board | On a GY-521 | Pico pin |
+| --- | --- | --- |
+| 3V3 | VCC | 3V3(OUT) (pin 36) |
+| GND | GND | GND (pin 38) |
+| SDA | SDA | GP4 (pin 6) |
+| SCL | SCL | GP5 (pin 7) |
+| SDO | (none) | GND (pin 8) |
+| CS | (none) | GP6 (pin 9) |
+| INT1 | INT | Leave unconnected |
 
-| IMU board | On a GY-521 | Pico pin | Hole |
-| --- | --- | --- | --- |
-| 3V3 | VCC | 3V3(OUT) (pin 36) | Column 26, row i |
-| GND | GND | GND (pin 38) | Column 28, row i |
-| SCL | SCL | GP5 (pin 7) | Column 24, row a |
-| SDA | SDA | GP4 (pin 6) | Column 25, row a |
-| CS | (none) | 3V3(OUT) (pin 36) | Column 26, row j |
-| SDO | (none) | GND (pin 38) | Column 28, row j |
-| INT1 | INT | Leave unconnected | — |
-
-1. Put the Pico into the breadboard across the groove (columns 11 to 30, USB on the right; Chapter 10)
-2. Unplug USB. Connect the board's 3V3 to column 26 row i, and GND to column 28 row i (the same columns as pins 36 and 38)
+1. Turn the Pico upside down, pins pointing up
+2. Unplug USB. Connect the board's 3V3 to pin 36, and GND to pin 38
 3. Plug in USB, set the multimeter to DC volts (V⎓) and measure between the board's 3V3 and GND pins. **About 3.3 V** means success
-4. Unplug USB. Connect the board's SCL to column 24 row a, and SDA to column 25 row a (the same columns as pins 7 and 6)
-5. Connect the board's CS to column 26 row j, and SDO to column 28 row j
+4. Unplug USB. Connect the board's SDA to pin 6, and SCL to pin 7
+5. Connect the board's SDO to pin 8, and CS to pin 9
 
 | Voltage in step 3 | Cause and fix |
 | --- | --- |
-| 0 V | A wire is loose, or is in a different column from the Pico pin. Check it is in a yellow column in the figure |
-| About 5 V | It is in column 30 (the column of pin 40, VBUS) instead of column 26. Unplug USB at once and fix it |
+| 0 V | A wire is loose, or is on the wrong pin. Compare with the figure and the names on the back of the Pico |
+| About 5 V | It is on pin 39 (VSYS) or 40 (VBUS) instead of pin 36. Unplug USB at once and fix it |
 
 | Connection | Meaning |
 | --- | --- |
-| CS → 3.3 V | The chip on this board can talk two ways, I2C and SPI. With CS at 3.3 V it talks I2C. Left unconnected, the way it talks may not be fixed |
+| CS → GP6 | The chip on this board can talk two ways, I2C and SPI. With CS at 3.3 V it talks I2C. The Pico's 3.3 V pin (pin 36) is used for the board's 3V3, so the program puts 3.3 V out on GP6 |
 | SDO → GND | Sets the last digit of the I2C address. On GND it is 0x6A or 0x68 (depending on the chip). Left unconnected, the address is not fixed |
 
 ### Flash it and look at the data
@@ -145,7 +143,8 @@ target_link_libraries(imucheck
 // Wiring (board → Pico)
 //   3V3 → 3V3(OUT) (pin 36)     GND → GND (pin 38)
 //   SDA → GP4 (pin 6)           SCL → GP5 (pin 7)
-//   CS  → 3V3 (talk I2C)          SDO → GND (fixes the address)
+//   SDO → GND (pin 8, fixes the address)
+//   CS  → GP6 (pin 9, set to 3.3 V so it talks I2C)
 //   Leave INT1 unconnected
 #include <cstdio>
 #include "pico/stdlib.h"
@@ -154,6 +153,7 @@ target_link_libraries(imucheck
 
 constexpr uint SDA_PIN = 4;
 constexpr uint SCL_PIN = 5;
+constexpr uint CS_PIN = 6;    // puts 3.3 V on CS (the Pico has only one 3.3 V pin, pin 36)
 
 enum class Kind { St, Icm42, Bmi160, Mpu, NoData };
 
@@ -300,6 +300,10 @@ static bool read_imu(const Imu& imu, float acc[3], float gyro[3]) {
 }
 
 int main() {
+    gpio_init(CS_PIN);              // first set CS to 3.3 V so the chip talks I2C
+    gpio_set_dir(CS_PIN, GPIO_OUT);
+    gpio_put(CS_PIN, 1);
+
     stdio_init_all();
     while (!stdio_usb_connected()) sleep_ms(100);   // wait until the PC's monitor connects
     sleep_ms(500);
@@ -373,7 +377,7 @@ Success if a chip name appears on the `→` line and z is about 1.00 or -1.00 wi
 | What appears | Cause and fix |
 | --- | --- |
 | Nothing | The program waits until the Serial Monitor connects. Choose the Port again and press **Start Monitoring** |
-| No `answered` at all, and `No IMU I can read` repeats | Check for SDA (pin 6) and SCL (pin 7) swapped, and check 3V3 and GND. Also check the solder on the board's pins (Chapter 2) |
+| No `answered` at all, and `No IMU I can read` repeats | Check for SDA (pin 6) and SCL (pin 7) swapped, and check 3V3, GND, SDO (pin 8) and CS (pin 9). Also check the solder on the board's pins (Chapter 2) |
 | `unknown chip (0x0F=… 0x75=… 0x00=…)` | A chip this program does not know. Note the three values and look the chip up in datasheets |
 | A name with `(… not readable yet)` | The name is known, but this program has no way to read that chip. Add how to read it |
 | `0x68 answered` and `→ MPU-6050` | A GY-521. The same chip as in Chapter 11 |
@@ -1958,7 +1962,7 @@ Even when cutting costs, keep the waterproofing, stainless screws, a lead-free w
 
 ## Summary
 
-- Before the collar, connect only the IMU board, flash `imucheck`, and check that the chip name, acceleration and rotation appear. On the 7-pin board, CS goes to 3.3 V and SDO to GND
+- Before the collar, connect only the IMU board, flash `imucheck`, and check that the chip name, acceleration and rotation appear. On the 7-pin board, CS goes to GP6 (3.3 V from the program) and SDO to GND
 - In stage 1, the MPU-6050 stores acceleration and rotation at 25 Hz in its FIFO, and the Pico writes them to microSD as CSV, making sure they are on the card every 30 s
 - Flip the case three times at the start of the video to match video and log times. Write behaviour times in `labels.csv` and make Chapter 16-style `features.csv` with `make_features.py`
 - Build the model from your own data and test it on a cow not used for training. The PC and the collar must compute the features the same way
@@ -1971,9 +1975,9 @@ Even when cutting costs, keep the waterproofing, stainless screws, a lead-free w
 ## Exercises
 
 ```quiz
-Q: To make the 7-pin IMU board talk I2C, the column of which Pico pin number does CS go to?
-A: 36 | pin 36 | 3V3(OUT)
-E: Pin 36 is 3V3(OUT). With CS at 3.3 V it talks I2C. SDO goes to the column of pin 38 (GND) and sets the I2C address.
+Q: To make the 7-pin IMU board talk I2C, which Pico pin number does CS go to?
+A: 9 | pin 9 | GP6
+E: Pin 9 is GP6, and the program puts 3.3 V out on it. With CS at 3.3 V it talks I2C. The 3.3 V pin (pin 36) is used for the board's 3V3. SDO goes to pin 8 (GND) and sets the I2C address.
 
 Q: What is the register called in which an IMU chip keeps its own name number?
 A: WHO_AM_I | whoami | who am i

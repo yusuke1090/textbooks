@@ -4,7 +4,7 @@
     .venv/bin/python tools/make_collar_videos.py [名前 …]                 # 動画を作る
     .venv/bin/python tools/make_collar_videos.py --still フォルダ 名前 5 20   # その秒のコマを PNG にして見る
 
-- imu-wiring     IMU の板（7本足）をブレッドボードのピコにオス-メスの線で: 3V3・GND → テスターで確かめる → SCL・SDA → CS・SDO → imucheck
+- imu-wiring     IMU の板（7本足）を裏返したピコにメス-メスの線で: 3V3・GND → テスターで確かめる → SDA・SCL → SDO・CS → imucheck
 - collar-wiring  首輪（第1段）: ＋・− の列 → GY-521 → 確かめる → microSD → 確かめる → 電池 → 記録を確かめる
 - rak-wiring     RAK3172（第2段。首輪のピコも基地局の Pico 2 W も同じ）: アンテナ → 電源 → たすきの UART → RST → rak_check
 
@@ -83,10 +83,10 @@ def usb_state(st, t, checks):
 
 
 # ---------------------------------------------------------------- IMU の板だけ（7本足）
-IS, IX, IY = 0.6, 14, 2                        # 図（760×660）を縮めて、左に置く
+IS, IX, IY = 0.72, 8, 14                       # 図（760×510）を縮めて、左に置く
 
 
-def usb_right(ux, x=702, y=260):
+def usb_right(ux, x=692, y=180):
     """ピコの右に差す USB のケーブル。ux だけ右に離れる（0 で差さっている）"""
     x += 18 + ux
     return [f'<rect x="{x:.1f}" y="{y - 9}" width="26" height="18" rx="2" fill="#3a3f47"/>',
@@ -95,11 +95,11 @@ def usb_right(ux, x=702, y=260):
 
 def imu_wiring():
     parts, wires, extra, ends = imu_layout()
-    st = Steps([("IMU の板を、ブレッドボードのピコに線でつなぐ。1つつなぐたびに確かめる", 3.5),
-                ("USB を外す。3V3 → 36番の列の i、GND → 38番の列の i", 5),
+    st = Steps([("IMU の板を、裏返したピコにメス-メスの線でつなぐ。1つつなぐたびに確かめる", 3.5),
+                ("USB を外す。3V3 → 36番、GND → 38番", 5),
                 ("USB をつなぎ、テスターで板の 3V3 と GND の間を測る。3.3V くらいなら成功", 6),
-                ("USB を外す。SCL → 7番の列の a、SDA → 6番の列の a", 5.5),
-                ("CS → 36番の列の j（I2C で話す）、SDO → 38番の列の j（住所が決まる）", 6),
+                ("USB を外す。SDA → 6番、SCL → 7番", 5.5),
+                ("SDO → 8番（GND。住所が決まる）、CS → 9番（GP6。I2C で話す）", 6),
                 ("USB をつないで imucheck を書き込む。チップの名前が出て、z が 1.00 くらいなら成功", 7.5)])
     step_of = {"pwr": 1, "i2c": 3, "sel": 4}
     checks = {2, 5}

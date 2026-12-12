@@ -908,9 +908,11 @@
  "加速度 x=+0.01 y=-0.02 z=+1.00": "accel x=+0.01 y=-0.02 z=+1.00",
  "加速度 x=+0.02 y=-0.01 z=+1.00": "accel x=+0.02 y=-0.01 z=+1.00",
  "IMU の板（7本足）のつなぎ方": "Connecting the IMU board (7 pins)",
- "メスを板の足に、オスを黄色の列の穴に差す。INT1 はつながない": "Socket ends on the board's pins, pin ends in holes in the yellow columns. Leave INT1 unconnected",
- "IMU の板を、ブレッドボードのピコに線でつなぐ。1つつなぐたびに確かめる": "Wire the IMU board to the Pico on the breadboard, checking after each step",
- "USB を外す。3V3 → 36番の列の i、GND → 38番の列の i": "Unplug USB. 3V3 → row i of pin 36's column, GND → row i of pin 38's column",
- "USB を外す。SCL → 7番の列の a、SDA → 6番の列の a": "Unplug USB. SCL → row a of pin 7's column, SDA → row a of pin 6's column",
- "CS → 36番の列の j（I2C で話す）、SDO → 38番の列の j（住所が決まる）": "CS → row j of pin 36's column (talk I2C), SDO → row j of pin 38's column (fixes the address)"
+ "ピコ（裏）": "Pico (back)",
+ "GND（8番）": "GND (pin 8)",
+ "メス-メスの線で、板の足とピコの足を直接つなぐ。INT1 はつながない": "Female-to-female wires, board pin to Pico pin. Leave INT1 unconnected",
+ "IMU の板を、裏返したピコにメス-メスの線でつなぐ。1つつなぐたびに確かめる": "Connect the IMU board to the upside-down Pico with female-to-female wires. Check after each step",
+ "USB を外す。3V3 → 36番、GND → 38番": "Unplug USB. 3V3 → pin 36, GND → pin 38",
+ "USB を外す。SDA → 6番、SCL → 7番": "Unplug USB. SDA → pin 6, SCL → pin 7",
+ "SDO → 8番（GND。住所が決まる）、CS → 9番（GP6。I2C で話す）": "SDO → pin 8 (GND, sets the address), CS → pin 9 (GP6, talks I2C)"
 }
