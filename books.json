@@ -190,8 +190,8 @@
       "en": "Database Textbook"
     },
     "desc": {
-      "ja": "PostgreSQL で牧場・畑・カラス撃退器のデータを管理する。手元の Docker と DBeaver、SQL、表の設計、マイグレーション（dbmate）、索引、時間ごとの集計、本物のデータを入れる（撃退器の記録・分娩などの記録）、権限と行レベルセキュリティ、AWS の RDS、運用。",
-      "en": "Managing farm, field and crow repeller data in PostgreSQL: Docker and DBeaver on your PC, SQL, table design, migrations (dbmate), indexes, totals over time, putting in real data (repeller records, calving records and so on), privileges and row level security, AWS RDS, and operations."
+      "ja": "PostgreSQL で牧場・畑・カラス撃退器のデータを管理する。手元の Docker と DBeaver、SQL、表の設計、マイグレーション（dbmate）、索引、時間ごとの集計、本物のデータを入れる（撃退器の記録・分娩などの記録）、権限と行レベルセキュリティ、試験の間は Neon で2人で見る、AWS の RDS、運用。",
+      "en": "Managing farm, field and crow repeller data in PostgreSQL: Docker and DBeaver on your PC, SQL, table design, migrations (dbmate), indexes, totals over time, putting in real data (repeller records, calving records and so on), privileges and row level security, sharing it on Neon during trials, AWS RDS, and operations."
     },
     "glossary": "glossary.json",
     "glossary_en": "glossary-en.json"

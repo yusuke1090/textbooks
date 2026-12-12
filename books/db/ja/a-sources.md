@@ -1,6 +1,6 @@
 # 付録A. 出典
 
-AWS の料金・設定は 2026年12月に調べたものです。作るときは、公式のページで今の内容を確かめてください。SQL の例と出力は、`database` のリポジトリの試しのデータ（`db/seeds/sample.sql`）で、PostgreSQL 17.12 を使って動かしたものです。
+Neon と AWS の料金・設定は 2026年12月に調べたものです。作るときは、公式のページで今の内容を確かめてください。SQL の例と出力は、`database` のリポジトリの試しのデータ（`db/seeds/sample.sql`）で、PostgreSQL 17.12 を使って動かしたものです。
 
 ## PostgreSQL・道具
 
@@ -10,6 +10,15 @@ AWS の料金・設定は 2026年12月に調べたものです。作るときは
 - [psql](https://www.postgresql.org/docs/17/app-psql.html)（`\copy`・`\set`・`\gset`・`-v`・`ON_ERROR_STOP`。11章）
 - [pyserial](https://pyserial.readthedocs.io/)（Python から USB のポートを読む。11章の `crow_log.py`）
 - [database のリポジトリ](https://github.com/makini-co/database)（非公開）
+
+## Neon
+
+- [Neon Plans](https://neon.com/docs/introduction/plans)（無料の範囲と、超えたとき。13章）
+- [Regions](https://neon.com/docs/introduction/regions)（選べる場所。東京はない）
+- [Connect from any application](https://neon.com/docs/connect/connect-from-any-app)（Connect の画面・Connection pooling）
+- [Connect a GUI application](https://neon.com/docs/connect/connect-postgres-gui)（DBeaver・キープアライブ）
+- [Scale to zero](https://neon.com/docs/introduction/scale-to-zero)（5分で止まる）
+- [Manage roles](https://neon.com/docs/manage/roles)・[Manage databases](https://neon.com/docs/manage/databases)（`neondb_owner`・`neondb`）
 
 ## AWS
 

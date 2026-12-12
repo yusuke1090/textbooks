@@ -12,7 +12,7 @@
 | 首輪0号の microSD の記録 | `~/farm-data/collar/` | 入れない（この章の最後） |
 
 - `~/farm-data` は、リポジトリの外のフォルダです。本物のデータを Git に入れないためです
-- PC がこわれるとなくなるので、14章のバックアップのときに、このフォルダも USB メモリなどに写します
+- PC がこわれるとなくなるので、15章のバックアップのときに、このフォルダも USB メモリなどに写します
 - 入れるための SQL は、リポジトリの `db/load/` にあります。撃退器の記録を残すプログラムは `tools/crow_log.py` です
 
 ## 1. 試しのデータを消す
@@ -369,7 +369,7 @@ select cow_no, occurred_at, kind, result, note from cow_events order by cow_no, 
 | --- | --- |
 | いつも | `crow_log.py` のターミナルが動いているか見る |
 | 出来事があった日 | `cow_events.csv`・`crow_reports.csv` に1行足す |
-| 週に1回 | 4・5 の `docker compose cp` と `psql` を流す。そのあと14章のバックアップ |
+| 週に1回 | 4・5 の `docker compose cp` と `psql` を流す。そのあと15章のバックアップ |
 
 ## まとめ
 

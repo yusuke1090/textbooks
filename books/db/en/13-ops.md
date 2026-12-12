@@ -1,4 +1,4 @@
-# 14. Operations (routine checks, backups, exports)
+# 15. Operations (routine checks, backups, exports)
 
 How you handle a database day to day after building it decides whether the data stays safe. The same ideas apply to the Docker on your PC and to AWS.
 
@@ -53,7 +53,7 @@ docker compose exec -T db pg_dump -U postgres -d farm -Fc > ~/farm-20261201.dump
 
 - **Backup files never go into the repository** (`*.dump` is in `.gitignore`), because they contain customers' data
 - If the PC breaks, they are lost with it, so also copy them somewhere else, such as a USB stick
-- On AWS RDS, as well as the automated backups (Chapter 13), take a manual snapshot before big changes
+- On AWS RDS, as well as the automated backups (Chapter 14), take a manual snapshot before big changes
 
 ### Try restoring
 

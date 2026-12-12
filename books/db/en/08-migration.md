@@ -4,7 +4,7 @@ After you start using a database, you will want to add columns or change rules. 
 
 ## Why use files?
 
-If you type `alter table` straight into DBeaver, only the database on your PC changes, and nothing records what you changed. It drifts apart from the AWS database (Chapter 13) and from other people's PCs.
+If you type `alter table` straight into DBeaver, only the database on your PC changes, and nothing records what you changed. It drifts apart from the AWS database (Chapter 14) and from other people's PCs.
 
 With the changes in files you can:
 
@@ -218,13 +218,13 @@ When you push to GitHub, the Actions check "データ一覧を確かめる" runs
 - A file that has not been run anywhere yet (before `dbmate up`) may be fixed
 - Always write `down` too, and check on your PC that `up` → `rollback` → `up` works before putting it in Git
 - When you add a table or column, write its description with `comment on` in the same file, and after running it remake the list with `python3 tools/data_list.py`. If the size changes a lot, also update "Capacity" in the README
-- Run changes on AWS only after checking them on your PC (Chapter 13)
+- Run changes on AWS only after checking them on your PC (Chapter 14)
 
 ## Changes to be careful with
 
 | Change | What to watch |
 | --- | --- |
-| Dropping a column (`drop column`) | The data in it is lost. `down` brings the column back but not the data. Take a backup first (Chapter 14) |
+| Dropping a column (`drop column`) | The data in it is lost. `down` brings the column back but not the data. Take a backup first (Chapter 15) |
 | Changing a type | On a big table, the table may be unusable while it changes. With many rows, add a new column and copy across |
 | Adding `not null` | It fails if there are already empty rows. Fill them first |
 | Renaming a table | Fix the devices and apps that use the name at the same time |

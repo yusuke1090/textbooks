@@ -11,7 +11,8 @@
   {"part": {"ja": "第3部 応用", "en": "Part 3: Going further"}, "file": "10-timeseries.md", "title": {"ja": "10. 時間ごとの集計とビュー", "en": "10. Totals over time, and views"}},
   {"part": {"ja": "第3部 応用", "en": "Part 3: Going further"}, "file": "10b-real-data.md", "title": {"ja": "11. 本物のデータを入れる", "en": "11. Putting in real data"}},
   {"part": {"ja": "第3部 応用", "en": "Part 3: Going further"}, "file": "11-security.md", "title": {"ja": "12. 守る（ロール・権限・行レベルセキュリティ）", "en": "12. Protecting data (roles, privileges, row level security)"}},
-  {"part": {"ja": "第4部 AWS と運用", "en": "Part 4: AWS and operations"}, "file": "12-aws.md", "title": {"ja": "13. AWS で動かす（RDS）", "en": "13. Running it on AWS (RDS)"}},
-  {"part": {"ja": "第4部 AWS と運用", "en": "Part 4: AWS and operations"}, "file": "13-ops.md", "title": {"ja": "14. 運用（ふだんの点検・バックアップ・書き出し）", "en": "14. Operations (routine checks, backups, exports)"}},
+  {"part": {"ja": "第4部 Neon・AWS と運用", "en": "Part 4: Neon, AWS and operations"}, "file": "11b-neon.md", "title": {"ja": "13. 試験の間は Neon で2人で見る", "en": "13. Sharing it on Neon during trials"}},
+  {"part": {"ja": "第4部 Neon・AWS と運用", "en": "Part 4: Neon, AWS and operations"}, "file": "12-aws.md", "title": {"ja": "14. AWS で動かす（RDS）", "en": "14. Running it on AWS (RDS)"}},
+  {"part": {"ja": "第4部 Neon・AWS と運用", "en": "Part 4: Neon, AWS and operations"}, "file": "13-ops.md", "title": {"ja": "15. 運用（ふだんの点検・バックアップ・書き出し）", "en": "15. Operations (routine checks, backups, exports)"}},
   {"part": {"ja": "付録", "en": "Appendix"}, "file": "a-sources.md", "title": {"ja": "付録A. 出典", "en": "Appendix A. Sources"}}
 ]

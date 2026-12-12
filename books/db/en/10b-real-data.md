@@ -12,7 +12,7 @@ So far you have practised with sample data. In this chapter you put the company'
 | Collar No. 0's microSD records | `~/farm-data/collar/` | Not put in (end of this chapter) |
 
 - `~/farm-data` is a folder outside the repository, so that real data never goes into Git
-- If the PC breaks, it is lost, so copy this folder to a USB stick too when you take the backup in Chapter 14
+- If the PC breaks, it is lost, so copy this folder to a USB stick too when you take the backup in Chapter 15
 - The SQL that puts the data in is in the repository's `db/load/`. The program that keeps the repeller's records is `tools/crow_log.py`
 
 ## 1. Delete the sample data
@@ -381,7 +381,7 @@ The calving and pregnancy records that are the answers go into `cow_events` in s
 | --- | --- |
 | Always | Check that the `crow_log.py` terminal is running |
 | On a day something happens | Add a line to `cow_events.csv` or `crow_reports.csv` |
-| Once a week | Run the `docker compose cp` and `psql` lines from steps 4 and 5, then take the backup in Chapter 14 |
+| Once a week | Run the `docker compose cp` and `psql` lines from steps 4 and 5, then take the backup in Chapter 15 |
 
 ## Summary
 

@@ -101,7 +101,7 @@ Until you commit, other connections (psql and so on) still see the old values. C
 
 ## Exporting data
 
-Right-click a table → "Export Data" → "CSV" to save its contents as a CSV file. This is how you export data for machine learning. Exported files never go into the `database` repository (Chapter 14).
+Right-click a table → "Export Data" → "CSV" to save its contents as a CSV file. This is how you export data for machine learning. Exported files never go into the `database` repository (Chapter 15).
 
 ## When it does not work
 

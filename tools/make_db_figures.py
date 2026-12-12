@@ -8,7 +8,8 @@
 - db-prod.svg       これからの構成（AWS。2章）
 - db-er.svg         共通の表とカラス撃退器の表のつながり（7章）
 - db-index.svg      索引がない・あるときの探し方（9章）
-- db-aws.svg        AWS に出したときの形（13章）
+- db-neon.svg       試験の間の形（Neon。13章）
+- db-aws.svg        AWS に出したときの形（14章）
 - dbeaver-名前.png  DBeaver のスクショに番号を付けたもの（4章。スクショを渡したときだけ作り直す）
   名前は SHOTS の start（最初の画面）・connect（接続の設定）・data（表の一覧とデータ）・
   sql（SQL エディタ）・manual（手動コミット）。名前を付けずに渡すと start
@@ -139,6 +140,23 @@ def aws():
     return svg(840, 390, "AWS に出したときの形", b)
 
 
+def neon():
+    """試験の間の構成: Neon に置いて、2人の DBeaver から見る"""
+    b = [MARKER]
+    b += box(20, 90, 230, 118, "自分の PC", ["手元の Docker（練習・先に試す）", "dbmate-neon（表を流す）", "neon（psql・CSV を入れる）", "~/farm-data（撃退器の CSV）"], GRAY)
+    b.append('<rect x="300" y="40" width="250" height="220" rx="12" fill="#f4f8ff" stroke="#2f6fde" stroke-width="2" stroke-dasharray="6 4"/>')
+    b.append(text(315, 62, "Neon（シンガポール）", 13, "start", 700, BLUE))
+    b += box(320, 85, 210, 150, "PostgreSQL 17", ["データベース farm", "手元と同じ表", "試験の間の本物のデータ", "", "5分使わないと止まる"], BLUE, PALE)
+    b += box(600, 70, 220, 60, "自分の DBeaver", ["接続名 farm-neon"], ORANGE)
+    b += box(600, 170, 220, 60, "仲間の DBeaver", ["自分の Neon のアカウントで"], ORANGE)
+    b += arrow(252, 150, 318, 155, GRAY, "SSL", -8)
+    b += arrow(598, 100, 532, 130, ORANGE, "SSL", -8)
+    b += arrow(598, 200, 532, 185, ORANGE)
+    b.append(text(420, 300, "インターネット越しに、SSL でつなぐ（5432 番）", 12, "middle", 700, SUB))
+    b.append(text(420, 324, "お客さんのデータを集めるときから、AWS の東京（14章）に移る", 12, "middle", 700, SUB))
+    return svg(840, 345, "試験の間の形（Neon）", b)
+
+
 def local():
     """手元（開発）の構成: PC の中の Docker と、つなぐ道具"""
     b = [MARKER]
@@ -235,7 +253,7 @@ def dbeaver_shot(name, src):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    figs = {"db-overview": overview, "db-local": local, "db-prod": prod, "db-er": er, "db-index": index_fig, "db-aws": aws}
+    figs = {"db-overview": overview, "db-local": local, "db-prod": prod, "db-er": er, "db-index": index_fig, "db-neon": neon, "db-aws": aws}
     for name, make in figs.items():
         (OUT / f"{name}.svg").write_text(make())
     for arg in sys.argv[1:]:

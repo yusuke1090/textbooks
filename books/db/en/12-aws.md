@@ -1,4 +1,4 @@
-# 13. Running it on AWS (RDS)
+# 14. Running it on AWS (RDS)
 
 Once customers start using it, the database should live not on your own PC but somewhere that is always running and hard to break. In this chapter you learn to create the same tables as on your PC in **RDS for PostgreSQL** on AWS (Amazon Web Services). For network words (VPC, subnets and so on), see also the network textbook.
 
@@ -11,7 +11,7 @@ RDS is an AWS service that runs databases such as PostgreSQL for you.
 | Docker on your PC | RDS |
 | --- | --- |
 | Stops when you close the PC | Always running |
-| You take backups yourself (Chapter 14) | Taken automatically every day; you can go back to any moment within the days you choose |
+| You take backups yourself (Chapter 15) | Taken automatically every day; you can go back to any moment within the days you choose |
 | You update versions yourself | Minor updates can happen automatically in a time window you choose |
 | Costs nothing | Costs money for the running time and size |
 
@@ -131,7 +131,7 @@ When you finish testing, delete RDS and the bastion, and check AWS Budgets that 
 
 - Build the row level security from Chapter 12 and check that "other farms cannot be seen or written"
 - Use roles with limited privileges for devices and apps, not `postgres`
-- Practise restoring an automated backup under another name once (Chapter 14)
+- Practise restoring an automated backup under another name once (Chapter 15)
 
 ## Summary
 

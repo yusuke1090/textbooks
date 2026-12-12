@@ -1,6 +1,6 @@
 # 12. Protecting data (roles, privileges, row level security)
 
-Because customers' data goes into one database, it matters to decide "who can read and write which rows of which tables". PostgreSQL protects data with **roles**, **privileges** and **row level security (RLS)**. On your PC for now, you use only `postgres`, which can do everything. Before moving to AWS, you build what this chapter shows (stage 4 in the `database` README).
+Because customers' data goes into one database, it matters to decide "who can read and write which rows of which tables". PostgreSQL protects data with **roles**, **privileges** and **row level security (RLS)**. On your PC for now, you use only `postgres`, which can do everything. Before moving to AWS, you build what this chapter shows (stage 5 in the `database` README).
 
 ## Roles: the people and devices using the database
 
@@ -109,7 +109,7 @@ As the other farm you see 1 row, as the sample farm 14 rows, and the administrat
 ## Narrowing the ways in
 
 - The Docker on your PC is `127.0.0.1:5432` (only from inside this PC)
-- On AWS, do not put the database on the internet; open it only to the partners allowed to connect (Chapter 13)
+- On AWS, do not put the database on the internet; open it only to the partners allowed to connect (Chapter 14)
 - When connecting to AWS, encrypt the path (SSL). RDS PostgreSQL 15 and later refuses non-SSL connections from the start
 
 ## Summary

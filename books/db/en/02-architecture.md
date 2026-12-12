@@ -12,7 +12,8 @@ This book uses several tools: PostgreSQL, Docker, dbmate, DBeaver, AWS and more.
 | **Volume** | A place outside the container for keeping data | Keeps the tables and data even when the container is rebuilt | A safe kept apart from the shed |
 | **dbmate** | A tool that runs table changes in a set order | Runs the files in `db/migrations` (Chapter 8) | A builder working through renovation steps in order |
 | **DBeaver, psql** | Clients that connect to the database | Look at tables, type SQL (Chapter 4) | The warehouse counter |
-| **AWS RDS** | PostgreSQL run for you by AWS | The production home for customers' data (Chapter 13) | A rented warehouse with guards and backups |
+| **Neon** | A service that runs PostgreSQL for you on the internet | Where you and your partner see the same data during trials (Chapter 13) | A small free rented warehouse you can hand out keys to |
+| **AWS RDS** | PostgreSQL run for you by AWS | The production home for customers' data (Chapter 14) | A rented warehouse with guards and backups |
 | **GitHub (the database repository)** | A home for files and their history | Keeps the blueprint (`compose.yaml`) and the steps (`db/migrations`) the same on every PC | The blueprint archive |
 
 The key point is that **PostgreSQL (the warehouse) is the same wherever it runs**; Docker and AWS differ only in "where and how it runs". On your PC it runs inside Docker, in production on AWS RDS, and both run the same PostgreSQL 17.
@@ -27,7 +28,7 @@ There are two main ways to run PostgreSQL on your PC: install it directly on Ubu
 | Where the settings live | Files scattered around the PC | One `compose.yaml`, kept in the repository | Settings in the AWS console |
 | Making the same thing on another PC | Repeat the install and settings by hand | `git clone`, then `docker compose up -d db` | — |
 | Starting over | Hard to remove | Remove with `docker compose down -v` and rebuild at once | Delete and rebuild (it costs money) |
-| Backups and failures | Up to you | Up to you (Chapter 14) | Handled automatically by AWS |
+| Backups and failures | Up to you | Up to you (Chapter 15) | Handled automatically by AWS |
 | Best for | — | Development and practice on your PC | Customers' data |
 
 There are five reasons to use Docker.
@@ -78,7 +79,7 @@ When DBeaver connects to `localhost:5432` (Chapter 4), Docker receives the traff
 
 ![The setup later (on AWS, in production)](images/en/db-prod.svg)
 
-Once customers start using it, it takes this shape (Chapter 13).
+Once customers start using it, it takes this shape (Chapter 14).
 
 | Item | What it does |
 | --- | --- |
@@ -109,7 +110,7 @@ Your PC and production are **separate warehouses built from the same blueprint**
 | Data | Sample data (`db/seeds`) | Customers' real data |
 | Password | `.env` (never in Git) | Secrets Manager |
 | How you connect | `localhost:5432` | Bastion and port forwarding (`localhost:15432`), SSL |
-| Backups | `pg_dump` yourself (Chapter 14) | Automated backups |
+| Backups | `pg_dump` yourself (Chapter 15) | Automated backups |
 | Time zone setting | Japan time (`Asia/Tokyo`) | World standard time (UTC). Chapter 10 |
 
 When you change tables, it is always this order.
@@ -117,7 +118,7 @@ When you change tables, it is always this order.
 1. Write a file in `db/migrations` on your PC (Chapter 8)
 2. On your PC, run `up` → `rollback` → `up` to check it
 3. Push to GitHub to keep a record
-4. Run the same file on AWS with dbmate (Chapter 13)
+4. Run the same file on Neon (Chapter 13) or AWS (Chapter 14) with dbmate
 
 Breaking something on your PC does nothing to production. Only what you have checked on your PC reaches production.
 

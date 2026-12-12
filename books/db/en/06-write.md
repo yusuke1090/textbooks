@@ -139,7 +139,7 @@ It says `WARNING: there is no transaction in progress`. With no `begin`, the `de
 
 What is more, deleting the repeller (`devices`) also deleted all its detections, sprays and aiming records with it. This is because the tables were made with `on delete cascade` (when the thing pointed to is deleted, delete these too; Chapter 7).
 
-As it was sample data, running `sample.sql` from Chapter 3 again restored it. With real data, the only way back would be a backup (Chapter 14). Doing the same with `begin` lets you undo it like this.
+As it was sample data, running `sample.sql` from Chapter 3 again restored it. With real data, the only way back would be a backup (Chapter 15). Doing the same with `begin` lets you undo it like this.
 
 ```sql
 begin;

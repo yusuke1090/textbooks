@@ -55,7 +55,7 @@ PostgreSQL runs as a **server** and keeps holding the data. People and programs 
 
 - Clients for looking at tables and typing SQL: **DBeaver** (Chapter 4), `psql` (Chapter 3)
 - Devices and apps also write values as clients
-- The server runs inside Docker on your own PC for now, and on AWS later (Chapter 13)
+- The server runs inside Docker on your own PC for now, on Neon during trials (Chapter 13), and on AWS later (Chapter 14)
 
 How Docker, PostgreSQL and AWS fit together, and why we use Docker, are explained in Chapter 2.
 

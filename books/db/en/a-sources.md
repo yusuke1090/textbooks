@@ -1,6 +1,6 @@
 # Appendix A. Sources
 
-AWS prices and settings were checked in December 2026. When you build anything, check the current details on the official pages. The SQL examples and outputs were run on PostgreSQL 17.12 with the sample data of the `database` repository (`db/seeds/sample.sql`).
+Neon and AWS prices and settings were checked in December 2026. When you build anything, check the current details on the official pages. The SQL examples and outputs were run on PostgreSQL 17.12 with the sample data of the `database` repository (`db/seeds/sample.sql`).
 
 ## PostgreSQL and tools
 
@@ -10,6 +10,15 @@ AWS prices and settings were checked in December 2026. When you build anything, 
 - [psql](https://www.postgresql.org/docs/17/app-psql.html) (`\copy`, `\set`, `\gset`, `-v`, `ON_ERROR_STOP`; Chapter 11)
 - [pyserial](https://pyserial.readthedocs.io/) (reading a USB port from Python; `crow_log.py` in Chapter 11)
 - [The database repository](https://github.com/makini-co/database) (private)
+
+## Neon
+
+- [Neon Plans](https://neon.com/docs/introduction/plans) (the free limits, and what happens when you go over. Chapter 13)
+- [Regions](https://neon.com/docs/introduction/regions) (where you can put it. No Tokyo)
+- [Connect from any application](https://neon.com/docs/connect/connect-from-any-app) (the Connect dialog, Connection pooling)
+- [Connect a GUI application](https://neon.com/docs/connect/connect-postgres-gui) (DBeaver, keep-alive)
+- [Scale to zero](https://neon.com/docs/introduction/scale-to-zero) (stops after 5 minutes)
+- [Manage roles](https://neon.com/docs/manage/roles), [Manage databases](https://neon.com/docs/manage/databases) (`neondb_owner`, `neondb`)
 
 ## AWS
 

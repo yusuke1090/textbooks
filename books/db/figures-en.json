@@ -83,5 +83,20 @@
  "API と踏み台からだけ": "only from the API and bastion",
  "機器やお客さんは、データベースに直接つながず、受け取り口を通す": "Devices and customers never connect to the database directly; they go through the receiving point",
  "water（水道かタンクか）": "water (tap or tank)",
- "happened_at・kind": "happened_at, kind"
+ "happened_at・kind": "happened_at, kind",
+ "試験の間の形（Neon）": "The setup during trials (Neon)",
+ "手元の Docker（練習・先に試す）": "Docker on your PC (practice, try first)",
+ "dbmate-neon（表を流す）": "dbmate-neon (runs table changes)",
+ "neon（psql・CSV を入れる）": "neon (psql, loads CSVs)",
+ "~/farm-data（撃退器の CSV）": "~/farm-data (repeller CSVs)",
+ "Neon（シンガポール）": "Neon (Singapore)",
+ "手元と同じ表": "Same tables as your PC",
+ "試験の間の本物のデータ": "Real data during trials",
+ "5分使わないと止まる": "Stops after 5 min unused",
+ "自分の DBeaver": "Your DBeaver",
+ "接続名 farm-neon": "Connection name farm-neon",
+ "仲間の DBeaver": "Partner's DBeaver",
+ "自分の Neon のアカウントで": "With their own Neon account",
+ "インターネット越しに、SSL でつなぐ（5432 番）": "Connect over the internet with SSL (port 5432)",
+ "お客さんのデータを集めるときから、AWS の東京（14章）に移る": "Moves to AWS Tokyo (Chapter 14) once you collect customers' data"
 }

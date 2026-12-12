@@ -23,7 +23,7 @@
 | [🤖 機械学習の教科書](https://yusuke1090.github.io/textbooks/?b=ml) | scikit-learn で回帰・分類・前処理・クラスタリング・特徴量・モデルの評価（7章、図4枚） | 日本語・English |
 | [⚙️ C++ の教科書](https://yusuke1090.github.io/textbooks/?b=cpp) | g++ と VS Code で、変数・関数・ポインタからクラス・継承・テンプレート・例外まで（15章と付録） | 日本語・English |
 | [🐳 Docker の教科書](https://yusuke1090.github.io/textbooks/?b=docker) | VS Code で Docker。コンテナ・Dockerfile・ボリューム・Compose・Dev Containers・ラズパイと Jetson（8章、図2枚） | 日本語・English |
-| [🗄️ データベースの教科書](https://yusuke1090.github.io/textbooks/?b=db) | PostgreSQL で牧場・畑・カラス撃退器のデータを管理する。Docker と DBeaver、SQL、表の設計、dbmate、索引、時間ごとの集計、本物のデータを入れる、権限と行レベルセキュリティ、AWS の RDS、運用。なぜ Docker か・全体の構成も（14章と付録、図6枚） | 日本語・English |
+| [🗄️ データベースの教科書](https://yusuke1090.github.io/textbooks/?b=db) | PostgreSQL で牧場・畑・カラス撃退器のデータを管理する。Docker と DBeaver、SQL、表の設計、dbmate、索引、時間ごとの集計、本物のデータを入れる、権限と行レベルセキュリティ、試験の間の Neon、AWS の RDS、運用。なぜ Docker か・全体の構成も（15章と付録、図7枚） | 日本語・English |
 | [🌐 ネットワークの教科書](https://yusuke1090.github.io/textbooks/?b=network) | ネットワークはなぜつながるのか（HTTP・DNS・TCP/IP・LAN と Wi-Fi・NAT・海底ケーブル・CDN・HTTPS）、クラウド（VPC・サーバーレス）、IoT と MQTT、つながらないときの調べ方（13章と付録、図15枚と写真24枚） | 日本語・English |
 
 ## 本棚の「今日の勉強」
