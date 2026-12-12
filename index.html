@@ -544,6 +544,7 @@ li > .sticky-bar { margin-top: 4px; }
 #cheer .ph small { margin-top: 4px; font-size: 11.5px; color: var(--muted); }
 #toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 40; padding: 8px 16px; border-radius: 10px;
   background: #333; color: #fff; font-size: 13.5px; display: none; max-width: calc(100vw - 32px); }
+#toast button { margin-left: 10px; padding: 2px 10px; border: 0; border-radius: 6px; background: #e8a317; color: #222; font: inherit; font-weight: 700; cursor: pointer; }
 @media (max-width: 480px) { body { font-size: 15px; } #body h1 { font-size: 21px; } #body h2 { font-size: 17.5px; } #body table { font-size: 13px; } #body th, #body td { padding: 5px 7px; } }
 </style>
 </head>
@@ -749,13 +750,19 @@ li > .sticky-bar { margin-top: 4px; }
   }
   const gotText = (d) => { const S = trip.stops; return d.got.includes(S.length - 1) ? "世界一周 🌏" : d.got.length ? d.got.map((j) => S[j].ja).join("・") + "に着いた 🎉" : ""; };   // その日に着いた町
   let toastTimer = 0;
-  function toast(msg) {
+  function toast(msg, act) {   // act: { label, run } を渡すと横にボタン（押すと消して run）。ボタンがあるときは少し長く出す
     const t = $("toast");
     t.textContent = msg; t.style.display = "block";
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.style.display = "none"), 2600);
+    if (act) {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = act.label;
+      b.onclick = () => { clearTimeout(toastTimer); t.style.display = "none"; act.run(); };
+      t.append(b);
+    }
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.style.display = "none"), act ? 5000 : 2600);
   }
-  // どこかを押したら消す（押したものが新しく出すときは、そのあとの click で出る）
-  addEventListener("pointerdown", () => { if ($("toast").style.display === "block") { clearTimeout(toastTimer); $("toast").style.display = "none"; } }, true);
+  // トーストの外を押したら消す（押したものが新しく出すときは、そのあとの click で出る）
+  addEventListener("pointerdown", (e) => { if ($("toast").style.display === "block" && !e.target.closest?.("#toast")) { clearTimeout(toastTimer); $("toast").style.display = "none"; } }, true);
   const getJSON = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status + " " + u); return r.json(); });
   const getText = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status + " " + u); return r.text(); });
   const L = (x, lang) => (x == null ? "" : typeof x === "string" ? x : x[lang] || x.ja || Object.values(x)[0]);
@@ -1018,7 +1025,7 @@ li > .sticky-bar { margin-top: 4px; }
       : `<button type="button"${tripFocus === j ? ` class="sel"` : ""} data-j="${j}">${card(q)}</button>`).join("")
       + `<button type="button" class="next${tripFocus === p.i + 1 ? " sel" : ""}" data-j="next">${card(B)}</button>`;
     // 旅日記: 月ごとのカレンダー。新しい月が先で、はじめは2か月分。■の色は前のカレンダーと同じ4段階（目標の半分まで・目標まで・目標・目標の2倍）
-    // 勉強した日の■を押すと、目標に届いた日はその日にもらった写真（カードに時間と着いた町も）、ほかの日は時間と着いた町
+    // 勉強した日の■を押すと、時間と着いた町。目標に届いた日は、横の「📷 写真」でその日にもらった写真
     const today = dayKey(), goal = s.goal * 60;
     const months = [...new Set([...log.map((d) => d.k.slice(0, 7)), today.slice(0, 7)])].sort().reverse();
     const cal = (ym) => {
@@ -1078,9 +1085,8 @@ li > .sticky-bar { margin-top: 4px; }
       if (e.target.closest(".td-album")) return openAlbum(log);
       const c = e.target.closest("[data-k]"), d = c && log.find((x) => x.k === c.dataset.k);
       if (!d) return;
-      if (d.photo) return photoZoom(d);   // 目標に届いた日は、その日にもらった写真
       const [y, m, dd] = d.k.split("-").map(Number), wd = "日月火水木金土"[new Date(y, m - 1, dd).getDay()];
-      toast(`${m}月${dd}日（${wd}） ${fmtMin(d.v)}${gotText(d) ? "　" + gotText(d) : ""}`);
+      toast(`${m}月${dd}日（${wd}） ${fmtMin(d.v)}${gotText(d) ? "　" + gotText(d) : ""}`, d.photo && { label: "📷 写真", run: () => photoZoom(d) });
     };
     const tw = box.querySelector(".td-towns");
     tw.scrollLeft = tw.scrollWidth;   // 新しい町が見えるように右はしへ
@@ -1159,16 +1165,16 @@ li > .sticky-bar { margin-top: 4px; }
     zoomEl.className = "zoom tp";
     zoomEl.innerHTML = `<button type="button" class="x">✕ 閉じる</button><div class="tp-in"><img src="${esc(img)}" alt="">`
       + `<div class="tp-card"><div class="tp-mark"><span>${esc(o.town)}</span><b>${o.day ? `${m}.${d}` : esc(o.mark)}</b>${o.day ? `<span>${y}</span>` : ""}</div>`
-      + `<h3>${esc(o.title)}</h3>${o.where ? `<div class="tp-where">📍 ${esc(o.where)}</div>` : ""}${o.study ? `<div class="tp-where">📖 ${esc(o.study)}</div>` : ""}${o.desc ? `<p>${esc(o.desc)}</p>` : ""}<div class="tp-cr">${o.credit}</div></div></div>`;
+      + `<h3>${esc(o.title)}</h3>${o.where ? `<div class="tp-where">📍 ${esc(o.where)}</div>` : ""}${o.desc ? `<p>${esc(o.desc)}</p>` : ""}<div class="tp-cr">${o.credit}</div></div></div>`;
     zoomEl.addEventListener("click", (ev) => { if (ev.target === zoomEl || ev.target.classList.contains("tp-in") || ev.target.closest(".x")) closeZoom(); });
     document.body.appendChild(zoomEl);
     document.body.style.overflow = "hidden";
   }
   const commons = (src, t) => `<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(src.replace(/ /g, "_"))}" target="_blank" rel="noopener">${t}</a>`;
-  // 目標に届いた日にもらった写真（名前・説明・もらった日と町・その日の勉強時間と着いた町・撮影者とライセンス・出典）
+  // 目標に届いた日にもらった写真（名前・説明・もらった日と町・撮影者とライセンス・出典）
   function photoZoom(d) {
-    const q = d.photo, g = gotText(d);
-    tripCard(q.img, { title: q.ja, desc: q.desc, town: d.at.ja, day: d.k, study: `${fmtMin(d.v)} 勉強${g ? "　" + g : ""}`, credit: `写真: ${esc(q.author)}（${esc(q.license)}）・${commons(q.src, "出典")}` });
+    const q = d.photo;
+    tripCard(q.img, { title: q.ja, desc: q.desc, town: d.at.ja, day: d.k, credit: `写真: ${esc(q.author)}（${esc(q.license)}）・${commons(q.src, "出典")}` });
   }
   // アルバム: もらった写真を新しい順に
   function openAlbum(log) {
