@@ -285,6 +285,10 @@ As in Chapter 4, open the connection settings with "New Connection" at the top l
 | ⑦ | Connection name | Something like `farm-neon`, to tell it apart from `farm` on your PC |
 | ⑧ | Test Connection | "Connected" means success. Press "Finish" |
 
+Choosing SSL in ⑥ adds the "SSL" tab ①. Set "SSL mode" ② to `require`. Leave the certificate fields empty.
+
+![The SSL tab (shown in Japanese)](images/dbeaver-neon-ssl.png)
+
 - DBeaver cannot read a string with the username and password in it (`postgresql://...`) as it is. Enter them one field at a time
 - Leave "**Keep-Alive (seconds)**" in the connection settings at **0 (off)**. If you set it, DBeaver sends SQL at fixed intervals, Neon never stops, and you use up the free running time
 - After 5 minutes unused, Neon stops and the connection drops. The next time you type, DBeaver reconnects by itself. If it does not, right-click `farm-neon` on the left → "Invalidate/Reconnect"
