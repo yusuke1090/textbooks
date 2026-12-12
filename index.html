@@ -747,6 +747,7 @@ li > .sticky-bar { margin-top: 4px; }
       return { k, v, a, b, got, at, met, photo };
     });
   }
+  const gotText = (d) => { const S = trip.stops; return d.got.includes(S.length - 1) ? "世界一周 🌏" : d.got.length ? d.got.map((j) => S[j].ja).join("・") + "に着いた 🎉" : ""; };   // その日に着いた町
   let toastTimer = 0;
   function toast(msg) {
     const t = $("toast");
@@ -1017,9 +1018,8 @@ li > .sticky-bar { margin-top: 4px; }
       : `<button type="button"${tripFocus === j ? ` class="sel"` : ""} data-j="${j}">${card(q)}</button>`).join("")
       + `<button type="button" class="next${tripFocus === p.i + 1 ? " sel" : ""}" data-j="next">${card(B)}</button>`;
     // 旅日記: 月ごとのカレンダー。新しい月が先で、はじめは2か月分。■の色は前のカレンダーと同じ4段階（目標の半分まで・目標まで・目標・目標の2倍）
-    // 勉強した日の■を押すと、目標に届いた日はその日にもらった写真、ほかの日は時間と着いた町
+    // 勉強した日の■を押すと、目標に届いた日はその日にもらった写真（カードに時間と着いた町も）、ほかの日は時間と着いた町
     const today = dayKey(), goal = s.goal * 60;
-    const what = (d) => d.got.includes(N) ? "世界一周 🌏" : d.got.length ? d.got.map((j) => S[j].ja).join("・") + "に着いた 🎉" : "";
     const months = [...new Set([...log.map((d) => d.k.slice(0, 7)), today.slice(0, 7)])].sort().reverse();
     const cal = (ym) => {
       const [y, m] = ym.split("-").map(Number), n = new Date(y, m, 0).getDate();
@@ -1080,7 +1080,7 @@ li > .sticky-bar { margin-top: 4px; }
       if (!d) return;
       if (d.photo) return photoZoom(d);   // 目標に届いた日は、その日にもらった写真
       const [y, m, dd] = d.k.split("-").map(Number), wd = "日月火水木金土"[new Date(y, m - 1, dd).getDay()];
-      toast(`${m}月${dd}日（${wd}） ${fmtMin(d.v)}${what(d) ? "　" + what(d) : ""}`);
+      toast(`${m}月${dd}日（${wd}） ${fmtMin(d.v)}${gotText(d) ? "　" + gotText(d) : ""}`);
     };
     const tw = box.querySelector(".td-towns");
     tw.scrollLeft = tw.scrollWidth;   // 新しい町が見えるように右はしへ
@@ -1159,16 +1159,16 @@ li > .sticky-bar { margin-top: 4px; }
     zoomEl.className = "zoom tp";
     zoomEl.innerHTML = `<button type="button" class="x">✕ 閉じる</button><div class="tp-in"><img src="${esc(img)}" alt="">`
       + `<div class="tp-card"><div class="tp-mark"><span>${esc(o.town)}</span><b>${o.day ? `${m}.${d}` : esc(o.mark)}</b>${o.day ? `<span>${y}</span>` : ""}</div>`
-      + `<h3>${esc(o.title)}</h3>${o.where ? `<div class="tp-where">📍 ${esc(o.where)}</div>` : ""}${o.desc ? `<p>${esc(o.desc)}</p>` : ""}<div class="tp-cr">${o.credit}</div></div></div>`;
+      + `<h3>${esc(o.title)}</h3>${o.where ? `<div class="tp-where">📍 ${esc(o.where)}</div>` : ""}${o.study ? `<div class="tp-where">📖 ${esc(o.study)}</div>` : ""}${o.desc ? `<p>${esc(o.desc)}</p>` : ""}<div class="tp-cr">${o.credit}</div></div></div>`;
     zoomEl.addEventListener("click", (ev) => { if (ev.target === zoomEl || ev.target.classList.contains("tp-in") || ev.target.closest(".x")) closeZoom(); });
     document.body.appendChild(zoomEl);
     document.body.style.overflow = "hidden";
   }
   const commons = (src, t) => `<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(src.replace(/ /g, "_"))}" target="_blank" rel="noopener">${t}</a>`;
-  // 目標に届いた日にもらった写真（名前・説明・もらった日と町・撮影者とライセンス・出典）
+  // 目標に届いた日にもらった写真（名前・説明・もらった日と町・その日の勉強時間と着いた町・撮影者とライセンス・出典）
   function photoZoom(d) {
-    const q = d.photo;
-    tripCard(q.img, { title: q.ja, desc: q.desc, town: d.at.ja, day: d.k, credit: `写真: ${esc(q.author)}（${esc(q.license)}）・${commons(q.src, "出典")}` });
+    const q = d.photo, g = gotText(d);
+    tripCard(q.img, { title: q.ja, desc: q.desc, town: d.at.ja, day: d.k, study: `${fmtMin(d.v)} 勉強${g ? "　" + g : ""}`, credit: `写真: ${esc(q.author)}（${esc(q.license)}）・${commons(q.src, "出典")}` });
   }
   // アルバム: もらった写真を新しい順に
   function openAlbum(log) {
