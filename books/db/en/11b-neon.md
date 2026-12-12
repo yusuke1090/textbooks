@@ -46,8 +46,10 @@ If you go over, this happens. No data is deleted.
 
 ## 1. Sign up and create a project
 
-1. On [neon.com](https://neon.com), press "Sign up" and sign in with your GitHub account
-2. Press "New project" and choose the following
+1. On [neon.com](https://neon.com), press "Sign up" and sign in with a Google or GitHub account (a GitHub organization account cannot sign in)
+2. Answer the first-time questions. Use the company name (such as `Makini`) for the organization, choose "Work" for what you will use it for, and "Not now" for inviting your team (invite them after the tables and real data are in). Do not use the screen that shows a prompt for an AI
+3. If you create a project in those questions, **it is made with Postgres 18 without asking the version**. When asked for a project name, skip it with "I don't need a project yet", or delete the one made with "Settings" → "Delete project"
+4. Press "**New project**" in the project list and choose the following
 
 | Item | Choose | Why |
 | --- | --- | --- |
@@ -59,19 +61,21 @@ If you go over, this happens. No data is deleted.
 
 Press "**Connect**" on the project page to see the string for connecting.
 
-1. Turn **Connection pooling** **off**
-2. Copy the string that starts with `postgresql://`
+1. Turn **Connection pooling** **off**. It may be on at first
+2. In the "Connection string" box, copy **the whole line** that starts with `postgresql://`. Do not copy only the password
 3. Paste it at the bottom of `~/apps/database/.env`, right after `NEON_URL=`
 
+This dialog shows the password as it is. If you send a picture of the screen to a chat or anywhere else, make a new password with "**Reset password**" and copy it again.
+
 ```text
-NEON_URL=postgresql://neondb_owner:password@ep-xxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+NEON_URL=postgresql://neondb_owner:password@ep-xxx.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
 ```
 
 | Part | Meaning |
 | --- | --- |
 | `neondb_owner` | The user (role) that exists from the start |
 | `password` | The password Neon made. **Never put it in a chat or in Git**. `.env` is not in Git |
-| `ep-xxx.ap-southeast-1.aws.neon.tech` | The name of Neon's door (the host). `ap-southeast-1` is Singapore |
+| `ep-xxx.c-5.ap-southeast-1.aws.neon.tech` | The name of Neon's door (the host). `ap-southeast-1` is Singapore. With Connection pooling on, it becomes `ep-xxx-pooler....` |
 | `neondb` | The database that exists from the start. You change it to `farm` later |
 | `sslmode=require` | Use SSL (encryption). Neon refuses connections without SSL |
 
@@ -98,7 +102,20 @@ docker compose run --rm neon -c 'select current_user, current_database()'
 (1 row)
 ```
 
-If the user and database names appear, you are connected. To use the same name as `farm` on your PC, create `farm`.
+If the user and database names appear, you are connected. Also check that the version is 17.
+
+```bash
+docker compose run --rm neon -c 'show server_version'
+```
+
+```text
+ server_version
+-----------------
+ 17.12 (8929cf4)
+(1 row)
+```
+
+If it starts with `18`, go back to step 1.3 and make it again with 17. To use the same name as `farm` on your PC, create `farm`.
 
 ```bash
 docker compose run --rm neon -c 'create database farm'
@@ -124,7 +141,8 @@ docker compose run --rm neon -c 'select current_user, current_database()'
 | What you see | Cause and fix |
 | --- | --- |
 | `.env に NEON_URL を書いてください` ("write NEON_URL in .env") | `.env` has no `NEON_URL=` line, or nothing after `=` |
-| `password authentication failed` | Wrong password. Copy it again from the Connect dialog |
+| `password authentication failed for user 'neondb_owner'` | Wrong password. Copy it again from the Connect dialog |
+| `connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed` | What follows `NEON_URL=` is not one whole line starting with `postgresql://` (for example, only the password) |
 
 ## 4. Create the tables
 
@@ -136,13 +154,13 @@ docker compose run --rm dbmate-neon up
 
 ```text
 Applying: 20261201000001_common.sql
-Applied: 20261201000001_common.sql in 4.521508ms
+Applied: 20261201000001_common.sql in 832.102507ms
 …
 Applying: 20261212000001_comments.sql
-Applied: 20261212000001_comments.sql in 1.499611ms
+Applied: 20261212000001_comments.sql in 1.394128695s
 ```
 
-Each file prints `Applying:` (started) and `Applied:` (finished). The `ms` numbers differ every time. Check what was run.
+Each file prints `Applying:` (started) and `Applied:` (finished). Each takes about a second because of the round trip to Singapore (the numbers differ every time). Check what was run.
 
 ```bash
 docker compose run --rm dbmate-neon status
@@ -219,7 +237,7 @@ Make a new connection as in Chapter 4, and enter the following.
 
 | Item | What to enter |
 | --- | --- |
-| Host | The part of the Connect string after `@` and before `/` (`ep-xxx.ap-southeast-1.aws.neon.tech`) |
+| Host | The part of the Connect string after `@` and before `/` (`ep-xxx.c-5.ap-southeast-1.aws.neon.tech`, without `-pooler`) |
 | Port | `5432` |
 | Database | `farm` |
 | Username, password | `neondb_owner` and the password from the Connect dialog |

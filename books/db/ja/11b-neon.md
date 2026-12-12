@@ -46,8 +46,10 @@ Neon は、インターネットの上で PostgreSQL を動かしてくれるサ
 
 ## 1. 登録して、プロジェクトを作る
 
-1. [neon.com](https://neon.com) で「Sign up」を押し、GitHub のアカウントで入る
-2. 「New project」を押して、次のように決める
+1. [neon.com](https://neon.com) で「Sign up」を押し、Google か GitHub のアカウントで入る（GitHub の組織のアカウントでは入れない）
+2. はじめての案内に答える。組織の名前は会社の名前（`Makini` など）、使い道は「Work」、仲間を招くのは「Not now」（表と本物を入れてから招く）。AI に渡す文（prompt）が出る画面は使わない
+3. 案内でプロジェクトを作ると、**Postgres の版を聞かれずに 18 になります**。プロジェクトの名前を聞かれたら「I don't need a project yet」で飛ばすか、できたものを「Settings」→「Delete project」で消す
+4. プロジェクトの一覧の「**New project**」を押して、次のように決める
 
 | 項目 | 選ぶもの | わけ |
 | --- | --- | --- |
@@ -59,19 +61,21 @@ Neon は、インターネットの上で PostgreSQL を動かしてくれるサ
 
 プロジェクトの画面の「**Connect**」を押すと、つなぐための文字が出ます。
 
-1. 「**Connection pooling**」を**切る**（オフにする）
-2. 出てきた `postgresql://` で始まる文字をコピーする
+1. 「**Connection pooling**」を**切る**（オフにする）。最初はオンになっていることがある
+2. 「Connection string」の枠の、`postgresql://` で始まる**1行を全部**コピーする。パスワードだけをコピーしない
 3. `~/apps/database/.env` の一番下に、`NEON_URL=` に続けて貼る
 
+この画面にはパスワードがそのまま出ます。画面の写真をチャットなどに送ってしまったら、「**Reset password**」で新しいパスワードにして、コピーし直します。
+
 ```text
-NEON_URL=postgresql://neondb_owner:パスワード@ep-○○○.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+NEON_URL=postgresql://neondb_owner:パスワード@ep-○○○.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
 ```
 
 | ところ | 意味 |
 | --- | --- |
 | `neondb_owner` | 最初からあるユーザー（ロール） |
 | `パスワード` | Neon が作ったパスワード。**チャットや Git に出さない**。`.env` は Git に入らない |
-| `ep-○○○.ap-southeast-1.aws.neon.tech` | Neon の口の名前（ホスト）。`ap-southeast-1` がシンガポール |
+| `ep-○○○.c-5.ap-southeast-1.aws.neon.tech` | Neon の口の名前（ホスト）。`ap-southeast-1` がシンガポール。Connection pooling がオンだと `ep-○○○-pooler.…` になる |
 | `neondb` | 最初からあるデータベース。あとで `farm` に変える |
 | `sslmode=require` | SSL（暗号）を使う。Neon は SSL でないつなぎ方を断る |
 
@@ -98,7 +102,20 @@ docker compose run --rm neon -c 'select current_user, current_database()'
 (1 row)
 ```
 
-ユーザーとデータベースの名前が出れば、つながっています。手元の `farm` と同じ名前にするため、`farm` を作ります。
+ユーザーとデータベースの名前が出れば、つながっています。版が 17 かも見ます。
+
+```bash
+docker compose run --rm neon -c 'show server_version'
+```
+
+```text
+ server_version
+-----------------
+ 17.12 (8929cf4)
+(1 row)
+```
+
+`18` で始まっていたら、1 の 3 に戻って、17 で作り直します。手元の `farm` と同じ名前にするため、`farm` を作ります。
 
 ```bash
 docker compose run --rm neon -c 'create database farm'
@@ -124,7 +141,8 @@ docker compose run --rm neon -c 'select current_user, current_database()'
 | 出たもの | 原因と直し方 |
 | --- | --- |
 | `.env に NEON_URL を書いてください` | `.env` に `NEON_URL=` の行がないか、`=` のあとが空 |
-| `password authentication failed` | パスワードがちがう。Connect の画面から、もう一度コピーする |
+| `password authentication failed for user 'neondb_owner'` | パスワードがちがう。Connect の画面から、もう一度コピーする |
+| `connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed` | `NEON_URL=` のあとが `postgresql://` で始まる1行になっていない（パスワードだけを貼った、など） |
 
 ## 4. 表を作る
 
@@ -136,13 +154,13 @@ docker compose run --rm dbmate-neon up
 
 ```text
 Applying: 20261201000001_common.sql
-Applied: 20261201000001_common.sql in 4.521508ms
+Applied: 20261201000001_common.sql in 832.102507ms
 …
 Applying: 20261212000001_comments.sql
-Applied: 20261212000001_comments.sql in 1.499611ms
+Applied: 20261212000001_comments.sql in 1.394128695s
 ```
 
-ファイルごとに `Applying:`（流しはじめた）と `Applied:`（流し終えた）が出ます。`ms` の数は毎回ちがいます。流したかを確かめます。
+ファイルごとに `Applying:`（流しはじめた）と `Applied:`（流し終えた）が出ます。シンガポールとの行き来があるので、1つに1秒ほどかかります（数は毎回ちがう）。流したかを確かめます。
 
 ```bash
 docker compose run --rm dbmate-neon status
@@ -219,7 +237,7 @@ docker compose run --rm -T neon -v ON_ERROR_STOP=1 -v farm=牧場の番号 < db/
 
 | 項目 | 入れるもの |
 | --- | --- |
-| ホスト | Connect の画面の文字の、`@` のあとから `/` の前まで（`ep-○○○.ap-southeast-1.aws.neon.tech`） |
+| ホスト | Connect の画面の文字の、`@` のあとから `/` の前まで（`ep-○○○.c-5.ap-southeast-1.aws.neon.tech`。`-pooler` は付けない） |
 | ポート | `5432` |
 | データベース | `farm` |
 | ユーザー名・パスワード | `neondb_owner` と、Connect の画面のパスワード |
