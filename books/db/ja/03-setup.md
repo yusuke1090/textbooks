@@ -81,6 +81,8 @@ Applying: 20261207000001_crow_water.sql
 Applied: 20261207000001_crow_water.sql in 9.064762ms
 Applying: 20261207000002_cow_abortion.sql
 Applied: 20261207000002_cow_abortion.sql in 881.076µs
+Applying: 20261212000001_comments.sql
+Applied: 20261212000001_comments.sql in 1.823604ms
 ```
 
 **dbmate** は、`db/migrations` のファイルを、名前（日時）の順に流す道具です。どこまで流したかを、データベースの中の `schema_migrations` という表に記録するので、もう一度 `up` しても、流したものは飛ばします（8章）。
@@ -96,8 +98,9 @@ docker compose run --rm dbmate status
 [X] 20261201000004_crow.sql
 [X] 20261207000001_crow_water.sql
 [X] 20261207000002_cow_abortion.sql
+[X] 20261212000001_comments.sql
 
-Applied: 6
+Applied: 7
 Pending: 0
 ```
 

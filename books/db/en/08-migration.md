@@ -21,7 +21,8 @@ db/migrations/
 ├── 20261201000003_soil.sql
 ├── 20261201000004_crow.sql
 ├── 20261207000001_crow_water.sql
-└── 20261207000002_cow_abortion.sql
+├── 20261207000002_cow_abortion.sql
+└── 20261212000001_comments.sql
 ```
 
 The number at the start of the name is a date and time, and they run in this order. Inside, each file has two parts.
@@ -29,6 +30,7 @@ The number at the start of the name is a date and time, and they run in this ord
 ```sql
 -- migrate:up
 alter table crow_reports add column weather text check (weather in ('sunny', 'cloudy', 'rain', 'snow'));
+comment on column crow_reports.weather is '天気。sunny は晴れ、cloudy はくもり、rain は雨、snow は雪';
 
 -- migrate:down
 alter table crow_reports drop column weather;
@@ -50,7 +52,7 @@ docker compose run --rm dbmate new add_crow_reports_weather
 ```
 
 ```text
-Creating migration: /db/migrations/20261208120306_add_crow_reports_weather.sql
+Creating migration: /db/migrations/20261212120306_add_crow_reports_weather.sql
 ```
 
 A file containing only `-- migrate:up` and `-- migrate:down` appears in `db/migrations/`. The number at the front is the world standard time (9 hours behind Japan). `/db/migrations` is the location as seen from inside Docker, and is the same as `db/migrations` on your PC.
@@ -66,8 +68,8 @@ docker compose run --rm dbmate up
 ```
 
 ```text
-Applying: 20261208120306_add_crow_reports_weather.sql
-Applied: 20261208120306_add_crow_reports_weather.sql in 2.399378ms
+Applying: 20261212120306_add_crow_reports_weather.sql
+Applied: 20261212120306_add_crow_reports_weather.sql in 2.399378ms
 ```
 
 ```bash
@@ -81,9 +83,10 @@ docker compose run --rm dbmate status
 [X] 20261201000004_crow.sql
 [X] 20261207000001_crow_water.sql
 [X] 20261207000002_cow_abortion.sql
-[X] 20261208120306_add_crow_reports_weather.sql
+[X] 20261212000001_comments.sql
+[X] 20261212120306_add_crow_reports_weather.sql
 
-Applied: 7
+Applied: 8
 Pending: 0
 ```
 
@@ -101,8 +104,8 @@ docker compose run --rm dbmate rollback
 ```
 
 ```text
-Rolling back: 20261208120306_add_crow_reports_weather.sql
-Rolled back: 20261208120306_add_crow_reports_weather.sql in 1.893984ms
+Rolling back: 20261212120306_add_crow_reports_weather.sql
+Rolled back: 20261212120306_add_crow_reports_weather.sql in 1.893984ms
 ```
 
 The last file run is reversed with its `down` SQL.
@@ -132,19 +135,96 @@ docker compose run --rm dbmate status
 [X] 20261201000004_crow.sql
 [X] 20261207000001_crow_water.sql
 [X] 20261207000002_cow_abortion.sql
+[X] 20261212000001_comments.sql
 
-Applied: 6
+Applied: 7
 Pending: 0
 ```
 
 If it says `Pending: 0` and the practice file is gone, it worked. When you really change a table, keep the file and put it in Git.
+
+## Writing down what each column holds (comments and a list)
+
+`create table` tells you the column names and types, but not which angle `pan` is or what unit it uses. So give tables and columns a **description** (a comment) and keep it in the database.
+
+### Add descriptions (comment on)
+
+```sql
+comment on table crow_shots is '撃退器が水を出したこと。1回で1行';
+comment on column crow_shots.pan is '左右の角度（度）';
+```
+
+Write them in the `up` of the same file that adds the table or column (the example in "The shape of the files" above). Dropping a column drops its description too, so nothing goes in `down`. In the `database` repository, the descriptions for the tables and columns that already existed are added all at once by `20261212000001_comments.sql`.
+
+The descriptions show up here:
+
+| Where | How |
+| --- | --- |
+| psql | `\d+ crow_shots` (the `+` adds Description at the right-hand end) |
+| DBeaver | The table's Properties → "Columns" → "Comment" |
+| The list (tbls, next) | Comment in `docs/schema` |
+
+```text
+    Column    |           Type           | … |  Description
+--------------+--------------------------+---+---------------------------------------------------
+ id           | bigint                   | … | 水を出した回の番号（自動で増える）
+ farm_id      | uuid                     | … | 牧場（farms.id）。device_id と組で devices を指す
+ device_id    | uuid                     | … | 水を出した撃退器（devices.id）
+ shot_at      | timestamp with time zone | … | 水を出した時刻
+ pan          | smallint                 | … | 左右の角度（度）
+```
+
+The columns in the middle are left out as "…". The descriptions in this repository are written in Japanese.
+
+### Make the list (tbls)
+
+**tbls** reads the database and writes a list of tables and columns as Markdown. If you write the list by hand, you forget to update it when a table changes, and it drifts from the real thing. Made from the database, it always matches.
+
+```bash
+docker compose run --rm tbls doc --force
+```
+
+```text
+docs/schema/schema.svg
+docs/schema/public.farms.svg
+…
+docs/schema/public.crow_events.md
+docs/schema/schema.json
+```
+
+If it lists the files it made, it worked. `--force` means "overwrite the list made last time". Without it, you are refused with `output ER diagram files already exists`.
+
+| File | What is in it |
+| --- | --- |
+| `docs/schema/README.md` | The list of tables (name, number of columns, description) and a diagram of all the links |
+| `docs/schema/public.<table>.md` | That table's columns (name, type, whether it may be empty, description, what it points to), rules (primary key, foreign keys, check) and indexes |
+| `docs/schema/*.svg` | The link diagrams |
+| `docs/schema/schema.json` | The same contents, in a form programs can read |
+
+The settings (where to write, leaving out dbmate's `schema_migrations`, and so on) are in `.tbls.yml` in the `database` repository.
+
+### Find missing descriptions
+
+```bash
+docker compose run --rm tbls lint
+```
+
+If it prints nothing, every table and column has a description. If a column has none, you see:
+
+```text
+public.crow_shots.test_col: column comment required.
+
+1 detected
+```
+
+When you push to GitHub, the Actions check "表と列の一覧を確かめる" runs `db/migrations` on an empty database and looks for missing descriptions and a `docs/schema` you forgot to remake. If it turns red, run `tbls doc --force` on your PC and commit again.
 
 ## Rules
 
 - **Never rewrite a file that has been run.** If you fix it after running it on your PC, AWS runs the fixed version and your PC the old one, and they drift apart. To fix something, add a new file
 - A file that has not been run anywhere yet (before `dbmate up`) may be fixed
 - Always write `down` too, and check on your PC that `up` → `rollback` → `up` works before putting it in Git
-- When you add or change tables, also update the "Tables" and "Capacity" lists in the README
+- When you add a table or column, write its description with `comment on` in the same file, and after running it remake the list with `tbls doc --force`. If the size changes a lot, also update "Capacity" in the README
 - Run changes on AWS only after checking them on your PC (Chapter 13)
 
 ## Changes to be careful with
@@ -161,6 +241,7 @@ If it says `Pending: 0` and the practice file is gone, it worked. When you reall
 - Write table changes as files in `db/migrations` (`up` and `down`) and run them with dbmate
 - `new` → write the contents → `up` → check with `status`. Undo mistakes with `rollback`
 - Never rewrite a file that has been run. Fix things with a new file
+- Give tables and columns descriptions with `comment on`, and make the list from the database with `tbls doc`
 
 ## Exercises
 
@@ -180,4 +261,8 @@ E: Rewriting a file that has been run makes your PC and AWS drift apart.
 Q: What does the number at the start of a new dbmate file's name stand for?
 A: date and time | the date and time | time | timestamp
 E: It uses the world standard time (UTC). Files run in this order.
+
+Q: What SQL gives a table or column a description of what it holds?
+A: comment on | comment
+E: The description is stored in the database and shows up in psql's \d+ and in DBeaver's Comment.
 ```
