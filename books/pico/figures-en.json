@@ -871,5 +871,11 @@
  "7m 先": "7 m away",
  "長さ 約21ドット": "about 21 dots long",
  "10m 先": "10 m away",
- "長さ 約15ドット": "about 15 dots long"
+ "長さ 約15ドット": "about 15 dots long",
+ "電力計を、AC アダプターと装置の間にはさむ": "Put the watt meter between the AC adapter and the unit",
+ "DC プラグ": "DC plug",
+ "新しく足す": "new part",
+ "DC 電力計": "DC watt meter",
+ "3時間たったら、Wh を読む": "After 3 hours, read the Wh",
+ "装置の": "The unit's"
 }

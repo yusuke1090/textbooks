@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 276" font-family="system-ui, 'Noto Sans JP', sans-serif" font-size="13">
+<rect width="860" height="276" rx="10" fill="#ffffff"/>
+<text x="430.0" y="26.0" font-size="16" text-anchor="middle" font-weight="700" fill="#2b2f36">電力計を、AC アダプターと装置の間にはさむ</text>
+<rect x="24" y="128" width="84" height="84" rx="8" fill="#3a3f47"/>
+<text x="66.0" y="166.0" font-size="14" text-anchor="middle" font-weight="700" fill="#ffffff">AC</text>
+<text x="66.0" y="186.0" font-size="12" text-anchor="middle" font-weight="700" fill="#ffffff">12V 5A</text>
+<text x="66.0" y="234.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2b2f36">AC アダプター</text>
+<line x1="108.0" y1="170.0" x2="168.0" y2="170.0" stroke="#3a3f47" stroke-width="6" stroke-linecap="round"/>
+<rect x="150" y="160" width="24" height="20" rx="3" fill="#15181d"/>
+<line x1="203.0" y1="150.0" x2="318.0" y2="150.0" stroke="#d93a3a" stroke-width="5" stroke-linecap="round"/>
+<line x1="203.0" y1="190.0" x2="318.0" y2="190.0" stroke="#2b2f36" stroke-width="5" stroke-linecap="round"/>
+<line x1="542.0" y1="150.0" x2="657.0" y2="150.0" stroke="#d93a3a" stroke-width="5" stroke-linecap="round"/>
+<line x1="542.0" y1="190.0" x2="657.0" y2="190.0" stroke="#2b2f36" stroke-width="5" stroke-linecap="round"/>
+<rect x="174" y="128" width="58" height="84" rx="5" fill="#2b2f36"/>
+<circle cx="203" cy="150" r="10" fill="#c9ced6" stroke="#8a8f98" stroke-width="1.5"/>
+<circle cx="203" cy="190" r="10" fill="#c9ced6" stroke="#8a8f98" stroke-width="1.5"/>
+<text x="203.0" y="155.0" font-size="15" text-anchor="middle" font-weight="700" fill="#2b2f36">+</text>
+<text x="203.0" y="195.0" font-size="15" text-anchor="middle" font-weight="700" fill="#2b2f36">−</text>
+<text x="203.0" y="234.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2b2f36">DC ジャック</text>
+<text x="203.0" y="252.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">新しく足す</text>
+<rect x="628" y="128" width="58" height="84" rx="5" fill="#2b2f36"/>
+<circle cx="657" cy="150" r="10" fill="#c9ced6" stroke="#8a8f98" stroke-width="1.5"/>
+<circle cx="657" cy="190" r="10" fill="#c9ced6" stroke="#8a8f98" stroke-width="1.5"/>
+<text x="657.0" y="155.0" font-size="15" text-anchor="middle" font-weight="700" fill="#2b2f36">+</text>
+<text x="657.0" y="195.0" font-size="15" text-anchor="middle" font-weight="700" fill="#2b2f36">−</text>
+<text x="657.0" y="234.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2b2f36">DC プラグ</text>
+<text x="657.0" y="252.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">新しく足す</text>
+<rect x="318" y="96" width="224" height="148" rx="12" fill="#2f5fa8"/>
+<rect x="346" y="122" width="168" height="72" rx="5" fill="#c9d6a3" stroke="#8a9a6a" stroke-width="1.5"/>
+<text x="358.0" y="152.0" font-size="17" text-anchor="start" font-weight="700" fill="#2b2f36">0.17A</text>
+<text x="502.0" y="152.0" font-size="17" text-anchor="end" font-weight="700" fill="#2b2f36">12.03V</text>
+<text x="358.0" y="182.0" font-size="17" text-anchor="start" font-weight="700" fill="#2b2f36">2.0W</text>
+<text x="502.0" y="182.0" font-size="17" text-anchor="end" font-weight="700" fill="#d93a3a">6.0Wh</text>
+<rect x="440" y="164" width="70" height="25" rx="4" fill="none" stroke="#d93a3a" stroke-width="2"/>
+<text x="430.0" y="224.0" font-size="14" text-anchor="middle" font-weight="700" fill="#ffffff">DC 電力計</text>
+<text x="260.0" y="136.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2b2f36">SOURCE</text>
+<text x="600.0" y="136.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2b2f36">LOAD</text>
+<text x="430.0" y="84.0" font-size="13" text-anchor="middle" font-weight="700" fill="#d93a3a">3時間たったら、Wh を読む</text>
+<rect x="686" y="160" width="20" height="20" rx="3" fill="#8a8f98"/>
+<line x1="706.0" y1="170.0" x2="734.0" y2="170.0" stroke="#8a8f98" stroke-width="2" stroke-linecap="round"/>
+<path d="M728 163 L740 170 L728 177 z" fill="#8a8f98"/>
+<rect x="744" y="128" width="92" height="84" rx="8" fill="#e8ebef" stroke="#8a8f98" stroke-width="1.5"/>
+<text x="790.0" y="166.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2b2f36">装置の</text>
+<text x="790.0" y="184.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2b2f36">DC ジャック</text>
+</svg>

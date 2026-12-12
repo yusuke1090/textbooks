@@ -7,6 +7,7 @@
 - books/pico/images/ai-wiring.svg      AI カメラ（Grove Vision AI V2）とピコの配線
 - books/pico/images/mount.svg          ベランダの手すりへの付け方（横から見た図）
 - books/pico/images/crow-size.svg      遠いカラスは、AI カメラの写真に何ドットで写るか
+- books/pico/images/watt-wiring.svg    電気の量を測るときの、DC 電力計のつなぎ方
 作り直したら python3 tools/translate_figures.py pico で英語の図も作り直す。
 """
 import math
@@ -462,8 +463,37 @@ def crow_size():
     return svg(860, 476, "AI カメラが見る写真（192×192 ドット）に写るカラス", b)
 
 
+def watt_wiring():
+    """AC アダプター → 新しい DC ジャック → DC 電力計 → DC プラグ → 装置の DC ジャック"""
+    y1, y2, red, black = 150, 190, "#d93a3a", "#2b2f36"          # ＋ と − の線の高さ
+    def term(x, name, sub):                                       # ねじ端子の付いたジャック・プラグ
+        return [f'<rect x="{x}" y="128" width="58" height="84" rx="5" fill="#2b2f36"/>',
+                *[f'<circle cx="{x + 29}" cy="{y}" r="10" fill="#c9ced6" stroke="#8a8f98" stroke-width="1.5"/>' for y in (y1, y2)],
+                text(x + 29, y1 + 5, "+", 15, "middle", 700), text(x + 29, y2 + 5, "−", 15, "middle", 700),
+                text(x + 29, 234, name, 13, "middle", 700), text(x + 29, 252, sub, 11, "middle", 400, SUB)]
+    b = ['<rect x="24" y="128" width="84" height="84" rx="8" fill="#3a3f47"/>', text(66, 166, "AC", 14, "middle", 700, "#ffffff"),
+         text(66, 186, "12V 5A", 12, "middle", 700, "#ffffff"), text(66, 234, "AC アダプター", 13, "middle", 700),
+         line(108, 170, 168, 170, "#3a3f47", 6), '<rect x="150" y="160" width="24" height="20" rx="3" fill="#15181d"/>']
+    b += [line(203, y1, 318, y1, red, 5), line(203, y2, 318, y2, black, 5),
+          line(542, y1, 657, y1, red, 5), line(542, y2, 657, y2, black, 5)]
+    b += term(174, "DC ジャック", "新しく足す") + term(628, "DC プラグ", "新しく足す")
+    b += ['<rect x="318" y="96" width="224" height="148" rx="12" fill="#2f5fa8"/>',
+          '<rect x="346" y="122" width="168" height="72" rx="5" fill="#c9d6a3" stroke="#8a9a6a" stroke-width="1.5"/>',
+          text(358, 152, "0.17A", 17, "start", 700), text(502, 152, "12.03V", 17, "end", 700),
+          text(358, 182, "2.0W", 17, "start", 700), text(502, 182, "6.0Wh", 17, "end", 700, "#d93a3a"),
+          f'<rect x="440" y="164" width="70" height="25" rx="4" fill="none" stroke="#d93a3a" stroke-width="2"/>',
+          text(430, 224, "DC 電力計", 14, "middle", 700, "#ffffff"),
+          text(260, 136, "SOURCE", 13, "middle", 700), text(600, 136, "LOAD", 13, "middle", 700),
+          text(430, 84, "3時間たったら、Wh を読む", 13, "middle", 700, "#d93a3a")]
+    b += ['<rect x="686" y="160" width="20" height="20" rx="3" fill="#8a8f98"/>', line(706, 170, 734, 170, "#8a8f98", 2),
+          '<path d="M728 163 L740 170 L728 177 z" fill="#8a8f98"/>',
+          '<rect x="744" y="128" width="92" height="84" rx="8" fill="#e8ebef" stroke="#8a8f98" stroke-width="1.5"/>',
+          text(790, 166, "装置の", 13, "middle", 700), text(790, 184, "DC ジャック", 13, "middle", 700)]
+    return svg(860, 276, "電力計を、AC アダプターと装置の間にはさむ", b)
+
+
 def main():
-    figs = {"aim-wiring": aim_wiring, "ai-wiring": ai_wiring, "mount": mount, "crow-size": crow_size}
+    figs = {"aim-wiring": aim_wiring, "ai-wiring": ai_wiring, "mount": mount, "crow-size": crow_size, "watt-wiring": watt_wiring}
     for name, make in figs.items():
         (OUT / f"{name}.svg").write_text(make())
     print("・".join(f"{n}.svg" for n in figs), "を作りました")

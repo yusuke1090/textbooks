@@ -64,6 +64,7 @@ Decide on one home for testing. The balcony tests and the AI camera's photo coll
 | [buy:cap470] | Electrolytic capacitor 470 µF 16 V | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E9%9B%BB%E8%A7%A3%E3%82%B3%E3%83%B3%E3%83%87%E3%83%B3%E3%82%B5+470uF+16V) · [AliExpress](https://www.aliexpress.com/w/wholesale-470uf-16v-electrolytic-capacitor.html) | Between the 5 V + and − rails. Smooths the voltage dip when the servos start moving |
 | [buy:jumper-mm] | Jumper wires | About 15 male–male | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%82%AA%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-male.html) | For the servo connectors (female) and the screw terminals |
 | [buy:tester] | Multimeter | 1 | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%87%E3%82%B8%E3%82%BF%E3%83%AB+%E3%83%86%E3%82%B9%E3%82%BF%E3%83%BC) · [AliExpress](https://www.aliexpress.com/w/wholesale-digital-multimeter.html) | To set the step-down module's voltage (Chapter 2) |
+| [buy:wattmeter] | DC watt meter (the kind with SOURCE and LOAD wires), plus a DC jack and a DC plug with screw terminals | 1 set | [Amazon](https://www.amazon.co.jp/s?k=DC+%E3%83%AF%E3%83%83%E3%83%88%E3%83%A1%E3%83%BC%E3%82%BF%E3%83%BC+60V+100A) · [AliExpress](https://www.aliexpress.com/w/wholesale-dc-watt-meter-60v-100a.html) | To measure the energy used in a day ("Measuring the energy used"). Not needed if you will never use solar. About 2,000 yen |
 
 ![Servo motor (the photo is the small SG90; the DS3218 is bigger, 40×20×40 mm, with the same three wires)](images/h-servo.jpg)
 
@@ -1114,6 +1115,30 @@ spray pan 80 tilt 95
 | No `crow …` appears when a crow comes | It is far away and small, or dark. Make `SCORE` smaller (50, for example). Add crow photos taken on the balcony and train again |
 | `It hung, so it restarted` appears | The Pico stopped for more than 3 seconds and the watchdog restarted it. Check that the AI camera's wires (pins 16, 17 and 38) have not worked loose |
 
+### Measuring the energy used
+
+[role:hw]
+
+Where there is no mains socket, it runs on a solar panel and a battery. To choose their size, measure the energy it uses in a day (**Wh**: watts × hours). Put a **DC watt meter**, which keeps adding up the energy, between the AC adapter and the unit. If you will only ever use a mains socket, you can skip this.
+
+![How to connect the watt meter](images/en/watt-wiring.svg)
+
+1. Unplug the AC adapter from the socket, and unplug the Pico's USB too (if power also comes in by USB, the reading is too low)
+2. Fix the meter's red SOURCE wire to + and the black one to − on the new DC jack. Fix the red LOAD wire to + and the black one to − on the DC plug. If the wires are too thick to fit, cut away a few of the fine strands at the end
+3. Put the AC adapter's plug into the new jack, and the plug on the LOAD side into the unit's DC jack
+4. Put the printed crow away and plug the adapter into the socket. The screen shows about 12 V, and 10 seconds later it starts guarding
+5. Leave it running for 3 hours and read the **Wh** figure. Multiply by **8** for a full day of guarding
+
+| Wh in 3 hours | In a day | What it means |
+| --- | --- | --- |
+| Up to 7.5 | Up to 60 Wh | A 50 W panel and a 12 V 20 Ah battery are enough |
+| 7.5–12 | 60–100 Wh | Use a 100 W panel |
+| More than 12 | More than 100 Wh | Too much. Unplug both servo connectors and measure again. If it drops a lot, cut the servos' power while the head is still |
+| Stays at 0.0 | — | SOURCE and LOAD are the wrong way round. Unplug at once and swap them |
+
+- This does not include spraying. Even 100 sprays a day with a 60 W pump that reaches 10 m use only about 5 Wh
+- The panel and battery sizes in the table are calculated from 19 years of sunlight data for Kyoto, Maizuru, Niigata and Obihiro (panel facing south at 60°, without shade or snow). They have not been checked with real parts yet
+
 ### When you want to change things
 
 | What you want to change | What to edit |
@@ -1196,7 +1221,7 @@ The shape in this appendix is for checking how it works on your own balcony. To 
 | Head case | [role:hw] | A waterproof box with a clear lid (IP65) | The window comes off for wiping, and is glass or a hard-coated sheet that does not scratch easily. The cable leaves downwards through a cable gland, and there is a vent |
 | Pan-tilt | [role:hw] | DS3218 waterproof servos | Stepper motors with quiet drivers. Little wears out, and they are less likely to startle cows (waterproof servos wear out their gears) |
 | Water | [role:hw] | PET bottle, pump and valve (can also try tap water) | Works with either a water supply or a tank. The unit always sprays through a solenoid valve, and a water supply connects straight to it (no pump, so it lasts longer). Where there is no water supply, a tank-and-pump set connects in its place (the pump runs only when spraying). The program is the same for both. Drain the water after spraying so it does not freeze. A rotary joint where the head turns, so the hose does not crack from bending |
-| Power | [role:hw] | A 12 V cable from an AC adapter indoors | A waterproof power supply with the PSE mark, from the barn's 100 V. Keep the supply and the 100 V wires out of the cows' reach and send only 12 V to the unit. The fuse goes at the supply end |
+| Power | [role:hw] | A 12 V cable from an AC adapter indoors | A PSE-marked AC adapter where there is a mains socket (100 V), or a solar panel and battery where there is not. The unit runs on the same 12 V either way. Keep the adapter or battery out of the cows' reach, with the fuse at that end. Charging below 0 °C damages the battery, so choose a lithium iron phosphate one with protection that stops charging in the cold |
 | Circuit | [role:hw] | Breadboard | One circuit board (drawn in KiCad), with a fuse, protection against wiring the power backwards, and waterproof connectors. A vent in the box (against condensation) and a coating on the board (against rust) |
 | Setting the aim | [role:sw] | PC Serial Monitor | A phone screen or buttons |
 | What you can see | [role:both] | Serial Monitor | A lamp showing whether it is working (green, red), and a button to press for "stop for 1 hour" when working nearby |
@@ -1216,7 +1241,7 @@ Even when making it cheaper, do not cut the fuse, the PSE-marked power supply, t
 - Connect the AI camera to the Pico with the SDA and SCL on the XIAO holes (3.3 V), not the Grove socket (5 V)
 - It stands outdoors, so hang the pan-tilt below the Pico box, which is its roof, and also use waterproof boxes (IP65), cable glands and waterproof servos, and gather the wires and hose into one conduit. After drilling, pour water on the boxes and check them before putting the parts in
 - Spray only inside your own balcony, and limit the head's range in the program
-- To make it a product, change to brackets for barn posts, one cover, a long-lasting pan-tilt (stepper motors), a solenoid valve that works with a water supply or a tank, a box that does not collect condensation, a circuit board and setting the aim from a phone. Keep the NPU board for the AI to lower the cost
+- To make it a product, change to brackets for barn posts, one cover, a long-lasting pan-tilt (stepper motors), a solenoid valve that works with a water supply or a tank, power from a mains socket or the sun, a box that does not collect condensation, a circuit board and setting the aim from a phone. Keep the NPU board for the AI to lower the cost
 
 ## Exercises
 
@@ -1257,7 +1282,11 @@ Q: On guard, which of the XIAO holes does the AI camera's power go into?
 A: 5V | the 5V hole | 5V hole
 E: The red wire brings 5 V from inside the box to the "5V" hole. USB-C is used only when you connect to the PC to collect photos or send the model.
 
-Q: Do you make the holes for the cables (cable glands) in the lid or in the side of the box?
-A: side | the side | in the side
-E: Rain collects on the lid, so make them in the side. If a cable hangs below the gland once before it goes in, water running along it does not get into the box.
+Q: Do you make the holes for the cables (cable glands) in the lid or in the bottom of the Pico box?
+A: bottom | the bottom | in the bottom
+E: Rain collects on the lid, so make them in the bottom, where no rain falls. If a cable hangs below the gland once before it goes in, water running along it does not get into the box.
+
+Q: After 3 hours of guarding, the watt meter shows 6 Wh. How many Wh is that in a day?
+A: 48 | 48Wh | 48 Wh
+E: A day is 8 times 3 hours, so 6 × 8 = 48 Wh. Up to 60 Wh, a 50 W panel and a 12 V 20 Ah battery are enough by calculation.
 ```
