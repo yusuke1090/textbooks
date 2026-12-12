@@ -57,8 +57,8 @@ Double-click ① `crow_shots` and open the ② "Data" tab. If the ④ `pan`, `ti
 
 | Tab | What you see |
 | --- | --- |
-| Properties | Column names, types and whether they may be empty (the same as `\d` in Chapter 3) |
-| Data | The rows, laid out like Excel |
+| Properties | Column names, types and whether they may be empty (the same as `\d` in Chapter 3). "Constraints" below shows the primary key, and "Foreign Keys" what it points to (Chapter 7) |
+| Data | The rows, laid out like Excel. Columns with a gold key mark by their name are the primary key |
 | Diagram | A diagram of this table and the tables linked to it (Chapter 7) |
 
 ## Typing SQL

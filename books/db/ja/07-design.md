@@ -30,6 +30,9 @@
 | `farms`・`devices` | `id` | `uuid` | `3f2a…` のような、世界で重ならない番号。機器の側でも作れて、番号から数を推し量られない |
 | `crow_detections` など | `id` | `bigint generated always as identity` | 1、2、3 … と自動で増える番号。たくさん入るできごとに向く |
 | `cow_hourly` | `(farm_id, cow_no, hour_start)` | 3つの列の組 | 「牧場・牛・時間」で1行に決まる。送り直しても重ならない（6章の upsert） |
+| `farm_members` | `(farm_id, user_id)` | 2つの列の組 | 同じ牧場に同じ人を2回入れない |
+
+どの列が主キーで、どこを指すかは、`database` のリポジトリの `db/migrations` のファイル（`primary key`・`references`）が元です。DBeaver は、それを流したあとのデータベースを見せています（4章の「プロパティ」→「制約」「外部キー」と「図」）。
 
 試しのデータの牧場の番号 `00000000-0000-0000-0000-000000000001` は、見やすいように作った uuid です。本物は `gen_random_uuid()` で自動で作ります。
 

@@ -30,6 +30,9 @@ A **primary key** is the column that picks out exactly one row in a table. The s
 | `farms`, `devices` | `id` | `uuid` | A number like `3f2a…` that never clashes anywhere in the world. Devices can make it themselves, and it gives away nothing about how many there are |
 | `crow_detections` and so on | `id` | `bigint generated always as identity` | A number that goes up automatically: 1, 2, 3 … Suits events that arrive in large numbers |
 | `cow_hourly` | `(farm_id, cow_no, hour_start)` | A set of three columns | "Farm, cow, hour" picks out one row, so re-sending does not duplicate it (the upsert in Chapter 6) |
+| `farm_members` | `(farm_id, user_id)` | A set of two columns | The same person cannot be added to the same farm twice |
+
+Which columns are primary keys and what they point to comes from the files in `db/migrations` in the `database` repository (`primary key`, `references`). DBeaver shows the database after those files have been run ("Properties" → "Constraints", "Foreign Keys" and "Diagram" in Chapter 4).
 
 The sample farm's number `00000000-0000-0000-0000-000000000001` is a uuid made easy to read on purpose. Real ones are made automatically with `gen_random_uuid()`.
 
