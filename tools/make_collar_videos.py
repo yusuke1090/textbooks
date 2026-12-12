@@ -4,7 +4,7 @@
     .venv/bin/python tools/make_collar_videos.py [名前 …]                 # 動画を作る
     .venv/bin/python tools/make_collar_videos.py --still フォルダ 名前 5 20   # その秒のコマを PNG にして見る
 
-- imu-wiring     IMU の板（7本足）だけ: ＋・− の列 → 3V3・GND → テスターで確かめる → SDA・SCL → CS・SDO → imucheck
+- imu-wiring     IMU の板（7本足）をブレッドボードのピコにオス-メスの線で: 3V3・GND → テスターで確かめる → SCL・SDA → CS・SDO → imucheck
 - collar-wiring  首輪（第1段）: ＋・− の列 → GY-521 → 確かめる → microSD → 確かめる → 電池 → 記録を確かめる
 - rak-wiring     RAK3172（第2段。首輪のピコも基地局の Pico 2 W も同じ）: アンテナ → 電源 → たすきの UART → RST → rak_check
 
@@ -55,7 +55,7 @@ def wires_at(st, t, wires, step_of, checks, gap=0.35):
         k = count.get(name, 0)
         count[name] = k + 1
         q = st.p(t, step, 0.8, gap * k)
-        d = path_d(pts)
+        d = pts if isinstance(pts, str) else path_d(pts)
         w = draw_path(d, "#ffffff", q, 8) + draw_path(d, color, q, 3)
         b += group(w, opacity=DONE) if step < i and i not in checks else w
     return b
@@ -83,34 +83,41 @@ def usb_state(st, t, checks):
 
 
 # ---------------------------------------------------------------- IMU の板だけ（7本足）
-IS, IX, IY = 0.66, 22, 40                      # 配線図（800×470）を縮めて、左に置く
+IS, IX, IY = 0.6, 14, 2                        # 図（760×660）を縮めて、左に置く
+
+
+def usb_right(ux, x=702, y=260):
+    """ピコの右に差す USB のケーブル。ux だけ右に離れる（0 で差さっている）"""
+    x += 18 + ux
+    return [f'<rect x="{x:.1f}" y="{y - 9}" width="26" height="18" rx="2" fill="#3a3f47"/>',
+            f'<line x1="{x + 26:.1f}" y1="{y}" x2="{x + 300:.1f}" y2="{y}" stroke="#3a3f47" stroke-width="7"/>']
 
 
 def imu_wiring():
-    parts, wires, extra, dots = imu_layout()
-    st = Steps([("IMU の板だけをピコにつなぐ。1つつなぐたびに確かめる", 3.5),
-                ("① USB を外す。36番（3V3）→ ＋ の列、38番（GND）→ − の列", 5),
-                ("② 板の 3V3 → ＋ の列、GND → − の列", 4.5),
+    parts, wires, extra, ends = imu_layout()
+    st = Steps([("IMU の板を、ブレッドボードのピコに線でつなぐ。1つつなぐたびに確かめる", 3.5),
+                ("USB を外す。3V3 → 36番の列の i、GND → 38番の列の i", 5),
                 ("USB をつなぎ、テスターで板の 3V3 と GND の間を測る。3.3V くらいなら成功", 6),
-                ("③ USB を外す。SDA → 6番（GP4）、SCL → 7番（GP5）", 5),
-                ("④ CS → ＋ の列（I2C で話す）、SDO → − の列（アドレスが決まる）", 5.5),
+                ("USB を外す。SCL → 7番の列の a、SDA → 6番の列の a", 5.5),
+                ("CS → 36番の列の j（I2C で話す）、SDO → 38番の列の j（住所が決まる）", 6),
                 ("USB をつないで imucheck を書き込む。チップの名前が出て、z が 1.00 くらいなら成功", 7.5)])
-    step_of = {"bus": 1, "pwr": 2, "i2c": 4, "sel": 5}
-    checks = {3, 6}
-    out = {6: [(0.6, "I2C をさがしています…", GRAY), (1.2, "  0x6A に返事あり", WHITE), (1.8, "  → LSM6DS3TR-C か LSM6DSL", GREEN),
-               (3.0, "加速度 x=+0.01 y=-0.02 z=+1.00", WHITE), (3.8, "加速度 x=+0.02 y=-0.01 z=+1.00", WHITE)]}
+    step_of = {"pwr": 1, "i2c": 3, "sel": 4}
+    checks = {2, 5}
+    out = [(0.6, "I2C をさがしています…", GRAY), (1.2, "  0x6A に返事あり", WHITE), (1.8, "  → LSM6DS3TR-C か LSM6DSL", GREEN),
+           (3.0, "加速度 x=+0.01 y=-0.02 z=+1.00", WHITE), (3.8, "加速度 x=+0.02 y=-0.01 z=+1.00", WHITE)]
 
     def f(t):
         i = st.index(t)
         b = list(parts)
         b += wires_at(st, t, wires, step_of, checks)
-        for (x, y), color, name in dots:
-            b += shown_at(st, t, [f'<circle cx="{x}" cy="{y}" r="5" fill="{color}"/>'], step_of[name], checks, 0.8)
-        b += shown_at(st, t, extra["rails"], 1, checks, 0.6)
-        b += usb(usb_state(st, t, checks), 30, 260)
+        for (x, y), color, name in ends:
+            b += shown_at(st, t, [f'<circle cx="{x}" cy="{y}" r="4.5" fill="{color}" stroke="#ffffff" stroke-width="1.5"/>'],
+                          step_of[name], checks, 0.8)
+        b += extra["note"]
+        b += usb_right(usb_state(st, t, checks))
         body = group(b, IX, IY, extra=f" scale({IS})")
-        if i in out:
-            ml = lines_at(st, t, i, out[i])
+        if i == 5:
+            ml = lines_at(st, t, i, out)
             if ml:
                 body += monitor(ml, 556, 14, 236)
         return frame(body, st.caption(t))

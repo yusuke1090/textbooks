@@ -88,34 +88,38 @@ Before building the collar, connect only the IMU board to the Pico and check tha
 
 ![The IMU board (7 pins, printed side). The chip is on the back](images/imu-board.jpg)
 
-You need a Pico, the IMU board, a breadboard, 8 jumper wires, a USB cable and a multimeter. If the board has no pins yet, solder a pin header on first (Chapter 2).
+You need a Pico, the IMU board, a breadboard, 6 male-to-female jumper wires (a pin on one end, a socket on the other), a USB cable and a multimeter. If the board has no pins yet, solder a pin header on first (Chapter 2).
 
 ### Connect the IMU board
 
-![Wiring the IMU board (7 pins)](images/en/imu-wiring.svg)
+![Connecting the IMU board (7 pins)](images/en/imu-wiring.svg)
 
-![Video: connecting the IMU board one wire at a time and checking along the way](videos/en/imu-wiring.mp4)
+![Video: connecting the IMU board to the Pico on the breadboard one wire at a time and checking along the way](videos/en/imu-wiring.mp4)
 
-| IMU board | On a GY-521 | Pico |
-| --- | --- | --- |
-| 3V3 | VCC | + rail (from 3V3(OUT), pin 36) |
-| GND | GND | − rail (from GND, pin 38) |
-| SDA | SDA | GP4 (pin 6) |
-| SCL | SCL | GP5 (pin 7) |
-| CS | (none) | + rail |
-| SDO | (none) | − rail |
-| INT1 | INT | Leave unconnected |
+As in Chapter 10, put the Pico across the groove in columns 11 to 30 (USB on the right). Each vertical line of 5 holes is connected inside, so a wire pushed into a free hole (a/b or i/j) in the same column as a Pico pin connects to that pin.
 
-1. Unplug USB. Run one wire from pin 36 (3V3) to the breadboard's + rail and one from pin 38 (GND) to the − rail
-2. Connect the board's 3V3 to the + rail and GND to the − rail
+Do not push the IMU board into the breadboard; connect it with male-to-female wires (socket end on the board's pin, pin end in a hole). The spacing between the board's two rows of pins may not match the breadboard holes. With wires, you can also hold the board and tilt or turn it while you test.
+
+| IMU board | On a GY-521 | Pico pin | Hole |
+| --- | --- | --- | --- |
+| 3V3 | VCC | 3V3(OUT) (pin 36) | Column 26, row i |
+| GND | GND | GND (pin 38) | Column 28, row i |
+| SCL | SCL | GP5 (pin 7) | Column 24, row a |
+| SDA | SDA | GP4 (pin 6) | Column 25, row a |
+| CS | (none) | 3V3(OUT) (pin 36) | Column 26, row j |
+| SDO | (none) | GND (pin 38) | Column 28, row j |
+| INT1 | INT | Leave unconnected | — |
+
+1. Put the Pico into the breadboard across the groove (columns 11 to 30, USB on the right; Chapter 10)
+2. Unplug USB. Connect the board's 3V3 to column 26 row i, and GND to column 28 row i (the same columns as pins 36 and 38)
 3. Plug in USB, set the multimeter to DC volts (V⎓) and measure between the board's 3V3 and GND pins. **About 3.3 V** means success
-4. Unplug USB. Connect the board's SDA to GP4 (pin 6) and SCL to GP5 (pin 7)
-5. Connect the board's CS to the + rail and SDO to the − rail
+4. Unplug USB. Connect the board's SCL to column 24 row a, and SDA to column 25 row a (the same columns as pins 7 and 6)
+5. Connect the board's CS to column 26 row j, and SDO to column 28 row j
 
 | Voltage in step 3 | Cause and fix |
 | --- | --- |
-| 0 V | A wire to the + and − rails, or to the board's 3V3 or GND, is loose |
-| About 5 V | You used pin 40 (VBUS) instead of pin 36. Unplug USB at once and fix it |
+| 0 V | A wire is loose, or is in a different column from the Pico pin. Check it is in a yellow column in the figure |
+| About 5 V | It is in column 30 (the column of pin 40, VBUS) instead of column 26. Unplug USB at once and fix it |
 
 | Connection | Meaning |
 | --- | --- |
@@ -1967,9 +1971,9 @@ Even when cutting costs, keep the waterproofing, stainless screws, a lead-free w
 ## Exercises
 
 ```quiz
-Q: To make the 7-pin IMU board talk I2C, where does CS go?
-A: + rail | 3.3V | 3V3 | pin 36 | plus rail | 3V3(OUT)
-E: With CS at 3.3 V it talks I2C. SDO goes to the − rail (GND) and sets the I2C address.
+Q: To make the 7-pin IMU board talk I2C, the column of which Pico pin number does CS go to?
+A: 36 | pin 36 | 3V3(OUT)
+E: Pin 36 is 3V3(OUT). With CS at 3.3 V it talks I2C. SDO goes to the column of pin 38 (GND) and sets the I2C address.
 
 Q: What is the register called in which an IMU chip keeps its own name number?
 A: WHO_AM_I | whoami | who am i

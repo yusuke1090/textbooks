@@ -111,59 +111,58 @@ def collar_layout():
 
 # ---------------------------------------------------------------- IMU の板だけ（7本足）
 IMU_BOARD = "#14532d"
+SCL_C = "#2f6fde"                           # SCL は青（SDA の緑と見分ける）
 
 
 def imu_layout():
-    """IMU の板（7本足・字の面）だけをピコにつなぐ配線図の部品と線（動画でも使う）。
-    名前: bus（ピコ → ＋・− の列）、pwr（3V3・GND）、i2c（SDA・SCL）、sel（CS・SDO）"""
-    parts, wires, dots = [], [], []
-    px, bus_v, bus_g = 200, 250, 272
-    y_v, y_g = 80, 106
-    bx, by, bw, bh = 470, 140, 210, 180     # 板（字の面）
-    rows = [by + 34 + 38 * k for k in range(4)]
-    xl, xr = bx + 26, bx + bw - 26          # 左の列・右の列の足
-    y_sdo, y_sda, y_scl, y_cs = 352, 378, 404, 430
-    y_end = 456
-    parts += [f'<rect x="30" y="56" width="{px - 30}" height="{y_end - 56}" rx="8" fill="{PICO}"/>',
-              text(80, 270, "ピコ", 18, "middle", 700, "#ffffff")]
-    for label, y in (("3V3（36番）", y_v), ("GND（38番）", y_g), ("GP4（6番）", y_sda), ("GP5（7番）", y_scl)):
-        parts += [text(px - 10, y + 4, label, 12, "end", 700, "#ffffff"), pin_dot(px, y)]
+    """IMU の板（7本足・字の面）を、ブレッドボードのピコにオス-メスの線でつなぐ図の部品と線（動画でも使う）。
+    ピコは 11〜30列（USB を右）。板の線は、ピコの足と同じ列の空いた穴（a か i・j）に差す。
+    線は (名前, 色, path の d)。名前: pwr（3V3・GND）、i2c（SDA・SCL）、sel（CS・SDO）"""
+    from make_breadboard_figures import board, pico, X, ROW, col_of
+    holes = {"3V3": (26, "i"), "GND": (28, "i"), "CS": (26, "j"), "SDO": (28, "j"), "SCL": (24, "a"), "SDA": (25, "a")}
+    parts = board(cols=[(24, "top"), (25, "top"), (26, "bottom"), (28, "bottom")])
+    parts += pico([(7, "GP5（7番）", 0, "end"), (6, "GP4（6番）", 0, "start"),
+                   (36, "3V3(OUT)（36番）", 0, "end"), (38, "GND（38番）", 1, "end")], name_dx=-90)
+    bx, by, bw, bh = 60, 486, 170, 132          # 板（ブレッドボードの外）
+    rows = [by + 28 + 26 * k for k in range(4)]
+    xl, xr = bx + 20, bx + bw - 20
     parts += [f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="6" fill="{IMU_BOARD}"/>',
-              text(bx + bw / 2, by - 12, "IMU の板（字の面）", 13, "middle", 700)]
+              text(bx + bw / 2, by + bh + 20, "IMU の板（字の面）", 12, "middle", 700)]
+    pins = {}
     for name, y in zip(("3V3", "GND", "INT1"), rows):
-        parts += [pin_dot(xl, y), text(xl + 14, y + 4, name, 12, "start", 700, "#ffffff")]
+        parts += [pin_dot(xl, y), text(xl + 12, y + 4, name, 11, "start", 700, "#ffffff")]
+        pins[name] = (xl, y)
     for name, y in zip(("CS", "SCL", "SDA", "SDO"), rows):
-        parts += [pin_dot(xr, y), text(xr - 14, y + 4, name, 12, "end", 700, "#ffffff")]
-    parts.append(text(bx + bw / 2, by + bh + 20, "INT1 はつながない", 11, "middle", 400, SUB))
-    # ピコの 3.3V と GND を、＋ と − の列へ
-    wires.append(("bus", POWER, [(px + 6, y_v), (bus_v, y_v), (bus_v, y_end - 6)]))
-    wires.append(("bus", GND, [(px + 6, y_g), (bus_g, y_g), (bus_g, y_end - 6)]))
-    rails = [text(bus_v - 5, 68, "＋の列", 11, "end", 700, POWER), text(bus_g + 5, 96, "−の列", 11, "start", 700, GND)]
-    # 左の列: 3V3 → ＋、GND → −
-    wires.append(("pwr", POWER, [(bus_v, rows[0]), (xl - 6, rows[0])]))
-    wires.append(("pwr", GND, [(bus_g, rows[1]), (xl - 6, rows[1])]))
-    dots += [((bus_v, rows[0]), POWER, "pwr"), ((bus_g, rows[1]), GND, "pwr")]
-    # 右の列: 板の右へ出して下を回る（上の足ほど外を回り、下を通る）
-    def around(row, k, y, to_x):
-        x = bx + bw + 24 + 18 * k
-        return [(xr + 6, row), (x, row), (x, y), (to_x, y)]
-    wires.append(("i2c", I2C, around(rows[2], 1, y_sda, px + 6)))
-    wires.append(("i2c", I2C, around(rows[1], 2, y_scl, px + 6)))
-    wires.append(("sel", POWER, around(rows[0], 3, y_cs, bus_v)))
-    wires.append(("sel", GND, around(rows[3], 0, y_sdo, bus_g)))
-    dots += [((bus_v, y_cs), POWER, "sel"), ((bus_g, y_sdo), GND, "sel")]
-    return parts, wires, {"rails": rails}, dots
+        parts += [pin_dot(xr, y), text(xr - 12, y + 4, name, 11, "end", 700, "#ffffff")]
+        pins[name] = (xr, y)
+    hole = {k: (X(c), ROW[r]) for k, (c, r) in holes.items()}
+
+    def curve(a, c1, c2, b):
+        return f"M{a[0]} {a[1]} C{c1[0]} {c1[1]} {c2[0]} {c2[1]} {b[0]} {b[1]}"
+    wires = [("pwr", POWER, curve(pins["3V3"], (bx - 30, 470), (X(26), 470), hole["3V3"])),
+             ("pwr", GND, curve(pins["GND"], (bx - 50, 540), (bx - 50, 440), hole["GND"])),
+             ("i2c", SCL_C, curve(pins["SCL"], (300, 534), (268, 300), (270, 140)) +
+              " C272 126 550 124 550 " + str(ROW["a"])),
+             ("i2c", I2C, curve(pins["SDA"], (300, 560), (252, 300), (254, 122)) +
+              " C256 108 570 106 570 " + str(ROW["a"])),
+             ("sel", POWER, curve(pins["CS"], (300, 500), (X(26), 460), hole["CS"])),
+             ("sel", GND, curve(pins["SDO"], (450, 620), (X(28) + 10, 470), hole["SDO"]))]
+    note = text(250, by + bh + 20, "メスを板の足に、オスを黄色の列の穴に差す。INT1 はつながない", 11, "start", 400, SUB)
+    ends = [(pins[k], c, n) for k, c, n in (("3V3", POWER, "pwr"), ("GND", GND, "pwr"), ("SCL", SCL_C, "i2c"),
+                                            ("SDA", I2C, "i2c"), ("CS", POWER, "sel"), ("SDO", GND, "sel"))]
+    ends += [(hole[k], c, n) for k, c, n in (("3V3", POWER, "pwr"), ("GND", GND, "pwr"), ("SCL", SCL_C, "i2c"),
+                                             ("SDA", I2C, "i2c"), ("CS", POWER, "sel"), ("SDO", GND, "sel"))]
+    return parts, wires, {"note": [note]}, ends
 
 
 def imu_wiring():
-    parts, wires, extra, dots = imu_layout()
+    parts, wires, extra, ends = imu_layout()
     b = list(parts)
-    for _, color, pts in wires:
-        b += halo(path_d(pts), color)
-    for (x, y), color, _ in dots:
-        b.append(f'<circle cx="{x}" cy="{y}" r="5" fill="{color}"/>')
-    b += extra["rails"]
-    return svg(800, 470, "IMU の板（7本足）の配線", b)
+    for _, color, d in wires:
+        b += halo(d, color)
+    b += [f'<circle cx="{x}" cy="{y}" r="4.5" fill="{color}" stroke="#ffffff" stroke-width="1.5"/>' for (x, y), color, _ in ends]
+    b += extra["note"]
+    return svg(760, 660, "IMU の板（7本足）のつなぎ方", b)
 
 
 def collar_wiring():
