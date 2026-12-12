@@ -47,7 +47,7 @@ If you go over, this happens. No data is deleted.
 ## 1. Sign up and create a project
 
 1. On [neon.com](https://neon.com), press "Sign up" and sign in with a Google or GitHub account (a GitHub organization account cannot sign in)
-2. Answer the first-time questions. Use the company name (such as `Makini`) for the organization, choose "Work" for what you will use it for, and "Not now" for inviting your team (invite them after the tables and real data are in). Do not use the screen that shows a prompt for an AI
+2. Answer the first-time questions. Use the company name (such as `Makini`) for the organization, choose "Work" for what you will use it for, and "Not now" for inviting your team (invite them after the tables and real data are in). Do not use the screen that shows a prompt for an AI; go on to Neon's screens with "My app is connected" below it
 3. If you create a project in those questions, **it is made with Postgres 18 without asking the version**. When asked for a project name, skip it with "I don't need a project yet", or delete the one made with "Settings" → "Delete project"
 4. Press "**New project**" in the project list and choose the following
 
@@ -64,6 +64,8 @@ Press "**Connect**" on the project page to see the string for connecting.
 1. Turn **Connection pooling** **off**. It may be on at first
 2. In the "Connection string" box, copy **the whole line** that starts with `postgresql://`. Do not copy only the password
 3. Paste it at the bottom of `~/apps/database/.env`, right after `NEON_URL=`
+
+If you forgot to turn Connection pooling off and pasted a host with `-pooler` in it, delete just `-pooler` in `.env` to use the door without bundling.
 
 This dialog shows the password as it is. If you send a picture of the screen to a chat or anywhere else, make a new password with "**Reset password**" and copy it again.
 
@@ -82,6 +84,13 @@ NEON_URL=postgresql://neondb_owner:password@ep-xxx.c-5.ap-southeast-1.aws.neon.t
 Connection pooling is a door that bundles connections when many apps connect at once (its name has `-pooler` in it). dbmate and psql open only one connection, so use the door without bundling.
 
 ## 3. Check that it connects
+
+On a PC where you got the repository earlier, update it first (the Neon tools were added later).
+
+```bash
+cd ~/apps/database
+git pull
+```
 
 `compose.yaml` has two tools for Neon. They connect to `NEON_URL` in `.env`.
 
@@ -226,10 +235,15 @@ The output looks the same as in Chapter 11. `COMMIT` at the end means success, a
 ## 7. Invite your partner
 
 1. In Neon, press the organization name at the top left → "**People**" → "**Invite member**"
-2. Enter your partner's email address and send
+2. Enter your partner's email address, set the role to **Admin**, and send. With both of you as admins, nothing is stuck when one of you is away
 3. Your partner makes a Neon account from the email and signs in. Seeing the `farm` project means success
 
 People you invite can open the Connect dialog themselves and see the password. You never have to send the password by email or chat.
+
+Your partner only needs to do these two things. Steps 1 and 3 to 6 are already done.
+
+- To look in DBeaver: do step 8
+- To use `neon` and `dbmate-neon` from their own PC: get the `database` repository (Chapter 3) and, as in step 2, write `NEON_URL=` in their own `.env`. Choose `farm` for "Database" in the Connect dialog
 
 ## 8. Connect from DBeaver
 

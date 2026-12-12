@@ -47,7 +47,7 @@ Neon は、インターネットの上で PostgreSQL を動かしてくれるサ
 ## 1. 登録して、プロジェクトを作る
 
 1. [neon.com](https://neon.com) で「Sign up」を押し、Google か GitHub のアカウントで入る（GitHub の組織のアカウントでは入れない）
-2. はじめての案内に答える。組織の名前は会社の名前（`Makini` など）、使い道は「Work」、仲間を招くのは「Not now」（表と本物を入れてから招く）。AI に渡す文（prompt）が出る画面は使わない
+2. はじめての案内に答える。組織の名前は会社の名前（`Makini` など）、使い道は「Work」、仲間を招くのは「Not now」（表と本物を入れてから招く）。AI に渡す文（prompt）が出る画面は使わず、下の「My app is connected」で Neon の画面に進む
 3. 案内でプロジェクトを作ると、**Postgres の版を聞かれずに 18 になります**。プロジェクトの名前を聞かれたら「I don't need a project yet」で飛ばすか、できたものを「Settings」→「Delete project」で消す
 4. プロジェクトの一覧の「**New project**」を押して、次のように決める
 
@@ -64,6 +64,8 @@ Neon は、インターネットの上で PostgreSQL を動かしてくれるサ
 1. 「**Connection pooling**」を**切る**（オフにする）。最初はオンになっていることがある
 2. 「Connection string」の枠の、`postgresql://` で始まる**1行を全部**コピーする。パスワードだけをコピーしない
 3. `~/apps/database/.env` の一番下に、`NEON_URL=` に続けて貼る
+
+Connection pooling を切り忘れて、ホストに `-pooler` が付いたまま貼ったときは、`.env` の `-pooler` だけを消せば、まとめない口になります。
 
 この画面にはパスワードがそのまま出ます。画面の写真をチャットなどに送ってしまったら、「**Reset password**」で新しいパスワードにして、コピーし直します。
 
@@ -82,6 +84,13 @@ NEON_URL=postgresql://neondb_owner:パスワード@ep-○○○.c-5.ap-southeast
 Connection pooling は、たくさんのアプリが同時につなぐときに、つなぎ方をまとめる口です（名前に `-pooler` が付く）。dbmate や psql は1本しかつながないので、まとめない口を使います。
 
 ## 3. つながるか確かめる
+
+リポジトリを前から取ってある PC では、先に最新にします（Neon の道具は、あとから足したため）。
+
+```bash
+cd ~/apps/database
+git pull
+```
 
 `compose.yaml` には、Neon 用の道具が2つあります。`.env` の `NEON_URL` につなぎます。
 
@@ -226,10 +235,15 @@ docker compose run --rm -T neon -v ON_ERROR_STOP=1 -v farm=牧場の番号 < db/
 ## 7. 仲間を招く
 
 1. Neon の画面の左上の組織の名前 →「**People**」→「**Invite member**」
-2. 仲間のメールアドレスを入れて送る
+2. 仲間のメールアドレスを入れ、役割（Role）を **Admin** にして送る。2人とも管理者なら、1人がいなくても困らない
 3. 仲間は、届いたメールから Neon のアカウントを作って入る。プロジェクト `farm` が見えれば成功
 
 招いた人は、自分で Connect の画面を開いて、パスワードを見られます。パスワードをメールやチャットで送らずにすみます。
+
+仲間がすることは、次の2つだけです。1 と 3〜6 は、もう済んでいるのでいりません。
+
+- DBeaver で見る: 8 をする
+- 自分の PC から `neon`・`dbmate-neon` を使う: `database` のリポジトリを取って（3章）、2 と同じように自分の `.env` に `NEON_URL=` を書く。Connect の画面の「Database」は `farm` を選ぶ
 
 ## 8. DBeaver でつなぐ
 
