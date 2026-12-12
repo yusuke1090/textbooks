@@ -33,10 +33,10 @@ AI カメラ          カラスと人を見分け、写真の中の場所を出�
 | 担当 | 作る物 | 買う物 |
 | --- | --- | --- |
 | [role:hw] | 首振りと水の回路、AI カメラの配線と頭のケース、防水、手すりへの取り付け | 用意するもの（全部）、AI カメラの買う物のうちピンヘッダー・ジャンパーワイヤー・頭のケース |
-| [role:sw] | カラスを見分ける AI（写真を集めて学習し、AI カメラに入れる） | AI カメラとカメラ、USB-C のケーブル |
+| [role:sw] | カラスを見分ける AI（公開の写真で学習し、AI カメラに入れる） | AI カメラとカメラ、USB-C のケーブル |
 | [role:both] | ピコのプログラム（どちらが書くかは2人で決める）。ねらいを合わせて見張らせる | — |
 
-試す家は1つに決めます。ベランダでの試しも AI カメラの写真集めもそこでするので、ハード担当は作った物をその家へ持っていきます。
+試す家は1つに決めます。ベランダでの試しはそこでするので、ハード担当は作った物をその家へ持っていきます。
 
 ## 用意するもの
 
@@ -361,7 +361,7 @@ DS3218 は力が強いので、電源を入れている間は、台の間に指�
 | [buy:grove-ai] | Grove Vision AI Module V2 | 1個 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=Grove+Vision+AI+Module+V2) · [AliExpress](https://ja.aliexpress.com/w/wholesale-grove-vision-ai-v2.html) | Seeed の AI カメラの基板（カメラは別）。2,500〜3,500円くらい（スイッチサイエンスなど） |
 | [buy:ov5647] | OV5647-62 FOV のカメラ（ラズパイ用） | 1個 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=OV5647+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A9%E3%82%BA%E3%83%91%E3%82%A4+62%E5%BA%A6) · [AliExpress](https://ja.aliexpress.com/w/wholesale-ov5647-62-fov-camera.html) | 帯の線でつなぐカメラ。Seeed で 8ドルくらい |
 | [buy:header] | ピンヘッダー（1列・7本） | 2本 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://ja.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | AI カメラの XIAO 用の穴に、はんだ付けする |
-| [buy:usbc] | USB-C のケーブル（データの通るもの） | 1本 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E3%83%87%E3%83%BC%E3%82%BF%E8%BB%A2%E9%80%81) · [AliExpress](https://ja.aliexpress.com/w/wholesale-usb-c-data-cable.html) | PC とつなぐとき（写真を集める・モデルを送る）だけ使う。見張らせるときの電気は、箱の中の 5V から取るので、充電器はいらない |
+| [buy:usbc] | USB-C のケーブル（データの通るもの） | 1本 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E3%83%87%E3%83%BC%E3%82%BF%E8%BB%A2%E9%80%81) · [AliExpress](https://ja.aliexpress.com/w/wholesale-usb-c-data-cable.html) | PC とつなぐとき（モデルを送る・遠さを測る）だけ使う。見張らせるときの電気は、箱の中の 5V から取るので、充電器はいらない |
 | [buy:jumper-mf] | オス-メスのジャンパーワイヤー | 4本 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://ja.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | 半分に切って、4芯のケーブルの両端に付ける（AI カメラの側がメス、ピコの側がオス） |
 | [buy:headcase-ip65] | 透明なふたの小さな防水の箱（**IP65**・6.3×5.8×3.5cm くらい） | 1個 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+IP65+%E9%80%8F%E6%98%8E+63x58x35) · [AliExpress](https://ja.aliexpress.com/w/wholesale-clear-cover-waterproof-box-63x58x35.html) | AI の基板とカメラを入れて、首振りの頭に付ける。カメラは透明なふた越しに見るので、レンズの穴はいらない。500〜1,000円くらい |
 
@@ -377,60 +377,29 @@ DS3218 は力が強いので、電源を入れている間は、台の間に指�
 
 Grove の4本の線の口は、使いません。この口の SDA・SCL は 5V で動くので、ピコのピンにつなぐと、ピコが壊れることがあります。XIAO 用の穴の SDA・SCL は 3.3V です。
 
-### カラスの写真を集める
+### カラスの写真を用意する
 
 [role:sw]
 
-カラスだけを見つけるモデルは、自分で学習して作ります。まず、AI カメラで写真を集めます。AI カメラを USB-C で PC につなぎ、SenseCraft AI のページは閉じておきます（同じポートは1つのソフトしか使えない）。
+カラスだけを見つけるモデルは、自分で学習して作ります。学習の写真は、[Roboflow Universe](https://universe.roboflow.com/search?q=crow) で公開されている、カラスに枠の付いた写真を使います。自分で写真を集めて枠を付けるのは、公開の写真で足りないときだけにします（「見逃した写真を足す」）。
 
-```python
-# ai_photos.py  ― 使い方: python3 ai_photos.py（止めるのは Ctrl+C）
-import base64
-import json
-import time
-from datetime import datetime
-from pathlib import Path
+| データセット | 写真 | 写っている物 |
+| --- | --- | --- |
+| [Crow](https://universe.roboflow.com/crowshooter/crow-d1qz0)（CrowShooter） | 961枚 | 木などにとまったカラス |
+| [Crow counter v2](https://universe.roboflow.com/workspace-zuexi/crow-counter-v2) | 2,593枚 | 空を飛ぶ、遠くの小さなカラス |
+| [Crow Detection](https://universe.roboflow.com/codingfdefense/crow-detection-fn08n)（codingFdefense） | 752枚 | カラス・ハト・スズメ |
+| [People Detection](https://universe.roboflow.com/leo-ueno/people-detection-o4rdr) | 7,261枚 | 人（ほかに車なども） |
 
-import serial                       # 2章で apt で入れた pyserial
+写真の数は 2026年12月のものです。ハトやスズメの写真も入れるのは、カラスでない鳥を `crow` とまちがえないためです（枠は消して、カラスのいない写真として学ぶ）。人は、人がいるときに水を出さないために学びます。
 
-PORT = "/dev/ttyACM0"               # AI カメラの USB。ls /dev/ttyACM* /dev/ttyUSB* で確かめる
-EVERY = 2                           # 何秒ごとに撮るか
-OUT = Path("photos")
+4つとも **CC BY 4.0** です。作った人の名前とリンクを出せば、売る物にも使えます。
 
-OUT.mkdir(exist_ok=True)
-with serial.Serial(PORT, 921600, timeout=5) as s:
-    s.write(b"AT+BREAK\r\n")        # 見分けている途中なら止める
-    time.sleep(0.5)
-    s.reset_input_buffer()
-    while True:
-        s.write(b"AT+SAMPLE=1\r\n")  # 1枚撮って、JPEG を送ってもらう
-        image = None
-        t0 = time.time()
-        while image is None and time.time() - t0 < 5:
-            line = s.read_until(b"}\n").strip()          # 知らせは \r{…}\n の形
-            try:
-                msg = json.loads(line)
-            except ValueError:
-                continue
-            data = msg.get("data")
-            if isinstance(data, dict):
-                image = data.get("image")
-        if image:
-            name = OUT / (datetime.now().strftime("%Y%m%d-%H%M%S") + ".jpg")
-            name.write_bytes(base64.b64decode(image))
-            print(name)
-        else:
-            print("写真が来なかった")
-        time.sleep(EVERY)
-```
+1. [Roboflow](https://app.roboflow.com/) のアカウントを作る（無料）
+2. 表のリンクを開き、**Dataset** のタブで一番新しい版を選んで、**Download Dataset** を押す
+3. 形式に **YOLOv8** を選び、**Download zip to computer** を選んで **Continue** を押す。`Crow.v1i.yolov8.zip` のような名前の zip が、ダウンロードのフォルダに来る
+4. 4つの zip を、`~/dev/crow-model/datasets` に移す（フォルダは作る）
 
-ベランダのカラスの来る所に向けて動かすと、`photos/20261201-071502.jpg` のような名前で、写真が2秒ごとにたまります。カラスが写った写真を 200枚以上集めます。近くのカラスだけでなく、5m や 10m 先の小さく写ったカラスも混ぜます。カラスがなかなか来ないときは、スマホで撮ったカラスの写真も足します。自分が写った写真も混ぜておくと、「人」も学習できます。
-
-| 出たもの | 原因と直し方 |
-| --- | --- |
-| `could not open port /dev/ttyACM0` | ポートの名前が違う。`ls /dev/ttyACM* /dev/ttyUSB*` で出た名前を `PORT` に書く |
-| `Device or resource busy` | SenseCraft AI のページが開いている。閉じる |
-| `写真が来なかった` がくり返し出る | AI カメラの帯の線が抜けている。差し直して、USB-C を差し直す |
+zip は開かずに、そのまま置いておきます。
 
 ### 学習して AI カメラに入れる
 
@@ -447,34 +416,131 @@ source $HOME/.local/bin/env          # いま開いているターミナルで�
 
 `uv --version` で、`uv` と版の数が出れば成功です。
 
-1. 枠を付ける。[Label Studio](https://labelstud.io/) を `uvx --python 3.11 label-studio start` で開き（uv が別の環境に入れて動かす。ブラウザでページが開く）、Object Detection のプロジェクトを作って、ラベルを `crow` と `person` にする。写真を入れ、カラスと人を四角で囲む
-2. **Export** で **YOLO** を選んでダウンロードし、`~/dev/crow-model/data` に開く。`images`・`labels`・`classes.txt` ができる。`classes.txt` の1行めが `crow`、2行めが `person` か確かめる
-3. 同じフォルダに `data.yaml` を作る（`ユーザー名` は自分の名前）
-
-```yaml
-path: /home/ユーザー名/dev/crow-model/data
-train: images
-val: images
-names:
-  0: crow
-  1: person
-```
-
-写真が少ないうちは、学習と確かめに同じ写真を使います（確かさが実際より高く出ます）。
-
-4. Python 3.11 の環境を作って、学習する
+1. Python 3.11 の環境を作って、学習の道具を入れる
 
 ```bash
 cd ~/dev/crow-model
 uv venv --python 3.11 .venv
 source .venv/bin/activate
 uv pip install ultralytics==8.2.8 "torch<2.6" "torchvision<0.21" ethos-u-vela
+```
+
+2. 次の `make_data.py` を `~/dev/crow-model` に作り、`python3 make_data.py datasets/*.zip` と打つ。zip の写真と枠を、`crow`（0）と `person`（1）の2つのクラスにそろえて、`data` に入れる
+
+```python
+# make_data.py  ― 使い方: python3 make_data.py datasets/*.zip
+import ast
+import random
+import re
+import shutil
+import sys
+import zipfile
+from pathlib import Path
+
+CLASSES = {                         # データセットのクラスの名前 → 学習のクラスの番号
+    "crow": 0, "crows": 0,
+    "person": 1, "persons": 1, "people": 1, "human": 1, "pedestrian": 1, "pedestrians": 1,
+}
+MAX = 2000                          # 1つの zip から使う写真の数（多いと学習が長くなる）
+OUT = Path("data")
+
+
+def names_in(text):
+    """data.yaml の names を読む（['crow', 'pigeon'] の形か、0: crow を並べる形）"""
+    lines = re.split(r"^names:", text, flags=re.M)[1].splitlines()
+    if lines[0].strip():
+        return ast.literal_eval(lines[0].strip())
+    names = []
+    for line in lines[1:]:
+        if not line.startswith((" ", "-")):
+            break
+        names.append(line.split(":", 1)[-1].strip(" -'\""))
+    return names
+
+
+shutil.rmtree(OUT, ignore_errors=True)
+credits, count = [], {"train": 0, "val": 0}
+for path in map(Path, sys.argv[1:]):
+    with zipfile.ZipFile(path) as z:
+        files = z.namelist()
+        meta = next((n for n in files if n.endswith("data.yaml")), None)
+        if meta:                                        # Roboflow の zip
+            text = z.read(meta).decode()
+            names = names_in(text)
+            url = re.search(r"url:\s*(\S+)", text)
+            lic = re.search(r"license:\s*(.+)", text)
+            credits.append(f"{path.name}: {url[1] if url else '?'}  {lic[1].strip() if lic else '?'}")
+        else:                                           # Label Studio の zip（自分の写真）
+            names = z.read(next(n for n in files if n.endswith("classes.txt"))).decode().splitlines()
+        images = {(Path(n).parent.parent, Path(n).stem): n for n in files
+                  if Path(n).parent.name == "images" and Path(n).suffix.lower() in (".jpg", ".jpeg", ".png")}
+        labels = sorted(n for n in files if Path(n).parent.name == "labels" and n.endswith(".txt"))
+        random.Random(0).shuffle(labels)
+        used, boxes = 0, [0, 0]
+        for n in labels:
+            if used == MAX:
+                break
+            p = Path(n)
+            image = images.get((p.parent.parent, p.stem))
+            if image is None:
+                continue
+            rows = []
+            for line in z.read(n).decode().splitlines():
+                v = line.split()
+                if len(v) < 5:
+                    continue
+                c = CLASSES.get(names[int(v[0])].strip().lower())  # 使わないクラス（ハト・車など）の枠は消す
+                if c is None:
+                    continue
+                if len(v) > 5:                          # 多角形の枠は、囲む四角にする
+                    x, y = [float(a) for a in v[1::2]], [float(a) for a in v[2::2]]
+                    v[1:] = [(min(x) + max(x)) / 2, (min(y) + max(y)) / 2, max(x) - min(x), max(y) - min(y)]
+                rows.append(f"{c} " + " ".join(f"{float(a):.6f}" for a in v[1:5]))
+                boxes[c] += 1
+            split = "val" if p.parent.parent.name in ("valid", "test") else "train"
+            name = f"{path.stem}-{used}"
+            for kind in ("images", "labels"):
+                (OUT / split / kind).mkdir(parents=True, exist_ok=True)
+            (OUT / split / "images" / (name + Path(image).suffix.lower())).write_bytes(z.read(image))
+            (OUT / split / "labels" / (name + ".txt")).write_text("\n".join(rows) + "\n" if rows else "")
+            used += 1
+            count[split] += 1
+    print(f"{path.name}: 写真 {used}枚（カラスの枠 {boxes[0]}・人の枠 {boxes[1]}）")
+
+(OUT / "data.yaml").write_text(f"path: {OUT.resolve()}\ntrain: train/images\nval: val/images\n"
+                               "names:\n  0: crow\n  1: person\n")
+(OUT / "credits.txt").write_text("\n".join(credits) + "\n")
+print(f"data/data.yaml を作った（学習 {count['train']}枚・確かめ {count['val']}枚）")
+```
+
+うまくいくと、zip ごとに使った写真と枠の数が出ます（数は例です）。
+
+```text
+Crow.v1i.yolov8.zip: 写真 1630枚（カラスの枠 2210・人の枠 0）
+Crow-counter-v2.v2i.yolov8.zip: 写真 2000枚（カラスの枠 6532・人の枠 0）
+Crow-Detection.v3i.yolov8.zip: 写真 1580枚（カラスの枠 1214・人の枠 0）
+People-Detection.v12i.yolov8.zip: 写真 2000枚（カラスの枠 0・人の枠 5873）
+data/data.yaml を作った（学習 6421枚・確かめ 789枚）
+```
+
+カラスのデータセットなのに `カラスの枠 0` と出たら、クラスの名前が `crow` ではありません。zip の中の `data.yaml` の `names` を見て、その名前を `CLASSES` に足します。
+
+| できるファイル | いつ・何か |
+| --- | --- |
+| `data/train/images`・`data/train/labels` | 学習に使う写真と、その枠（1行に1つ。クラスの番号、枠の真ん中の x・y、幅、高さ） |
+| `data/val/images`・`data/val/labels` | 学習のあとで確かめる写真と枠（Roboflow の valid と test） |
+| `data/data.yaml` | 写真の場所とクラスの名前。学習の道具が読む |
+| `data/credits.txt` | 使ったデータセットのリンクとライセンス。売る物では、これを取扱説明書に載せる |
+
+3. 学習する
+
+```bash
 yolo train detect model=yolov8n.pt data=data/data.yaml imgsz=192 epochs=100 device=cpu
 ```
 
-`imgsz=192` は、AI カメラが見る写真の大きさ（192×192）です。AI カメラでは 240×240 より大きくしないでください。終わると `runs/detect/train/weights/best.pt` ができます。
+`imgsz=192` は、AI カメラが見る写真の大きさ（192×192）です。AI カメラでは 240×240 より大きくしないでください。写真が多いので、CPU では数時間かかることがあります。終わると `runs/detect/train/weights/best.pt` ができます。
 
-5. AI カメラで動く形にする
+4. AI カメラで動く形にする
 
 ```bash
 yolo export model=runs/detect/train/weights/best.pt format=tflite imgsz=192 int8
@@ -490,7 +556,9 @@ vela --accelerator-config ethos-u55-64 --config vela_config.ini --system-config 
 | `runs/detect/train/weights/best_saved_model/best_full_integer_quant.tflite` | `yolo export` のあと。数を整数（int8）にして小さくしたモデル |
 | `vela/best_full_integer_quant_vela.tflite` | `vela` のあと。AI カメラの NPU（Ethos-U55）で動く形。これを AI カメラに送る |
 
-6. SenseCraft AI のページで AI カメラにつなぎ、**Upload Custom AI Model** を押す。名前、ファイル（`…_vela.tflite`）、クラス（`0: crow`、`1: person`）を入れて送る。カラスの写真をカメラに見せて、`crow` の枠が付けば成功
+5. SenseCraft AI のページで AI カメラにつなぎ、**Upload Custom AI Model** を押す。名前、ファイル（`…_vela.tflite`）、クラス（`0: crow`、`1: person`）を入れて送る。カラスの写真をカメラに見せて、`crow` の枠が付けば成功
+
+公開の写真は、AI カメラで撮る写真とは、遠さや明るさ、写り方がちがいます。足りるかは、次の「遠さと暗さを確かめる」で測ります。
 
 ### 遠さと暗さを確かめる
 
@@ -504,7 +572,7 @@ AI カメラが見分けに使う写真は 192×192 ドットと小さいので�
 
 1. カラスの写真を、くちばしの先から尾の先までが **55cm** くらいになるように印刷する（A3 を2枚つなぐ）。段ボールに貼り、カラスの形に切り抜く。この板は「水が当たる所を測る」でも使う
 2. 広い所（駐車場など）に AI カメラと PC を持っていき、AI カメラを台に固定する。板を、カメラから **3m** の所に横向きに置く
-3. 次の `ai_range.py` を、`ai_photos.py` と同じフォルダに作る。SenseCraft AI のページを閉じて、`python3 ai_range.py 3m` と打つ
+3. 次の `ai_range.py` を `~/dev/crow-model` に作る。SenseCraft AI のページを閉じ、学習の環境から出て（`deactivate`）、`python3 ai_range.py 3m` と打つ
 4. 板を 5m・7m・10m に動かして、同じように測る（`python3 ai_range.py 5m` …）
 5. 日の出のころか日の入りのころにも、5m と 10m を測る（`python3 ai_range.py 5m-asa` …）。カラスは朝早くから来る
 
@@ -515,12 +583,12 @@ import json
 import sys
 import time
 
-import serial
+import serial                       # 2章で apt で入れた pyserial
 
-PORT = "/dev/ttyACM0"               # ai_photos.py と同じ
+PORT = "/dev/ttyACM0"               # AI カメラの USB。ls /dev/ttyACM* /dev/ttyUSB* で確かめる
 SHOTS = 20                          # 何枚見分けるか
 SCORE = 60                          # ピコのプログラムの SCORE と同じ（これ以上の枠だけ数える）
-CROW = 0                            # クラスの番号（classes.txt の1行め）
+CROW = 0                            # クラスの番号（data.yaml の 0: crow）
 
 name = sys.argv[1]
 done, found = 0, []                 # 見分けた枚数と、見つけたカラスの (確かさ, 幅, 高さ)
@@ -569,12 +637,74 @@ if found:
 | 出た数 | すること |
 | --- | --- |
 | 18枚以上 | その遠さは足りる |
-| 10〜17枚 | その遠さで撮った写真を 100枚くらい足して、学習し直す |
+| 10〜17枚 | その遠さで撮った写真を足して、学習し直す（「見逃した写真を足す」） |
 | 9枚以下で、枠の横が 16ドットくらいまで | カラスが小さすぎる。学習し直してもだめなら、写る範囲の狭いレンズに替える（レンズを替えられる OV5647 のカメラがある） |
-| 昼は見つけるのに、暗いときは 9枚以下 | 暗い時間の写真を足して学習し直す。それでもだめなら、明るい時間だけ見張らせる |
+| 昼は見つけるのに、暗いときは 9枚以下 | 暗い時間の写真を足して学習し直す（「見逃した写真を足す」）。それでもだめなら、明るい時間だけ見張らせる |
 | `結果が来なかった` | AI カメラにモデルが入っていないか、帯の線が抜けている |
+| `could not open port /dev/ttyACM0` | ポートの名前が違う。`ls /dev/ttyACM* /dev/ttyUSB*` で出た名前を `PORT` に書く |
+| `Device or resource busy` | SenseCraft AI のページが開いている。閉じる |
+| `No module named 'serial'` | 学習の環境に入ったまま。`deactivate` と打ってから動かす |
 
 ベランダでは **5m** が 18枚以上なら、次へ進みます。10m は、牛舎で売る物のレンズを決めるための数なので、書き留めておきます。板は動かないので、本物のカラスより見つけやすいことも覚えておいてください。
+
+### 見逃した写真を足す
+
+[role:sw]
+
+公開の写真だけでは見つけられないとき（遠い・暗い・ほかの物をカラスとまちがえる）は、AI カメラで撮った写真を足して学習し直します。AI カメラを USB-C で PC につなぎ、SenseCraft AI のページは閉じておきます（同じポートは1つのソフトしか使えない）。
+
+```python
+# ai_photos.py  ― 使い方: python3 ai_photos.py（止めるのは Ctrl+C）
+import base64
+import json
+import time
+from datetime import datetime
+from pathlib import Path
+
+import serial                       # 2章で apt で入れた pyserial
+
+PORT = "/dev/ttyACM0"               # AI カメラの USB。ls /dev/ttyACM* /dev/ttyUSB* で確かめる
+EVERY = 2                           # 何秒ごとに撮るか
+OUT = Path("photos")
+
+OUT.mkdir(exist_ok=True)
+with serial.Serial(PORT, 921600, timeout=5) as s:
+    s.write(b"AT+BREAK\r\n")        # 見分けている途中なら止める
+    time.sleep(0.5)
+    s.reset_input_buffer()
+    while True:
+        s.write(b"AT+SAMPLE=1\r\n")  # 1枚撮って、JPEG を送ってもらう
+        image = None
+        t0 = time.time()
+        while image is None and time.time() - t0 < 5:
+            line = s.read_until(b"}\n").strip()          # 知らせは \r{…}\n の形
+            try:
+                msg = json.loads(line)
+            except ValueError:
+                continue
+            data = msg.get("data")
+            if isinstance(data, dict):
+                image = data.get("image")
+        if image:
+            name = OUT / (datetime.now().strftime("%Y%m%d-%H%M%S") + ".jpg")
+            name.write_bytes(base64.b64decode(image))
+            print(name)
+        else:
+            print("写真が来なかった")
+        time.sleep(EVERY)
+```
+
+ベランダのカラスの来る所に向けて動かすと、`photos/20261201-071502.jpg` のような名前で、写真が2秒ごとにたまります。見逃した遠さや時間に、カラスが写った写真を 100枚くらい集めます。まちがえた物（黒い袋・ほかの鳥）が写った写真や、自分が写った写真も混ぜます。
+
+| 出たもの | 原因と直し方 |
+| --- | --- |
+| `could not open port /dev/ttyACM0` | ポートの名前が違う。`ls /dev/ttyACM* /dev/ttyUSB*` で出た名前を `PORT` に書く |
+| `Device or resource busy` | SenseCraft AI のページが開いている。閉じる |
+| `写真が来なかった` がくり返し出る | AI カメラの帯の線が抜けている。差し直して、USB-C を差し直す |
+
+1. 枠を付ける。[Label Studio](https://labelstud.io/) を `uvx --python 3.11 label-studio start` で開き（uv が別の環境に入れて動かす。ブラウザでページが開く）、Object Detection のプロジェクトを作って、ラベルを `crow` と `person` にする。写真を入れ、カラスと人を四角で囲む。まちがえた物には枠を付けない
+2. **Export** で **YOLO** を選んでダウンロードし、zip のまま `~/dev/crow-model/datasets` に入れる
+3. 「学習して AI カメラに入れる」の2（`python3 make_data.py datasets/*.zip`）からやり直す。自分の写真も、公開の写真といっしょに学習に入る
 
 ### 首振りの頭に付ける
 
@@ -1086,8 +1216,8 @@ const int TX = 98, TY = 121;        // 書き留めた数の例
 | 何も出ない（カラスを見せても） | AI カメラにモデルが入っていない。SenseCraft AI のページで、カラスに枠が付くか確かめる |
 | `AI カメラにつながらない` | AI カメラの 5V か GND の線が抜けた。差し直すと `AI カメラが戻った` と出て、ひとりでに見張りに戻る |
 | `AI カメラが映らない。帯の線を確かめる` | カメラの帯の線が抜けたか、裏返し。AC アダプターを抜いてから帯の線を差し直し、アダプターを差す（AI カメラは、電源を入れたときにカメラを探す）。直ると `AI カメラが映った` と出る |
-| `カラス …` は出るのに、確かさがいつも低い | 学習の写真が足りない。ベランダで撮った写真を足して、学習し直す |
-| 人にも `カラス` と出る | `crow` と `person` のクラスの番号が逆。`classes.txt` の順を見て、`CROW`・`PERSON` を直す |
+| `カラス …` は出るのに、確かさがいつも低い | 学習の写真が足りない。ベランダで撮った写真を足して、学習し直す（「見逃した写真を足す」） |
+| 人にも `カラス` と出る | `crow` と `person` のクラスの番号が逆。`data/data.yaml` の `names` を見て、`CROW`・`PERSON` を直す |
 | `追う …` が何回も出て、首が行ったり来たりする | 1回に動かしすぎている。`GAIN` を小さく（0.4 など）する |
 | 首が、カラスから離れるほうへ動く | `a` で左、`w` で上を向くかを見る。逆なら `PAN_FLIP`・`TILT_FLIP` を変える。合っているなら、カメラが上下さかさま。SenseCraft AI の画面で、写真が正しい向きになるように付け直す |
 | `合わなかった` がよく出る | カラスが首の範囲（`PAN_MIN` など）の外にいる。とまる所が範囲に入るように、手すりの横のパイプを回して、箱の向きを直す |
@@ -1112,7 +1242,7 @@ const int TX = 98, TY = 121;        // 書き留めた数の例
 | 出たもの | 原因と直し方 |
 | --- | --- |
 | 何もいないのに `水を出す` が出る | カラスでない物（黒い袋・ほかの鳥）を `カラス` と見ている。`SCORE` を大きく（70 など）する。その物の写真も学習に足して、学習し直す |
-| カラスが来ても `カラス …` が出ない | 遠くて小さいか、暗い。`SCORE` を小さく（50 など）する。ベランダで撮ったカラスの写真を足して、学習し直す |
+| カラスが来ても `カラス …` が出ない | 遠くて小さいか、暗い。`SCORE` を小さく（50 など）する。ベランダで撮ったカラスの写真を足して、学習し直す（「見逃した写真を足す」） |
 | `固まったので、やり直した` が出る | ピコが3秒以上止まり、ウォッチドッグがやり直させた。AI カメラの線（16番・17番・38番）がゆるんでいないかを見る |
 
 ### 電気の量を測る
@@ -1225,7 +1355,7 @@ IP65 は、雨や水しぶきに耐えるという印です。水に沈める、
 | 回路 | [role:hw] | ブレッドボード | 1枚の基板（KiCad で描く）。ヒューズ、逆につないでも壊れない保護、防水のコネクタ。箱に通気ベント（結露を防ぐ）、基板にコーティング（さびを防ぐ） |
 | ねらいの合わせ方 | [role:sw] | PC の Serial Monitor | スマホの画面かボタン |
 | 見てわかる所 | [role:both] | Serial Monitor | 動いているかのランプ（緑・赤）と、近くで作業するときに押す「1時間止める」ボタン |
-| AI | [role:sw] | Grove Vision AI V2 | 同じ NPU 付きのボード。売る物には録画がいらないので、ラズパイ 5 を使うより1台約2万円安い。何年手に入るかもくらべる。学習に使った ultralytics の YOLOv8 は AGPL なので、売る物では有料の契約をするか、ライセンスの合うほかのモデルにする |
+| AI | [role:sw] | Grove Vision AI V2 | 同じ NPU 付きのボード。売る物には録画がいらないので、ラズパイ 5 を使うより1台約2万円安い。何年手に入るかもくらべる。学習に使った ultralytics の YOLOv8 は AGPL なので、売る物では有料の契約をするか、ライセンスの合うほかのモデルにする。学習の写真は Roboflow の公開のもの（CC BY 4.0）なので、出典（`data/credits.txt`）を取扱説明書に載せる |
 | 録画 | [role:sw] | しない（PC を USB でつなぐと、見つけた・水を出した記録だけ残る） | 売る物もしない。売る前の試験の間だけ、市販の防水カメラをそばに置いて録画し、見逃しと効き目を数える。記録は、ピコが microSD に残す |
 
 牛舎では、ほこりやクモの巣でカメラの窓が汚れる、アンモニアでさびる、高圧洗浄の水がかかる、牛がなめたりかじったりする、ということも起きます。窓は外して拭ける形にして、ねじはステンレスにし、牛の届かない高さに付けます。
@@ -1280,7 +1410,7 @@ E: Grove の口の SDA・SCL は 5V で動きます。ピコのピンは 3.3V �
 
 Q: 見張らせるとき、AI カメラの電気は XIAO 用の穴のどこから入れますか。
 A: 5V | 5Vの穴 | 5V の穴
-E: 箱の中の 5V から、赤い線で「5V」の穴に入れます。USB-C は、PC とつないで写真を集めたり、モデルを送ったりするときだけ使います。
+E: 箱の中の 5V から、赤い線で「5V」の穴に入れます。USB-C は、PC とつないでモデルを送ったり、遠さを測ったりするときだけ使います。
 
 Q: ピコの箱に線を入れる穴（ケーブルグランド）は、ふたと底の、どちらにあけますか。
 A: 底 | そこ | 底の面

@@ -33,10 +33,10 @@ If you split it into hardware (circuit and body) and software (AI and programs),
 | Who | What they make | What they buy |
 | --- | --- | --- |
 | [role:hw] | The pan-tilt and water circuit, the AI camera's wiring and head case, waterproofing, fixing it to the handrail | Everything in What you need, plus the pin headers, jumper wires and head case from the AI camera's list |
-| [role:sw] | The AI that recognises crows (collect photos, train, and put it in the AI camera) | The AI camera and camera, and the USB-C cable |
+| [role:sw] | The AI that recognises crows (train it on published photos and put it in the AI camera) | The AI camera and camera, and the USB-C cable |
 | [role:both] | The Pico program (decide together who writes it). Lining up the aim and leaving it on guard | — |
 
-Decide on one home for testing. The balcony tests and the AI camera's photo collecting both happen there, so the hardware person takes what they build to that home.
+Decide on one home for testing. The balcony tests happen there, so the hardware person takes what they build to that home.
 
 ## What you need
 
@@ -361,7 +361,7 @@ On the other hand, while the head is turned one way, it cannot see anywhere else
 | [buy:grove-ai] | Grove Vision AI Module V2 | 1 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=Grove+Vision+AI+Module+V2) · [AliExpress](https://www.aliexpress.com/w/wholesale-grove-vision-ai-v2.html) | Seeed's AI camera board (camera sold separately). About 2,500–3,500 yen (Switch Science and others) |
 | [buy:ov5647] | OV5647-62 FOV camera (for Raspberry Pi) | 1 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=OV5647+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A9%E3%82%BA%E3%83%91%E3%82%A4+62%E5%BA%A6) · [AliExpress](https://www.aliexpress.com/w/wholesale-ov5647-62-fov-camera.html) | A camera joined by a ribbon cable. About 8 dollars from Seeed |
 | [buy:header] | Pin headers (1 row, 7 pins) | 2 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | Solder them into the AI camera's XIAO holes |
-| [buy:usbc] | USB-C cable (one that carries data) | 1 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E3%83%87%E3%83%BC%E3%82%BF%E8%BB%A2%E9%80%81) · [AliExpress](https://www.aliexpress.com/w/wholesale-usb-c-data-cable.html) | Only for connecting to the PC (collecting photos, sending the model). On guard, the power comes from the 5 V inside the box, so no charger is needed |
+| [buy:usbc] | USB-C cable (one that carries data) | 1 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E3%83%87%E3%83%BC%E3%82%BF%E8%BB%A2%E9%80%81) · [AliExpress](https://www.aliexpress.com/w/wholesale-usb-c-data-cable.html) | Only for connecting to the PC (sending the model, measuring distance). On guard, the power comes from the 5 V inside the box, so no charger is needed |
 | [buy:jumper-mf] | Male–female jumper wires | 4 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | Cut them in half and fit them to the two ends of the 4-core cable (female at the AI camera, male at the Pico) |
 | [buy:headcase-ip65] | Small waterproof box with a clear lid (**IP65**, about 6.3×5.8×3.5 cm) | 1 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+IP65+%E9%80%8F%E6%98%8E+63x58x35) · [AliExpress](https://www.aliexpress.com/w/wholesale-clear-cover-waterproof-box-63x58x35.html) | Holds the AI board and camera, fitted to the pan-tilt head. The camera looks through the clear lid, so no lens hole is needed. About 500–1,000 yen |
 
@@ -377,60 +377,29 @@ On the other hand, while the head is turned one way, it cannot see anywhere else
 
 Do not use the Grove 4-wire socket. Its SDA and SCL work at 5 V, and connecting them to Pico pins can damage the Pico. The SDA and SCL on the XIAO holes are 3.3 V.
 
-### Collecting crow photos
+### Getting crow photos ready
 
 [role:sw]
 
-You make a model that finds only crows by training it yourself. First, collect photos with the AI camera. Connect the AI camera to the PC with USB-C and close the SenseCraft AI page (only one program can use a port at a time).
+You make a model that finds only crows by training it yourself. For the training photos, use photos with boxes round the crows that are published on [Roboflow Universe](https://universe.roboflow.com/search?q=crow). Collect and box photos yourself only when the published ones are not enough ("Adding photos it missed").
 
-```python
-# ai_photos.py  ― usage: python3 ai_photos.py (stop with Ctrl+C)
-import base64
-import json
-import time
-from datetime import datetime
-from pathlib import Path
+| Dataset | Photos | What is in them |
+| --- | --- | --- |
+| [Crow](https://universe.roboflow.com/crowshooter/crow-d1qz0) (CrowShooter) | 961 | Crows perched in trees and the like |
+| [Crow counter v2](https://universe.roboflow.com/workspace-zuexi/crow-counter-v2) | 2,593 | Small, distant crows flying in the sky |
+| [Crow Detection](https://universe.roboflow.com/codingfdefense/crow-detection-fn08n) (codingFdefense) | 752 | Crows, pigeons and sparrows |
+| [People Detection](https://universe.roboflow.com/leo-ueno/people-detection-o4rdr) | 7,261 | People (and cars and other things) |
 
-import serial                       # pyserial, installed with apt in Chapter 2
+The photo counts are from December 2026. Photos of pigeons and sparrows go in so that it does not take birds that are not crows as `crow` (their boxes are removed, and they are learnt as photos with no crow). People are learnt so that it does not spray when someone is there.
 
-PORT = "/dev/ttyACM0"               # the AI camera's USB. Check with ls /dev/ttyACM* /dev/ttyUSB*
-EVERY = 2                           # take a photo every this many seconds
-OUT = Path("photos")
+All four are **CC BY 4.0**. If you show the makers' names and links, you can use them in a product too.
 
-OUT.mkdir(exist_ok=True)
-with serial.Serial(PORT, 921600, timeout=5) as s:
-    s.write(b"AT+BREAK\r\n")        # stop recognising, if it is
-    time.sleep(0.5)
-    s.reset_input_buffer()
-    while True:
-        s.write(b"AT+SAMPLE=1\r\n")  # take one photo and send it as a JPEG
-        image = None
-        t0 = time.time()
-        while image is None and time.time() - t0 < 5:
-            line = s.read_until(b"}\n").strip()          # messages look like \r{…}\n
-            try:
-                msg = json.loads(line)
-            except ValueError:
-                continue
-            data = msg.get("data")
-            if isinstance(data, dict):
-                image = data.get("image")
-        if image:
-            name = OUT / (datetime.now().strftime("%Y%m%d-%H%M%S") + ".jpg")
-            name.write_bytes(base64.b64decode(image))
-            print(name)
-        else:
-            print("No photo arrived")
-        time.sleep(EVERY)
-```
+1. Make a [Roboflow](https://app.roboflow.com/) account (free)
+2. Open a link in the table, choose the newest version on the **Dataset** tab and press **Download Dataset**
+3. Choose **YOLOv8** as the format, choose **Download zip to computer** and press **Continue**. A zip with a name like `Crow.v1i.yolov8.zip` arrives in your downloads folder
+4. Move the four zips to `~/dev/crow-model/datasets` (make the folder)
 
-Point it where crows come on the balcony and run it: photos pile up every 2 seconds with names like `photos/20261201-071502.jpg`. Collect 200 or more photos with crows in them. Mix in crows that are 5 m or 10 m away and look small, not only near ones. If crows rarely come, add crow photos taken with your phone. Mixing in photos of yourself lets it learn "person" too.
-
-| What appears | Cause and fix |
-| --- | --- |
-| `could not open port /dev/ttyACM0` | The port name is different. Write the name shown by `ls /dev/ttyACM* /dev/ttyUSB*` into `PORT` |
-| `Device or resource busy` | The SenseCraft AI page is open. Close it |
-| `No photo arrived` again and again | The AI camera's ribbon cable is loose. Push it back in and plug the USB-C in again |
+Leave the zips as they are, without unpacking them.
 
 ### Training and putting it in the AI camera
 
@@ -447,34 +416,131 @@ source $HOME/.local/bin/env          # make uv usable in the terminal that is al
 
 If `uv --version` shows `uv` and a version number, it worked.
 
-1. Draw boxes. Open [Label Studio](https://labelstud.io/) with `uvx --python 3.11 label-studio start` (uv installs it in a separate environment and runs it; a page opens in the browser), make an Object Detection project and set the labels to `crow` and `person`. Import the photos and draw a box round each crow and person
-2. Choose **YOLO** under **Export**, download it and unpack it into `~/dev/crow-model/data`. You get `images`, `labels` and `classes.txt`. Check that the first line of `classes.txt` is `crow` and the second is `person`
-3. Make `data.yaml` in the same folder (`username` is your own name)
-
-```yaml
-path: /home/username/dev/crow-model/data
-train: images
-val: images
-names:
-  0: crow
-  1: person
-```
-
-While you have few photos, use the same photos for training and checking (the accuracy comes out higher than it really is).
-
-4. Make a Python 3.11 environment and train
+1. Make a Python 3.11 environment and install the training tools
 
 ```bash
 cd ~/dev/crow-model
 uv venv --python 3.11 .venv
 source .venv/bin/activate
 uv pip install ultralytics==8.2.8 "torch<2.6" "torchvision<0.21" ethos-u-vela
+```
+
+2. Make the `make_data.py` below in `~/dev/crow-model` and type `python3 make_data.py datasets/*.zip`. It brings the photos and boxes in the zips into two classes, `crow` (0) and `person` (1), and puts them in `data`
+
+```python
+# make_data.py  ― usage: python3 make_data.py datasets/*.zip
+import ast
+import random
+import re
+import shutil
+import sys
+import zipfile
+from pathlib import Path
+
+CLASSES = {                         # class name in a dataset → class number for training
+    "crow": 0, "crows": 0,
+    "person": 1, "persons": 1, "people": 1, "human": 1, "pedestrian": 1, "pedestrians": 1,
+}
+MAX = 2000                          # photos to use from one zip (more makes training longer)
+OUT = Path("data")
+
+
+def names_in(text):
+    """Read names in data.yaml (either ['crow', 'pigeon'] or lines of 0: crow)"""
+    lines = re.split(r"^names:", text, flags=re.M)[1].splitlines()
+    if lines[0].strip():
+        return ast.literal_eval(lines[0].strip())
+    names = []
+    for line in lines[1:]:
+        if not line.startswith((" ", "-")):
+            break
+        names.append(line.split(":", 1)[-1].strip(" -'\""))
+    return names
+
+
+shutil.rmtree(OUT, ignore_errors=True)
+credits, count = [], {"train": 0, "val": 0}
+for path in map(Path, sys.argv[1:]):
+    with zipfile.ZipFile(path) as z:
+        files = z.namelist()
+        meta = next((n for n in files if n.endswith("data.yaml")), None)
+        if meta:                                        # a Roboflow zip
+            text = z.read(meta).decode()
+            names = names_in(text)
+            url = re.search(r"url:\s*(\S+)", text)
+            lic = re.search(r"license:\s*(.+)", text)
+            credits.append(f"{path.name}: {url[1] if url else '?'}  {lic[1].strip() if lic else '?'}")
+        else:                                           # a Label Studio zip (your own photos)
+            names = z.read(next(n for n in files if n.endswith("classes.txt"))).decode().splitlines()
+        images = {(Path(n).parent.parent, Path(n).stem): n for n in files
+                  if Path(n).parent.name == "images" and Path(n).suffix.lower() in (".jpg", ".jpeg", ".png")}
+        labels = sorted(n for n in files if Path(n).parent.name == "labels" and n.endswith(".txt"))
+        random.Random(0).shuffle(labels)
+        used, boxes = 0, [0, 0]
+        for n in labels:
+            if used == MAX:
+                break
+            p = Path(n)
+            image = images.get((p.parent.parent, p.stem))
+            if image is None:
+                continue
+            rows = []
+            for line in z.read(n).decode().splitlines():
+                v = line.split()
+                if len(v) < 5:
+                    continue
+                c = CLASSES.get(names[int(v[0])].strip().lower())  # drop boxes of unused classes (pigeons, cars…)
+                if c is None:
+                    continue
+                if len(v) > 5:                          # turn a polygon into the box round it
+                    x, y = [float(a) for a in v[1::2]], [float(a) for a in v[2::2]]
+                    v[1:] = [(min(x) + max(x)) / 2, (min(y) + max(y)) / 2, max(x) - min(x), max(y) - min(y)]
+                rows.append(f"{c} " + " ".join(f"{float(a):.6f}" for a in v[1:5]))
+                boxes[c] += 1
+            split = "val" if p.parent.parent.name in ("valid", "test") else "train"
+            name = f"{path.stem}-{used}"
+            for kind in ("images", "labels"):
+                (OUT / split / kind).mkdir(parents=True, exist_ok=True)
+            (OUT / split / "images" / (name + Path(image).suffix.lower())).write_bytes(z.read(image))
+            (OUT / split / "labels" / (name + ".txt")).write_text("\n".join(rows) + "\n" if rows else "")
+            used += 1
+            count[split] += 1
+    print(f"{path.name}: {used} photos ({boxes[0]} crow boxes, {boxes[1]} person boxes)")
+
+(OUT / "data.yaml").write_text(f"path: {OUT.resolve()}\ntrain: train/images\nval: val/images\n"
+                               "names:\n  0: crow\n  1: person\n")
+(OUT / "credits.txt").write_text("\n".join(credits) + "\n")
+print(f"Made data/data.yaml ({count['train']} for training, {count['val']} for checking)")
+```
+
+If it works, it shows the photos and boxes used from each zip (the numbers are examples).
+
+```text
+Crow.v1i.yolov8.zip: 1630 photos (2210 crow boxes, 0 person boxes)
+Crow-counter-v2.v2i.yolov8.zip: 2000 photos (6532 crow boxes, 0 person boxes)
+Crow-Detection.v3i.yolov8.zip: 1580 photos (1214 crow boxes, 0 person boxes)
+People-Detection.v12i.yolov8.zip: 2000 photos (0 crow boxes, 5873 person boxes)
+Made data/data.yaml (6421 for training, 789 for checking)
+```
+
+If a crow dataset shows `0 crow boxes`, its class name is not `crow`. Look at `names` in the `data.yaml` inside the zip and add that name to `CLASSES`.
+
+| File made | When, and what it is |
+| --- | --- |
+| `data/train/images`, `data/train/labels` | Photos used for training and their boxes (one per line: class number, x and y of the box's centre, width, height) |
+| `data/val/images`, `data/val/labels` | Photos and boxes for checking after training (Roboflow's valid and test) |
+| `data/data.yaml` | Where the photos are and the class names. The training tools read it |
+| `data/credits.txt` | Links and licences of the datasets used. For a product, put this in the user manual |
+
+3. Train
+
+```bash
 yolo train detect model=yolov8n.pt data=data/data.yaml imgsz=192 epochs=100 device=cpu
 ```
 
-`imgsz=192` is the size of the picture the AI camera looks at (192×192). Do not go above 240×240 on the AI camera. When it finishes, `runs/detect/train/weights/best.pt` appears.
+`imgsz=192` is the size of the picture the AI camera looks at (192×192). Do not go above 240×240 on the AI camera. There are many photos, so on a CPU it can take a few hours. When it finishes, `runs/detect/train/weights/best.pt` appears.
 
-5. Turn it into a form that runs on the AI camera
+4. Turn it into a form that runs on the AI camera
 
 ```bash
 yolo export model=runs/detect/train/weights/best.pt format=tflite imgsz=192 int8
@@ -490,7 +556,9 @@ vela --accelerator-config ethos-u55-64 --config vela_config.ini --system-config 
 | `runs/detect/train/weights/best_saved_model/best_full_integer_quant.tflite` | After `yolo export`. The model made smaller by turning its numbers into integers (int8) |
 | `vela/best_full_integer_quant_vela.tflite` | After `vela`. The form that runs on the AI camera's NPU (Ethos-U55). This is what you send to the AI camera |
 
-6. Connect to the AI camera on the SenseCraft AI page and press **Upload Custom AI Model**. Enter a name, the file (`…_vela.tflite`) and the classes (`0: crow`, `1: person`) and send it. Show the camera a crow photo: if a `crow` box appears, it worked
+5. Connect to the AI camera on the SenseCraft AI page and press **Upload Custom AI Model**. Enter a name, the file (`…_vela.tflite`) and the classes (`0: crow`, `1: person`) and send it. Show the camera a crow photo: if a `crow` box appears, it worked
+
+The published photos differ from the AI camera's photos in distance, brightness and look. Whether they are enough is measured in the next section, "Checking distance and darkness".
 
 ### Checking distance and darkness
 
@@ -504,7 +572,7 @@ The picture the AI camera uses for recognising is small, 192×192 dots, so a dis
 
 1. Print a crow photo so that it is about **55 cm** from the tip of the beak to the tip of the tail (join two A3 sheets). Stick it on cardboard and cut out the crow shape. You use this board again in "Measuring where the water hits"
 2. Take the AI camera and the PC to an open place (a car park, for example) and fix the AI camera on a stand. Put the board sideways **3 m** from the camera
-3. Make the `ai_range.py` below in the same folder as `ai_photos.py`. Close the SenseCraft AI page and type `python3 ai_range.py 3m`
+3. Make the `ai_range.py` below in `~/dev/crow-model`. Close the SenseCraft AI page, leave the training environment (`deactivate`) and type `python3 ai_range.py 3m`
 4. Move the board to 5 m, 7 m and 10 m and measure the same way (`python3 ai_range.py 5m` …)
 5. Measure 5 m and 10 m around sunrise or sunset too (`python3 ai_range.py 5m-dawn` …). Crows come from early in the morning
 
@@ -515,12 +583,12 @@ import json
 import sys
 import time
 
-import serial
+import serial                       # pyserial, installed with apt in Chapter 2
 
-PORT = "/dev/ttyACM0"               # same as ai_photos.py
+PORT = "/dev/ttyACM0"               # the AI camera's USB. Check with ls /dev/ttyACM* /dev/ttyUSB*
 SHOTS = 20                          # how many pictures to check
 SCORE = 60                          # same as SCORE in the Pico program (only boxes at or above this count)
-CROW = 0                            # class number (line 1 of classes.txt)
+CROW = 0                            # class number (0: crow in data.yaml)
 
 name = sys.argv[1]
 done, found = 0, []                 # pictures checked, and (score, width, height) of each crow found
@@ -569,12 +637,74 @@ These numbers are examples. The first photo is kept with a name like `range-5m.j
 | Pictures found | What to do |
 | --- | --- |
 | 18 or more | That distance is fine |
-| 10 to 17 | Add about 100 photos taken at that distance and train again |
+| 10 to 17 | Add photos taken at that distance and train again ("Adding photos it missed") |
 | 9 or fewer, and the box is up to about 16 dots wide | The crow is too small. If training again does not help, change to a narrower lens (there are OV5647 cameras with interchangeable lenses) |
-| Fine in daytime, but 9 or fewer when dark | Add photos taken in the dark hours and train again. If that does not help, guard only while it is light |
+| Fine in daytime, but 9 or fewer when dark | Add photos taken in the dark hours and train again ("Adding photos it missed"). If that does not help, guard only while it is light |
 | `No result arrived` | There is no model in the AI camera, or the ribbon cable is loose |
+| `could not open port /dev/ttyACM0` | The port name is different. Write the name shown by `ls /dev/ttyACM* /dev/ttyUSB*` into `PORT` |
+| `Device or resource busy` | The SenseCraft AI page is open. Close it |
+| `No module named 'serial'` | You are still in the training environment. Type `deactivate`, then run it |
 
 For the balcony, go on once **5 m** gives 18 or more. The 10 m number is for choosing the lens of the product in a cowshed, so write it down. Remember that the board does not move, so it is easier to find than a real crow.
+
+### Adding photos it missed
+
+[role:sw]
+
+When the published photos alone are not enough to find crows (far away, dark, or taking other things as crows), add photos taken with the AI camera and train again. Connect the AI camera to the PC with USB-C and close the SenseCraft AI page (only one program can use a port at a time).
+
+```python
+# ai_photos.py  ― usage: python3 ai_photos.py (stop with Ctrl+C)
+import base64
+import json
+import time
+from datetime import datetime
+from pathlib import Path
+
+import serial                       # pyserial, installed with apt in Chapter 2
+
+PORT = "/dev/ttyACM0"               # the AI camera's USB. Check with ls /dev/ttyACM* /dev/ttyUSB*
+EVERY = 2                           # take a photo every this many seconds
+OUT = Path("photos")
+
+OUT.mkdir(exist_ok=True)
+with serial.Serial(PORT, 921600, timeout=5) as s:
+    s.write(b"AT+BREAK\r\n")        # stop recognising, if it is
+    time.sleep(0.5)
+    s.reset_input_buffer()
+    while True:
+        s.write(b"AT+SAMPLE=1\r\n")  # take one photo and send it as a JPEG
+        image = None
+        t0 = time.time()
+        while image is None and time.time() - t0 < 5:
+            line = s.read_until(b"}\n").strip()          # messages look like \r{…}\n
+            try:
+                msg = json.loads(line)
+            except ValueError:
+                continue
+            data = msg.get("data")
+            if isinstance(data, dict):
+                image = data.get("image")
+        if image:
+            name = OUT / (datetime.now().strftime("%Y%m%d-%H%M%S") + ".jpg")
+            name.write_bytes(base64.b64decode(image))
+            print(name)
+        else:
+            print("No photo arrived")
+        time.sleep(EVERY)
+```
+
+Point it where crows come on the balcony and run it: photos pile up every 2 seconds with names like `photos/20261201-071502.jpg`. Collect about 100 photos with crows in them, at the distances and times it missed. Mix in photos of the things it got wrong (black bags, other birds) and photos of yourself.
+
+| What appears | Cause and fix |
+| --- | --- |
+| `could not open port /dev/ttyACM0` | The port name is different. Write the name shown by `ls /dev/ttyACM* /dev/ttyUSB*` into `PORT` |
+| `Device or resource busy` | The SenseCraft AI page is open. Close it |
+| `No photo arrived` again and again | The AI camera's ribbon cable is loose. Push it back in and plug the USB-C in again |
+
+1. Draw boxes. Open [Label Studio](https://labelstud.io/) with `uvx --python 3.11 label-studio start` (uv installs it in a separate environment and runs it; a page opens in the browser), make an Object Detection project and set the labels to `crow` and `person`. Import the photos and draw a box round each crow and person. Draw no box round the things it got wrong
+2. Choose **YOLO** under **Export**, download it and put the zip as it is into `~/dev/crow-model/datasets`
+3. Start again from step 2 of "Training and putting it in the AI camera" (`python3 make_data.py datasets/*.zip`). Your own photos go into training together with the published ones
 
 ### Fitting it to the pan-tilt head
 
@@ -1086,8 +1216,8 @@ crow x 101 y 70 confidence 71 (person too)
 | Nothing appears (even when you show it a crow) | There is no model in the AI camera. Check on the SenseCraft AI page that a box appears round a crow |
 | `Lost the AI camera` | The AI camera's 5V or GND wire came out. Put it back in: `AI camera is back` appears and it goes back to guarding by itself |
 | `AI camera cannot see. Check the ribbon cable` | The camera's ribbon cable came out or is upside down. Unplug the AC adapter, reseat the ribbon cable, then plug the adapter back in (the AI camera looks for its camera at power-on). When fixed, `AI camera can see again` appears |
-| `crow …` appears but the confidence is always low | Not enough training photos. Add photos taken on the balcony and train again |
-| People are shown as `crow` too | The class numbers of `crow` and `person` are swapped. Look at the order in `classes.txt` and fix `CROW` and `PERSON` |
+| `crow …` appears but the confidence is always low | Not enough training photos. Add photos taken on the balcony and train again ("Adding photos it missed") |
+| People are shown as `crow` too | The class numbers of `crow` and `person` are swapped. Look at `names` in `data/data.yaml` and fix `CROW` and `PERSON` |
 | `follow …` appears many times and the head swings back and forth | It moves too far each time. Make `GAIN` smaller (0.4, for example) |
 | The head turns away from the crow | Check that `a` turns it left and `w` turns it up. If not, change `PAN_FLIP` or `TILT_FLIP`. If they are right, the camera is upside down. Refit it so the picture is the right way up on the SenseCraft AI screen |
 | `Could not line up` appears often | The crow is outside the head's range (`PAN_MIN` and the others). Turn the pipe beside the handrail so the box faces the perch and it is inside the range |
@@ -1112,7 +1242,7 @@ spray pan 80 tilt 95
 | What appears | Cause and fix |
 | --- | --- |
 | `spray` appears when nothing is there | It is taking something that is not a crow (a black bag, another bird) as `crow`. Make `SCORE` bigger (70, for example). Add photos of that thing to the training data and train again |
-| No `crow …` appears when a crow comes | It is far away and small, or dark. Make `SCORE` smaller (50, for example). Add crow photos taken on the balcony and train again |
+| No `crow …` appears when a crow comes | It is far away and small, or dark. Make `SCORE` smaller (50, for example). Add crow photos taken on the balcony and train again ("Adding photos it missed") |
 | `It hung, so it restarted` appears | The Pico stopped for more than 3 seconds and the watchdog restarted it. Check that the AI camera's wires (pins 16, 17 and 38) have not worked loose |
 
 ### Measuring the energy used
@@ -1225,7 +1355,7 @@ The shape in this appendix is for checking how it works on your own balcony. To 
 | Circuit | [role:hw] | Breadboard | One circuit board (drawn in KiCad), with a fuse, protection against wiring the power backwards, and waterproof connectors. A vent in the box (against condensation) and a coating on the board (against rust) |
 | Setting the aim | [role:sw] | PC Serial Monitor | A phone screen or buttons |
 | What you can see | [role:both] | Serial Monitor | A lamp showing whether it is working (green, red), and a button to press for "stop for 1 hour" when working nearby |
-| AI | [role:sw] | Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5. Also compare how many years each can be bought. The ultralytics YOLOv8 used for training is AGPL, so for a product either buy a licence or use another model whose licence fits |
+| AI | [role:sw] | Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5. Also compare how many years each can be bought. The ultralytics YOLOv8 used for training is AGPL, so for a product either buy a licence or use another model whose licence fits. The training photos are published on Roboflow (CC BY 4.0), so put their credits (`data/credits.txt`) in the user manual |
 | Recording video | [role:sw] | None (with a PC connected by USB, only the log of crows found and water sprayed is kept) | None in the product either. Only during the trials before selling, an ordinary waterproof security camera stands nearby and records, so you can count missed crows and how well it works. The Pico keeps its own log on a microSD card |
 
 In a barn, dust and cobwebs dirty the camera window, ammonia rusts metal, pressure washers spray water on it, and cows lick and chew things. Make the window removable so it can be wiped, use stainless steel screws, and mount it out of the cows' reach.
@@ -1280,7 +1410,7 @@ E: The Grove socket's SDA and SCL work at 5 V. Pico pins take only up to 3.3 V, 
 
 Q: On guard, which of the XIAO holes does the AI camera's power go into?
 A: 5V | the 5V hole | 5V hole
-E: The red wire brings 5 V from inside the box to the "5V" hole. USB-C is used only when you connect to the PC to collect photos or send the model.
+E: The red wire brings 5 V from inside the box to the "5V" hole. USB-C is used only when you connect to the PC to send the model or measure distance.
 
 Q: Do you make the holes for the cables (cable glands) in the lid or in the bottom of the Pico box?
 A: bottom | the bottom | in the bottom
