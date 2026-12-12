@@ -270,16 +270,20 @@ Your partner only needs to do these two things. Steps 1 and 3 to 6 are already d
 
 ## 8. Connect from DBeaver
 
-Make a new connection as in Chapter 4, and enter the following.
+As in Chapter 4, open the connection settings with "New Connection" at the top left (the plug icon) → **PostgreSQL** → "Next". Enter the following in the numbered places.
 
-| Item | What to enter |
-| --- | --- |
-| Host | The part of the Connect string after `@` and before `/` (`ep-xxx.c-5.ap-southeast-1.aws.neon.tech`, without `-pooler`) |
-| Port | `5432` |
-| Database | `farm` |
-| Username, password | `neondb_owner` and the password from the Connect dialog |
-| Connection name | Something like `farm-neon`, to tell it apart from `farm` on your PC |
-| SSL | Top right "+ SSH, SSL, ..." → "SSL" to add the tab, then set "SSL mode" to `require` |
+![DBeaver's connection settings (numbers match the table below; shown in Japanese)](images/dbeaver-neon.png)
+
+| No. | Field | What to enter |
+| --- | --- | --- |
+| ① | Host | The part of the Connect string after `@` and before `/` (`ep-xxx.c-5.ap-southeast-1.aws.neon.tech`, without `-pooler`) |
+| ② | Port | `5432` (leave it) |
+| ③ | Database | `farm` |
+| ④ | Username | `neondb_owner` |
+| ⑤ | Password | The part of the Connect string between `neondb_owner:` and `@` (the same as in `NEON_URL` in `.env`). Tick "Save password" |
+| ⑥ | + SSH, SSL, ... | Press it, choose "SSL", and set "SSL mode" to `require` on the tab that appears |
+| ⑦ | Connection name | Something like `farm-neon`, to tell it apart from `farm` on your PC |
+| ⑧ | Test Connection | "Connected" means success. Press "Finish" |
 
 - DBeaver cannot read a string with the username and password in it (`postgresql://...`) as it is. Enter them one field at a time
 - Leave "**Keep-Alive (seconds)**" in the connection settings at **0 (off)**. If you set it, DBeaver sends SQL at fixed intervals, Neon never stops, and you use up the free running time
