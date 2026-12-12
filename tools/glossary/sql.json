@@ -126,7 +126,7 @@
   "pan": "左右の角度（度）",
   "tilt": "上下の角度（度）",
   "duration_ms": "水を出した長さ（ミリ秒）",
-  "$ docker compose ps": "compose.yaml のコンテナの状態を出す。(healthy) なら準備ができている",
+  "$ docker compose ps": "compose.yaml のコンテナの状態を出す（ps は process status の略）。(healthy) なら準備ができている",
   "$ docker compose run": "compose.yaml のサービスを、1回だけ動かす（dbmate など）",
   "$ docker compose exec": "動いているコンテナの中で、コマンドを動かす",
   "$ docker compose stop": "止める。データは残る",

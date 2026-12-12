@@ -126,7 +126,7 @@
   "pan": "The left–right angle (degrees)",
   "tilt": "The up–down angle (degrees)",
   "duration_ms": "How long the water was sprayed (milliseconds)",
-  "$ docker compose ps": "Shows the state of compose.yaml's containers. (healthy) means ready",
+  "$ docker compose ps": "Shows the state of compose.yaml's containers (ps stands for process status). (healthy) means ready",
   "$ docker compose run": "Runs a compose.yaml service once (dbmate and so on)",
   "$ docker compose exec": "Runs a command inside a running container",
   "$ docker compose stop": "Stops it. The data stays",

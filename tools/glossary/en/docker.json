@@ -19,7 +19,7 @@
   "$ docker images": "The list of images",
   "$ docker image": "Handles images (ls, rm, prune and so on)",
   "$ docker container": "Handles containers (ls, rm, prune and so on)",
-  "$ docker ps": "The list of running containers. -a includes stopped ones",
+  "$ docker ps": "The list of running containers (ps stands for process status). -a includes stopped ones",
   "$ docker -a": "All, including stopped ones",
   "$ docker stop": "Stops a container",
   "$ docker rm": "Deletes a container",

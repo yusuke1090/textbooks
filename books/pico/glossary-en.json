@@ -680,5 +680,18 @@
   "cyw43_arch_wifi_connect_async": "Starts connecting to Wi-Fi and returns without waiting (Pico W, Pico 2 W). Check with cyw43_wifi_link_status.",
   "time_reached": "true once that time has come (C++). Used with make_timeout_time_ms.",
   "sleep_us": "Waits for the given number of microseconds (C++).",
-  "strncmp": "Compares the first n characters of C strings (0 if they are the same)."
+  "strncmp": "Compares the first n characters of C strings (0 if they are the same).",
+
+  "__name__": "The current file's name. It is '__main__' only when the file is run directly",
+  "lambda": "Makes a small unnamed function on the spot. lambda x: x * 2",
+  "enumerate": "Takes out a number and an item as a pair, one at a time",
+  "enumerate.start": "The number to start counting from (default: 0)",
+  "open.encoding": "The character encoding. For Japanese, use encoding=\"utf-8\"",
+  "open.newline": "How newlines are handled. Use newline=\"\" when writing csv",
+  "math": "A module of math functions (sqrt, pi, sin and so on)",
+  "sys": "A module for information about Python itself",
+  "argv": "The list of arguments when run as a command. sys.argv[1] is the first",
+  "date": "A date (year, month, day)",
+  "timedelta": "A length of time (days, hours). Can be added to or subtracted from dates",
+  "$ deactivate": "Leaves the virtual environment"
 }

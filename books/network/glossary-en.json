@@ -125,9 +125,9 @@
   "$ python3 -m": "Runs a Python module as a command. python3 -m serial.tools.miniterm runs pyserial's serial monitor.",
   "$ python3 -c": "Runs the following string as Python code",
   "$ curl": "A command that fetches a file from a URL. -O (-LO) saves it under the same name.",
+  "$ curl -o": "Sets the file name to save to",
   "$ apt -y": "Answers \"yes\" automatically (does not ask for confirmation)",
   "$ apt install -y": "Answers \"yes\" automatically (does not ask for confirmation)",
   "$ curl -s": "Does not show progress",
-  "$ curl -L": "Follows redirects",
-  "$ curl -o": "Sets the file name to save to"
+  "$ curl -L": "Follows redirects"
 }

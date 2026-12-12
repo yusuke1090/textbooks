@@ -699,5 +699,18 @@
   "cyw43_arch_wifi_connect_async": "Wi-Fi につなぎ始めて、待たずに戻る（Pico W・Pico 2 W）。つながったかは cyw43_wifi_link_status で見る。",
   "time_reached": "その時刻になったら true（C++）。make_timeout_time_ms と組で使う。",
   "sleep_us": "指定したマイクロ秒だけ待つ（C++）。",
-  "strncmp": "C の文字列を、頭から決めた文字数だけ比べる（同じなら 0）。"
+  "strncmp": "C の文字列を、頭から決めた文字数だけ比べる（同じなら 0）。",
+
+  "__name__": "いまのファイルの名前。直接実行したときだけ '__main__' になる",
+  "lambda": "名前のない小さな関数をその場で作る。lambda x: x * 2",
+  "enumerate": "番号と中身を、組にして1つずつ取り出す",
+  "enumerate.start": "番号を何から始めるか（初期値は 0）",
+  "open.encoding": "文字コード。日本語は encoding=\"utf-8\" にする",
+  "open.newline": "改行の扱い。csv を書くときは newline=\"\" にする",
+  "math": "数学の関数のモジュール（sqrt・pi・sin など）",
+  "sys": "Python 自身の情報を扱うモジュール",
+  "argv": "コマンドで実行したときの引数のリスト。sys.argv[1] が1つめ",
+  "date": "日付（年・月・日）",
+  "timedelta": "時間の長さ（何日・何時間）。日付に足し引きできる",
+  "$ deactivate": "仮想環境から出る"
 }

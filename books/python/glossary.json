@@ -216,8 +216,8 @@
   "$ source": "ファイルに書いた設定を、今のターミナルに読み込む。source ~/.bashrc で、書き足した設定がすぐ使える。",
   "$ python3 -m": "Python のモジュールをコマンドとして動かす。python3 -m serial.tools.miniterm なら pyserial のシリアルモニターを動かす。",
   "$ python3 --version": "Python のバージョンを表示する",
-  "$ python": "Python を実行する（仮想環境の中では python3 と同じ）",
   "$ venv": "Python の仮想環境を作るモジュール",
   "$ .venv/bin/activate": "仮想環境を有効にするファイル。source で読み込む",
+  "$ python": "Python を実行する（仮想環境の中では python3 と同じ）",
   "$ deactivate": "仮想環境から出る"
 }
