@@ -481,7 +481,7 @@ li > .sticky-bar { margin-top: 4px; }
 .td-towns .next::after { background: var(--panel); border: 2px solid #e8a317; }
 .td-towns .me { position: absolute; z-index: 1; left: calc(50% + (100% + 10px) * var(--f)); bottom: 1px; box-sizing: border-box; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #e8a317; border: 2px solid #fff; box-shadow: 0 0 3px rgba(0, 0, 0, .45); }
 .td-map .ft { fill: var(--panel); stroke: #e8a317; }
-/* 旅日記: 月ごとのカレンダー（日曜はじまり）。■の色は勉強した時間の4段階で、目標に届いた日は金（地図の道と同じ） */
+/* 旅日記: 月ごとのカレンダー（日曜はじまり）。■の色は勉強した時間の段階で、目標に届いた日は金、1時間をこえた日は朱色（地図の道と同じ） */
 .td-log { margin-top: 12px; }
 .td-log-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
 .td-cals { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 6px; }
@@ -497,6 +497,7 @@ li > .sticky-bar { margin-top: 4px; }
 .td-cal i.l2 { background: color-mix(in srgb, var(--accent) 75%, var(--panel)); }
 .td-cal i.l3 { background: color-mix(in srgb, #e8a317 65%, var(--panel)); }
 .td-cal i.l4 { background: #e8a317; }
+.td-cal i.l5 { background: #e8562a; }
 .td-cal i.now { outline: 2px solid var(--text); }
 .td-album { padding: 0; font: inherit; font-size: 12px; font-weight: 700; color: var(--accent); background: none; border: 0; cursor: pointer; }
 .album { position: fixed; inset: 0; z-index: 30; padding: 58px 12px 24px; overflow: auto; background: rgba(0, 0, 0, .93); color: #eee; }
@@ -904,9 +905,9 @@ li > .sticky-bar { margin-top: 4px; }
     const nm = (q) => (q === S[N] ? "東京（ゴール）" : q.ja);
     const pts = (a) => a.map((q) => `${q.x},${q.y}`).join(" ");
     const last = p.i + 1 === N;   // 東京へ帰る最後の道のりは、そこを進むときだけ描く（はじめの東京と重なるので）
-    // 進んだ道は、旅日記の■と同じ色（目標に届いた日は金、届かなかった日は緑）。となりの日と見分けられるよう、1日おきに少し文字の色に寄せる
+    // 進んだ道は、旅日記の■と同じ色（1時間をこえた日は朱色、目標に届いた日は金、届かなかった日は緑）。となりの日と見分けられるよう、1日おきに少し文字の色に寄せる
     const log = tripLog(s), lapStart = p.lap * trip.total;
-    const days = log.map((d, n) => { const c = d.met ? "#e8a317" : "var(--accent)"; return { d, c: n % 2 ? `color-mix(in srgb, ${c} 70%, var(--text))` : c }; }).filter(({ d }) => d.b > lapStart);
+    const days = log.map((d, n) => { const c = d.v >= 3600 ? "#e8562a" : d.met ? "#e8a317" : "var(--accent)"; return { d, c: n % 2 ? `color-mix(in srgb, ${c} 70%, var(--text))` : c }; }).filter(({ d }) => d.b > lapStart);
     const path = (a, b) => {   // a 秒から b 秒までに進んだ道（とちゅうで着いた町を通る）
       const q = [tripPos(a)];
       for (let j = 1; j < N; j++) { const t = lapStart + trip.cum[j]; if (t > a && t < b) q.push(S[j]); }
@@ -1024,7 +1025,7 @@ li > .sticky-bar { margin-top: 4px; }
       ? `<button type="button" class="now${tripFocus === j ? " sel" : ""}" data-j="${j}" style="--f:${p.f.toFixed(3)}">${card(q)}<i class="me"></i></button>`
       : `<button type="button"${tripFocus === j ? ` class="sel"` : ""} data-j="${j}">${card(q)}</button>`).join("")
       + `<button type="button" class="next${tripFocus === p.i + 1 ? " sel" : ""}" data-j="next">${card(B)}</button>`;
-    // 旅日記: 月ごとのカレンダー。新しい月が先で、はじめは2か月分。■の色は前のカレンダーと同じ4段階（目標の半分まで・目標まで・目標・目標の2倍）
+    // 旅日記: 月ごとのカレンダー。新しい月が先で、はじめは2か月分。■の色は前のカレンダーと同じ4段階（目標の半分まで・目標まで・目標・目標の2倍）と、1時間をこえた日の朱色
     // 勉強した日の■を押すと、時間と着いた町。目標に届いた日は、横の「📷 写真」でその日にもらった写真
     const today = dayKey(), goal = s.goal * 60;
     const months = [...new Set([...log.map((d) => d.k.slice(0, 7)), today.slice(0, 7)])].sort().reverse();
@@ -1033,7 +1034,7 @@ li > .sticky-bar { margin-top: 4px; }
       let sum = 0, g = [..."日月火水木金土"].map((w) => `<b>${w}</b>`).join("") + "<span></span>".repeat(new Date(y, m - 1, 1).getDay());
       for (let dd = 1; dd <= n; dd++) {
         const k = `${ym}-${String(dd).padStart(2, "0")}`, v = s.days[k] || 0;
-        const lv = !v ? 0 : s.met[k] ? (v >= goal * 2 ? 4 : 3) : v >= goal / 2 ? 2 : 1;
+        const lv = !v ? 0 : v >= 3600 ? 5 : s.met[k] ? (v >= goal * 2 ? 4 : 3) : v >= goal / 2 ? 2 : 1;
         sum += v;
         g += k > today ? "<span></span>" : `<i class="${lv ? "l" + lv : ""}${k === today ? " now" : ""}"${v ? ` data-k="${k}"` : ""}></i>`;
       }
