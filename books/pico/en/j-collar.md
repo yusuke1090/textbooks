@@ -126,8 +126,32 @@ Do not put the Pico into a breadboard: turn it upside down so its pins point up.
 
 ### Flash it and look at the data
 
-1. In VS Code press **New C/C++ Project** and set it up as in "Create the project" in Appendix H. Use Name `imucheck` (this makes `~/dev/imucheck`). Set Board type to your Pico (**Pico 2** for a Pico 2)
-2. Add `hardware_i2c` to `target_link_libraries` in `CMakeLists.txt`
+1. In VS Code, click the Pico icon on the left, then **New C/C++ Project** under Quick Access (Chapter 4)
+2. Set up the screen that opens as numbered in the photo
+
+![The New C/C++ Project screen (numbers match the table below; the photo is from Appendix H, so ① shows crow; ④ and ⑤ are not ticked yet)](images/crow-new-project.png)
+
+| No. | Item | Setting |
+| --- | --- | --- |
+| ① | Name | Type `imucheck`. It becomes the name of `imucheck.cpp` and `imucheck.uf2` |
+| ② | Board type | Match your Pico (**Pico** for a Pico, **Pico 2** for a Pico 2) |
+| ③ | Location | Press **Change** and pick the `dev` folder in your home folder (this makes `~/dev/imucheck`) |
+| ④ | Console over USB | Tick it. `printf` reaches your PC (Serial Monitor) |
+| ⑤ | Generate C++ code | Tick it. If left unticked you get `imucheck.c` (C language) |
+
+Leave everything without a number as it is. I2C is added in step 4.
+
+3. Press **Create** at the very bottom. If `imucheck.cpp` and `CMakeLists.txt` appear on the left, it worked
+4. Open `CMakeLists.txt` from the list on the left. Near the bottom, change the 2 lines right under `# Add the standard library to the build` as below, then save with Ctrl+S (delete the `)` after `pico_stdlib` and add a `hardware_i2c)` line)
+
+Before:
+
+```cmake
+target_link_libraries(imucheck
+        pico_stdlib)
+```
+
+After:
 
 ```cmake
 target_link_libraries(imucheck
@@ -135,7 +159,7 @@ target_link_libraries(imucheck
         hardware_i2c)
 ```
 
-3. Replace the contents of `imucheck.cpp` with the program below
+5. Open `imucheck.cpp` from the list on the left, select everything with Ctrl+A and delete it with Delete. Copy the program below with **Copy** at its top right, paste it, and save with Ctrl+S
 
 ```cpp
 // Identify the chip on an IMU board and print acceleration and rotation
@@ -353,8 +377,8 @@ int main() {
 }
 ```
 
-4. Plug in USB and flash with **Compile → Run (USB)**
-5. In the **Serial Monitor** in the bottom panel, choose `/dev/ttyACM0` as the Port and press **Start Monitoring** (Chapter 4)
+6. Plug in USB and flash with **Compile → Run (USB)**
+7. In the **Serial Monitor** in the bottom panel, choose `/dev/ttyACM0` as the Port and press **Start Monitoring** (Chapter 4)
 
 ```text
 Searching the I2C bus...

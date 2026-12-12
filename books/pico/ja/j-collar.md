@@ -126,8 +126,32 @@
 
 ### 書き込んでデータを見る
 
-1. VS Code で **New C/C++ Project** を押し、付録H の「プロジェクトを作る」と同じに設定する。Name は `imucheck` にする（`~/dev/imucheck` ができる）。Board type は手元のピコに合わせる（Pico 2 なら **Pico 2**）
-2. `CMakeLists.txt` の `target_link_libraries` に `hardware_i2c` を足す
+1. VS Code の左のピコのアイコンを押し、Quick Access の **New C/C++ Project** を押す（4章）
+2. 開いた画面を、写真の番号のとおりに設定する
+
+![New C/C++ Project の画面（番号は下の表。写真は付録H のときのもので、① が crow になっている。④⑤ に ☑ する前）](images/crow-new-project.png)
+
+| 番号 | 項目 | 設定 |
+| --- | --- | --- |
+| ① | Name | `imucheck` と打つ。`imucheck.cpp` や `imucheck.uf2` の名前になる |
+| ② | Board type | 手元のピコに合わせる（ピコは **Pico**、Pico 2 は **Pico 2**） |
+| ③ | Location | **Change** を押し、ホームの中の `dev` フォルダを選ぶ（`~/dev/imucheck` ができる） |
+| ④ | Console over USB | ☑ する。`printf` が PC（Serial Monitor）に届く |
+| ⑤ | Generate C++ code | ☑ する。☐ のままだと `imucheck.c`（C 言語）ができる |
+
+番号のないところは、そのままにします。I2C は手順4で足します。
+
+3. いちばん下の **Create** を押す。左に `imucheck.cpp` と `CMakeLists.txt` が出れば成功
+4. 左の一覧で `CMakeLists.txt` を開く。下のほうの `# Add the standard library to the build` のすぐ下の2行を、次のように変えて、Ctrl+S で保存する（`pico_stdlib` の後ろの `)` を消し、`hardware_i2c)` の行を足す）
+
+変える前:
+
+```cmake
+target_link_libraries(imucheck
+        pico_stdlib)
+```
+
+変えた後:
 
 ```cmake
 target_link_libraries(imucheck
@@ -135,7 +159,7 @@ target_link_libraries(imucheck
         hardware_i2c)
 ```
 
-3. `imucheck.cpp` の中身を、次のプログラムにする
+5. 左の一覧で `imucheck.cpp` を開き、Ctrl+A で全部選んで Delete で消す。次のプログラムを、右上の **コピー** でコピーして貼り、Ctrl+S で保存する
 
 ```cpp
 // IMU の板のチップを見分けて、加速度と角速度を出す
@@ -353,8 +377,8 @@ int main() {
 }
 ```
 
-4. USB をつなぎ、**Compile → Run (USB)** で書き込む
-5. 下の欄の **Serial Monitor** で Port に `/dev/ttyACM0` を選び、**Start Monitoring** を押す（4章）
+6. USB をつなぎ、**Compile → Run (USB)** で書き込む
+7. 下の欄の **Serial Monitor** で Port に `/dev/ttyACM0` を選び、**Start Monitoring** を押す（4章）
 
 ```text
 I2C をさがしています…
