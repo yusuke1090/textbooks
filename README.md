@@ -155,6 +155,7 @@ tools/            図や用語の一覧を作るスクリプト
 - 2章（開発器具と使い方）は、2026-11-30 にもとの7章「道具の使い方」をまとめたもの（8章から先は1つずつ繰り上がった）。ジャンパーワイヤーとテスター（写真の UNI-T UT33B）の図は `python3 tools/make_tester_figures.py`、はんだ付けとテスターの動画は `.venv/bin/python tools/make_pico_videos.py` で作る
 - 付録G（クリスマスのイルミネーション）の図2枚は `python3 tools/make_xmas_figures.py` で作る
 - 付録H（カラス撃退）の図は `tools/make_camera_figures.py`・`make_circuit_figures.py`、動画（servo-wiring・pump-wiring）は `.venv/bin/python tools/make_camera_videos.py`。New C/C++ Project の番号付きの画像は `python3 tools/make_project_shot.py スクショ.png books/pico/images/crow-new-project.png`（Location のユーザー名は灰色で隠す）
+- 付録I（牛の首輪）の図は `python3 tools/make_collar_figures.py`、動画（imu-wiring・collar-wiring・rak-wiring）は `.venv/bin/python tools/make_collar_videos.py`。「IMU のデータを取る」の `imucheck.cpp` も ```` ```cpp ```` なので、直したら Pico と Pico 2 で `-Wall -Wextra` のビルドを確かめる（ja・en とも）
 - 付録I（牛の首輪）の基地局の `wifi_udp.h`・`cowbase.cpp` は ```` ```cpp ````（Pico 2 W 用）なので `build_guide_cpp.py` の対象外。直したら board を pico2_w にした別のプロジェクト（Background lwIP）でビルドを確かめる
 
 ### 🚁 ROS 2 と ArduPilot の教科書（books/ros）

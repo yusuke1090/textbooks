@@ -898,5 +898,19 @@
  "ためし 1 回め 5V の最低 0.41V": "test 1, lowest 5V 0.41V",
  "ためし 9 回め 5V の最低 0.00V": "test 9, lowest 5V 0.00V",
  "ためし 10 回め 5V の最低 4.96V": "test 10, lowest 5V 4.96V",
- "microSD に書いた": "written to the microSD"
+ "microSD に書いた": "written to the microSD",
+ "IMU の板（7本足）の配線": "Wiring the IMU board (7 pins)",
+ "IMU の板（字の面）": "IMU board (printed side)",
+ "INT1 はつながない": "Leave INT1 unconnected",
+ "IMU の板だけをピコにつなぐ。1つつなぐたびに確かめる": "Connect only the IMU board to the Pico, checking after each step",
+ "② 板の 3V3 → ＋ の列、GND → − の列": "② Board 3V3 → + rail, GND → − rail",
+ "USB をつなぎ、テスターで板の 3V3 と GND の間を測る。3.3V くらいなら成功": "Plug in USB and measure between the board's 3V3 and GND with a tester. About 3.3 V means success",
+ "③ USB を外す。SDA → 6番（GP4）、SCL → 7番（GP5）": "③ Unplug USB. SDA → pin 6 (GP4), SCL → pin 7 (GP5)",
+ "④ CS → ＋ の列（I2C で話す）、SDO → − の列（アドレスが決まる）": "④ CS → + rail (talk I2C), SDO → − rail (fixes the address)",
+ "USB をつないで imucheck を書き込む。チップの名前が出て、z が 1.00 くらいなら成功": "Plug in USB and flash imucheck. A chip name and z of about 1.00 mean success",
+ "I2C をさがしています…": "Searching the I2C bus...",
+ "0x6A に返事あり": "0x6A answered",
+ "→ LSM6DS3TR-C か LSM6DSL": "→ LSM6DS3TR-C or LSM6DSL",
+ "加速度 x=+0.01 y=-0.02 z=+1.00": "accel x=+0.01 y=-0.02 z=+1.00",
+ "加速度 x=+0.02 y=-0.01 z=+1.00": "accel x=+0.02 y=-0.01 z=+1.00"
 }

@@ -82,6 +82,307 @@
 - RAK3172 は、日本向け（AS923-1 Japan）のものを選びます。名前の `-T` は、寒さで周波数がずれにくい部品（TCXO）が付いた物です。`-SM-I` はアンテナの口（IPEX）が付いた物です
 - RAK3172 は小さな部品で、足はふちの半分の穴です。ブレッドボードで試すときは、2.54mm のピンに出したブレイクアウト（RAK3272S）が楽です。部品だけのときは、使う5か所に細い線をはんだ付けします（下の表）
 
+## IMU のデータを取る
+
+首輪を作る前に、IMU の板とピコだけをつなぎ、加速度と角速度の数が出ることを確かめます。下の写真の7本足の小さい板（3V3・GND・INT1・CS・SCL・SDA・SDO）でも、11章の GY-521（MPU-6050）でも、同じ手順です。板の字だけでは中のチップがわからないので、プログラムがチップの名前を読んで見分けます。
+
+![IMU の板（7本足・字の面）。チップは裏にある](images/imu-board.jpg)
+
+使う物は、ピコ・IMU の板・ブレッドボード・ジャンパーワイヤー8本・USB ケーブル・テスターです。板にピンが付いていなければ、先にピンヘッダーをはんだ付けします（2章）。
+
+### IMU の板をつなぐ
+
+![IMU の板（7本足）の配線](images/imu-wiring.svg)
+
+![動画: IMU の板を1つずつつなぎ、つなぐたびに確かめる](videos/imu-wiring.mp4)
+
+| IMU の板 | GY-521 のとき | ピコ |
+| --- | --- | --- |
+| 3V3 | VCC | ＋ の列（36番の 3V3(OUT) から） |
+| GND | GND | − の列（38番の GND から） |
+| SDA | SDA | GP4（6番） |
+| SCL | SCL | GP5（7番） |
+| CS | （ない） | ＋ の列 |
+| SDO | （ない） | − の列 |
+| INT1 | INT | つながない |
+
+1. USB を外す。36番（3V3）からブレッドボードの ＋ の列へ、38番（GND）から − の列へ、1本ずつ引く
+2. 板の 3V3 を ＋ の列に、GND を − の列につなぐ
+3. USB をつなぎ、テスターを直流電圧（V⎓）にして、板の 3V3 と GND の足の間を測る。**3.3V くらい**なら成功
+4. USB を外す。板の SDA を GP4（6番）に、SCL を GP5（7番）につなぐ
+5. 板の CS を ＋ の列に、SDO を − の列につなぐ
+
+| 手順3で出た電圧 | 原因と直し方 |
+| --- | --- |
+| 0V | ＋ と − の列への線か、板の 3V3・GND の線が抜けている |
+| 5V くらい | 36番でなく 40番（VBUS）につないでいる。すぐ USB を外して直す |
+
+| つなぎ方 | 意味 |
+| --- | --- |
+| CS → 3.3V | この板のチップは、I2C と SPI の2つの話し方ができる。CS が 3.3V だと I2C で話す。つながないと、話し方が決まらないことがある |
+| SDO → GND | I2C のアドレス（住所）の最後の1けたを決める。GND なら 0x6A か 0x68（チップによる）。つながないと、住所が決まらない |
+
+### 書き込んでデータを見る
+
+1. VS Code で **New C/C++ Project** を押し、付録H の「プロジェクトを作る」と同じに設定する。Name は `imucheck` にする（`~/dev/imucheck` ができる）。Board type は手元のピコに合わせる（Pico 2 なら **Pico 2**）
+2. `CMakeLists.txt` の `target_link_libraries` に `hardware_i2c` を足す
+
+```cmake
+target_link_libraries(imucheck
+        pico_stdlib
+        hardware_i2c)
+```
+
+3. `imucheck.cpp` の中身を、次のプログラムにする
+
+```cpp
+// IMU の板のチップを見分けて、加速度と角速度を出す
+//
+// つなぎ方（板 → ピコ）
+//   3V3 → 3V3(OUT)（36番）      GND → GND（38番）
+//   SDA → GP4（6番）            SCL → GP5（7番）
+//   CS  → 3V3（I2C で話すように）  SDO → GND（アドレスを決める）
+//   INT1 はつながない
+#include <cstdio>
+#include "pico/stdlib.h"
+#include "pico/stdio_usb.h"
+#include "hardware/i2c.h"
+
+constexpr uint SDA_PIN = 4;
+constexpr uint SCL_PIN = 5;
+
+enum class Kind { St, Icm42, Bmi160, Mpu, NoData };
+
+struct Imu {
+    uint8_t addr = 0;
+    Kind kind = Kind::NoData;
+    const char* name = nullptr;
+};
+
+static bool read_regs(uint8_t addr, uint8_t reg, uint8_t* buf, size_t n) {
+    if (i2c_write_timeout_us(i2c0, addr, &reg, 1, true, 10000) != 1) return false;
+    return i2c_read_timeout_us(i2c0, addr, buf, n, false, 10000) == static_cast<int>(n);
+}
+
+static bool write_reg(uint8_t addr, uint8_t reg, uint8_t value) {
+    uint8_t d[2] = {reg, value};
+    return i2c_write_timeout_us(i2c0, addr, d, 2, false, 10000) == 2;
+}
+
+static uint8_t read1(uint8_t addr, uint8_t reg) {
+    uint8_t v = 0;
+    read_regs(addr, reg, &v, 1);
+    return v;
+}
+
+static int16_t le16(const uint8_t* p) { return static_cast<int16_t>(p[0] | (p[1] << 8)); }
+static int16_t be16(const uint8_t* p) { return static_cast<int16_t>((p[0] << 8) | p[1]); }
+
+// そのアドレスに返事があるか（1バイト読んでみる）
+static bool answers(uint8_t addr) {
+    uint8_t v;
+    return i2c_read_timeout_us(i2c0, addr, &v, 1, false, 10000) == 1;
+}
+
+// 名前のレジスタ（WHO_AM_I）を読んで、チップを見分ける
+static Imu identify(uint8_t addr) {
+    Imu imu;
+    imu.addr = addr;
+    uint8_t st = read1(addr, 0x0F);    // ST の LSM6 の仲間
+    uint8_t tdk = read1(addr, 0x75);   // TDK（InvenSense）の仲間
+    uint8_t bosch = read1(addr, 0x00); // Bosch の仲間
+
+    if (addr == 0x6A || addr == 0x6B) {
+        switch (st) {
+            case 0x69: imu = {addr, Kind::St, "LSM6DS3"}; break;
+            case 0x6A: imu = {addr, Kind::St, "LSM6DS3TR-C か LSM6DSL"}; break;
+            case 0x6B: imu = {addr, Kind::St, "LSM6DSR か ISM330DHCX"}; break;
+            case 0x6C: imu = {addr, Kind::St, "LSM6DSO の仲間"}; break;
+            case 0x70: imu.name = "LSM6DSV の仲間（読み方がちがうので、まだ読めない）"; break;
+            default: break;
+        }
+    }
+    if (imu.name == nullptr && (addr == 0x68 || addr == 0x69)) {
+        switch (tdk) {
+            case 0x68: imu = {addr, Kind::Mpu, "MPU-6050"}; break;
+            case 0x70: imu = {addr, Kind::Mpu, "MPU-6500"}; break;
+            case 0x71: imu = {addr, Kind::Mpu, "MPU-9250"}; break;
+            case 0x73: imu = {addr, Kind::Mpu, "MPU-9255"}; break;
+            case 0x11: imu = {addr, Kind::Mpu, "ICM-20600"}; break;
+            case 0x12: imu = {addr, Kind::Mpu, "ICM-20602"}; break;
+            case 0x47: imu = {addr, Kind::Icm42, "ICM-42688-P"}; break;
+            case 0x42: imu = {addr, Kind::Icm42, "ICM-42605"}; break;
+            default: break;
+        }
+        if (imu.name == nullptr) {
+            switch (bosch) {
+                case 0xD1: imu = {addr, Kind::Bmi160, "BMI160"}; break;
+                case 0x24: imu.name = "BMI270（はじめに設定のファイルを送る必要があるので、まだ読めない）"; break;
+                case 0xEA: imu.name = "ICM-20948（読み方がちがうので、まだ読めない）"; break;
+                default: break;
+            }
+        }
+    }
+    if (imu.name == nullptr) {
+        printf("  0x%02X: 知らないチップ（0x0F=0x%02X  0x75=0x%02X  0x00=0x%02X）\n",
+               addr, st, tdk, bosch);
+    }
+    return imu;
+}
+
+// 測り始める設定
+static bool start(const Imu& imu) {
+    uint8_t a = imu.addr;
+    switch (imu.kind) {
+        case Kind::St:      // 104Hz、±2g、±250°/s
+            return write_reg(a, 0x12, 0x44) && write_reg(a, 0x10, 0x40) && write_reg(a, 0x11, 0x40);
+        case Kind::Icm42: { // 加速度とジャイロを動かす（±16g、±2000°/s のまま）
+            bool ok = write_reg(a, 0x4E, 0x0F);
+            sleep_ms(50);
+            return ok;
+        }
+        case Kind::Bmi160: { // 加速度とジャイロを動かす（±2g、±2000°/s のまま）
+            bool ok = write_reg(a, 0x7E, 0x11);
+            sleep_ms(5);
+            ok = ok && write_reg(a, 0x7E, 0x15);
+            sleep_ms(100);
+            return ok;
+        }
+        case Kind::Mpu: {   // スリープ解除、±2g、±250°/s
+            bool ok = write_reg(a, 0x6B, 0x00) && write_reg(a, 0x1C, 0x00) && write_reg(a, 0x1B, 0x00);
+            sleep_ms(100);
+            return ok;
+        }
+        default:
+            return false;
+    }
+}
+
+// 加速度 [g] と角速度 [°/s] を読む
+static bool read_imu(const Imu& imu, float acc[3], float gyro[3]) {
+    uint8_t d[14];
+    switch (imu.kind) {
+        case Kind::St:
+            if (!read_regs(imu.addr, 0x22, d, 12)) return false;
+            for (int i = 0; i < 3; i++) {
+                gyro[i] = le16(&d[i * 2]) * 0.00875f;
+                acc[i] = le16(&d[6 + i * 2]) * 0.000061f;
+            }
+            return true;
+        case Kind::Icm42:
+            if (!read_regs(imu.addr, 0x1F, d, 12)) return false;
+            for (int i = 0; i < 3; i++) {
+                acc[i] = be16(&d[i * 2]) / 2048.0f;
+                gyro[i] = be16(&d[6 + i * 2]) / 16.4f;
+            }
+            return true;
+        case Kind::Bmi160:
+            if (!read_regs(imu.addr, 0x0C, d, 12)) return false;
+            for (int i = 0; i < 3; i++) {
+                gyro[i] = le16(&d[i * 2]) / 16.4f;
+                acc[i] = le16(&d[6 + i * 2]) / 16384.0f;
+            }
+            return true;
+        case Kind::Mpu:
+            if (!read_regs(imu.addr, 0x3B, d, 14)) return false;
+            for (int i = 0; i < 3; i++) {
+                acc[i] = be16(&d[i * 2]) / 16384.0f;
+                gyro[i] = be16(&d[8 + i * 2]) / 131.0f;
+            }
+            return true;
+        default:
+            return false;
+    }
+}
+
+int main() {
+    stdio_init_all();
+    while (!stdio_usb_connected()) sleep_ms(100);   // PC の画面がつながるまで待つ
+    sleep_ms(500);
+
+    i2c_init(i2c0, 100 * 1000);
+    gpio_set_function(SDA_PIN, GPIO_FUNC_I2C);
+    gpio_set_function(SCL_PIN, GPIO_FUNC_I2C);
+    gpio_pull_up(SDA_PIN);
+    gpio_pull_up(SCL_PIN);
+
+    // 1. 見分ける（見つかるまで1秒ごとにくり返す）
+    Imu imu;
+    while (true) {
+        printf("I2C をさがしています…\n");
+        for (uint8_t addr = 0x08; addr < 0x78; addr++) {
+            if (!answers(addr)) continue;
+            printf("  0x%02X に返事あり\n", addr);
+            Imu found = identify(addr);
+            if (found.name != nullptr) {
+                printf("  → %s\n", found.name);
+                if (found.kind != Kind::NoData && imu.name == nullptr) imu = found;
+            }
+        }
+        if (imu.name != nullptr) break;
+        printf("読める IMU が見つかりません。線を確かめてください\n\n");
+        sleep_ms(1000);
+    }
+
+    // 2. 測る
+    if (!start(imu)) {
+        printf("設定を書きこめませんでした\n");
+        return 0;
+    }
+    printf("\n%s（0x%02X）を読みます。板を傾けたり回したりしてください\n", imu.name, imu.addr);
+    printf("止めて平らに置くと、加速度の z がだいたい 1.00 か -1.00 になります\n\n");
+
+    while (true) {
+        float acc[3], gyro[3];
+        if (read_imu(imu, acc, gyro)) {
+            printf("加速度 x=%+5.2f y=%+5.2f z=%+5.2f g   角速度 x=%+7.1f y=%+7.1f z=%+7.1f °/s\n",
+                   acc[0], acc[1], acc[2], gyro[0], gyro[1], gyro[2]);
+        } else {
+            printf("読めませんでした\n");
+        }
+        sleep_ms(200);
+    }
+}
+```
+
+4. USB をつなぎ、**Compile → Run (USB)** で書き込む
+5. 下の欄の **Serial Monitor** で Port に `/dev/ttyACM0` を選び、**Start Monitoring** を押す（4章）
+
+```text
+I2C をさがしています…
+  0x6A に返事あり
+  → LSM6DS3TR-C か LSM6DSL
+
+LSM6DS3TR-C か LSM6DSL（0x6A）を読みます。板を傾けたり回したりしてください
+止めて平らに置くと、加速度の z がだいたい 1.00 か -1.00 になります
+
+加速度 x=+0.01 y=-0.02 z=+1.00 g   角速度 x=   +0.4 y=   -0.3 z=   +0.1 °/s
+加速度 x=+0.02 y=-0.01 z=+1.00 g   角速度 x=   +0.5 y=   -0.2 z=   +0.1 °/s
+```
+
+`→` の行にチップの名前が出て、板を平らに置いたとき z が 1.00 か -1.00 くらいなら成功です（チップの名前と数は例です。板によって違います）。
+
+- 板を立てると、x か y が ±1.00 くらいに変わる。下を向いた軸に、重力（1g）がかかるため
+- 板を回している間だけ、角速度が大きくなる。止めると 0 の近くに戻る（少しずれているのはふつう）
+- 板を振ると、加速度が 1 より大きくなる
+
+| 出たもの | 原因と直し方 |
+| --- | --- |
+| 何も出ない | プログラムは、Serial Monitor がつながるまで待っている。Port を選び直して **Start Monitoring** を押す |
+| `返事あり` が1つもなく、`読める IMU が見つかりません` がくり返し出る | SDA（6番）と SCL（7番）の入れ違い、3V3・GND を確かめる。板のピンのはんだ付けも見る（2章） |
+| `知らないチップ（0x0F=… 0x75=… 0x00=…）` | このプログラムが知らないチップ。3つの値をメモして、チップの名前をデータシートで調べる |
+| `（…まだ読めない）` の付いた名前 | 名前はわかったが、このプログラムには読み方がないチップ。そのチップの読み方を足す |
+| `0x68 に返事あり` で `→ MPU-6050` | GY-521 のとき。11章と同じチップ |
+
+| プログラムの所 | すること |
+| --- | --- |
+| `answers()` | 0x08〜0x77 の住所に1バイト読みにいき、返事がある住所を探す |
+| `identify()` | 住所ごとに、ST・TDK・Bosch の3つの会社の WHO_AM_I（名前の番号が入ったレジスタ。0x0F・0x75・0x00）を読み、値からチップを見分ける |
+| `start()` | チップに合わせて、測り始める設定を書く。ST の LSM6 の仲間は、1秒に104回・±2g・±250°/s |
+| `read_imu()` | 加速度と角速度をまとめて読み、g と °/s にする。会社によって、加速度と角速度のどちらが先か、2バイトのどちらが先かが違う |
+
+第1段の `imu.h`（次の節）は MPU-6050 用です。GY-521 でない板を首輪に使うときは、ここで出たチップの名前に合わせて、`imu.h` の設定と読み方を書き直します。
+
 ## 第1段: 生データを microSD に記録する
 
 ### プロジェクトを作る
@@ -1653,6 +1954,7 @@ int main() {
 
 ## まとめ
 
+- 首輪の前に、IMU の板だけをつないで `imucheck` を書き込み、チップの名前と加速度・角速度が出ることを確かめる。7本足の板は CS を 3.3V、SDO を GND にする
 - 第1段は、MPU-6050 の FIFO に 25Hz でためた加速度と角速度を、ピコが microSD に CSV で書く。30秒ごとに書き切る
 - 動画の最初に箱を3回裏返して、動画と記録の時刻を合わせる。`labels.csv` に行動の時間を書き、`make_features.py` で16章と同じ形の `features.csv` にする
 - モデルは自分のデータで作り、学習に使っていない牛で確かめる。PC と首輪の特徴量は、必ず同じ計算にする
@@ -1665,6 +1967,14 @@ int main() {
 ## 練習問題
 
 ```quiz
+Q: 7本足の IMU の板を I2C で話させるには、CS をどこにつなぎますか。
+A: ＋ の列 | 3.3V | 3V3 | 36番 | プラスの列 | 3V3(OUT)
+E: CS が 3.3V だと I2C で話します。SDO は − の列（GND）につなぎ、I2C の住所を決めます。
+
+Q: IMU のチップが、自分の名前の番号を入れているレジスタを何と呼びますか。
+A: WHO_AM_I | whoami | who am i
+E: ST の LSM6 の仲間は 0x0F、MPU-6050 は 0x75、Bosch の BMI160 は 0x00 にあります。`imucheck` はこの値でチップを見分けます。
+
 Q: 第1段で、MPU-6050 は1秒に何回測りますか。
 A: 25 | 25回 | 25Hz
 E: `SMPLRT_DIV`（0x19）に 39 を書くと、1000 ÷ (1 + 39) = 25回になります。16章と同じ速さです。

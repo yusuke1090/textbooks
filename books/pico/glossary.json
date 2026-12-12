@@ -712,5 +712,7 @@
   "argv": "語源: argument vector（引数の並び）の略。\nコマンドで実行したときの引数のリスト。sys.argv[1] が1つめ",
   "date": "語源: date は「日付」という意味の英単語（ラテン語の data＝（手紙に）書かれた日 から）。\n日付（年・月・日）",
   "timedelta": "語源: time は「時間」。delta はギリシャ文字の Δ（デルタ）で、数学で「差」を表す。\n時間の長さ（何日・何時間）。日付に足し引きできる",
-  "$ deactivate": "語源: de（反対）と activate（有効にする）を合わせた英単語。\n仮想環境から出る"
+  "$ deactivate": "語源: de（反対）と activate（有効にする）を合わせた英単語。\n仮想環境から出る",
+  "i2c_read_timeout_us": "語源: timeout は「時間切れ」、us は µs（マイクロ秒）。\nI2C でデータを読む（C++）。i2c_read_blocking と同じだが、決めた時間（µs）で返事がなければあきらめる。i2c_read_timeout_us(I2C, アドレス, 入れる場所, バイト数, nostop, 待つ時間)。\n戻り値は読めたバイト数で、失敗や時間切れは負の数。線のまちがいで止まらない。",
+  "i2c_write_timeout_us": "語源: timeout は「時間切れ」、us は µs（マイクロ秒）。\nI2C でデータを送る（C++）。i2c_write_blocking と同じだが、決めた時間（µs）で返事がなければあきらめる。i2c_write_timeout_us(I2C, アドレス, 送るデータ, バイト数, nostop, 待つ時間)。\n戻り値は送れたバイト数で、失敗や時間切れは負の数。"
 }

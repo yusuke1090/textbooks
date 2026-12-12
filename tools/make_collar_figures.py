@@ -3,6 +3,7 @@
 
     python3 tools/make_collar_figures.py
 
+- books/pico/images/imu-wiring.svg     IMU の板（7本足）だけをピコにつなぐ
 - books/pico/images/collar-wiring.svg  首輪（第1段）: MPU-6050・microSD・電池とピコの配線
 - books/pico/images/collar-sch.svg     その回路図
 - books/pico/images/collar-case.svg    ケースの中の並び（上から・横から、寸法つき）
@@ -107,6 +108,62 @@ def collar_layout():
                           [f'<rect x="{xc - 9}" y="{y_adc + 18}" width="18" height="20" rx="4" fill="#e8a33d"/>',
                            text(xc - 14, y_adc + 32, "0.1µF", 11, "end", 700)])
     return parts, wires, extra, dots
+
+# ---------------------------------------------------------------- IMU の板だけ（7本足）
+IMU_BOARD = "#14532d"
+
+
+def imu_layout():
+    """IMU の板（7本足・字の面）だけをピコにつなぐ配線図の部品と線（動画でも使う）。
+    名前: bus（ピコ → ＋・− の列）、pwr（3V3・GND）、i2c（SDA・SCL）、sel（CS・SDO）"""
+    parts, wires, dots = [], [], []
+    px, bus_v, bus_g = 200, 250, 272
+    y_v, y_g = 80, 106
+    bx, by, bw, bh = 470, 140, 210, 180     # 板（字の面）
+    rows = [by + 34 + 38 * k for k in range(4)]
+    xl, xr = bx + 26, bx + bw - 26          # 左の列・右の列の足
+    y_sdo, y_sda, y_scl, y_cs = 352, 378, 404, 430
+    y_end = 456
+    parts += [f'<rect x="30" y="56" width="{px - 30}" height="{y_end - 56}" rx="8" fill="{PICO}"/>',
+              text(80, 270, "ピコ", 18, "middle", 700, "#ffffff")]
+    for label, y in (("3V3（36番）", y_v), ("GND（38番）", y_g), ("GP4（6番）", y_sda), ("GP5（7番）", y_scl)):
+        parts += [text(px - 10, y + 4, label, 12, "end", 700, "#ffffff"), pin_dot(px, y)]
+    parts += [f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="6" fill="{IMU_BOARD}"/>',
+              text(bx + bw / 2, by - 12, "IMU の板（字の面）", 13, "middle", 700)]
+    for name, y in zip(("3V3", "GND", "INT1"), rows):
+        parts += [pin_dot(xl, y), text(xl + 14, y + 4, name, 12, "start", 700, "#ffffff")]
+    for name, y in zip(("CS", "SCL", "SDA", "SDO"), rows):
+        parts += [pin_dot(xr, y), text(xr - 14, y + 4, name, 12, "end", 700, "#ffffff")]
+    parts.append(text(bx + bw / 2, by + bh + 20, "INT1 はつながない", 11, "middle", 400, SUB))
+    # ピコの 3.3V と GND を、＋ と − の列へ
+    wires.append(("bus", POWER, [(px + 6, y_v), (bus_v, y_v), (bus_v, y_end - 6)]))
+    wires.append(("bus", GND, [(px + 6, y_g), (bus_g, y_g), (bus_g, y_end - 6)]))
+    rails = [text(bus_v - 5, 68, "＋の列", 11, "end", 700, POWER), text(bus_g + 5, 96, "−の列", 11, "start", 700, GND)]
+    # 左の列: 3V3 → ＋、GND → −
+    wires.append(("pwr", POWER, [(bus_v, rows[0]), (xl - 6, rows[0])]))
+    wires.append(("pwr", GND, [(bus_g, rows[1]), (xl - 6, rows[1])]))
+    dots += [((bus_v, rows[0]), POWER, "pwr"), ((bus_g, rows[1]), GND, "pwr")]
+    # 右の列: 板の右へ出して下を回る（上の足ほど外を回り、下を通る）
+    def around(row, k, y, to_x):
+        x = bx + bw + 24 + 18 * k
+        return [(xr + 6, row), (x, row), (x, y), (to_x, y)]
+    wires.append(("i2c", I2C, around(rows[2], 1, y_sda, px + 6)))
+    wires.append(("i2c", I2C, around(rows[1], 2, y_scl, px + 6)))
+    wires.append(("sel", POWER, around(rows[0], 3, y_cs, bus_v)))
+    wires.append(("sel", GND, around(rows[3], 0, y_sdo, bus_g)))
+    dots += [((bus_v, y_cs), POWER, "sel"), ((bus_g, y_sdo), GND, "sel")]
+    return parts, wires, {"rails": rails}, dots
+
+
+def imu_wiring():
+    parts, wires, extra, dots = imu_layout()
+    b = list(parts)
+    for _, color, pts in wires:
+        b += halo(path_d(pts), color)
+    for (x, y), color, _ in dots:
+        b.append(f'<circle cx="{x}" cy="{y}" r="5" fill="{color}"/>')
+    b += extra["rails"]
+    return svg(800, 470, "IMU の板（7本足）の配線", b)
 
 
 def collar_wiring():
@@ -348,7 +405,7 @@ def rak_sch():
 
 
 def main():
-    figs = {"collar-wiring": collar_wiring, "collar-sch": collar_sch, "collar-case": collar_case,
+    figs = {"imu-wiring": imu_wiring, "collar-wiring": collar_wiring, "collar-sch": collar_sch, "collar-case": collar_case,
             "rak-wiring": rak_wiring, "rak-sch": rak_sch}
     for name, make in figs.items():
         (OUT / f"{name}.svg").write_text(make())

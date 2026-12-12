@@ -82,6 +82,307 @@ The collar classifies on board and sends only the results because sending raw ac
 - Choose the RAK3172 for Japan (AS923-1 Japan). A `-T` in the name means it has a TCXO, whose frequency drifts less in the cold. `-SM-I` means it has an IPEX antenna socket
 - The RAK3172 is a small part with half-holes along its edges as pins. For a breadboard, the RAK3272S breakout with 2.54 mm pins is easier. With the bare module, solder thin wires to the five pads you use (table below)
 
+## Getting data from the IMU
+
+Before building the collar, connect only the IMU board to the Pico and check that acceleration and rotation numbers come out. The steps are the same for the small 7-pin board in the photo below (3V3, GND, INT1, CS, SCL, SDA, SDO) and for the GY-521 (MPU-6050) from Chapter 11. The printing on the board does not tell you which chip is on it, so the program reads the chip's name and identifies it.
+
+![The IMU board (7 pins, printed side). The chip is on the back](images/imu-board.jpg)
+
+You need a Pico, the IMU board, a breadboard, 8 jumper wires, a USB cable and a multimeter. If the board has no pins yet, solder a pin header on first (Chapter 2).
+
+### Connect the IMU board
+
+![Wiring the IMU board (7 pins)](images/en/imu-wiring.svg)
+
+![Video: connecting the IMU board one wire at a time and checking along the way](videos/en/imu-wiring.mp4)
+
+| IMU board | On a GY-521 | Pico |
+| --- | --- | --- |
+| 3V3 | VCC | + rail (from 3V3(OUT), pin 36) |
+| GND | GND | − rail (from GND, pin 38) |
+| SDA | SDA | GP4 (pin 6) |
+| SCL | SCL | GP5 (pin 7) |
+| CS | (none) | + rail |
+| SDO | (none) | − rail |
+| INT1 | INT | Leave unconnected |
+
+1. Unplug USB. Run one wire from pin 36 (3V3) to the breadboard's + rail and one from pin 38 (GND) to the − rail
+2. Connect the board's 3V3 to the + rail and GND to the − rail
+3. Plug in USB, set the multimeter to DC volts (V⎓) and measure between the board's 3V3 and GND pins. **About 3.3 V** means success
+4. Unplug USB. Connect the board's SDA to GP4 (pin 6) and SCL to GP5 (pin 7)
+5. Connect the board's CS to the + rail and SDO to the − rail
+
+| Voltage in step 3 | Cause and fix |
+| --- | --- |
+| 0 V | A wire to the + and − rails, or to the board's 3V3 or GND, is loose |
+| About 5 V | You used pin 40 (VBUS) instead of pin 36. Unplug USB at once and fix it |
+
+| Connection | Meaning |
+| --- | --- |
+| CS → 3.3 V | The chip on this board can talk two ways, I2C and SPI. With CS at 3.3 V it talks I2C. Left unconnected, the way it talks may not be fixed |
+| SDO → GND | Sets the last digit of the I2C address. On GND it is 0x6A or 0x68 (depending on the chip). Left unconnected, the address is not fixed |
+
+### Flash it and look at the data
+
+1. In VS Code press **New C/C++ Project** and set it up as in "Create the project" in Appendix H. Use Name `imucheck` (this makes `~/dev/imucheck`). Set Board type to your Pico (**Pico 2** for a Pico 2)
+2. Add `hardware_i2c` to `target_link_libraries` in `CMakeLists.txt`
+
+```cmake
+target_link_libraries(imucheck
+        pico_stdlib
+        hardware_i2c)
+```
+
+3. Replace the contents of `imucheck.cpp` with the program below
+
+```cpp
+// Identify the chip on an IMU board and print acceleration and rotation
+//
+// Wiring (board → Pico)
+//   3V3 → 3V3(OUT) (pin 36)     GND → GND (pin 38)
+//   SDA → GP4 (pin 6)           SCL → GP5 (pin 7)
+//   CS  → 3V3 (talk I2C)          SDO → GND (fixes the address)
+//   Leave INT1 unconnected
+#include <cstdio>
+#include "pico/stdlib.h"
+#include "pico/stdio_usb.h"
+#include "hardware/i2c.h"
+
+constexpr uint SDA_PIN = 4;
+constexpr uint SCL_PIN = 5;
+
+enum class Kind { St, Icm42, Bmi160, Mpu, NoData };
+
+struct Imu {
+    uint8_t addr = 0;
+    Kind kind = Kind::NoData;
+    const char* name = nullptr;
+};
+
+static bool read_regs(uint8_t addr, uint8_t reg, uint8_t* buf, size_t n) {
+    if (i2c_write_timeout_us(i2c0, addr, &reg, 1, true, 10000) != 1) return false;
+    return i2c_read_timeout_us(i2c0, addr, buf, n, false, 10000) == static_cast<int>(n);
+}
+
+static bool write_reg(uint8_t addr, uint8_t reg, uint8_t value) {
+    uint8_t d[2] = {reg, value};
+    return i2c_write_timeout_us(i2c0, addr, d, 2, false, 10000) == 2;
+}
+
+static uint8_t read1(uint8_t addr, uint8_t reg) {
+    uint8_t v = 0;
+    read_regs(addr, reg, &v, 1);
+    return v;
+}
+
+static int16_t le16(const uint8_t* p) { return static_cast<int16_t>(p[0] | (p[1] << 8)); }
+static int16_t be16(const uint8_t* p) { return static_cast<int16_t>((p[0] << 8) | p[1]); }
+
+// Does anything answer at this address? (try reading 1 byte)
+static bool answers(uint8_t addr) {
+    uint8_t v;
+    return i2c_read_timeout_us(i2c0, addr, &v, 1, false, 10000) == 1;
+}
+
+// Read the name registers (WHO_AM_I) and identify the chip
+static Imu identify(uint8_t addr) {
+    Imu imu;
+    imu.addr = addr;
+    uint8_t st = read1(addr, 0x0F);    // ST's LSM6 family
+    uint8_t tdk = read1(addr, 0x75);   // TDK (InvenSense) family
+    uint8_t bosch = read1(addr, 0x00); // Bosch family
+
+    if (addr == 0x6A || addr == 0x6B) {
+        switch (st) {
+            case 0x69: imu = {addr, Kind::St, "LSM6DS3"}; break;
+            case 0x6A: imu = {addr, Kind::St, "LSM6DS3TR-C or LSM6DSL"}; break;
+            case 0x6B: imu = {addr, Kind::St, "LSM6DSR or ISM330DHCX"}; break;
+            case 0x6C: imu = {addr, Kind::St, "LSM6DSO family"}; break;
+            case 0x70: imu.name = "LSM6DSV family (read differently, so not readable yet)"; break;
+            default: break;
+        }
+    }
+    if (imu.name == nullptr && (addr == 0x68 || addr == 0x69)) {
+        switch (tdk) {
+            case 0x68: imu = {addr, Kind::Mpu, "MPU-6050"}; break;
+            case 0x70: imu = {addr, Kind::Mpu, "MPU-6500"}; break;
+            case 0x71: imu = {addr, Kind::Mpu, "MPU-9250"}; break;
+            case 0x73: imu = {addr, Kind::Mpu, "MPU-9255"}; break;
+            case 0x11: imu = {addr, Kind::Mpu, "ICM-20600"}; break;
+            case 0x12: imu = {addr, Kind::Mpu, "ICM-20602"}; break;
+            case 0x47: imu = {addr, Kind::Icm42, "ICM-42688-P"}; break;
+            case 0x42: imu = {addr, Kind::Icm42, "ICM-42605"}; break;
+            default: break;
+        }
+        if (imu.name == nullptr) {
+            switch (bosch) {
+                case 0xD1: imu = {addr, Kind::Bmi160, "BMI160"}; break;
+                case 0x24: imu.name = "BMI270 (needs a config file sent first, so not readable yet)"; break;
+                case 0xEA: imu.name = "ICM-20948 (read differently, so not readable yet)"; break;
+                default: break;
+            }
+        }
+    }
+    if (imu.name == nullptr) {
+        printf("  0x%02X: unknown chip (0x0F=0x%02X  0x75=0x%02X  0x00=0x%02X)\n",
+               addr, st, tdk, bosch);
+    }
+    return imu;
+}
+
+// Settings to start measuring
+static bool start(const Imu& imu) {
+    uint8_t a = imu.addr;
+    switch (imu.kind) {
+        case Kind::St:      // 104 Hz, ±2 g, ±250 °/s
+            return write_reg(a, 0x12, 0x44) && write_reg(a, 0x10, 0x40) && write_reg(a, 0x11, 0x40);
+        case Kind::Icm42: { // turn on accel and gyro (stays ±16 g, ±2000 °/s)
+            bool ok = write_reg(a, 0x4E, 0x0F);
+            sleep_ms(50);
+            return ok;
+        }
+        case Kind::Bmi160: { // turn on accel and gyro (stays ±2 g, ±2000 °/s)
+            bool ok = write_reg(a, 0x7E, 0x11);
+            sleep_ms(5);
+            ok = ok && write_reg(a, 0x7E, 0x15);
+            sleep_ms(100);
+            return ok;
+        }
+        case Kind::Mpu: {   // wake up, ±2 g, ±250 °/s
+            bool ok = write_reg(a, 0x6B, 0x00) && write_reg(a, 0x1C, 0x00) && write_reg(a, 0x1B, 0x00);
+            sleep_ms(100);
+            return ok;
+        }
+        default:
+            return false;
+    }
+}
+
+// Read acceleration [g] and rotation [°/s]
+static bool read_imu(const Imu& imu, float acc[3], float gyro[3]) {
+    uint8_t d[14];
+    switch (imu.kind) {
+        case Kind::St:
+            if (!read_regs(imu.addr, 0x22, d, 12)) return false;
+            for (int i = 0; i < 3; i++) {
+                gyro[i] = le16(&d[i * 2]) * 0.00875f;
+                acc[i] = le16(&d[6 + i * 2]) * 0.000061f;
+            }
+            return true;
+        case Kind::Icm42:
+            if (!read_regs(imu.addr, 0x1F, d, 12)) return false;
+            for (int i = 0; i < 3; i++) {
+                acc[i] = be16(&d[i * 2]) / 2048.0f;
+                gyro[i] = be16(&d[6 + i * 2]) / 16.4f;
+            }
+            return true;
+        case Kind::Bmi160:
+            if (!read_regs(imu.addr, 0x0C, d, 12)) return false;
+            for (int i = 0; i < 3; i++) {
+                gyro[i] = le16(&d[i * 2]) / 16.4f;
+                acc[i] = le16(&d[6 + i * 2]) / 16384.0f;
+            }
+            return true;
+        case Kind::Mpu:
+            if (!read_regs(imu.addr, 0x3B, d, 14)) return false;
+            for (int i = 0; i < 3; i++) {
+                acc[i] = be16(&d[i * 2]) / 16384.0f;
+                gyro[i] = be16(&d[8 + i * 2]) / 131.0f;
+            }
+            return true;
+        default:
+            return false;
+    }
+}
+
+int main() {
+    stdio_init_all();
+    while (!stdio_usb_connected()) sleep_ms(100);   // wait until the PC's monitor connects
+    sleep_ms(500);
+
+    i2c_init(i2c0, 100 * 1000);
+    gpio_set_function(SDA_PIN, GPIO_FUNC_I2C);
+    gpio_set_function(SCL_PIN, GPIO_FUNC_I2C);
+    gpio_pull_up(SDA_PIN);
+    gpio_pull_up(SCL_PIN);
+
+    // 1. Identify (repeat every second until found)
+    Imu imu;
+    while (true) {
+        printf("Searching the I2C bus...\n");
+        for (uint8_t addr = 0x08; addr < 0x78; addr++) {
+            if (!answers(addr)) continue;
+            printf("  0x%02X answered\n", addr);
+            Imu found = identify(addr);
+            if (found.name != nullptr) {
+                printf("  → %s\n", found.name);
+                if (found.kind != Kind::NoData && imu.name == nullptr) imu = found;
+            }
+        }
+        if (imu.name != nullptr) break;
+        printf("No IMU I can read. Check the wires\n\n");
+        sleep_ms(1000);
+    }
+
+    // 2. Measure
+    if (!start(imu)) {
+        printf("Could not write the settings\n");
+        return 0;
+    }
+    printf("\nReading %s (0x%02X). Tilt and turn the board\n", imu.name, imu.addr);
+    printf("Lay it flat and still, and acceleration z is about 1.00 or -1.00\n\n");
+
+    while (true) {
+        float acc[3], gyro[3];
+        if (read_imu(imu, acc, gyro)) {
+            printf("accel x=%+5.2f y=%+5.2f z=%+5.2f g   gyro x=%+7.1f y=%+7.1f z=%+7.1f °/s\n",
+                   acc[0], acc[1], acc[2], gyro[0], gyro[1], gyro[2]);
+        } else {
+            printf("Could not read\n");
+        }
+        sleep_ms(200);
+    }
+}
+```
+
+4. Plug in USB and flash with **Compile → Run (USB)**
+5. In the **Serial Monitor** in the bottom panel, choose `/dev/ttyACM0` as the Port and press **Start Monitoring** (Chapter 4)
+
+```text
+Searching the I2C bus...
+  0x6A answered
+  → LSM6DS3TR-C or LSM6DSL
+
+Reading LSM6DS3TR-C or LSM6DSL (0x6A). Tilt and turn the board
+Lay it flat and still, and acceleration z is about 1.00 or -1.00
+
+accel x=+0.01 y=-0.02 z=+1.00 g   gyro x=   +0.4 y=   -0.3 z=   +0.1 °/s
+accel x=+0.02 y=-0.01 z=+1.00 g   gyro x=   +0.5 y=   -0.2 z=   +0.1 °/s
+```
+
+Success if a chip name appears on the `→` line and z is about 1.00 or -1.00 with the board lying flat (the chip name and numbers are examples; they differ between boards).
+
+- Stand the board on its side and x or y changes to about ±1.00, because gravity (1 g) pulls on the axis that points down
+- The rotation is large only while you turn the board. When it stops, it goes back near 0 (a small offset is normal)
+- Shake the board and the acceleration goes above 1
+
+| What appears | Cause and fix |
+| --- | --- |
+| Nothing | The program waits until the Serial Monitor connects. Choose the Port again and press **Start Monitoring** |
+| No `answered` at all, and `No IMU I can read` repeats | Check for SDA (pin 6) and SCL (pin 7) swapped, and check 3V3 and GND. Also check the solder on the board's pins (Chapter 2) |
+| `unknown chip (0x0F=… 0x75=… 0x00=…)` | A chip this program does not know. Note the three values and look the chip up in datasheets |
+| A name with `(… not readable yet)` | The name is known, but this program has no way to read that chip. Add how to read it |
+| `0x68 answered` and `→ MPU-6050` | A GY-521. The same chip as in Chapter 11 |
+
+| Part of the program | What it does |
+| --- | --- |
+| `answers()` | Tries to read 1 byte from each address 0x08 to 0x77 and finds the ones that answer |
+| `identify()` | For each address, reads the WHO_AM_I (the register holding the name number) used by three companies, ST, TDK and Bosch (0x0F, 0x75, 0x00), and identifies the chip from the values |
+| `start()` | Writes the settings to start measuring, to suit the chip. For ST's LSM6 family: 104 times a second, ±2 g, ±250 °/s |
+| `read_imu()` | Reads acceleration and rotation together and turns them into g and °/s. Companies differ in whether acceleration or rotation comes first, and which of the two bytes comes first |
+
+The `imu.h` of stage 1 (next section) is for the MPU-6050. To use a board other than the GY-521 in the collar, rewrite the settings and reading in `imu.h` to suit the chip name shown here.
+
 ## Stage 1: logging raw data to microSD
 
 ### Create the project
@@ -1653,6 +1954,7 @@ Even when cutting costs, keep the waterproofing, stainless screws, a lead-free w
 
 ## Summary
 
+- Before the collar, connect only the IMU board, flash `imucheck`, and check that the chip name, acceleration and rotation appear. On the 7-pin board, CS goes to 3.3 V and SDO to GND
 - In stage 1, the MPU-6050 stores acceleration and rotation at 25 Hz in its FIFO, and the Pico writes them to microSD as CSV, making sure they are on the card every 30 s
 - Flip the case three times at the start of the video to match video and log times. Write behaviour times in `labels.csv` and make Chapter 16-style `features.csv` with `make_features.py`
 - Build the model from your own data and test it on a cow not used for training. The PC and the collar must compute the features the same way
@@ -1665,6 +1967,14 @@ Even when cutting costs, keep the waterproofing, stainless screws, a lead-free w
 ## Exercises
 
 ```quiz
+Q: To make the 7-pin IMU board talk I2C, where does CS go?
+A: + rail | 3.3V | 3V3 | pin 36 | plus rail | 3V3(OUT)
+E: With CS at 3.3 V it talks I2C. SDO goes to the − rail (GND) and sets the I2C address.
+
+Q: What is the register called in which an IMU chip keeps its own name number?
+A: WHO_AM_I | whoami | who am i
+E: ST's LSM6 family has it at 0x0F, the MPU-6050 at 0x75 and Bosch's BMI160 at 0x00. `imucheck` identifies the chip from this value.
+
 Q: In stage 1, how many times a second does the MPU-6050 measure?
 A: 25 | 25 times | 25Hz | 25 Hz
 E: Writing 39 into `SMPLRT_DIV` (0x19) gives 1000 / (1 + 39) = 25. The same rate as Chapter 16.

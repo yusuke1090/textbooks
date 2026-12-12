@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" font-family="system-ui, 'Noto Sans JP', sans-serif" font-size="13">
+<rect width="800" height="470" rx="10" fill="#ffffff"/>
+<text x="400.0" y="26.0" font-size="16" text-anchor="middle" font-weight="700" fill="#2b2f36">Wiring the IMU board (7 pins)</text>
+<rect x="30" y="56" width="170" height="400" rx="8" fill="#1f7a3d"/>
+<text x="80.0" y="270.0" font-size="18" text-anchor="middle" font-weight="700" fill="#ffffff">Pico</text>
+<text x="190.0" y="84.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">3V3 (pin 36)</text>
+<circle cx="200" cy="80" r="5" fill="#e0a800"/>
+<text x="190.0" y="110.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GND (pin 38)</text>
+<circle cx="200" cy="106" r="5" fill="#e0a800"/>
+<text x="190.0" y="382.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GP4 (pin 6)</text>
+<circle cx="200" cy="378" r="5" fill="#e0a800"/>
+<text x="190.0" y="408.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">GP5 (pin 7)</text>
+<circle cx="200" cy="404" r="5" fill="#e0a800"/>
+<rect x="470" y="140" width="210" height="180" rx="6" fill="#14532d"/>
+<text x="575.0" y="128.0" font-size="13" text-anchor="middle" font-weight="700" fill="#2b2f36">IMU board (printed side)</text>
+<circle cx="496" cy="174" r="5" fill="#e0a800"/>
+<text x="510.0" y="178.0" font-size="12" text-anchor="start" font-weight="700" fill="#ffffff">3V3</text>
+<circle cx="496" cy="212" r="5" fill="#e0a800"/>
+<text x="510.0" y="216.0" font-size="12" text-anchor="start" font-weight="700" fill="#ffffff">GND</text>
+<circle cx="496" cy="250" r="5" fill="#e0a800"/>
+<text x="510.0" y="254.0" font-size="12" text-anchor="start" font-weight="700" fill="#ffffff">INT1</text>
+<circle cx="654" cy="174" r="5" fill="#e0a800"/>
+<text x="640.0" y="178.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">CS</text>
+<circle cx="654" cy="212" r="5" fill="#e0a800"/>
+<text x="640.0" y="216.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">SCL</text>
+<circle cx="654" cy="250" r="5" fill="#e0a800"/>
+<text x="640.0" y="254.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">SDA</text>
+<circle cx="654" cy="288" r="5" fill="#e0a800"/>
+<text x="640.0" y="292.0" font-size="12" text-anchor="end" font-weight="700" fill="#ffffff">SDO</text>
+<text x="575.0" y="340.0" font-size="11" text-anchor="middle" font-weight="400" fill="#555c66">Leave INT1 unconnected</text>
+<path d="M206.0 80.0 L250.0 80.0 L250.0 450.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M206.0 80.0 L250.0 80.0 L250.0 450.0" stroke="#d93a3a" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M206.0 106.0 L272.0 106.0 L272.0 450.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M206.0 106.0 L272.0 106.0 L272.0 450.0" stroke="#2b2f36" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250.0 174.0 L490.0 174.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250.0 174.0 L490.0 174.0" stroke="#d93a3a" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M272.0 212.0 L490.0 212.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M272.0 212.0 L490.0 212.0" stroke="#2b2f36" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M660.0 250.0 L722.0 250.0 L722.0 378.0 L206.0 378.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M660.0 250.0 L722.0 250.0 L722.0 378.0 L206.0 378.0" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M660.0 212.0 L740.0 212.0 L740.0 404.0 L206.0 404.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M660.0 212.0 L740.0 212.0 L740.0 404.0 L206.0 404.0" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M660.0 174.0 L758.0 174.0 L758.0 430.0 L250.0 430.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M660.0 174.0 L758.0 174.0 L758.0 430.0 L250.0 430.0" stroke="#d93a3a" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M660.0 288.0 L704.0 288.0 L704.0 352.0 L272.0 352.0" stroke="#ffffff" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M660.0 288.0 L704.0 288.0 L704.0 352.0 L272.0 352.0" stroke="#2b2f36" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="250" cy="174" r="5" fill="#d93a3a"/>
+<circle cx="272" cy="212" r="5" fill="#2b2f36"/>
+<circle cx="250" cy="430" r="5" fill="#d93a3a"/>
+<circle cx="272" cy="352" r="5" fill="#2b2f36"/>
+<text x="245.0" y="68.0" font-size="11" text-anchor="end" font-weight="700" fill="#d93a3a">+ rail</text>
+<text x="277.0" y="96.0" font-size="11" text-anchor="start" font-weight="700" fill="#2b2f36">− rail</text>
+</svg>

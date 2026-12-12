@@ -693,5 +693,7 @@
   "argv": "Origin: short for argument vector.\nThe list of arguments when run as a command. sys.argv[1] is the first",
   "date": "Origin: date means \"the day\", from Latin data (given, as written on a letter).\nA date (year, month, day)",
   "timedelta": "Origin: time plus delta, the Greek letter Δ used in math for a difference.\nA length of time (days, hours). Can be added to or subtracted from dates",
-  "$ deactivate": "Origin: de (undo) plus activate.\nLeaves the virtual environment"
+  "$ deactivate": "Origin: de (undo) plus activate.\nLeaves the virtual environment",
+  "i2c_read_timeout_us": "Origin: timeout means \"time ran out\"; us is µs (microseconds).\nReads data over I2C (C++). Like i2c_read_blocking, but gives up if there is no answer within the set time (µs). i2c_read_timeout_us(I2C, address, where to put it, number of bytes, nostop, time to wait).\nReturns the number of bytes read, or a negative number on failure or timeout. A wiring mistake does not make it hang.",
+  "i2c_write_timeout_us": "Origin: timeout means \"time ran out\"; us is µs (microseconds).\nSends data over I2C (C++). Like i2c_write_blocking, but gives up if there is no answer within the set time (µs). i2c_write_timeout_us(I2C, address, data to send, number of bytes, nostop, time to wait).\nReturns the number of bytes sent, or a negative number on failure or timeout."
 }
