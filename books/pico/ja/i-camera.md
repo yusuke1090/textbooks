@@ -405,7 +405,9 @@ zip は開かずに、そのまま置いておきます。
 
 [role:sw]
 
-Seeed の手順（2026年11月）は、ultralytics 8.2.8 の YOLOv8 を使います。この版は Python 3.11 で動かします。
+学習には、Megvii の **YOLOX** のいちばん小さい **YOLOX-Nano** を使います。ライセンスが **Apache-2.0** なので、売る物に入れても、プログラムを公開しなくてよく、取扱説明書にライセンスの文を載せるだけで済みます。よく使われる Ultralytics の YOLO（YOLOv8 など）は AGPL で、売る物に入れると、プログラムを全部公開するか、有料の契約がいります。
+
+YOLOX は Seeed の手順にはないので、AI カメラのファームが読む形（YOLOv8 と同じ形の出口）に、変換のときにそろえます。学習には **NVIDIA の GPU** がいります（YOLOX の学習のコマンドは、GPU でしか動かない）。
 
 学習の道具は、版を細かく決めて入れるので、PC 全体の Python とは別の環境（仮想環境）に入れます。まず、Python の版を選べる道具 uv を入れます（1回だけ）。
 
@@ -416,26 +418,41 @@ source $HOME/.local/bin/env          # いま開いているターミナルで�
 
 `uv --version` で、`uv` と版の数が出れば成功です。
 
-1. Python 3.11 の環境を作って、学習の道具を入れる
+1. Python 3.12 の環境を作って、学習の道具を入れる
 
 ```bash
 cd ~/dev/crow-model
-uv venv --python 3.11 .venv
+uv venv --python 3.12 .venv
 source .venv/bin/activate
-uv pip install ultralytics==8.2.8 "torch<2.6" "torchvision<0.21" ethos-u-vela
+uv pip install torch==2.11.0 torchvision --index-url https://download.pytorch.org/whl/cu128
+git clone https://github.com/Megvii-BaseDetection/YOLOX.git
+uv pip install --no-deps --no-build-isolation -e ./YOLOX
+uv pip install loguru thop ninja tabulate pycocotools tensorboard "onnx2tf[tensorflow]==2.6.9" ethos-u-vela
+python3 -c "import torch; print(torch.cuda.is_available())"
 ```
 
-2. 次の `make_data.py` を `~/dev/crow-model` に作り、`python3 make_data.py datasets/*.zip` と打つ。zip の写真と枠を、`crow`（0）と `person`（1）の2つのクラスにそろえて、`data` に入れる
+最後の行で `True` と出れば、GPU が使えます。ダウンロードは数GB あり、`.venv` は 9GB くらいになります。
+
+| 出たもの | 原因と直し方 |
+| --- | --- |
+| `False` | GPU が使えない。`nvidia-smi` で GPU の名前が出るかを見る。出なければ、NVIDIA のドライバを入れる |
+| `No solution found` と `Python>=3.12` | 環境が 3.12 でない。`rm -rf .venv` で消して、`uv venv --python 3.12 .venv` からやり直す |
+
+2. 次の `make_data.py` を `~/dev/crow-model` に作り、`python3 make_data.py datasets/*.zip` と打つ。zip の写真と枠を、`crow`（0）と `person`（1）の2つのクラスにそろえて、YOLOX が読む形で `data` に入れる
 
 ```python
 # make_data.py  ― 使い方: python3 make_data.py datasets/*.zip
 import ast
+import io
+import json
 import random
 import re
 import shutil
 import sys
 import zipfile
 from pathlib import Path
+
+from PIL import Image               # 写真の大きさを読む（torchvision といっしょに入っている）
 
 CLASSES = {                         # データセットのクラスの名前 → 学習のクラスの番号
     "crow": 0, "crows": 0,
@@ -459,7 +476,11 @@ def names_in(text):
 
 
 shutil.rmtree(OUT, ignore_errors=True)
-credits, count = [], {"train": 0, "val": 0}
+(OUT / "annotations").mkdir(parents=True)
+coco = {split: {"images": [], "annotations": [],
+                "categories": [{"id": 1, "name": "crow"}, {"id": 2, "name": "person"}]}
+        for split in ("train", "val")}
+credits = []
 for path in map(Path, sys.argv[1:]):
     with zipfile.ZipFile(path) as z:
         files = z.namelist()
@@ -472,7 +493,7 @@ for path in map(Path, sys.argv[1:]):
             credits.append(f"{path.name}: {url[1] if url else '?'}  {lic[1].strip() if lic else '?'}")
         else:                                           # Label Studio の zip（自分の写真）
             names = z.read(next(n for n in files if n.endswith("classes.txt"))).decode().splitlines()
-        images = {(Path(n).parent.parent, Path(n).stem): n for n in files
+        photos = {(Path(n).parent.parent, Path(n).stem): n for n in files
                   if Path(n).parent.name == "images" and Path(n).suffix.lower() in (".jpg", ".jpeg", ".png")}
         labels = sorted(n for n in files if Path(n).parent.name == "labels" and n.endswith(".txt"))
         random.Random(0).shuffle(labels)
@@ -481,8 +502,8 @@ for path in map(Path, sys.argv[1:]):
             if used == MAX:
                 break
             p = Path(n)
-            image = images.get((p.parent.parent, p.stem))
-            if image is None:
+            photo = photos.get((p.parent.parent, p.stem))
+            if photo is None:
                 continue
             rows = []
             for line in z.read(n).decode().splitlines():
@@ -492,25 +513,31 @@ for path in map(Path, sys.argv[1:]):
                 c = CLASSES.get(names[int(v[0])].strip().lower())  # 使わないクラス（ハト・車など）の枠は消す
                 if c is None:
                     continue
-                if len(v) > 5:                          # 多角形の枠は、囲む四角にする
-                    x, y = [float(a) for a in v[1::2]], [float(a) for a in v[2::2]]
-                    v[1:] = [(min(x) + max(x)) / 2, (min(y) + max(y)) / 2, max(x) - min(x), max(y) - min(y)]
-                rows.append(f"{c} " + " ".join(f"{float(a):.6f}" for a in v[1:5]))
+                v = [float(a) for a in v[1:]]
+                if len(v) > 4:                          # 多角形の枠は、囲む四角にする
+                    x, y = v[0::2], v[1::2]
+                    v = [(min(x) + max(x)) / 2, (min(y) + max(y)) / 2, max(x) - min(x), max(y) - min(y)]
+                rows.append((c, *v))
                 boxes[c] += 1
             split = "val" if p.parent.parent.name in ("valid", "test") else "train"
-            name = f"{path.stem}-{used}"
-            for kind in ("images", "labels"):
-                (OUT / split / kind).mkdir(parents=True, exist_ok=True)
-            (OUT / split / "images" / (name + Path(image).suffix.lower())).write_bytes(z.read(image))
-            (OUT / split / "labels" / (name + ".txt")).write_text("\n".join(rows) + "\n" if rows else "")
+            data = z.read(photo)
+            w, h = Image.open(io.BytesIO(data)).size
+            name = f"{path.stem}-{used}{Path(photo).suffix.lower()}"
+            (OUT / f"{split}2017").mkdir(exist_ok=True)
+            (OUT / f"{split}2017" / name).write_bytes(data)
+            images, anns = coco[split]["images"], coco[split]["annotations"]
+            images.append({"id": len(images) + 1, "file_name": name, "width": w, "height": h})
+            for c, x, y, bw, bh in rows:                # 枠を、真ん中と幅（0〜1）から、左上と幅（ドット）に
+                anns.append({"id": len(anns) + 1, "image_id": len(images), "category_id": c + 1,
+                             "bbox": [(x - bw / 2) * w, (y - bh / 2) * h, bw * w, bh * h],
+                             "area": bw * w * bh * h, "iscrowd": 0})
             used += 1
-            count[split] += 1
     print(f"{path.name}: 写真 {used}枚（カラスの枠 {boxes[0]}・人の枠 {boxes[1]}）")
 
-(OUT / "data.yaml").write_text(f"path: {OUT.resolve()}\ntrain: train/images\nval: val/images\n"
-                               "names:\n  0: crow\n  1: person\n")
+for split in coco:
+    (OUT / "annotations" / f"{split}.json").write_text(json.dumps(coco[split]))
 (OUT / "credits.txt").write_text("\n".join(credits) + "\n")
-print(f"data/data.yaml を作った（学習 {count['train']}枚・確かめ {count['val']}枚）")
+print(f"data を作った（学習 {len(coco['train']['images'])}枚・確かめ {len(coco['val']['images'])}枚）")
 ```
 
 うまくいくと、zip ごとに使った写真と枠の数が出ます（数は例です）。
@@ -520,43 +547,278 @@ Crow.v1i.yolov8.zip: 写真 1630枚（カラスの枠 2210・人の枠 0）
 Crow-counter-v2.v2i.yolov8.zip: 写真 2000枚（カラスの枠 6532・人の枠 0）
 Crow-Detection.v3i.yolov8.zip: 写真 1580枚（カラスの枠 1214・人の枠 0）
 People-Detection.v12i.yolov8.zip: 写真 2000枚（カラスの枠 0・人の枠 5873）
-data/data.yaml を作った（学習 6421枚・確かめ 789枚）
+data を作った（学習 6421枚・確かめ 789枚）
 ```
 
 カラスのデータセットなのに `カラスの枠 0` と出たら、クラスの名前が `crow` ではありません。zip の中の `data.yaml` の `names` を見て、その名前を `CLASSES` に足します。
 
 | できるファイル | いつ・何か |
 | --- | --- |
-| `data/train/images`・`data/train/labels` | 学習に使う写真と、その枠（1行に1つ。クラスの番号、枠の真ん中の x・y、幅、高さ） |
-| `data/val/images`・`data/val/labels` | 学習のあとで確かめる写真と枠（Roboflow の valid と test） |
-| `data/data.yaml` | 写真の場所とクラスの名前。学習の道具が読む |
+| `data/train2017` | 学習に使う写真（2017 は、YOLOX が読む決まりの名前） |
+| `data/val2017` | 学習のあとで確かめる写真（Roboflow の valid と test） |
+| `data/annotations/train.json`・`val.json` | 写真ごとの枠（左上の x・y、幅、高さをドットで）と、クラスの名前 |
 | `data/credits.txt` | 使ったデータセットのリンクとライセンス。売る物では、これを取扱説明書に載せる |
 
-3. 学習する
+3. 次の `crow_exp.py`（学習の設定）を `~/dev/crow-model` に作る
 
-```bash
-yolo train detect model=yolov8n.pt data=data/data.yaml imgsz=192 epochs=100 device=cpu
+```python
+# crow_exp.py  ― YOLOX の学習の設定（いちばん小さい YOLOX-Nano を、192×192 の写真で学ぶ）
+import torch.nn as nn
+from yolox.exp import Exp as BaseExp
+
+
+class Exp(BaseExp):
+    def __init__(self):
+        super().__init__()
+        self.num_classes = 2                        # 0: crow、1: person
+        self.depth, self.width = 0.33, 0.25         # YOLOX-Nano の大きさ
+        self.input_size = self.test_size = (192, 192)  # AI カメラが見る写真の大きさ
+        self.multiscale_range = 2                   # 学習中は 128〜256 の大きさでも学ぶ
+        self.mosaic_prob, self.mosaic_scale = 0.5, (0.5, 1.5)
+        self.enable_mixup = False
+        self.act = "relu"                           # int8 にしても崩れにくい ReLU にする
+        self.data_dir = "data"
+        self.train_ann, self.val_ann = "train.json", "val.json"
+        self.max_epoch = 100                        # 写真を全部見る回数
+        self.exp_name = "crow"                      # 学習の結果は YOLOX_outputs/crow に入る
+
+    def get_model(self):
+        from yolox.models import YOLOX, YOLOPAFPN, YOLOXHead
+        if "model" not in self.__dict__:
+            ch = [256, 512, 1024]
+            backbone = YOLOPAFPN(self.depth, self.width, in_channels=ch, act=self.act, depthwise=True)
+            head = YOLOXHead(self.num_classes, self.width, in_channels=ch, act=self.act, depthwise=True)
+            self.model = YOLOX(backbone, head)
+            for m in self.model.modules():
+                if isinstance(m, nn.BatchNorm2d):
+                    m.eps, m.momentum = 1e-3, 0.03
+            self.model.head.initialize_biases(1e-2)
+        return self.model
 ```
 
-`imgsz=192` は、AI カメラが見る写真の大きさ（192×192）です。AI カメラでは 240×240 より大きくしないでください。写真が多いので、CPU では数時間かかることがあります。終わると `runs/detect/train/weights/best.pt` ができます。
+`input_size` の 192 は、AI カメラが見る写真の大きさ（192×192）です。
 
-4. AI カメラで動く形にする
+4. 学習する
 
 ```bash
-yolo export model=runs/detect/train/weights/best.pt format=tflite imgsz=192 int8
+curl -LO https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.pth
+python3 -m yolox.tools.train -f crow_exp.py -d 1 -b 32 --fp16 -c yolox_nano.pth
+```
+
+`yolox_nano.pth` は、Megvii が 80種類の物の写真（COCO）で学習したモデルです。ここから学び始めるので、早く覚えます。RTX 5060（ノート PC 用）では、写真 3,600枚で 20分くらいかかりました。写真が多いほど長くなります。
+
+画面には、次のような行が出ます（一部。数は例です）。
+
+```text
+2026-12-13 22:09:00 | WARNING  | yolox.utils.checkpoint:24 - Shape of head.cls_preds.0.weight in checkpoint is torch.Size([80, 64, 1, 1]), while shape of head.cls_preds.0.weight in model is torch.Size([2, 64, 1, 1]).
+2026-12-13 22:18:24 | INFO     | yolox.core.trainer:270 - epoch: 47/100, iter: 30/114, gpu mem: 511Mb, mem: 5.9Gb, iter_time: 0.080s, data_time: 0.001s, total_loss: 5.8, iou_loss: 2.7, l1_loss: 0.0, conf_loss: 2.4, cls_loss: 0.7, lr: 2.507e-03, size: 160, ETA: 0:10:18
+per class AP:
+| class   | AP     | class   | AP     |
+|:--------|:-------|:--------|:-------|
+| crow    | 10.122 | person  | 14.192 |
+2026-12-13 22:27:13 | INFO     | yolox.core.trainer:200 - Training of experiment is done and the best AP is 12.48
+```
+
+| 出たもの | 意味 |
+| --- | --- |
+| `Shape of head.cls_preds.0.weight …` の WARNING | 80種類を見分ける最後の層を、2種類（crow・person）に作り直した。問題ない |
+| `epoch: 47/100` | 写真を全部見た回数。100 で終わる。`ETA` は残りの時間 |
+| `total_loss` | まちがいの大きさ。だんだん小さくなる |
+| `per class AP` の表 | 10 epoch ごとの、確かめの写真での成績（0〜100。大きいほどよい） |
+| `Training of experiment is done` | 学習が終わった |
+
+| 出たもの | 原因と直し方 |
+| --- | --- |
+| `CUDA out of memory` | GPU のメモリが足りない。`-b 32` を `-b 16` にする |
+| `No such file or directory: 'data/annotations/train.json'` | `~/dev/crow-model` でない所で打った。`cd ~/dev/crow-model` してから打つ |
+
+| できるファイル | いつ・何か |
+| --- | --- |
+| `YOLOX_outputs/crow/best_ckpt.pth` | 学習の間に、確かめの写真の成績がいちばんよかったときのモデル |
+| `YOLOX_outputs/crow/train_log.txt` | 画面に出たものと同じ記録 |
+
+5. 次の `export.py` を作り、`python3 export.py` と打つ。入り口を AI カメラの写真（RGB の 0〜1）に、出口を AI カメラのファームが読む形（YOLOv8 と同じ 1 × 6 × 756）に合わせて、数を整数（int8）にする
+
+```python
+# export.py  ― 使い方: python3 export.py（学習のあと。AI カメラで動く int8 の TFLite を作る）
+import math
+import subprocess
+from pathlib import Path
+
+import cv2
+import numpy as np
+import torch
+import torch.nn.functional as F
+from yolox.exp import get_exp
+from yolox.utils import fuse_model
+
+SIZE = 192                                          # crow_exp.py の input_size と同じ
+CKPT = "YOLOX_outputs/crow/best_ckpt.pth"            # 学習でいちばん成績のよかったモデル
+
+model = get_exp("crow_exp.py").get_model().eval()
+model.load_state_dict(torch.load(CKPT, map_location="cpu", weights_only=False)["model"])
+
+# 入り口: AI カメラは RGB の 0〜1 を入れるが、YOLOX は BGR の 0〜255 で学んだ。
+# 最初の Focus（1ドットおきに4つに分けて並べる）と 3×3 の畳み込みを、同じ計算の 6×6 の畳み込み1つに
+# 置き換え、重みを 255 倍して BGR を RGB に並べ替える（NPU は1ドットおきの切り出しが苦手）
+stem = model.backbone.backbone.stem.conv
+w = stem.conv.weight.data                           # 出口 × 12（4つ × BGR）× 3 × 3
+kernel = torch.zeros(w.shape[0], 3, 6, 6)
+for g, (dy, dx) in enumerate([(0, 0), (1, 0), (0, 1), (1, 1)]):
+    for c in range(3):
+        kernel[:, 2 - c, dy::2, dx::2] = w[:, g * 3 + c] * 255
+stem.conv = torch.nn.Conv2d(3, w.shape[0], 6, 2, 2, bias=False)
+stem.conv.weight.data = kernel
+model.backbone.backbone.stem = stem
+fuse_model(model)
+
+
+class Camera(torch.nn.Module):
+    """出口を、AI カメラのファームが読む YOLOv8 の形（1 × (4 + クラス) × 756）にする。
+    int8 では、つなぐ数どうしが同じ目盛りになるので、枠も確かさも 0〜1 にしてからつなぐ"""
+
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+
+    def forward(self, x):
+        head, outs = self.model.head, []
+        for k, f in enumerate(self.model.backbone(x)):    # 写真の 1/8・1/16・1/32 の大きさのます目
+            stride = head.strides[k]
+            f = head.stems[k](f)
+            reg_feat = head.reg_convs[k](f)
+            obj = head.obj_preds[k](reg_feat).flatten(2).sigmoid()       # 何かがある確かさ
+            cls = head.cls_preds[k](head.cls_convs[k](f)).flatten(2).sigmoid()  # クラスごとの確かさ
+            n, s = SIZE // stride, stride / SIZE
+            gy, gx = torch.meshgrid(torch.arange(n), torch.arange(n), indexing="ij")
+            pos = torch.stack([gx, gy]).reshape(1, 2, -1).float() * s    # ます目の位置（0〜1）
+            p = head.reg_preds[k]                         # 枠の x・y・幅・高さを出す畳み込みを、2つに分ける
+            xy = (F.conv2d(reg_feat, p.weight[:2] * s, p.bias[:2] * s).flatten(2) + pos).clamp(0, 1)
+            wh = F.conv2d(reg_feat, p.weight[2:], p.bias[2:] + math.log(s)).flatten(2).clamp(max=0).exp()
+            outs.append(torch.cat([xy, wh, obj * cls], 1))  # 枠の真ん中・幅と高さ・確かさ（どれも 0〜1）
+        return torch.cat(outs, 2)
+
+
+torch.onnx.export(Camera(model), torch.zeros(1, 3, SIZE, SIZE), "crow.onnx", opset_version=13,
+                  input_names=["images"], output_names=["output"], dynamo=False)
+
+# 数を整数（int8）にする。確かめの写真 200枚で、それぞれの数の範囲を決める
+photos = sorted(Path("data/val2017").iterdir())[:200]
+calib = [cv2.resize(cv2.imread(str(p)), (SIZE, SIZE))[:, :, ::-1] / 255 for p in photos]
+np.save("calib.npy", np.array(calib, dtype=np.float32))
+subprocess.run(["onnx2tf", "-i", "crow.onnx", "-o", "crow_tflite", "-tb", "tf_converter", "-oiqt",
+                "-cind", "images", "calib.npy", "[[[[0,0,0]]]]", "[[[[1,1,1]]]]",
+                "-v", "error"], check=True)
+print("crow_tflite/crow_full_integer_quant.tflite を作った")
+```
+
+1分くらいかかります。途中で `DeprecationWarning`（古い書き出し方を使っている、という知らせ）などが出ますが、最後に `crow_tflite/crow_full_integer_quant.tflite を作った` と出れば成功です。
+
+6. 次の `check.py` を作り、`python3 check.py` と打つ。確かめの写真のカラスを、AI カメラと同じ読み方で数えて、整数にする前のモデルとくらべる
+
+```python
+# check.py  ― 使い方: python3 check.py（確かめの写真のカラスを、AI カメラと同じ読み方で数える）
+import json
+
+import cv2
+import numpy as np
+import onnxruntime
+from ai_edge_litert.interpreter import Interpreter
+
+SIZE = 192
+SCORE = 60                          # ピコのプログラムの SCORE と同じ（これ以上の枠だけ数える）
+CROW = 0
+
+
+def iou(a, b):
+    w = min(a[0] + a[2] / 2, b[0] + b[2] / 2) - max(a[0] - a[2] / 2, b[0] - b[2] / 2)
+    h = min(a[1] + a[3] / 2, b[1] + b[3] / 2) - max(a[1] - a[3] / 2, b[1] - b[3] / 2)
+    inter = max(w, 0) * max(h, 0)
+    return inter / (a[2] * a[3] + b[2] * b[3] - inter + 1e-9)
+
+
+def boxes_of(v):
+    """AI カメラのファーム（SSCMA-Micro の YOLOv8）と同じ読み方: 6 × 756 → (x, y, w, h, 確かさ, クラス)"""
+    found = []
+    for i in np.flatnonzero(v[4:].max(0) * 100 > SCORE):
+        found.append((*v[:4, i] * SIZE, v[4:, i].max() * 100, v[4:, i].argmax()))
+    found.sort(key=lambda b: -b[4])
+    kept = []
+    for b in found:                                 # 同じクラスで 45% より重なる枠は、確かさの低いほうを消す
+        if all(b[5] != k[5] or iou(b, k) <= 0.45 for k in kept):
+            kept.append(b)
+    return kept
+
+
+tflite = Interpreter("crow_tflite/crow_full_integer_quant.tflite")
+tflite.allocate_tensors()
+inp, out = tflite.get_input_details()[0], tflite.get_output_details()[0]
+scale, zero = out["quantization"]
+onnx = onnxruntime.InferenceSession("crow.onnx")
+
+data = json.load(open("data/annotations/val.json"))
+truth = {}
+for a in data["annotations"]:
+    if a["category_id"] == CROW + 1:
+        truth.setdefault(a["image_id"], []).append(a["bbox"])
+count = {"小数のモデル（crow.onnx）": [0, 0], "AI カメラの形（int8）": [0, 0]}
+crows = 0
+for image in data["images"]:
+    photo = cv2.resize(cv2.imread("data/val2017/" + image["file_name"]), (SIZE, SIZE))[:, :, ::-1]
+    sx, sy = SIZE / image["width"], SIZE / image["height"]
+    real = [((x + w / 2) * sx, (y + h / 2) * sy, w * sx, h * sy) for x, y, w, h in truth.get(image["id"], [])]
+    crows += len(real)
+    tflite.set_tensor(inp["index"], (photo.astype(np.int16) - 128).astype(np.int8)[None])  # ファームと同じ
+    tflite.invoke()
+    results = {
+        "小数のモデル（crow.onnx）": onnx.run(None, {"images": np.ascontiguousarray(photo.transpose(2, 0, 1)[None]) / np.float32(255)})[0][0],
+        "AI カメラの形（int8）": (tflite.get_tensor(out["index"])[0].astype(np.float32) - zero) * scale,
+    }
+    for name, v in results.items():
+        mine = [b for b in boxes_of(v) if b[5] == CROW]
+        count[name][0] += sum(any(iou(b, r) >= 0.5 for b in mine) for r in real)   # 見つけたカラス
+        count[name][1] += sum(all(iou(b, r) < 0.5 for r in real) for b in mine)    # カラスのいない所の枠
+
+print(f"確かめの写真 {len(data['images'])}枚、カラス {crows}羽")
+for name, (hit, wrong) in count.items():
+    print(f"{name}: {hit}羽を見つけた・まちがい {wrong}")
+```
+
+うまくいくと、次のように出ます（数は例です）。
+
+```text
+確かめの写真 376枚、カラス 392羽
+小数のモデル（crow.onnx）: 40羽を見つけた・まちがい 11
+AI カメラの形（int8）: 42羽を見つけた・まちがい 13
+```
+
+| 出た数 | すること |
+| --- | --- |
+| AI カメラの形が、小数のモデルの9割以上 | 整数にしても崩れていない。次へ |
+| AI カメラの形が、小数のモデルよりずっと少ない | 整数にしたときに崩れている。`crow_exp.py` に `self.act = "relu"` があるかを見て、学習し直す |
+
+7. AI カメラの NPU で動く形にする
+
+```bash
 curl -LO https://files.seeedstudio.com/sscma/configs/vela_config.ini
 vela --accelerator-config ethos-u55-64 --config vela_config.ini --system-config My_Sys_Cfg \
-     --memory-mode My_Mem_Mode_Parent --output-dir vela \
-     runs/detect/train/weights/best_saved_model/best_full_integer_quant.tflite
+     --memory-mode My_Mem_Mode_Parent --output-dir vela crow_tflite/crow_full_integer_quant.tflite
+```
+
+出たものの中に、次の2行があれば成功です。`CPU operators` が 0 でないと、AI カメラでは動きません（ファームの CPU で動かせる計算が少ないため）。
+
+```text
+CPU operators = 0 (0.0%)
+NPU operators = 203 (100.0%)
 ```
 
 | できるファイル | いつ・何か |
 | --- | --- |
-| `runs/detect/train/weights/best.pt` | 学習のあと。いちばん成績のよかったときのモデル |
-| `runs/detect/train/weights/best_saved_model/best_full_integer_quant.tflite` | `yolo export` のあと。数を整数（int8）にして小さくしたモデル |
-| `vela/best_full_integer_quant_vela.tflite` | `vela` のあと。AI カメラの NPU（Ethos-U55）で動く形。これを AI カメラに送る |
+| `crow.onnx` | `export.py` のあと。ほかの道具が読める形（ONNX）にした、小数のモデル |
+| `crow_tflite/crow_full_integer_quant.tflite` | `export.py` のあと。数を整数（int8）にして小さくしたモデル |
+| `vela/crow_full_integer_quant_vela.tflite` | `vela` のあと。AI カメラの NPU（Ethos-U55）で動く形。これを AI カメラに送る |
 
-5. SenseCraft AI のページで AI カメラにつなぎ、**Upload Custom AI Model** を押す。名前、ファイル（`…_vela.tflite`）、クラス（`0: crow`、`1: person`）を入れて送る。カラスの写真をカメラに見せて、`crow` の枠が付けば成功
+8. SenseCraft AI のページで AI カメラにつなぎ、**Upload Custom AI Model** を押す。名前、ファイル（`vela/crow_full_integer_quant_vela.tflite`）、クラス（`0: crow`、`1: person`）を入れて送る。カラスの写真をカメラに見せて、`crow` の枠が付けば成功
 
 公開の写真は、AI カメラで撮る写真とは、遠さや明るさ、写り方がちがいます。足りるかは、次の「遠さと暗さを確かめる」で測ります。
 
@@ -2082,7 +2344,7 @@ IP65 は、雨や水しぶきに耐えるという印です。水に沈める、
 | 回路 | [role:hw] | ブレッドボード | 1枚の基板（KiCad で描く）。ヒューズ、逆につないでも壊れない保護、防水のコネクタ。箱に通気ベント（結露を防ぐ）、基板にコーティング（さびを防ぐ） |
 | ねらいの合わせ方 | [role:sw] | PC の Serial Monitor | スマホの画面かボタン |
 | 見てわかる所 | [role:both] | Serial Monitor | 動いているかのランプ（緑・赤）と、近くで作業するときに押す「1時間止める」ボタン |
-| AI | [role:sw] | Grove Vision AI V2 | 同じ NPU 付きのボード。売る物には録画がいらないので、ラズパイ 5 を使うより1台約2万円安い。何年手に入るかもくらべる。学習に使った ultralytics の YOLOv8 は AGPL なので、売る物では有料の契約をするか、ライセンスの合うほかのモデルにする。学習の写真は Roboflow の公開のもの（CC BY 4.0）なので、出典（`data/credits.txt`）を取扱説明書に載せる |
+| AI | [role:sw] | Grove Vision AI V2 | 同じ NPU 付きのボード。売る物には録画がいらないので、ラズパイ 5 を使うより1台約2万円安い。何年手に入るかもくらべる。学習した YOLOX は Apache-2.0 なので、YOLOX のライセンスの文を取扱説明書に載せる。学習の写真は Roboflow の公開のもの（CC BY 4.0）なので、出典（`data/credits.txt`）を取扱説明書に載せる |
 | 録画 | [role:sw] | しない（PC を USB でつなぐと、見つけた・水を出した記録だけ残る） | 売る物もしない。売る前の試験の間だけ、市販の防水カメラをそばに置いて録画し、見逃しと効き目を数える。記録は、ピコが microSD に残す |
 
 牛舎では、ほこりやクモの巣でカメラの窓が汚れる、アンモニアでさびる、高圧洗浄の水がかかる、牛がなめたりかじったりする、ということも起きます。窓は外して拭ける形にして、ねじはステンレスにし、牛の届かない高さに付けます。

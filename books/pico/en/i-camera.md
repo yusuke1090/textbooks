@@ -405,7 +405,9 @@ Leave the zips as they are, without unpacking them.
 
 [role:sw]
 
-Seeed's steps (November 2026) use YOLOv8 from ultralytics 8.2.8. Run this version on Python 3.11.
+Training uses **YOLOX-Nano**, the smallest model of Megvii's **YOLOX**. Its licence is **Apache-2.0**, so you can put it in a product without publishing your programs; you only print the licence text in the user manual. The widely used YOLO from Ultralytics (YOLOv8 and others) is AGPL: putting it in a product means publishing all the programs or buying a paid licence.
+
+YOLOX is not in Seeed's steps, so when converting it, you shape it into what the AI camera firmware reads (an output shaped like YOLOv8's). Training needs an **NVIDIA GPU** (YOLOX's training command only runs on a GPU).
 
 The training tools are installed with exact versions, so they go into an environment separate from the PC's own Python (a virtual environment). First install uv, a tool that can choose the Python version (once only).
 
@@ -416,26 +418,41 @@ source $HOME/.local/bin/env          # make uv usable in the terminal that is al
 
 If `uv --version` shows `uv` and a version number, it worked.
 
-1. Make a Python 3.11 environment and install the training tools
+1. Make a Python 3.12 environment and install the training tools
 
 ```bash
 cd ~/dev/crow-model
-uv venv --python 3.11 .venv
+uv venv --python 3.12 .venv
 source .venv/bin/activate
-uv pip install ultralytics==8.2.8 "torch<2.6" "torchvision<0.21" ethos-u-vela
+uv pip install torch==2.11.0 torchvision --index-url https://download.pytorch.org/whl/cu128
+git clone https://github.com/Megvii-BaseDetection/YOLOX.git
+uv pip install --no-deps --no-build-isolation -e ./YOLOX
+uv pip install loguru thop ninja tabulate pycocotools tensorboard "onnx2tf[tensorflow]==2.6.9" ethos-u-vela
+python3 -c "import torch; print(torch.cuda.is_available())"
 ```
 
-2. Make the `make_data.py` below in `~/dev/crow-model` and type `python3 make_data.py datasets/*.zip`. It brings the photos and boxes in the zips into two classes, `crow` (0) and `person` (1), and puts them in `data`
+If the last line shows `True`, the GPU can be used. The downloads come to several GB, and `.venv` grows to about 9 GB.
+
+| What appears | Cause and fix |
+| --- | --- |
+| `False` | The GPU cannot be used. See whether `nvidia-smi` shows the GPU's name. If not, install the NVIDIA driver |
+| `No solution found` with `Python>=3.12` | The environment is not 3.12. Delete it with `rm -rf .venv` and start again from `uv venv --python 3.12 .venv` |
+
+2. Make the `make_data.py` below in `~/dev/crow-model` and type `python3 make_data.py datasets/*.zip`. It brings the photos and boxes in the zips into two classes, `crow` (0) and `person` (1), and puts them in `data` in the form YOLOX reads
 
 ```python
 # make_data.py  ― usage: python3 make_data.py datasets/*.zip
 import ast
+import io
+import json
 import random
 import re
 import shutil
 import sys
 import zipfile
 from pathlib import Path
+
+from PIL import Image               # reads the photo size (comes with torchvision)
 
 CLASSES = {                         # class name in a dataset → class number for training
     "crow": 0, "crows": 0,
@@ -459,7 +476,11 @@ def names_in(text):
 
 
 shutil.rmtree(OUT, ignore_errors=True)
-credits, count = [], {"train": 0, "val": 0}
+(OUT / "annotations").mkdir(parents=True)
+coco = {split: {"images": [], "annotations": [],
+                "categories": [{"id": 1, "name": "crow"}, {"id": 2, "name": "person"}]}
+        for split in ("train", "val")}
+credits = []
 for path in map(Path, sys.argv[1:]):
     with zipfile.ZipFile(path) as z:
         files = z.namelist()
@@ -472,7 +493,7 @@ for path in map(Path, sys.argv[1:]):
             credits.append(f"{path.name}: {url[1] if url else '?'}  {lic[1].strip() if lic else '?'}")
         else:                                           # a Label Studio zip (your own photos)
             names = z.read(next(n for n in files if n.endswith("classes.txt"))).decode().splitlines()
-        images = {(Path(n).parent.parent, Path(n).stem): n for n in files
+        photos = {(Path(n).parent.parent, Path(n).stem): n for n in files
                   if Path(n).parent.name == "images" and Path(n).suffix.lower() in (".jpg", ".jpeg", ".png")}
         labels = sorted(n for n in files if Path(n).parent.name == "labels" and n.endswith(".txt"))
         random.Random(0).shuffle(labels)
@@ -481,8 +502,8 @@ for path in map(Path, sys.argv[1:]):
             if used == MAX:
                 break
             p = Path(n)
-            image = images.get((p.parent.parent, p.stem))
-            if image is None:
+            photo = photos.get((p.parent.parent, p.stem))
+            if photo is None:
                 continue
             rows = []
             for line in z.read(n).decode().splitlines():
@@ -492,25 +513,31 @@ for path in map(Path, sys.argv[1:]):
                 c = CLASSES.get(names[int(v[0])].strip().lower())  # drop boxes of unused classes (pigeons, cars…)
                 if c is None:
                     continue
-                if len(v) > 5:                          # turn a polygon into the box round it
-                    x, y = [float(a) for a in v[1::2]], [float(a) for a in v[2::2]]
-                    v[1:] = [(min(x) + max(x)) / 2, (min(y) + max(y)) / 2, max(x) - min(x), max(y) - min(y)]
-                rows.append(f"{c} " + " ".join(f"{float(a):.6f}" for a in v[1:5]))
+                v = [float(a) for a in v[1:]]
+                if len(v) > 4:                          # turn a polygon into the box round it
+                    x, y = v[0::2], v[1::2]
+                    v = [(min(x) + max(x)) / 2, (min(y) + max(y)) / 2, max(x) - min(x), max(y) - min(y)]
+                rows.append((c, *v))
                 boxes[c] += 1
             split = "val" if p.parent.parent.name in ("valid", "test") else "train"
-            name = f"{path.stem}-{used}"
-            for kind in ("images", "labels"):
-                (OUT / split / kind).mkdir(parents=True, exist_ok=True)
-            (OUT / split / "images" / (name + Path(image).suffix.lower())).write_bytes(z.read(image))
-            (OUT / split / "labels" / (name + ".txt")).write_text("\n".join(rows) + "\n" if rows else "")
+            data = z.read(photo)
+            w, h = Image.open(io.BytesIO(data)).size
+            name = f"{path.stem}-{used}{Path(photo).suffix.lower()}"
+            (OUT / f"{split}2017").mkdir(exist_ok=True)
+            (OUT / f"{split}2017" / name).write_bytes(data)
+            images, anns = coco[split]["images"], coco[split]["annotations"]
+            images.append({"id": len(images) + 1, "file_name": name, "width": w, "height": h})
+            for c, x, y, bw, bh in rows:                # box: from centre and size (0–1) to top left and size (dots)
+                anns.append({"id": len(anns) + 1, "image_id": len(images), "category_id": c + 1,
+                             "bbox": [(x - bw / 2) * w, (y - bh / 2) * h, bw * w, bh * h],
+                             "area": bw * w * bh * h, "iscrowd": 0})
             used += 1
-            count[split] += 1
     print(f"{path.name}: {used} photos ({boxes[0]} crow boxes, {boxes[1]} person boxes)")
 
-(OUT / "data.yaml").write_text(f"path: {OUT.resolve()}\ntrain: train/images\nval: val/images\n"
-                               "names:\n  0: crow\n  1: person\n")
+for split in coco:
+    (OUT / "annotations" / f"{split}.json").write_text(json.dumps(coco[split]))
 (OUT / "credits.txt").write_text("\n".join(credits) + "\n")
-print(f"Made data/data.yaml ({count['train']} for training, {count['val']} for checking)")
+print(f"Made data ({len(coco['train']['images'])} for training, {len(coco['val']['images'])} for checking)")
 ```
 
 If it works, it shows the photos and boxes used from each zip (the numbers are examples).
@@ -520,43 +547,279 @@ Crow.v1i.yolov8.zip: 1630 photos (2210 crow boxes, 0 person boxes)
 Crow-counter-v2.v2i.yolov8.zip: 2000 photos (6532 crow boxes, 0 person boxes)
 Crow-Detection.v3i.yolov8.zip: 1580 photos (1214 crow boxes, 0 person boxes)
 People-Detection.v12i.yolov8.zip: 2000 photos (0 crow boxes, 5873 person boxes)
-Made data/data.yaml (6421 for training, 789 for checking)
+Made data (6421 for training, 789 for checking)
 ```
 
 If a crow dataset shows `0 crow boxes`, its class name is not `crow`. Look at `names` in the `data.yaml` inside the zip and add that name to `CLASSES`.
 
 | File made | When, and what it is |
 | --- | --- |
-| `data/train/images`, `data/train/labels` | Photos used for training and their boxes (one per line: class number, x and y of the box's centre, width, height) |
-| `data/val/images`, `data/val/labels` | Photos and boxes for checking after training (Roboflow's valid and test) |
-| `data/data.yaml` | Where the photos are and the class names. The training tools read it |
+| `data/train2017` | Photos used for training (2017 is the fixed name YOLOX reads) |
+| `data/val2017` | Photos for checking after training (Roboflow's valid and test) |
+| `data/annotations/train.json`, `val.json` | The boxes in each photo (x and y of the top left, width, height, in dots) and the class names |
 | `data/credits.txt` | Links and licences of the datasets used. For a product, put this in the user manual |
 
-3. Train
+3. Make the `crow_exp.py` below (the training settings) in `~/dev/crow-model`
 
-```bash
-yolo train detect model=yolov8n.pt data=data/data.yaml imgsz=192 epochs=100 device=cpu
+```python
+# crow_exp.py  ― YOLOX training settings (the smallest YOLOX-Nano, learning on 192×192 photos)
+import torch.nn as nn
+from yolox.exp import Exp as BaseExp
+
+
+class Exp(BaseExp):
+    def __init__(self):
+        super().__init__()
+        self.num_classes = 2                        # 0: crow, 1: person
+        self.depth, self.width = 0.33, 0.25         # the size of YOLOX-Nano
+        self.input_size = self.test_size = (192, 192)  # the picture size the AI camera looks at
+        self.multiscale_range = 2                   # during training, also learn at sizes 128–256
+        self.mosaic_prob, self.mosaic_scale = 0.5, (0.5, 1.5)
+        self.enable_mixup = False
+        self.act = "relu"                           # ReLU, which holds up when turned into int8
+        self.data_dir = "data"
+        self.train_ann, self.val_ann = "train.json", "val.json"
+        self.max_epoch = 100                        # times to go through all the photos
+        self.exp_name = "crow"                      # training results go in YOLOX_outputs/crow
+
+    def get_model(self):
+        from yolox.models import YOLOX, YOLOPAFPN, YOLOXHead
+        if "model" not in self.__dict__:
+            ch = [256, 512, 1024]
+            backbone = YOLOPAFPN(self.depth, self.width, in_channels=ch, act=self.act, depthwise=True)
+            head = YOLOXHead(self.num_classes, self.width, in_channels=ch, act=self.act, depthwise=True)
+            self.model = YOLOX(backbone, head)
+            for m in self.model.modules():
+                if isinstance(m, nn.BatchNorm2d):
+                    m.eps, m.momentum = 1e-3, 0.03
+            self.model.head.initialize_biases(1e-2)
+        return self.model
 ```
 
-`imgsz=192` is the size of the picture the AI camera looks at (192×192). Do not go above 240×240 on the AI camera. There are many photos, so on a CPU it can take a few hours. When it finishes, `runs/detect/train/weights/best.pt` appears.
+The 192 in `input_size` is the size of the picture the AI camera looks at (192×192).
 
-4. Turn it into a form that runs on the AI camera
+4. Train
 
 ```bash
-yolo export model=runs/detect/train/weights/best.pt format=tflite imgsz=192 int8
+curl -LO https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.pth
+python3 -m yolox.tools.train -f crow_exp.py -d 1 -b 32 --fp16 -c yolox_nano.pth
+```
+
+`yolox_nano.pth` is a model Megvii trained on photos of 80 kinds of things (COCO). Starting from it, the model learns quickly. On an RTX 5060 (laptop), 3,600 photos took about 20 minutes. More photos take longer.
+
+Lines like these appear on screen (a part; the numbers are examples).
+
+```text
+2026-12-13 22:09:00 | WARNING  | yolox.utils.checkpoint:24 - Shape of head.cls_preds.0.weight in checkpoint is torch.Size([80, 64, 1, 1]), while shape of head.cls_preds.0.weight in model is torch.Size([2, 64, 1, 1]).
+2026-12-13 22:18:24 | INFO     | yolox.core.trainer:270 - epoch: 47/100, iter: 30/114, gpu mem: 511Mb, mem: 5.9Gb, iter_time: 0.080s, data_time: 0.001s, total_loss: 5.8, iou_loss: 2.7, l1_loss: 0.0, conf_loss: 2.4, cls_loss: 0.7, lr: 2.507e-03, size: 160, ETA: 0:10:18
+per class AP:
+| class   | AP     | class   | AP     |
+|:--------|:-------|:--------|:-------|
+| crow    | 10.122 | person  | 14.192 |
+2026-12-13 22:27:13 | INFO     | yolox.core.trainer:200 - Training of experiment is done and the best AP is 12.48
+```
+
+| What appears | Meaning |
+| --- | --- |
+| The `Shape of head.cls_preds.0.weight …` WARNINGs | The last layer, which told 80 kinds apart, was remade for 2 kinds (crow and person). No problem |
+| `epoch: 47/100` | How many times it has gone through all the photos. It ends at 100. `ETA` is the time left |
+| `total_loss` | How big the mistakes are. It gets smaller bit by bit |
+| The `per class AP` table | Every 10 epochs, the score on the checking photos (0–100, bigger is better) |
+| `Training of experiment is done` | Training has finished |
+
+| What appears | Cause and fix |
+| --- | --- |
+| `CUDA out of memory` | The GPU ran out of memory. Change `-b 32` to `-b 16` |
+| `No such file or directory: 'data/annotations/train.json'` | You typed it outside `~/dev/crow-model`. Run `cd ~/dev/crow-model` first |
+
+| File made | When, and what it is |
+| --- | --- |
+| `YOLOX_outputs/crow/best_ckpt.pth` | The model from the point in training where it scored best on the checking photos |
+| `YOLOX_outputs/crow/train_log.txt` | The same record as shown on screen |
+
+5. Make the `export.py` below and type `python3 export.py`. It fits the input to the AI camera's photos (RGB in 0–1) and the output to what the AI camera firmware reads (1 × 6 × 756, the same as YOLOv8), and turns the numbers into integers (int8)
+
+```python
+# export.py  ― usage: python3 export.py (after training; makes an int8 TFLite that runs on the AI camera)
+import math
+import subprocess
+from pathlib import Path
+
+import cv2
+import numpy as np
+import torch
+import torch.nn.functional as F
+from yolox.exp import get_exp
+from yolox.utils import fuse_model
+
+SIZE = 192                                          # same as input_size in crow_exp.py
+CKPT = "YOLOX_outputs/crow/best_ckpt.pth"            # the model that scored best in training
+
+model = get_exp("crow_exp.py").get_model().eval()
+model.load_state_dict(torch.load(CKPT, map_location="cpu", weights_only=False)["model"])
+
+# Input: the AI camera feeds RGB in 0–1, but YOLOX learnt on BGR in 0–255.
+# Replace the first Focus (splits every other dot into four and stacks them) and its 3×3 convolution
+# with one 6×6 convolution that computes the same, multiply the weights by 255 and reorder BGR to RGB
+# (the NPU is poor at taking every other dot)
+stem = model.backbone.backbone.stem.conv
+w = stem.conv.weight.data                           # out × 12 (four × BGR) × 3 × 3
+kernel = torch.zeros(w.shape[0], 3, 6, 6)
+for g, (dy, dx) in enumerate([(0, 0), (1, 0), (0, 1), (1, 1)]):
+    for c in range(3):
+        kernel[:, 2 - c, dy::2, dx::2] = w[:, g * 3 + c] * 255
+stem.conv = torch.nn.Conv2d(3, w.shape[0], 6, 2, 2, bias=False)
+stem.conv.weight.data = kernel
+model.backbone.backbone.stem = stem
+fuse_model(model)
+
+
+class Camera(torch.nn.Module):
+    """Make the output the YOLOv8 shape the AI camera firmware reads (1 × (4 + classes) × 756).
+    In int8, numbers joined together share one scale, so boxes and scores are both put in 0–1 before joining"""
+
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+
+    def forward(self, x):
+        head, outs = self.model.head, []
+        for k, f in enumerate(self.model.backbone(x)):    # grids at 1/8, 1/16 and 1/32 of the photo
+            stride = head.strides[k]
+            f = head.stems[k](f)
+            reg_feat = head.reg_convs[k](f)
+            obj = head.obj_preds[k](reg_feat).flatten(2).sigmoid()       # how sure something is there
+            cls = head.cls_preds[k](head.cls_convs[k](f)).flatten(2).sigmoid()  # how sure it is of each class
+            n, s = SIZE // stride, stride / SIZE
+            gy, gx = torch.meshgrid(torch.arange(n), torch.arange(n), indexing="ij")
+            pos = torch.stack([gx, gy]).reshape(1, 2, -1).float() * s    # grid cell position (0–1)
+            p = head.reg_preds[k]                         # split the convolution giving the box x, y, width, height in two
+            xy = (F.conv2d(reg_feat, p.weight[:2] * s, p.bias[:2] * s).flatten(2) + pos).clamp(0, 1)
+            wh = F.conv2d(reg_feat, p.weight[2:], p.bias[2:] + math.log(s)).flatten(2).clamp(max=0).exp()
+            outs.append(torch.cat([xy, wh, obj * cls], 1))  # box centre, width and height, scores (all 0–1)
+        return torch.cat(outs, 2)
+
+
+torch.onnx.export(Camera(model), torch.zeros(1, 3, SIZE, SIZE), "crow.onnx", opset_version=13,
+                  input_names=["images"], output_names=["output"], dynamo=False)
+
+# Turn the numbers into integers (int8). 200 checking photos decide the range of each number
+photos = sorted(Path("data/val2017").iterdir())[:200]
+calib = [cv2.resize(cv2.imread(str(p)), (SIZE, SIZE))[:, :, ::-1] / 255 for p in photos]
+np.save("calib.npy", np.array(calib, dtype=np.float32))
+subprocess.run(["onnx2tf", "-i", "crow.onnx", "-o", "crow_tflite", "-tb", "tf_converter", "-oiqt",
+                "-cind", "images", "calib.npy", "[[[[0,0,0]]]]", "[[[[1,1,1]]]]",
+                "-v", "error"], check=True)
+print("Made crow_tflite/crow_full_integer_quant.tflite")
+```
+
+It takes about a minute. Lines such as a `DeprecationWarning` (a note that an old way of exporting is used) appear along the way; if it ends with `Made crow_tflite/crow_full_integer_quant.tflite`, it worked.
+
+6. Make the `check.py` below and type `python3 check.py`. It counts the crows in the checking photos, read the way the AI camera reads them, and compares with the model before turning it into integers
+
+```python
+# check.py  ― usage: python3 check.py (counts crows in the checking photos, read the way the AI camera reads)
+import json
+
+import cv2
+import numpy as np
+import onnxruntime
+from ai_edge_litert.interpreter import Interpreter
+
+SIZE = 192
+SCORE = 60                          # same as SCORE in the Pico program (only count boxes at or above this)
+CROW = 0
+
+
+def iou(a, b):
+    w = min(a[0] + a[2] / 2, b[0] + b[2] / 2) - max(a[0] - a[2] / 2, b[0] - b[2] / 2)
+    h = min(a[1] + a[3] / 2, b[1] + b[3] / 2) - max(a[1] - a[3] / 2, b[1] - b[3] / 2)
+    inter = max(w, 0) * max(h, 0)
+    return inter / (a[2] * a[3] + b[2] * b[3] - inter + 1e-9)
+
+
+def boxes_of(v):
+    """Read like the AI camera firmware (YOLOv8 in SSCMA-Micro): 6 × 756 → (x, y, w, h, score, class)"""
+    found = []
+    for i in np.flatnonzero(v[4:].max(0) * 100 > SCORE):
+        found.append((*v[:4, i] * SIZE, v[4:, i].max() * 100, v[4:, i].argmax()))
+    found.sort(key=lambda b: -b[4])
+    kept = []
+    for b in found:                                 # of boxes of one class overlapping more than 45%, drop the less sure one
+        if all(b[5] != k[5] or iou(b, k) <= 0.45 for k in kept):
+            kept.append(b)
+    return kept
+
+
+tflite = Interpreter("crow_tflite/crow_full_integer_quant.tflite")
+tflite.allocate_tensors()
+inp, out = tflite.get_input_details()[0], tflite.get_output_details()[0]
+scale, zero = out["quantization"]
+onnx = onnxruntime.InferenceSession("crow.onnx")
+
+data = json.load(open("data/annotations/val.json"))
+truth = {}
+for a in data["annotations"]:
+    if a["category_id"] == CROW + 1:
+        truth.setdefault(a["image_id"], []).append(a["bbox"])
+count = {"Decimal model (crow.onnx)": [0, 0], "AI camera form (int8)": [0, 0]}
+crows = 0
+for image in data["images"]:
+    photo = cv2.resize(cv2.imread("data/val2017/" + image["file_name"]), (SIZE, SIZE))[:, :, ::-1]
+    sx, sy = SIZE / image["width"], SIZE / image["height"]
+    real = [((x + w / 2) * sx, (y + h / 2) * sy, w * sx, h * sy) for x, y, w, h in truth.get(image["id"], [])]
+    crows += len(real)
+    tflite.set_tensor(inp["index"], (photo.astype(np.int16) - 128).astype(np.int8)[None])  # same as the firmware
+    tflite.invoke()
+    results = {
+        "Decimal model (crow.onnx)": onnx.run(None, {"images": np.ascontiguousarray(photo.transpose(2, 0, 1)[None]) / np.float32(255)})[0][0],
+        "AI camera form (int8)": (tflite.get_tensor(out["index"])[0].astype(np.float32) - zero) * scale,
+    }
+    for name, v in results.items():
+        mine = [b for b in boxes_of(v) if b[5] == CROW]
+        count[name][0] += sum(any(iou(b, r) >= 0.5 for b in mine) for r in real)   # crows found
+        count[name][1] += sum(all(iou(b, r) < 0.5 for r in real) for b in mine)    # boxes where there is no crow
+
+print(f"{len(data['images'])} checking photos, {crows} crows")
+for name, (hit, wrong) in count.items():
+    print(f"{name}: found {hit}, wrong {wrong}")
+```
+
+If it works, it shows something like this (the numbers are examples).
+
+```text
+376 checking photos, 392 crows
+Decimal model (crow.onnx): found 40, wrong 11
+AI camera form (int8): found 42, wrong 13
+```
+
+| Numbers shown | What to do |
+| --- | --- |
+| The AI camera form finds 90% or more of what the decimal model finds | Turning it into integers did not break it. Go on |
+| The AI camera form finds far fewer than the decimal model | It broke when turned into integers. Check that `crow_exp.py` has `self.act = "relu"`, and train again |
+
+7. Turn it into a form that runs on the AI camera's NPU
+
+```bash
 curl -LO https://files.seeedstudio.com/sscma/configs/vela_config.ini
 vela --accelerator-config ethos-u55-64 --config vela_config.ini --system-config My_Sys_Cfg \
-     --memory-mode My_Mem_Mode_Parent --output-dir vela \
-     runs/detect/train/weights/best_saved_model/best_full_integer_quant.tflite
+     --memory-mode My_Mem_Mode_Parent --output-dir vela crow_tflite/crow_full_integer_quant.tflite
+```
+
+If these two lines are in what appears, it worked. If `CPU operators` is not 0, it will not run on the AI camera (the firmware's CPU can run only a few kinds of calculation).
+
+```text
+CPU operators = 0 (0.0%)
+NPU operators = 203 (100.0%)
 ```
 
 | File made | When, and what it is |
 | --- | --- |
-| `runs/detect/train/weights/best.pt` | After training. The model from the point where it scored best |
-| `runs/detect/train/weights/best_saved_model/best_full_integer_quant.tflite` | After `yolo export`. The model made smaller by turning its numbers into integers (int8) |
-| `vela/best_full_integer_quant_vela.tflite` | After `vela`. The form that runs on the AI camera's NPU (Ethos-U55). This is what you send to the AI camera |
+| `crow.onnx` | After `export.py`. The decimal model in a form other tools can read (ONNX) |
+| `crow_tflite/crow_full_integer_quant.tflite` | After `export.py`. The model made smaller by turning its numbers into integers (int8) |
+| `vela/crow_full_integer_quant_vela.tflite` | After `vela`. The form that runs on the AI camera's NPU (Ethos-U55). This is what you send to the AI camera |
 
-5. Connect to the AI camera on the SenseCraft AI page and press **Upload Custom AI Model**. Enter a name, the file (`…_vela.tflite`) and the classes (`0: crow`, `1: person`) and send it. Show the camera a crow photo: if a `crow` box appears, it worked
+8. Connect to the AI camera on the SenseCraft AI page and press **Upload Custom AI Model**. Enter a name, the file (`vela/crow_full_integer_quant_vela.tflite`) and the classes (`0: crow`, `1: person`) and send it. Show the camera a crow photo: if a `crow` box appears, it worked
 
 The published photos differ from the AI camera's photos in distance, brightness and look. Whether they are enough is measured in the next section, "Checking distance and darkness".
 
@@ -2083,7 +2346,7 @@ The shape in this appendix is for checking how it works on your own balcony. To 
 | Circuit | [role:hw] | Breadboard | One circuit board (drawn in KiCad), with a fuse, protection against wiring the power backwards, and waterproof connectors. A vent in the box (against condensation) and a coating on the board (against rust) |
 | Setting the aim | [role:sw] | PC Serial Monitor | A phone screen or buttons |
 | What you can see | [role:both] | Serial Monitor | A lamp showing whether it is working (green, red), and a button to press for "stop for 1 hour" when working nearby |
-| AI | [role:sw] | Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5. Also compare how many years each can be bought. The ultralytics YOLOv8 used for training is AGPL, so for a product either buy a licence or use another model whose licence fits. The training photos are published on Roboflow (CC BY 4.0), so put their credits (`data/credits.txt`) in the user manual |
+| AI | [role:sw] | Grove Vision AI V2 | The same kind of board with an NPU. The product does not need to record video, so it costs about 20,000 yen less per unit than using a Raspberry Pi 5. Also compare how many years each can be bought. The trained YOLOX is Apache-2.0, so put YOLOX's licence text in the user manual. The training photos are published on Roboflow (CC BY 4.0), so put their credits (`data/credits.txt`) in the user manual |
 | Recording video | [role:sw] | None (with a PC connected by USB, only the log of crows found and water sprayed is kept) | None in the product either. Only during the trials before selling, an ordinary waterproof security camera stands nearby and records, so you can count missed crows and how well it works. The Pico keeps its own log on a microSD card |
 
 In a barn, dust and cobwebs dirty the camera window, ammonia rusts metal, pressure washers spray water on it, and cows lick and chew things. Make the window removable so it can be wiped, use stainless steel screws, and mount it out of the cows' reach.
