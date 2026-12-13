@@ -106,7 +106,7 @@ header.top .wrap { display: flex; align-items: center; gap: 8px 12px; padding-to
 .drop { position: absolute; left: 0; right: 0; top: 100%; z-index: 11; }
 .drop .wrap { display: block; }
 .drop-in { background: var(--panel); border: 1px solid var(--border); border-radius: 0 0 12px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18);
-  max-height: min(72vh, 660px); overflow: auto; padding: 6px 0 10px; }
+  max-height: min(72vh, 660px); overflow: auto; overscroll-behavior: contain; padding: 6px 0 10px; }
 .toc h3 { font-size: 12px; color: var(--muted); margin: 10px 16px 2px; font-weight: 700; letter-spacing: .03em; }
 .toc .row { display: flex; align-items: center; }
 .toc .row:hover { background: var(--bg); }
