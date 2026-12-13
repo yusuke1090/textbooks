@@ -73,9 +73,10 @@ function mergeFirst(k, local, remote) {
   if (k === "textbooks-notes" && Array.isArray(a) && Array.isArray(b)) {
     const seen = new Set(b.map((x) => x && x.id));
     const all = b.concat(a.filter((x) => x && !seen.has(x.id)));
-    // 栞は教科書全体で1つだけ。両方にあれば、新しくはさんだほうを残す
-    const last = all.filter((x) => x && x.type === "sticky").sort((p, q) => String(q.created).localeCompare(String(p.created)))[0];
-    return JSON.stringify(all.filter((x) => !(x && x.type === "sticky") || x === last));
+    // 栞は教科書ごとに1つ。同じ本に両方あれば、新しくはさんだほうを残す
+    const last = {};
+    for (const x of all) if (x && x.type === "sticky" && !(last[x.book] && String(last[x.book].created) >= String(x.created))) last[x.book] = x;
+    return JSON.stringify(all.filter((x) => !(x && x.type === "sticky") || x === last[x.book]));
   }
   if ((k === "textbooks-studying" || /^textbooks-words-(?!view-|hide)/.test(k)) && Array.isArray(a) && Array.isArray(b)) {
     return JSON.stringify(b.concat(a.filter((x) => !b.includes(x))));

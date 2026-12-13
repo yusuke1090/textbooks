@@ -2211,12 +2211,10 @@ li > .sticky-bar { margin-top: 4px; }
     return it;
   }
   function removeItem(id) { anno.items = anno.items.filter((x) => x.id !== id); saveAnno(); }
-  // 栞は教科書全体で1つだけ。新しくはさむ前に、前の栞を外す（ほかの本の分も）
+  // 栞は教科書ごとに1つ。新しくはさむ前に、この本の前の栞を外す（ほかの本の栞は残す）
   function dropStickies() {
-    anno.items = anno.items.filter((x) => x.type !== "sticky");
-    let all = [];
-    try { all = JSON.parse(store.get(NOTES_KEY, "[]")) || []; } catch (e) { all = []; }
-    store.set(NOTES_KEY, JSON.stringify(all.filter((x) => x.type !== "sticky")));
+    anno.items = anno.items.filter((x) => !(x.type === "sticky" && x.book === book.id));
+    saveAnno();
   }
   const findItem = (id) => anno.items.find((x) => x.id === id);
 

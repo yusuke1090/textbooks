@@ -81,7 +81,7 @@ Like a paper book or a PDF, you can mark how far you have read and what is impor
 | --- | --- |
 | Highlight something important | Select text → press a color (yellow, pink, green, blue) on the buttons that appear |
 | Write a note | Select text → **📝 メモ** (note) → write (saved automatically). A 📝 appears after the highlight, and hovering over the highlight shows the note |
-| Put a marker where you stopped reading | Select text → **📌 栞** (bookmark). You can write on it, like "read up to here" or "try from here". There is only one bookmark across all the textbooks: adding a new one removes the old one |
+| Put a marker where you stopped reading | Select text → **📌 栞** (bookmark). You can write on it, like "read up to here" or "try from here". Each textbook has one bookmark: adding a new one in the same book removes the old one |
 | Change the color or delete | Tap the highlight or bookmark → press a color, or 🗑 |
 | Find in the list and jump | Press 🔖. Items are listed by chapter; tap one to jump there. ✕ deletes it |
 
