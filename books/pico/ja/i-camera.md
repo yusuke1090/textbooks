@@ -359,8 +359,8 @@ DS3218 は力が強いので、電源を入れている間は、台の間に指�
 
 | 購入済 | もの | 数 | 担当 | 買う所 | メモ |
 | --- | --- | --- | --- | --- | --- |
-| [buy:grove-ai] | Grove Vision AI Module V2 | 1個 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=Grove+Vision+AI+Module+V2) · [AliExpress](https://ja.aliexpress.com/w/wholesale-grove-vision-ai-v2.html) | Seeed の AI カメラの基板（カメラは別）。2,500〜3,500円くらい（スイッチサイエンスなど） |
-| [buy:ov5647] | OV5647-62 FOV のカメラ（ラズパイ用） | 1個 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=OV5647+%E3%82%AB%E3%83%A1%E3%83%A9+%E3%83%A9%E3%82%BA%E3%83%91%E3%82%A4+62%E5%BA%A6) · [AliExpress](https://ja.aliexpress.com/w/wholesale-ov5647-62-fov-camera.html) | 帯の線でつなぐカメラ。Seeed で 8ドルくらい |
+| [buy:grove-ai] | Grove Vision AI V2 のキット（**Vision AI Kit C3**） | 1個 | [role:sw] | [AliExpress](https://ja.aliexpress.com/item/1005007053329872.html) | Seeed の公式ストア。カラーは **Vision AI Kit C3** を選ぶ。AI カメラの基板・下のカメラ・帯の線が入る（XIAO ESP32C3 も付くが、使わない）。5,105円（2026年12月） |
+| [buy:ov5647] | OV5647-62 FOV のカメラ（ラズパイ用） | 1個 | [role:sw] | 上のキット | 帯の線でつなぐカメラ。上のキットに入っている |
 | [buy:header] | ピンヘッダー（1列・7本） | 2本 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://ja.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | AI カメラの XIAO 用の穴に、はんだ付けする |
 | [buy:usbc] | USB-C のケーブル（データの通るもの） | 1本 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E3%83%87%E3%83%BC%E3%82%BF%E8%BB%A2%E9%80%81) · [AliExpress](https://ja.aliexpress.com/w/wholesale-usb-c-data-cable.html) | PC とつなぐとき（モデルを送る・遠さを測る）だけ使う。見張らせるときの電気は、箱の中の 5V から取るので、充電器はいらない |
 | [buy:jumper-mf] | オス-メスのジャンパーワイヤー | 4本 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://ja.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | 半分に切って、4芯のケーブルの両端に付ける（AI カメラの側がメス、ピコの側がオス） |
