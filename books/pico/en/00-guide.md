@@ -88,7 +88,7 @@ Like a paper book or a PDF, you can mark how far you have read and what is impor
 - The chapter with the bookmark also shows 📌 in the table of contents (next to the chapter name)
 - You can highlight inside code too. Clicking a word inside a highlight still shows its explanation
 - Bookmarks, highlights and notes are saved in the browser you are using. If you log in with "☁ ログイン" (log in) at the top right of the bookshelf, they are the same on your phone and PC
-- Even if the guide's text is changed later, they stay in the same place as long as the selected text remains. Ones whose text has changed and cannot be found are shown in the list as "場所が見つかりません" (location not found)
+- Even if the guide's text is changed later, they stay in the same place as long as the selected text remains. Ones whose text has changed and cannot be found are removed automatically
 
 
 ## Summary

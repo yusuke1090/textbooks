@@ -2054,7 +2054,7 @@ li > .sticky-bar { margin-top: 4px; }
   // =====================================================================
   const COLORS = { yellow: "黄", pink: "ピンク", green: "緑", blue: "青" };
   const NOTES_KEY = "textbooks-notes", MEMO_SIZE = "textbooks-memo-size";
-  const anno = { items: [], lost: new Set(), pending: null };
+  const anno = { items: [], pending: null };
   try { anno.items = JSON.parse(store.get(NOTES_KEY, "[]")) || []; } catch (e) { anno.items = []; }
   const pop = $("annoPop");
   pop.dataset.kind = "";
@@ -2163,9 +2163,9 @@ li > .sticky-bar { margin-top: 4px; }
     b.before(el0);
   }
   const mine = () => anno.items.filter((x) => x.book === book.id && x.file === chapters[state.idx].file && (x.lang || book.langs[0]) === state.lang);
+  // 本文が変わって場所が見つからないものは消す
   function applyAnno() {
-    anno.lost = new Set();
-    const list = mine();
+    const list = mine(), gone = new Set();
     let moved = false;
     // 近い所に付け直したら、その場所を新しく覚える（次からはそのまま見つかる）
     const remember = (it, idx, r, len) => {
@@ -2175,7 +2175,7 @@ li > .sticky-bar { margin-top: 4px; }
     };
     for (const it of list.filter((x) => x.type === "mark")) {
       const idx = textIndex(body), r = locate(idx, it) || relocate(idx, it, false);
-      if (!r) { anno.lost.add(it.id); continue; }
+      if (!r) { gone.add(it.id); continue; }
       remember(it, idx, r, r.end - r.start);
       const marks = wrapRange(body, r.start, r.end, () => {
         const m = document.createElement("mark");
@@ -2187,11 +2187,12 @@ li > .sticky-bar { margin-top: 4px; }
     }
     for (const it of list.filter((x) => x.type === "sticky")) {
       const idx = textIndex(body), r = locate(idx, it) || relocate(idx, it, true);
-      if (!r) { anno.lost.add(it.id); continue; }
+      if (!r) { gone.add(it.id); continue; }
       remember(it, idx, r, 40);
       placeSticky(body, idx.nodes[nodeAt(idx, r.start)], it);
     }
-    if (moved) saveAnno();
+    if (gone.size) anno.items = anno.items.filter((x) => !gone.has(x.id));
+    if (moved || gone.size) saveAnno();
   }
   function refreshAnno() {
     const y = scrollY;
@@ -2392,8 +2393,7 @@ li > .sticky-bar { margin-top: 4px; }
           const ch = chapters[order.get(it.file)];
           html += `<div class="ap-ch">${esc(ch ? L(ch.title, it.lang || state.lang) : it.file)}</div>`;
         }
-        const lost = it.file === chapters[state.idx].file && anno.lost.has(it.id) ? '<small class="lost">本文が変わって、場所が見つかりません</small>'
-          : it.moved ? '<small class="lost">本文が変わったので、近い所に付け直しました</small>' : "";
+        const lost = it.moved ? '<small class="lost">本文が変わったので、近い所に付け直しました</small>' : "";
         const main = it.type === "sticky" ? esc(it.note || "栞") : isMemo(it) ? esc(cut(it.note, 80)) : `「${esc(cut(it.exact, 60))}」`;
         const sub = it.type === "sticky" || isMemo(it) ? `「${esc(cut(it.exact, 50))}」${fmtDate(it.created)}`
           : it.note ? `📝 ${esc(cut(it.note, 50))} ${fmtDate(it.created)}` : fmtDate(it.created);
@@ -2422,7 +2422,7 @@ li > .sticky-bar { margin-top: 4px; }
     if (idx < 0) return toast("この章は今の教科書にありません。一覧の ✕ で消せます");
     if (idx !== state.idx || (it.lang || book.langs[0]) !== state.lang) await show(idx, it.lang || book.langs[0], null);
     const els = [...body.querySelectorAll(`[data-id="${it.id}"]`)];
-    if (!els.length) return toast("本文が変わったため、場所が見つかりませんでした。一覧の ✕ で消せます");
+    if (!els.length) return toast("本文が変わって場所が見つからないので、消しました");
     scrollToEl(els[0], it.type === "mark");
     flash(els);
     if (it.moved) { delete it.moved; saveAnno(); toast("本文が変わったので、近い所に付け直しました"); }
