@@ -2273,8 +2273,8 @@ li > .sticky-bar { margin-top: 4px; }
       anno.pending = null;
       getSelection().removeAllRanges();
       closePop();
-      if (b.dataset.color) { addItem("mark", an, { color: b.dataset.color }); refreshAnno(); }
-      else if (b.dataset.act === "memo") { const it = addItem("mark", an, { color: "blue" }); refreshAnno(); editMark(it.id, true); }
+      if (b.dataset.color) { addItem("mark", an, { color: b.dataset.color, memo: false }); refreshAnno(); }
+      else if (b.dataset.act === "memo") { const it = addItem("mark", an, { color: "blue", memo: true }); refreshAnno(); editMark(it.id, true); }
       else if (b.dataset.act === "sticky") {
         dropStickies();
         const it = addItem("sticky", { ...an, exact: an.exact.slice(0, 40), suffix: (an.exact.slice(40) + an.suffix).slice(0, 32) }, { color: "pink" });
@@ -2373,11 +2373,13 @@ li > .sticky-bar { margin-top: 4px; }
     const items = anno.items.filter((x) => x.book === book.id).sort((a, b) =>
       (order.get(a.file) ?? 1e9) - (order.get(b.file) ?? 1e9) || (a.pos || 0) - (b.pos || 0));
     const cut = (s, len) => (s.length > len ? s.slice(0, len) + "…" : s).replace(/\s+/g, " ");
-    // 栞・メモ・線に分けて、それぞれ章ごとに並べる
+    // 栞・メモ・線に分けて、それぞれ章ごとに並べる。線にあとからメモを書いても線のまま
+    // （memo の欄がない前の分は、📝 メモで付く青でメモがあればメモ）
+    const isMemo = (x) => !!x.note && (x.memo ?? x.color === "blue");
     const groups = [
       ["📌 栞", items.filter((x) => x.type === "sticky")],
-      ["📝 メモ", items.filter((x) => x.type !== "sticky" && x.note)],
-      ["🖍 線", items.filter((x) => x.type !== "sticky" && !x.note)],
+      ["📝 メモ", items.filter((x) => x.type !== "sticky" && isMemo(x))],
+      ["🖍 線", items.filter((x) => x.type !== "sticky" && !isMemo(x))],
     ];
     let html = "";
     for (const [title, list] of groups) {
@@ -2392,8 +2394,9 @@ li > .sticky-bar { margin-top: 4px; }
         }
         const lost = it.file === chapters[state.idx].file && anno.lost.has(it.id) ? '<small class="lost">本文が変わって、場所が見つかりません</small>'
           : it.moved ? '<small class="lost">本文が変わったので、近い所に付け直しました</small>' : "";
-        const main = it.type === "sticky" ? esc(it.note || "栞") : it.note ? esc(cut(it.note, 80)) : `「${esc(cut(it.exact, 60))}」`;
-        const sub = it.type === "sticky" || it.note ? `「${esc(cut(it.exact, 50))}」${fmtDate(it.created)}` : fmtDate(it.created);
+        const main = it.type === "sticky" ? esc(it.note || "栞") : isMemo(it) ? esc(cut(it.note, 80)) : `「${esc(cut(it.exact, 60))}」`;
+        const sub = it.type === "sticky" || isMemo(it) ? `「${esc(cut(it.exact, 50))}」${fmtDate(it.created)}`
+          : it.note ? `📝 ${esc(cut(it.note, 50))} ${fmtDate(it.created)}` : fmtDate(it.created);
         html += `<div class="ap-item c-${esc(it.color)}"><button type="button" class="ap-go" data-go="${esc(it.id)}">${main}
           <small>${sub}</small>${lost}</button>
           <button type="button" class="ap-del" data-del="${esc(it.id)}" aria-label="消す">✕</button></div>`;
