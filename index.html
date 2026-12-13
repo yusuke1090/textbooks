@@ -47,6 +47,7 @@ button { font: inherit; }
 .card p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
 .card .meta { margin-top: auto; padding-top: 8px; font-size: 12.5px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
 .card .meta b { color: var(--link); font-weight: 600; }
+.card .pin-go:hover b { text-decoration: underline; }
 /* 今勉強中（カードをドラッグで出し入れ） */
 .books .card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .zone { margin: 20px -12px 0; padding: 0 10px 12px; border: 2px dashed transparent; border-radius: 18px; background: var(--study-bg); }
@@ -832,6 +833,10 @@ li > .sticky-bar { margin-top: 4px; }
       const lang = (pos && pos.lang) || b.langs[0];
       const cont = pos && chs[pos.idx] ? `<span>続きから: <b>${esc(L(chs[pos.idx].title, lang))}</b></span>` : "";
       const n = notes.filter((x) => x.book === b.id).length;
+      // この本の栞。押すとその場所へ飛ぶ
+      const pin = notes.filter((x) => x.book === b.id && x.type === "sticky").sort((p, q) => String(q.created).localeCompare(String(p.created)))[0];
+      const pch = pin && chs.find((c) => c.file === pin.file);
+      const pinHtml = pch ? `<span class="pin-go" data-b="${esc(b.id)}" data-pin="${esc(pin.id)}">📌 ${esc(pin.note || "栞")}: <b>${esc(L(pch.title, pin.lang || b.langs[0]))}</b></span>` : "";
       // 練習問題の正答率（問題ごとの最後の結果）
       let qz = {};
       try { qz = JSON.parse(store.get(QUIZ_KEY(b.id), "{}")) || {}; } catch (e) { qz = {}; }
@@ -844,7 +849,7 @@ li > .sticky-bar { margin-top: 4px; }
         <span class="ic">${esc(b.icon || "📘")}</span>
         <h3>${esc(L(b.title, "ja"))}</h3>
         <p>${esc(L(b.desc, "ja"))}</p>
-        <span class="meta">${cont}${n ? `<span>🔖 ${n}</span>` : ""}${rate}</span><span class="qzdots" data-id="${esc(b.id)}"></span>${prog}</a>`;
+        <span class="meta">${cont}${pinHtml}${n ? `<span>🔖 ${n}</span>` : ""}${rate}</span><span class="qzdots" data-id="${esc(b.id)}"></span>${prog}</a>`;
     }));
     // ほかの端末から届いた並びも出すように、毎回読み直す
     try { studying = JSON.parse(store.get(STUDY_KEY, "[]")) || []; } catch (e) { studying = []; }
@@ -1231,6 +1236,12 @@ li > .sticky-bar { margin-top: 4px; }
       }).join("") + clear;
     });
   }
+  $("books").addEventListener("click", (e) => {
+    const p = e.target.closest(".pin-go");
+    if (!p) return;
+    e.preventDefault(); e.stopPropagation();
+    location.href = `?b=${encodeURIComponent(p.dataset.b)}#pin=${encodeURIComponent(p.dataset.pin)}`;
+  });
   // クリアは ● × だけを消す（これまでの答えの履歴は残す）
   $("books").addEventListener("click", (e) => {
     const btn = e.target.closest(".qz-clear");
@@ -2416,6 +2427,9 @@ li > .sticky-bar { margin-top: 4px; }
     const it = findItem(b.dataset.go);
     if (!it) return;
     closeDrops();
+    goItem(it);
+  });
+  async function goItem(it) {
     const idx = chapters.findIndex((c) => c.file === it.file);
     if (idx < 0) return toast("この章は今の教科書にありません。一覧の ✕ で消せます");
     if (idx !== state.idx || (it.lang || book.langs[0]) !== state.lang) await show(idx, it.lang || book.langs[0], null);
@@ -2424,7 +2438,7 @@ li > .sticky-bar { margin-top: 4px; }
     scrollToEl(els[0], it.type === "mark");
     flash(els);
     if (it.moved) { delete it.moved; saveAnno(); toast("本文が変わったので、近い所に付け直しました"); }
-  });
+  }
 
   // ---------- 英文の読み上げ ----------
   const speech = window.speechSynthesis;
@@ -3302,13 +3316,16 @@ li > .sticky-bar { margin-top: 4px; }
     if (book.legacy && !store.get("textbooks-lang-" + book.id) && book.legacy.lang && store.get(book.legacy.lang)) store.set("textbooks-lang-" + book.id, store.get(book.legacy.lang));
     let saved = null;
     try { saved = JSON.parse(store.get(POS_KEY(), "null")); } catch (e) { saved = null; }
-    const h = fromHash();
+    const pm = location.hash.match(/[#&]pin=(\w+)/), pin = pm && findItem(pm[1]);   // 本棚の栞から来た
+    const pinIdx = pin ? chapters.findIndex((c) => c.file === pin.file) : -1;
+    const h = pinIdx >= 0 ? { idx: pinIdx, lang: pin.lang || book.langs[0] } : fromHash();
     const fq = location.hash.match(/[#&]q=([^&]*)/), fk = location.hash.match(/[#&]hit=(\d+)/);   // 本棚で探した所（show が # を書きかえる前に読む）
     const lang = (h && h.lang) || store.get("textbooks-lang-" + book.id) || (saved && saved.lang) || book.langs[0];
     await termsReady;
     if (h) await show(h.idx, lang, saved && saved.idx === h.idx && saved.lang === lang ? saved : null);
     else if (saved) await show(saved.idx, lang, saved.lang === lang ? saved : { h: saved.h, r: saved.r });
     else await show(0, lang, null);
+    if (pinIdx >= 0) return goItem(pin);
     if (fq && h) {                                     // 同じ言葉で探し、その章の hit 番目へ飛ぶ
       try { $("fq").value = decodeURIComponent(fq[1]); } catch (e) { return; }
       await doFind();
