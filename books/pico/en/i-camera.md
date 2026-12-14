@@ -890,18 +890,18 @@ if found:
 
 ```text
 5m: found in 19 of 20 pictures
-    average score 78, box size 29 wide × 17 high (dots)
+    average score 78, box size 36 wide × 21 high (dots)
 10m: found in 6 of 20 pictures
-    average score 63, box size 15 wide × 9 high (dots)
+    average score 63, box size 19 wide × 11 high (dots)
 ```
 
-These numbers are examples. The first photo is kept with a name like `range-5m.jpg`, so check it for blur or washed-out parts too.
+These numbers are examples. The box size is in dots of the picture the AI camera took (240×240). The first photo is kept with a name like `range-5m.jpg`, so check it for blur or washed-out parts too.
 
 | Pictures found | What to do |
 | --- | --- |
 | 18 or more | That distance is fine |
 | 10 to 17 | Add photos taken at that distance and train again ("Adding photos it missed") |
-| 9 or fewer, and the box is up to about 16 dots wide | The crow is too small. If training again does not help, change to a narrower lens (there are OV5647 cameras with interchangeable lenses) |
+| 9 or fewer, and the box is up to about 20 dots wide | The crow is too small. If training again does not help, change to a narrower lens (there are OV5647 cameras with interchangeable lenses) |
 | Fine in daytime, but 9 or fewer when dark | Add photos taken in the dark hours and train again ("Adding photos it missed"). If that does not help, guard only while it is light |
 | `No result arrived` | There is no model in the AI camera, or the ribbon cable is loose |
 | `could not open port /dev/ttyACM0` | The port name is different. Write the name shown by `ls /dev/ttyACM* /dev/ttyUSB*` into `PORT` |
@@ -1683,8 +1683,8 @@ const int CROW = 0, PERSON = 1;
 const int SCORE = 60;               // only aim at crow boxes with at least this confidence (0–100)
 const int PERSON_SCORE = 30;        // stop for a person from this confidence (kept low so none are missed)
 
-// Numbers to rewrite after lining up the aim: the middle of the crow in the picture when the water hits it (the picture is 192×192)
-const int TX = 96, TY = 118;
+// Numbers to rewrite after lining up the aim: the middle of the crow in the picture when the water hits it (the picture is 240×240)
+const int TX = 120, TY = 148;
 const float DEG_PER_PX = 0.25f;     // how many degrees one dot of the picture is (about 0.25 degrees with the OV5647-62)
 const float GAIN = 0.6f;            // what share of the gap to move the head each time (below 1 so it does not overshoot)
 const int NEAR_PX = 8;              // spray once the crow is within this many dots of TX and TY
@@ -2168,17 +2168,17 @@ Once it is written, first check the connection. Open Serial Monitor and show the
 
 [role:both]
 
-Measure where in the picture the crow appears when the water hits it (`TX`, `TY`). The picture is 192×192 dots and its middle is (96, 96). Water drops more the further it flies, so the nozzle points a little above the crow. The camera points up with it, so the crow appears a little below the middle of the picture.
+Measure where in the picture the crow appears when the water hits it (`TX`, `TY`). The AI camera takes the picture at 240×240 and gives the crow's position in those dots (it shrinks it to 192×192 only for recognising). The middle is (120, 120). Water drops more the further it flies, so the nozzle points a little above the crow. The camera points up with it, so the crow appears a little below the middle of the picture.
 
 1. Put the **crow board** you made in "Checking distance and darkness" where crows often perch (the handrail, for example)
 2. Plug the AC adapter into the socket and connect USB to the PC. Open Serial Monitor
 3. Point the nozzle at the printed crow with `a` `d` (left/right) and `w` `s` (up/down). Pressing `f` sprays for just 0.3 seconds, so adjust until it hits the crow
-4. When it hits, note down the x and y of the `crow x 98 y 121` shown at that moment
+4. When it hits, note down the x and y of the `crow x 122 y 151` shown at that moment
 5. Write those numbers into `TX` and `TY` in the program, and write it to the Pico again
 6. Start guarding with `g` and move the printed crow a little. If the head turns to the crow and the water hits it, you are done
 
 ```cpp
-const int TX = 98, TY = 121;        // example of the numbers you noted down
+const int TX = 122, TY = 151;       // example of the numbers you noted down
 ```
 
 #### Reading Serial Monitor
@@ -2186,15 +2186,15 @@ const int TX = 98, TY = 121;        // example of the numbers you noted down
 ```text
 Restarted (an upload, or a program error)
 Aim: a d left/right, w s up/down (capitals = 5 degrees), f water, g guard
-crow x 52 y 47 confidence 82        ← printed crow put in place
+crow x 65 y 59 confidence 82        ← printed crow put in place
 aim pan 96 tilt 84
-crow x 98 y 121 confidence 85       ← f hit it. Put this x and y into TX and TY
+crow x 122 y 151 confidence 85      ← f hit it. Put this x and y into TX and TY
 Guarding
-crow x 150 y 90 confidence 74
-follow pan 83 tilt 94 (gap x 52 y -31)
-follow pan 80 tilt 95 (gap x 21 y -12)
-spray pan 80 tilt 95
-crow x 101 y 70 confidence 71 (person too)
+crow x 188 y 112 confidence 74
+follow pan 83 tilt 94 (gap x 66 y -39)
+follow pan 80 tilt 96 (gap x 26 y -15)
+spray pan 80 tilt 96
+crow x 126 y 88 confidence 71 (person too)
 ```
 
 | What appears | Cause and fix |
@@ -2222,9 +2222,9 @@ When you have lined up the aim, press `g` to start guarding. When it runs on the
 
 ```text
 Guarding
-crow x 150 y 90 confidence 74
-follow pan 83 tilt 94 (gap x 52 y -31)
-spray pan 80 tilt 95
+crow x 188 y 112 confidence 74
+follow pan 83 tilt 94 (gap x 66 y -39)
+spray pan 80 tilt 96
 water off, lowest 5V 4.71V
 running, lowest 5V 4.71V, I2C failures 0, dropped messages 0, results 3, guarding
 ```
@@ -2394,7 +2394,7 @@ E: It is 192×192 dots. Because it is small, a crow 10 m away is only about 15 d
 
 Q: When the water hits the crow, does the crow appear above or below the middle of the picture?
 A: below | Below | below the middle
-E: Water drops more the further it flies, so the nozzle points a little above the crow. The camera points up with the nozzle, so the crow appears a little below the middle of the picture. That is why `TY` is larger than 96.
+E: Water drops more the further it flies, so the nozzle points a little above the crow. The camera points up with the nozzle, so the crow appears a little below the middle of the picture. That is why `TY` is larger than 120.
 
 Q: At how many volts do the SDA and SCL of the AI camera's Grove 4-wire socket work?
 A: 5V | 5 | 5 V
