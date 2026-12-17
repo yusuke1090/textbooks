@@ -481,6 +481,7 @@ Open it with `xdg-open boxes.jpg` and see whether the boxes fit around the crows
 | The name is not `crow` (`0`, `Dakheel - v1 2023-06-28 8-30am` and so on) | The name its maker gave. If the boxes are crows, add that name in lower case to `CLASSES` in `make_data.py` below (if not, those boxes are dropped) |
 | Boxes on things that are not crows, or crows with no box | Wrong boxes. If there are many, do not use that dataset |
 | `No module named 'PIL'` | The tool that reads photos is missing. Install it with `sudo apt install python3-pil` |
+| `can't open file '…/boxes.py'` | You typed it in a folder without `boxes.py`. Type `cd ~/dev/crow-model` first |
 
 ### Training and putting it in the AI camera
 

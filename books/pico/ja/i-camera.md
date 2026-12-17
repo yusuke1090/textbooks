@@ -481,6 +481,7 @@ boxes.jpg に描いた（枠 1個）
 | 名前が `crow` でない（`0`、`Dakheel - v1 2023-06-28 8-30am` など） | 作った人が付けた名前。枠がカラスなら、次の `make_data.py` の `CLASSES` に、その名前を小文字で足す（足さないと、その枠は消える） |
 | カラスでない物に枠がある・カラスに枠がない | 枠のまちがい。多ければ、そのデータセットは使わない |
 | `No module named 'PIL'` | 写真を読む道具がない。`sudo apt install python3-pil` で入れる |
+| `can't open file '…/boxes.py'` | `boxes.py` のないフォルダで打った。`cd ~/dev/crow-model` してから打つ |
 
 ### 学習して AI カメラに入れる
 
