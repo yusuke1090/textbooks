@@ -401,6 +401,81 @@ All four are **CC BY 4.0**. If you show the makers' names and links, you can use
 
 Leave the zips as they are, without unpacking them.
 
+Draw the boxes on a photo to see how they are put on. Make the `boxes.py` below in `~/dev/crow-model` and type `python3 boxes.py datasets/Crow.v1i.yolov8.zip`. It picks one photo in the zip and makes `boxes.jpg` with the boxes and class names drawn on it (overwritten each time).
+
+```python
+# boxes.py  ― usage: python3 boxes.py datasets/Crow.v1i.yolov8.zip (add a photo name after it for that photo)
+import ast
+import random
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+COLORS = ["red", "lime", "cyan", "yellow", "magenta", "orange"]   # box colour for each class number
+
+
+def names_in(text):
+    """Read names in data.yaml (same as make_data.py)"""
+    lines = re.split(r"^names:", text, flags=re.M)[1].splitlines()
+    if lines[0].strip():
+        return ast.literal_eval(lines[0].strip())
+    names = []
+    for line in lines[1:]:
+        if not line.startswith((" ", "-")):
+            break
+        names.append(line.split(":", 1)[-1].strip(" -'\""))
+    return names
+
+
+z = zipfile.ZipFile(sys.argv[1])
+files = z.namelist()
+names = names_in(z.read(next(n for n in files if n.endswith("data.yaml"))).decode())
+labels = [n for n in files if Path(n).parent.name == "labels" and n.endswith(".txt")
+          and (len(sys.argv) < 3 or Path(n).stem.startswith(Path(sys.argv[2]).stem))]
+if not labels:
+    sys.exit("No photo with that name (see the names in the zip with unzip -l)")
+label = Path(random.choice(labels))                 # with no name, a different photo each time
+photo = next(n for n in files if Path(n).parent == label.parent.parent / "images" and Path(n).stem == label.stem)
+
+with z.open(photo) as f:
+    im = Image.open(f).convert("RGB")
+W, H = im.size
+draw = ImageDraw.Draw(im)
+rows = [line.split() for line in z.read(str(label)).decode().splitlines() if line.strip()]
+print(f"{photo} ({W}×{H})")
+for c, *v in rows:
+    c, v = int(c), [float(a) for a in v]
+    if len(v) > 4:                                  # a polygon box becomes the rectangle around it
+        x, y = v[0::2], v[1::2]
+        v = [(min(x) + max(x)) / 2, (min(y) + max(y)) / 2, max(x) - min(x), max(y) - min(y)]
+    x, y, w, h = v                                  # centre, width and height (as parts of the photo's width and height)
+    box = [round((x - w / 2) * W), round((y - h / 2) * H), round((x + w / 2) * W), round((y + h / 2) * H)]
+    draw.rectangle(box, outline=COLORS[c % len(COLORS)], width=3)
+    draw.text((box[0] + 4, box[1] + 2), names[c], fill=COLORS[c % len(COLORS)])
+    print(f"  {c} {names[c]}  top left ({box[0]}, {box[1]})  bottom right ({box[2]}, {box[3]})")
+im.save("boxes.jpg")
+print(f"Drew on boxes.jpg ({len(rows)} boxes)")
+```
+
+If it works, it shows the photo's name and size (width × height in dots), then one line for each box. A box line shows, from the left, the class number and name, then the top left and bottom right points of the box (in dots).
+
+```text
+train/images/Image_1283_jpg.rf.778777beea190754aa7087030aa12b63.jpg (640×640)
+  0 crow  top left (196, 194)  bottom right (410, 415)
+Drew on boxes.jpg (1 boxes)
+```
+
+Open it with `xdg-open boxes.jpg` and see whether the boxes fit around the crows and people. Each run shows a different photo, so look 5 to 10 times for each zip. To see the same photo again, add the start of its name (`python3 boxes.py datasets/Crow.v1i.yolov8.zip Image_1283_jpg`).
+
+| What you see | Cause and fix |
+| --- | --- |
+| The name is not `crow` (`0`, `Dakheel - v1 2023-06-28 8-30am` and so on) | The name its maker gave. If the boxes are crows, add that name in lower case to `CLASSES` in `make_data.py` below (if not, those boxes are dropped) |
+| Boxes on things that are not crows, or crows with no box | Wrong boxes. If there are many, do not use that zip |
+| `No module named 'PIL'` | The tool that reads photos is missing. Install it with `sudo apt install python3-pil` |
+
 ### Training and putting it in the AI camera
 
 [role:sw]
