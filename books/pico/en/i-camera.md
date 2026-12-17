@@ -401,11 +401,12 @@ All four are **CC BY 4.0**. If you show the makers' names and links, you can use
 
 Leave the zips as they are, without unpacking them.
 
-Draw the boxes on a photo to see how they are put on. Make the `boxes.py` below in `~/dev/crow-model` and type `python3 boxes.py datasets/Crow.v1i.yolov8.zip`. It picks one photo in the zip and makes `boxes.jpg` with the boxes and class names drawn on it (overwritten each time).
+Draw the boxes on a photo to see how they are put on. Make the `boxes.py` below in `~/dev/crow-model` and type `python3 boxes.py datasets/Crow.v1i.yolov8.zip`. It picks one photo in the zip and makes `boxes.jpg` with the boxes and class names drawn on it (overwritten each time). For a folder the zip was unpacked into, write the folder instead of the zip (put it in `"` if its name has spaces).
 
 ```python
-# boxes.py  ― usage: python3 boxes.py datasets/Crow.v1i.yolov8.zip (add a photo name after it for that photo)
+# boxes.py  ― usage: python3 boxes.py datasets/Crow.v1i.yolov8.zip (an unpacked folder is fine too; add a photo name after it for that photo)
 import ast
+import io
 import random
 import re
 import sys
@@ -430,21 +431,26 @@ def names_in(text):
     return names
 
 
-z = zipfile.ZipFile(sys.argv[1])
-files = z.namelist()
-names = names_in(z.read(next(n for n in files if n.endswith("data.yaml"))).decode())
+src = Path(sys.argv[1])
+if src.is_dir():                                    # a folder the zip was unpacked into
+    files = [str(p.relative_to(src)) for p in src.rglob("*") if p.is_file()]
+    read = lambda n: (src / n).read_bytes()
+else:                                               # the zip as it is
+    z = zipfile.ZipFile(src)
+    files = z.namelist()
+    read = z.read
+names = names_in(read(next(n for n in files if n.endswith("data.yaml"))).decode())
 labels = [n for n in files if Path(n).parent.name == "labels" and n.endswith(".txt")
           and (len(sys.argv) < 3 or Path(n).stem.startswith(Path(sys.argv[2]).stem))]
 if not labels:
-    sys.exit("No photo with that name (see the names in the zip with unzip -l)")
+    sys.exit("No photo with that name (see the names in images)")
 label = Path(random.choice(labels))                 # with no name, a different photo each time
 photo = next(n for n in files if Path(n).parent == label.parent.parent / "images" and Path(n).stem == label.stem)
 
-with z.open(photo) as f:
-    im = Image.open(f).convert("RGB")
+im = Image.open(io.BytesIO(read(photo))).convert("RGB")
 W, H = im.size
 draw = ImageDraw.Draw(im)
-rows = [line.split() for line in z.read(str(label)).decode().splitlines() if line.strip()]
+rows = [line.split() for line in read(str(label)).decode().splitlines() if line.strip()]
 print(f"{photo} ({W}×{H})")
 for c, *v in rows:
     c, v = int(c), [float(a) for a in v]
@@ -468,12 +474,12 @@ train/images/Image_1283_jpg.rf.778777beea190754aa7087030aa12b63.jpg (640×640)
 Drew on boxes.jpg (1 boxes)
 ```
 
-Open it with `xdg-open boxes.jpg` and see whether the boxes fit around the crows and people. Each run shows a different photo, so look 5 to 10 times for each zip. To see the same photo again, add the start of its name (`python3 boxes.py datasets/Crow.v1i.yolov8.zip Image_1283_jpg`).
+Open it with `xdg-open boxes.jpg` and see whether the boxes fit around the crows and people. Each run shows a different photo, so look 5 to 10 times for each zip. To see the same photo again, add the name in the first line (`python3 boxes.py datasets/Crow.v1i.yolov8.zip Image_1283_jpg.rf.778777beea190754aa7087030aa12b63`). With only the start of a name, it picks from the photos that start with it.
 
 | What you see | Cause and fix |
 | --- | --- |
 | The name is not `crow` (`0`, `Dakheel - v1 2023-06-28 8-30am` and so on) | The name its maker gave. If the boxes are crows, add that name in lower case to `CLASSES` in `make_data.py` below (if not, those boxes are dropped) |
-| Boxes on things that are not crows, or crows with no box | Wrong boxes. If there are many, do not use that zip |
+| Boxes on things that are not crows, or crows with no box | Wrong boxes. If there are many, do not use that dataset |
 | `No module named 'PIL'` | The tool that reads photos is missing. Install it with `sudo apt install python3-pil` |
 
 ### Training and putting it in the AI camera

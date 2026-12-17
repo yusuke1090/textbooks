@@ -401,11 +401,12 @@ Grove の4本の線の口は、使いません。この口の SDA・SCL は 5V �
 
 zip は開かずに、そのまま置いておきます。
 
-枠がどう付いているかを、写真に描いて見ておきます。次の `boxes.py` を `~/dev/crow-model` に作り、`python3 boxes.py datasets/Crow.v1i.yolov8.zip` と打ちます。zip の中の写真を1枚選んで、枠とクラスの名前を描いた `boxes.jpg` を作ります（打つたびに上書き）。
+枠がどう付いているかを、写真に描いて見ておきます。次の `boxes.py` を `~/dev/crow-model` に作り、`python3 boxes.py datasets/Crow.v1i.yolov8.zip` と打ちます。zip の中の写真を1枚選んで、枠とクラスの名前を描いた `boxes.jpg` を作ります（打つたびに上書き）。zip を開いたフォルダなら、zip の代わりにフォルダを書きます（名前に空白があれば `"` で囲む）。
 
 ```python
-# boxes.py  ― 使い方: python3 boxes.py datasets/Crow.v1i.yolov8.zip（うしろに写真の名前を足すと、その写真）
+# boxes.py  ― 使い方: python3 boxes.py datasets/Crow.v1i.yolov8.zip（開いたフォルダでもよい。うしろに写真の名前を足すと、その写真）
 import ast
+import io
 import random
 import re
 import sys
@@ -430,21 +431,26 @@ def names_in(text):
     return names
 
 
-z = zipfile.ZipFile(sys.argv[1])
-files = z.namelist()
-names = names_in(z.read(next(n for n in files if n.endswith("data.yaml"))).decode())
+src = Path(sys.argv[1])
+if src.is_dir():                                    # zip を開いたフォルダ
+    files = [str(p.relative_to(src)) for p in src.rglob("*") if p.is_file()]
+    read = lambda n: (src / n).read_bytes()
+else:                                               # zip のまま
+    z = zipfile.ZipFile(src)
+    files = z.namelist()
+    read = z.read
+names = names_in(read(next(n for n in files if n.endswith("data.yaml"))).decode())
 labels = [n for n in files if Path(n).parent.name == "labels" and n.endswith(".txt")
           and (len(sys.argv) < 3 or Path(n).stem.startswith(Path(sys.argv[2]).stem))]
 if not labels:
-    sys.exit("その名前の写真がない（unzip -l で zip の中の名前を見る）")
+    sys.exit("その名前の写真がない（images の中の名前を見る）")
 label = Path(random.choice(labels))                 # 名前がなければ、毎回ちがう写真
 photo = next(n for n in files if Path(n).parent == label.parent.parent / "images" and Path(n).stem == label.stem)
 
-with z.open(photo) as f:
-    im = Image.open(f).convert("RGB")
+im = Image.open(io.BytesIO(read(photo))).convert("RGB")
 W, H = im.size
 draw = ImageDraw.Draw(im)
-rows = [line.split() for line in z.read(str(label)).decode().splitlines() if line.strip()]
+rows = [line.split() for line in read(str(label)).decode().splitlines() if line.strip()]
 print(f"{photo}（{W}×{H}）")
 for c, *v in rows:
     c, v = int(c), [float(a) for a in v]
@@ -468,12 +474,12 @@ train/images/Image_1283_jpg.rf.778777beea190754aa7087030aa12b63.jpg（640×640�
 boxes.jpg に描いた（枠 1個）
 ```
 
-`xdg-open boxes.jpg` で開き、枠がカラスや人をちょうど囲んでいるかを見ます。打つたびにちがう写真になるので、zip ごとに5〜10回見ます。同じ写真をもう一度見るときは、名前の頭をうしろに足します（`python3 boxes.py datasets/Crow.v1i.yolov8.zip Image_1283_jpg`）。
+`xdg-open boxes.jpg` で開き、枠がカラスや人をちょうど囲んでいるかを見ます。打つたびにちがう写真になるので、zip ごとに5〜10回見ます。同じ写真をもう一度見るときは、1行目の名前をうしろに足します（`python3 boxes.py datasets/Crow.v1i.yolov8.zip Image_1283_jpg.rf.778777beea190754aa7087030aa12b63`）。名前の頭だけなら、その頭の写真の中から選びます。
 
 | 出たもの | 原因と直し方 |
 | --- | --- |
 | 名前が `crow` でない（`0`、`Dakheel - v1 2023-06-28 8-30am` など） | 作った人が付けた名前。枠がカラスなら、次の `make_data.py` の `CLASSES` に、その名前を小文字で足す（足さないと、その枠は消える） |
-| カラスでない物に枠がある・カラスに枠がない | 枠のまちがい。多ければ、その zip は使わない |
+| カラスでない物に枠がある・カラスに枠がない | 枠のまちがい。多ければ、そのデータセットは使わない |
 | `No module named 'PIL'` | 写真を読む道具がない。`sudo apt install python3-pil` で入れる |
 
 ### 学習して AI カメラに入れる
