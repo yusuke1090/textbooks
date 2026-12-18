@@ -401,10 +401,10 @@ All four are **CC BY 4.0**. If you show the makers' names and links, you can use
 
 Leave the zips as they are, without unpacking them.
 
-Draw the boxes on a photo to see how they are put on. Make the `boxes.py` below in `~/dev/crow-model` and type `python3 boxes.py datasets/Crow.v1i.yolov8.zip`. It picks one photo in the zip and makes `boxes.jpg` with the boxes and class names drawn on it (overwritten each time). For a folder the zip was unpacked into, write the folder instead of the zip (put it in `"` if its name has spaces).
+Draw the boxes on a photo to see how they are put on. Make the `boxes.py` below in `~/dev/crow-model` and type `python3 boxes.py datasets/Crow.v1i.yolov8.zip`. It picks one photo in the zip and makes `boxes.jpg` with the boxes and class names drawn on it (overwritten each time). For a folder the zip was unpacked into, write the folder instead of the zip (put it in `"` if its name has spaces). With just the path of one photo in the folder, it draws that photo (`python3 boxes.py datasets/Crow.v1i.yolov8/train/images/Image_1283_jpg.rf.778777beea190754aa7087030aa12b63.jpg`).
 
 ```python
-# boxes.py  ― usage: python3 boxes.py datasets/Crow.v1i.yolov8.zip (an unpacked folder is fine too; add a photo name after it for that photo)
+# boxes.py  ― usage: python3 boxes.py datasets/Crow.v1i.yolov8.zip (an unpacked folder, or the path of one photo in it, is fine too; add a photo name after it for that photo)
 import ast
 import io
 import random
@@ -431,8 +431,13 @@ def names_in(text):
     return names
 
 
-src = Path(sys.argv[1])
-if src.is_dir():                                    # a folder the zip was unpacked into
+src = Path(sys.argv[1]).resolve()
+if src.suffix.lower() in (".jpg", ".jpeg", ".png"):  # one photo: boxes in ../labels with the same name, names in data.yaml above
+    root = next(p for p in src.parents if (p / "data.yaml").exists())
+    files = ["data.yaml", str(src.relative_to(root)),
+             str((src.parent.parent / "labels" / f"{src.stem}.txt").relative_to(root))]
+    read = lambda n: (root / n).read_bytes()
+elif src.is_dir():                                  # a folder the zip was unpacked into
     files = [str(p.relative_to(src)) for p in src.rglob("*") if p.is_file()]
     read = lambda n: (src / n).read_bytes()
 else:                                               # the zip as it is

@@ -401,10 +401,10 @@ Grove の4本の線の口は、使いません。この口の SDA・SCL は 5V �
 
 zip は開かずに、そのまま置いておきます。
 
-枠がどう付いているかを、写真に描いて見ておきます。次の `boxes.py` を `~/dev/crow-model` に作り、`python3 boxes.py datasets/Crow.v1i.yolov8.zip` と打ちます。zip の中の写真を1枚選んで、枠とクラスの名前を描いた `boxes.jpg` を作ります（打つたびに上書き）。zip を開いたフォルダなら、zip の代わりにフォルダを書きます（名前に空白があれば `"` で囲む）。
+枠がどう付いているかを、写真に描いて見ておきます。次の `boxes.py` を `~/dev/crow-model` に作り、`python3 boxes.py datasets/Crow.v1i.yolov8.zip` と打ちます。zip の中の写真を1枚選んで、枠とクラスの名前を描いた `boxes.jpg` を作ります（打つたびに上書き）。zip を開いたフォルダなら、zip の代わりにフォルダを書きます（名前に空白があれば `"` で囲む）。フォルダの中の写真のパスを1つだけ書くと、その写真を描きます（`python3 boxes.py datasets/Crow.v1i.yolov8/train/images/Image_1283_jpg.rf.778777beea190754aa7087030aa12b63.jpg`）。
 
 ```python
-# boxes.py  ― 使い方: python3 boxes.py datasets/Crow.v1i.yolov8.zip（開いたフォルダでもよい。うしろに写真の名前を足すと、その写真）
+# boxes.py  ― 使い方: python3 boxes.py datasets/Crow.v1i.yolov8.zip（開いたフォルダや、その中の写真1枚のパスでもよい。うしろに写真の名前を足すと、その写真）
 import ast
 import io
 import random
@@ -431,8 +431,13 @@ def names_in(text):
     return names
 
 
-src = Path(sys.argv[1])
-if src.is_dir():                                    # zip を開いたフォルダ
+src = Path(sys.argv[1]).resolve()
+if src.suffix.lower() in (".jpg", ".jpeg", ".png"):  # 写真1枚: 枠は ../labels の同じ名前、名前は上の data.yaml
+    root = next(p for p in src.parents if (p / "data.yaml").exists())
+    files = ["data.yaml", str(src.relative_to(root)),
+             str((src.parent.parent / "labels" / f"{src.stem}.txt").relative_to(root))]
+    read = lambda n: (root / n).read_bytes()
+elif src.is_dir():                                  # zip を開いたフォルダ
     files = [str(p.relative_to(src)) for p in src.rglob("*") if p.is_file()]
     read = lambda n: (src / n).read_bytes()
 else:                                               # zip のまま
