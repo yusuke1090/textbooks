@@ -20,7 +20,7 @@ The "probability of being $x$ or less" is called the **distribution function** (
 $$F(x) = P(X \le x)$$
 
 - As $x$ gets larger, it increases (it never decreases), taking values from 0 to 1
-- For a continuous variable, differentiating $F(x)$ gives the density function $f(x)$
+- For a continuous variable, differentiating $F(x)$ gives the density function $f(x)$ ($F(x+h) - F(x)$ is the area of a thin strip of width $h$, roughly $f(x)\,h$; divide by $h$ and let $h \to 0$)
 - $P(a < X \le b) = F(b) - F(a)$
 
 ## Standard normal distribution
@@ -30,6 +30,8 @@ The normal distribution with mean 0 and variance 1 is called the **standard norm
 $$\phi(z) = \frac{1}{\sqrt{2\pi}}\, e^{-z^2/2}$$
 
 Its distribution function is written $\Phi(z)$. A commonly used value is $\Phi(1.96) \approx 0.975$, so 95% falls within $-1.96 \le Z \le 1.96$ (Chapter 5).
+
+Chapter 5 shows where $\sqrt{2\pi}$ and $e^{-z^2/2}$ come from.
 
 ## Joint and marginal distributions
 
@@ -51,6 +53,8 @@ $$P(X = x) = \sum_{y} P(X = x, Y = y)$$
 
 $$P(Y = y \mid X = x) = \frac{P(X = x, Y = y)}{P(X = x)}$$
 
+Take only the rain row: 0.3 and 0.1, which add up to 0.4, so it is not a probability distribution yet. Dividing the row by $P(X = x)$ so that it adds up to 1 gives the conditional distribution.
+
 - Probability of carrying an umbrella on a rainy day: $0.3 / 0.4 = 0.75$
 - Probability of carrying an umbrella on a sunny day: $0.1 / 0.6 \approx 0.17$
 
@@ -60,7 +64,7 @@ When the joint probability equals the product of the marginal probabilities for 
 
 $$P(X = x, Y = y) = P(X = x)\,P(Y = y)$$
 
-If they are independent, knowing $X$ does not change the distribution of $Y$ ($P(Y \mid X) = P(Y)$).
+If they are independent, knowing $X$ does not change the distribution of $Y$: putting it into the conditional distribution formula gives $\dfrac{P(X = x)\,P(Y = y)}{P(X = x)} = P(Y = y)$.
 In the example above, $P(\text{rain}, \text{umbrella}) = 0.3$, but $P(\text{rain})P(\text{umbrella}) = 0.4 \times 0.4 = 0.16$, so they are not independent (whether you carry an umbrella depends on the weather).
 
 ## Summary
@@ -88,4 +92,8 @@ E: The probability of one exact point is 0.
 Q: If $X$ and $Y$ are independent, the joint probability $P(X=a, Y=b)$ is what of $P(X=a)$ and $P(Y=b)$?
 A: product | the product | multiply
 E: Independence means the joint probability is always the product of the marginals.
+
+Q: In this chapter's weather and umbrella table, what is the probability of not taking an umbrella on a sunny day, $P(\text{no umbrella} \mid \text{sunny})$? (Fraction, or 2 decimal places)
+A: 5/6 | 0.83
+E: Divide the sunny row (0.1 and 0.5, total 0.6) by 0.6: $0.5 / 0.6 = 5/6$.
 ```

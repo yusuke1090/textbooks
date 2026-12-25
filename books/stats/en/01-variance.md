@@ -36,7 +36,9 @@ Let's calculate with the data 2, 4, 4, 4, 5, 5, 7, 9 ($n=8$).
 - Total variation $S_{xx} = 32$
 - Variance $s^2 = 32/8 = 4$, standard deviation $s = 2$
 
-You can also calculate the variance as "mean of the squares − square of the mean": $s^2 = \overline{x^2} - \bar{x}^2 = 29 - 25 = 4$.
+You can also calculate the variance as "mean of the squares − square of the mean": $s^2 = \overline{x^2} - \bar{x}^2 = 29 - 25 = 4$. It comes out when you expand the square.
+
+$$\frac{1}{n}\sum (x_i - \bar{x})^2 = \frac{1}{n}\sum x_i^2 - 2\bar{x} \cdot \underbrace{\frac{1}{n}\sum x_i}_{\bar{x}} + \bar{x}^2 = \overline{x^2} - \bar{x}^2$$
 
 ## Unbiased variance (dividing by n − 1)
 
@@ -62,6 +64,16 @@ print(np.std(x))           # 2.0
 print(pd.Series(x).var())  # 4.571... (pandas uses n-1 by default)
 ```
 
+### Why dividing by n comes out too small
+
+Measure the deviations not from the mean $\bar{x}$ but from some other value $a$. Split $x_i - a = (x_i - \bar{x}) + (\bar{x} - a)$, square and add; since $\sum (x_i - \bar{x}) = 0$, the cross term drops out.
+
+$$\sum (x_i - a)^2 = \sum (x_i - \bar{x})^2 + n(\bar{x} - a)^2$$
+
+- The second term on the right is 0 or more, so the sum of squared deviations is smallest when $a = \bar{x}$. In the example above, measuring from $a = 6$ gives $32 + 8 \times 1^2 = 40$
+- What we really want is the deviation from the population mean $\mu$, but we do not know $\mu$, so we use $\bar{x}$ instead. Then it always comes out smaller by $n(\bar{x} - \mu)^2$
+- Working out how much smaller on average, $n$ lots of $\sigma^2$ shrink to $n-1$ lots (Chapter 6). That is why we divide by $n-1$
+
 ## Summary
 
 - Square the deviations $x_i-\bar{x}$ and add them to get the total variation; divide by the number of values to get the variance
@@ -86,4 +98,8 @@ E: 20 ÷ 3 = 6.666…
 Q: If the variance is 9, what is the standard deviation?
 A: 3
 E: The standard deviation is the square root of the variance, in the same units as the data.
+
+Q: For the data 2, 4, 6, 8, what is the sum of squared deviations if you measure from 6 instead of the mean 5?
+A: 24
+E: $20 + 4 \times (5-6)^2 = 24$. Measuring from the mean always gives the smallest value.
 ```

@@ -26,9 +26,9 @@ $$I^2 = \iint e^{-\frac{x^2 + y^2}{2}}\,dx\,dy = \int_0^{2\pi}\!\!\int_0^{\infty
 
 So $I = \sqrt{2\pi}$ and $C = 1/\sqrt{2\pi}$. The $\pi$ in the formula comes from this circle.
 
-4. **Width**: With $a = \frac{1}{2}$ the variance is exactly 1 (the standard normal $\varphi(z) = \frac{1}{\sqrt{2\pi}} e^{-z^2/2}$). Use $\varphi'(z) = -z\,\varphi(z)$ and integrate by parts
+4. **Width**: With $a = \frac{1}{2}$ the variance is exactly 1 (the standard normal $\phi(z) = \frac{1}{\sqrt{2\pi}} e^{-z^2/2}$ from Chapter 3). Use $\phi'(z) = -z\,\phi(z)$ and integrate by parts
 
-$$E[Z^2] = \int z \cdot z\varphi(z)\,dz = \int z\,\big(-\varphi'(z)\big)\,dz = \big[-z\varphi(z)\big]_{-\infty}^{\infty} + \int \varphi(z)\,dz = 0 + 1 = 1$$
+$$E[Z^2] = \int z \cdot z\phi(z)\,dz = \int z\,\big(-\phi'(z)\big)\,dz = \big[-z\phi(z)\big]_{-\infty}^{\infty} + \int \phi(z)\,dz = 0 + 1 = 1$$
 
 5. **Shift and stretch**: Put $X = \mu + \sigma Z$. It is stretched $\sigma$ times sideways, so to keep the area at 1 the height becomes $1/\sigma$ times. Substitute $z = (x - \mu)/\sigma$ and you get $f(x)$ above
 
@@ -43,7 +43,7 @@ $$W = Z_1^2 + Z_2^2 + \cdots + Z_k^2 \sim \chi^2(k)$$
 - It only takes values of 0 or more and has a long tail to the right
 - Its mean is $k$ and its variance is $2k$. Work out one $Z^2$ and multiply by $k$ (they are independent, so variances add too)
   - $E[Z^2] = V[Z] + (E[Z])^2 = 1 + 0 = 1$
-  - $V[Z^2] = E[Z^4] - (E[Z^2])^2 = 3 - 1 = 2$. The same integration by parts gives $E[Z^4] = \int z^3 \cdot z\varphi(z)\,dz = 3\int z^2 \varphi(z)\,dz = 3$
+  - $V[Z^2] = E[Z^4] - (E[Z^2])^2 = 3 - 1 = 2$. The same integration by parts gives $E[Z^4] = \int z^3 \cdot z\phi(z)\,dz = 3\int z^2 \phi(z)\,dz = 3$
 - For the unbiased variance $s^2$ calculated from a sample from a normal distribution, $\dfrac{(n-1)s^2}{\sigma^2} \sim \chi^2(n-1)$ (next section)
 - Uses: tests of variance, goodness-of-fit tests, tests of independence in cross tables
 

@@ -26,9 +26,9 @@ $$I^2 = \iint e^{-\frac{x^2 + y^2}{2}}\,dx\,dy = \int_0^{2\pi}\!\!\int_0^{\infty
 
 なので $I = \sqrt{2\pi}$、$C = 1/\sqrt{2\pi}$。式の $\pi$ は、この円から来ています。
 
-4. **幅**: $a = \frac{1}{2}$ のとき、分散がちょうど 1 になります（標準正規分布 $\varphi(z) = \frac{1}{\sqrt{2\pi}} e^{-z^2/2}$）。$\varphi'(z) = -z\,\varphi(z)$ を使って部分積分すると
+4. **幅**: $a = \frac{1}{2}$ のとき、分散がちょうど 1 になります（3章の標準正規分布 $\phi(z) = \frac{1}{\sqrt{2\pi}} e^{-z^2/2}$）。$\phi'(z) = -z\,\phi(z)$ を使って部分積分すると
 
-$$E[Z^2] = \int z \cdot z\varphi(z)\,dz = \int z\,\big(-\varphi'(z)\big)\,dz = \big[-z\varphi(z)\big]_{-\infty}^{\infty} + \int \varphi(z)\,dz = 0 + 1 = 1$$
+$$E[Z^2] = \int z \cdot z\phi(z)\,dz = \int z\,\big(-\phi'(z)\big)\,dz = \big[-z\phi(z)\big]_{-\infty}^{\infty} + \int \phi(z)\,dz = 0 + 1 = 1$$
 
 5. **ずらして伸ばす**: $X = \mu + \sigma Z$ にすると、横に $\sigma$ 倍伸びるぶん、面積を 1 に保つため高さは $1/\sigma$ 倍。$z = (x - \mu)/\sigma$ を入れると、上の $f(x)$ になります
 
@@ -43,7 +43,7 @@ $$W = Z_1^2 + Z_2^2 + \cdots + Z_k^2 \sim \chi^2(k)$$
 - 0 以上の値だけをとり、右にすそを引く
 - 平均は $k$、分散は $2k$。1個ぶんの $Z^2$ を調べて $k$ 倍します（独立なので分散も足し算）
   - $E[Z^2] = V[Z] + (E[Z])^2 = 1 + 0 = 1$
-  - $V[Z^2] = E[Z^4] - (E[Z^2])^2 = 3 - 1 = 2$。$E[Z^4]$ は上と同じ部分積分で $\int z^3 \cdot z\varphi(z)\,dz = 3\int z^2 \varphi(z)\,dz = 3$
+  - $V[Z^2] = E[Z^4] - (E[Z^2])^2 = 3 - 1 = 2$。$E[Z^4]$ は上と同じ部分積分で $\int z^3 \cdot z\phi(z)\,dz = 3\int z^2 \phi(z)\,dz = 3$
 - 正規分布の標本から計算した不偏分散 $s^2$ について、$\dfrac{(n-1)s^2}{\sigma^2} \sim \chi^2(n-1)$（次の節）
 - 使い道: 分散の検定、適合度の検定、クロス表の独立性の検定
 

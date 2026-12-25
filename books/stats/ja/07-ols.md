@@ -25,6 +25,18 @@ $$\hat\beta_1 = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^
 - 傾きは「共変動 ÷ $x$ の総変動」。相関係数を使うと $\hat\beta_1 = r \cdot s_y / s_x$
 - 2章のデータ（$S_{xy} = 6$、$S_{xx} = 10$、$\bar{x} = 3$、$\bar{y} = 4$）では、$\hat\beta_1 = 0.6$、$\hat\beta_0 = 4 - 0.6 \times 3 = 2.2$。直線は $\hat{y} = 2.2 + 0.6x$
 
+### 推定量の出どころ
+
+2乗の和を $\beta_0$、$\beta_1$ でそれぞれ微分して 0 とおきます（一番低い所では傾きが 0）。
+
+1. $\beta_0$ で微分: $-2\sum (y_i - \beta_0 - \beta_1 x_i) = 0$、つまり $\sum \hat{u}_i = 0$。$n$ で割ると $\bar{y} = \beta_0 + \beta_1\bar{x}$ なので、$\hat\beta_0 = \bar{y} - \hat\beta_1\bar{x}$
+2. $\beta_1$ で微分: $-2\sum x_i(y_i - \beta_0 - \beta_1 x_i) = 0$、つまり $\sum x_i \hat{u}_i = 0$
+3. 1 を入れると、残差は $\hat{u}_i = (y_i - \bar{y}) - \beta_1(x_i - \bar{x})$。$\sum \hat{u}_i = 0$ なので、2 の $x_i$ を $x_i - \bar{x}$ に替えても和は同じで
+
+$$\sum (x_i - \bar{x})\big[(y_i - \bar{y}) - \beta_1(x_i - \bar{x})\big] = S_{xy} - \beta_1 S_{xx} = 0 \quad\Longrightarrow\quad \hat\beta_1 = \frac{S_{xy}}{S_{xx}}$$
+
+$r = S_{xy}/\sqrt{S_{xx}S_{yy}}$ を使うと、$\dfrac{S_{xy}}{S_{xx}} = r\sqrt{\dfrac{S_{yy}}{S_{xx}}} = r\,\dfrac{s_y}{s_x}$ です。
+
 ## 残差の性質
 
 OLS で求めた直線には、いつも次の性質があります（最小化の条件から出てくる）。
@@ -36,11 +48,15 @@ OLS で求めた直線には、いつも次の性質があります（最小化�
 | 残差と予測値は相関しない | $\sum \hat{y}_i \hat{u}_i = 0$ |
 | 直線は平均の点を通る | $\bar{y} = \hat\beta_0 + \hat\beta_1 \bar{x}$ |
 
+「推定量の出どころ」の 1・2 が、そのまま1行目・2行目です。3行目は $\sum \hat{y}_i\hat{u}_i = \hat\beta_0\sum \hat{u}_i + \hat\beta_1\sum x_i\hat{u}_i = 0$、4行目は 1 の $\bar{y} = \hat\beta_0 + \hat\beta_1\bar{x}$ です。
+
 ## 決定係数
 
 $y$ の総変動は、直線で説明できた部分と、残差の部分に分けられます。
 
 $$\underbrace{\sum (y_i - \bar{y})^2}_{\text{TSS（総変動）}} = \underbrace{\sum (\hat{y}_i - \bar{y})^2}_{\text{ESS（説明できた変動）}} + \underbrace{\sum \hat{u}_i^2}_{\text{RSS（残差の変動）}}$$
+
+$y_i - \bar{y} = (\hat{y}_i - \bar{y}) + \hat{u}_i$ を2乗して足すと、かけ算の項 $2\sum (\hat{y}_i - \bar{y})\hat{u}_i$ は残差の性質（$\sum \hat{y}_i\hat{u}_i = 0$、$\sum \hat{u}_i = 0$）で 0 になります。
 
 説明できた割合が**決定係数**です。
 
@@ -48,6 +64,7 @@ $$R^2 = \frac{\text{ESS}}{\text{TSS}} = 1 - \frac{\text{RSS}}{\text{TSS}}$$
 
 - 0 から 1 の値で、1 に近いほど直線がよく当てはまる
 - 単回帰では、相関係数の2乗と同じ（$R^2 = r^2$）。2章のデータでは TSS = 6、ESS = $0.6^2 \times 10 = 3.6$ なので $R^2 = 0.6$
+  - 直線は平均の点を通るので $\hat{y}_i - \bar{y} = \hat\beta_1(x_i - \bar{x})$。ESS $= \hat\beta_1^2 S_{xx} = S_{xy}^2/S_{xx}$ を TSS $= S_{yy}$ で割ると $S_{xy}^2/(S_{xx}S_{yy}) = r^2$
 - $R^2$ が高いことと、因果関係があることは別（8章）
 
 ## 重回帰
@@ -58,9 +75,12 @@ $$y_i = \beta_0 + \beta_1 x_{1i} + \beta_2 x_{2i} + \cdots + \beta_k x_{ki} + u_
 
 - $\beta_1$ は「ほかの説明変数を一定にしたときの、$x_1$ の効果」
 - 行列で書くと、推定量は $\hat\beta = (X^\top X)^{-1} X^\top y$
+  - 単回帰の 1・2（残差と「切片の列（全部 1）」「$x$ の列」の積の和が 0）を全部の列でまとめると $X^\top(y - X\hat\beta) = 0$。これを $\hat\beta$ について解いた形
 - 説明変数を増やすと $R^2$ は必ず上がるので、変数の数で調整した**自由度調整済み決定係数**も見ます
 
 $$\bar{R}^2 = 1 - \frac{\text{RSS} / (n - k - 1)}{\text{TSS} / (n - 1)}$$
+
+$\text{TSS}/(n-1)$ は $y$ の不偏分散、$\text{RSS}/(n-k-1)$ は誤差の分散の推定です。1章で平均1個ぶん $n-1$ にしたのと同じで、推定に使った $k+1$ 個（切片と傾き $k$ 個）ぶん自由度が減ります。変数を足すと RSS は減っても $n-k-1$ も減るので、役に立たない変数では $\bar{R}^2$ は上がるとは限りません。
 
 ## Python で計算する
 
@@ -107,4 +127,8 @@ E: $R^2$ は、総変動のうち直線で説明できた割合です。
 Q: 重回帰で、説明変数の数を考えに入れた決定係数 $\bar{R}^2$ を何といいますか。
 A: 自由度調整済み決定係数 | 自由度修正済み決定係数 | 調整済み決定係数 | 自由度調整済み
 E: 説明変数を増やすだけで $R^2$ が上がるのを補正します。
+
+Q: 単回帰で相関係数 $r = 0.5$ のとき、決定係数 $R^2$ はいくつですか。
+A: 0.25
+E: 単回帰では ESS $= S_{xy}^2/S_{xx}$ なので、$R^2 = S_{xy}^2/(S_{xx}S_{yy}) = r^2$ です。
 ```

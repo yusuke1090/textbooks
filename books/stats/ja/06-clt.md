@@ -12,13 +12,21 @@
 
 ## 標本平均の性質
 
-母集団から独立に取り出した $X_1, \dots, X_n$ の標本平均 $\bar{X} = \frac{1}{n}\sum X_i$ も、取り出すたびに値が変わる確率変数です。4章のきまりから、次のことがわかります。
+母集団から独立に取り出した $X_1, \dots, X_n$ の標本平均 $\bar{X} = \frac{1}{n}\sum X_i$ も、取り出すたびに値が変わる確率変数です。4章のきまり（足し算は分けられる、$\frac{1}{n}$ 倍は分散に2乗で効く、独立なら分散も足し算）から、次のことがわかります。
 
-$$E[\bar{X}] = \mu \qquad V[\bar{X}] = \frac{\sigma^2}{n}$$
+$$E[\bar{X}] = \frac{1}{n}\sum E[X_i] = \frac{n\mu}{n} = \mu \qquad V[\bar{X}] = \frac{1}{n^2}\sum V[X_i] = \frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n}$$
 
 - 期待値が母平均と一致する（**不偏**）。平均すれば当たっている
 - 分散は $n$ に反比例して小さくなる。データを4倍にすると、ばらつき（標準偏差）は半分
 - 標本平均の標準偏差 $\sigma/\sqrt{n}$ を**標準誤差**といいます
+
+### 不偏分散で n − 1 で割るわけ
+
+1章の分け方で $a = \mu$ とおくと、$\sum (X_i - \mu)^2 = \sum (X_i - \bar{X})^2 + n(\bar{X} - \mu)^2$。両辺の期待値をとります。
+
+$$\underbrace{E\Big[\sum (X_i - \mu)^2\Big]}_{n\sigma^2} = E\Big[\sum (X_i - \bar{X})^2\Big] + \underbrace{n\,E\big[(\bar{X} - \mu)^2\big]}_{n \cdot \sigma^2/n \,=\, \sigma^2}$$
+
+なので $E\big[\sum (X_i - \bar{X})^2\big] = (n-1)\sigma^2$。$n-1$ で割ると、平均してちょうど $\sigma^2$ に当たります（不偏）。
 
 ## 大数の法則
 
@@ -27,6 +35,14 @@ $$E[\bar{X}] = \mu \qquad V[\bar{X}] = \frac{\sigma^2}{n}$$
 $$\bar{X} \to \mu \quad (n \to \infty)$$
 
 サイコロを何回も振って平均をとると、3.5 に近づいていきます。たくさん調べれば平均は当たる、という保証です。
+
+### 近づくわけ（チェビシェフの不等式）
+
+$\mu$ から $\varepsilon$ 以上離れる確率を、分散で押さえます。分散 $E[(X - \mu)^2]$ の中で、$|X - \mu| \ge \varepsilon$ のところは1つあたり $\varepsilon^2$ 以上を足しているので
+
+$$\sigma^2 \ge \varepsilon^2\, P(|X - \mu| \ge \varepsilon) \quad\Longrightarrow\quad P(|X - \mu| \ge \varepsilon) \le \frac{\sigma^2}{\varepsilon^2}$$
+
+これを $\bar{X}$（分散 $\sigma^2/n$）に使うと $P(|\bar{X} - \mu| \ge \varepsilon) \le \dfrac{\sigma^2}{n\varepsilon^2}$。どんなに小さい $\varepsilon$ でも、$n$ を大きくすれば 0 に近づきます。
 
 ## 中心極限定理
 
@@ -39,11 +55,30 @@ $$\frac{\bar{X} - \mu}{\sigma / \sqrt{n}} \;\to\; N(0, 1) \quad (n \to \infty)$$
 - もとの分布がゆがんでいても、$n$ が 30 くらいあれば、平均はほぼ正規分布と考えてよいことが多い
 - だから、平均について正規分布（5章）を使った推測ができる
 
+### 正規分布になるわけ
+
+分布の「指紋」を使います。$M_X(t) = E[e^{tX}]$（**積率母関数**）は、同じなら同じ分布、というものです。独立な和の指紋は掛け算になります（$E[e^{t(X+Y)}] = E[e^{tX}]\,E[e^{tY}]$、4章）。
+
+1. **標準正規の指紋**: 指数の中を $tz - \frac{z^2}{2} = \frac{t^2}{2} - \frac{(z - t)^2}{2}$ と平方完成すると、残りは $t$ だけずらした密度の面積（= 1）なので
+
+$$E[e^{tZ}] = \int e^{tz}\phi(z)\,dz = e^{t^2/2}\int \phi(z - t)\,dz = e^{t^2/2}$$
+
+2. **標本平均の指紋**: $Y_i = (X_i - \mu)/\sigma$（平均 0・分散 1）とおくと $\dfrac{\bar{X} - \mu}{\sigma/\sqrt{n}} = \dfrac{1}{\sqrt{n}}\sum Y_i$。独立な和なので、指紋は $M_Y(t/\sqrt{n})^n$
+3. **$n$ が大きいと**: $e^s = 1 + s + \frac{s^2}{2} + \frac{s^3}{6} + \cdots$ の期待値をとると、$E[Y] = 0$、$E[Y^2] = 1$ から
+
+$$M_Y\!\left(\tfrac{t}{\sqrt{n}}\right) = 1 + \frac{t^2}{2n} + \frac{t^3 E[Y^3]}{6\,n\sqrt{n}} + \cdots$$
+
+4. $n$ 乗すると $\left(1 + \frac{t^2}{2n}\right)^n \to e^{t^2/2}$。$n\sqrt{n}$ 以上で割られた項（もとの分布のゆがみ $E[Y^3]$ など）は消えるので、残るのは「平均 0・分散 1」だけ。指紋が標準正規と同じになります
+
+もとの分布の形は効かず、平均と分散だけが残る。これが「どんな分布でも正規分布に近づく」わけです（指紋がない分布もあるので、厳密には $e^{itX}$ を使いますが、流れは同じ）。
+
 ## 平均の信頼区間
 
 中心極限定理から、標本平均は 95% の確率で $\mu \pm 1.96\,\sigma/\sqrt{n}$ に入ります。これを裏返したものが、母平均の **95% 信頼区間**です。
 
 $$\bar{x} \pm 1.96 \times \frac{\sigma}{\sqrt{n}}$$
+
+裏返すのは不等式の変形です。$-1.96 \le \dfrac{\bar{X} - \mu}{\sigma/\sqrt{n}} \le 1.96$ に $\sigma/\sqrt{n}$ を掛けて $\mu$ について解くと、$\bar{X} - 1.96\,\sigma/\sqrt{n} \le \mu \le \bar{X} + 1.96\,\sigma/\sqrt{n}$ になります。
 
 $\sigma$ がわからないときは標本の $s$ を使い、1.96 の代わりに t 分布の値 $t_{0.975}(n-1)$ を使います（5章）。
 
@@ -87,4 +122,8 @@ E: これが、平均の信頼区間を正規分布で作れる理由です。
 Q: $\bar{x}=50$、$\sigma=10$、$n=100$ のとき、95% 信頼区間の下の端はいくつですか。
 A: 48.04
 E: $50 - 1.96 \times 10/\sqrt{100} = 50 - 1.96 = 48.04$ です。
+
+Q: $\sigma^2 = 4$、$n = 100$ のとき、チェビシェフの不等式で $P(|\bar{X} - \mu| \ge 1)$ は多くともいくつですか。
+A: 0.04
+E: $\sigma^2 / (n\varepsilon^2) = 4 / (100 \times 1^2) = 0.04$。$n$ を増やすほど 0 に近づくのが大数の法則です。
 ```

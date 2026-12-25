@@ -30,6 +30,14 @@ $$r = \frac{s_{xy}}{s_x\, s_y} = \frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}$$
 - $r = 1$ is a straight line going up to the right, and $r=-1$ is a straight line going down to the right
 - As a rough guide, people often read $|r|$ of 0.7 or more as strong, 0.4–0.7 as moderate, and 0.2 or less as almost no relationship
 
+### Why it lies between −1 and 1
+
+Standardize $x$ and $y$: $u_i = (x_i - \bar{x})/s_x$ and $v_i = (y_i - \bar{y})/s_y$. Then $\frac{1}{n}\sum u_i^2 = \frac{1}{n}\sum v_i^2 = 1$ and $\frac{1}{n}\sum u_i v_i = r$. A mean of squares is 0 or more, so
+
+$$0 \le \frac{1}{n}\sum (u_i - v_i)^2 = 1 - 2r + 1 = 2(1 - r) \qquad 0 \le \frac{1}{n}\sum (u_i + v_i)^2 = 2(1 + r)$$
+
+The left gives $r \le 1$ and the right gives $r \ge -1$. $r = 1$ only when $u_i = v_i$ at every point (the standardized values match), that is, when the points lie on a rising straight line.
+
 ### Worked example
 
 | $x$ | 1 | 2 | 3 | 4 | 5 |
@@ -82,4 +90,8 @@ E: $y = 8 - 2x$ exactly, a straight line going down.
 Q: Correlation does not always mean one thing causes the other. What is a cause-and-effect relationship called?
 A: causation | causality | causal
 E: Correlation only measures straight-line relationships. Look at the scatter plot and watch for outliers.
+
+Q: For standardized values $u_i$ and $v_i$, $\frac{1}{n}\sum (u_i - v_i)^2 = 0.4$. What is the correlation coefficient $r$?
+A: 0.8
+E: $2(1 - r) = 0.4$, so $r = 0.8$.
 ```
