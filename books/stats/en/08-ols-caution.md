@@ -53,12 +53,6 @@ Where VIF comes from: in multiple regression, $\hat\beta_j$ is decided only by t
 
 What to do: merge similar variables into one or combine them (principal components, for example), use regularization (Ridge; see the Machine Learning Textbook), or get more data.
 
-```python
-from statsmodels.stats.outliers_influence import variance_inflation_factor
-# X is the matrix (DataFrame) of explanatory variables, including the intercept column
-vif = [variance_inflation_factor(X.values, j) for j in range(X.shape[1])]
-```
-
 ## Omitted variable bias
 
 If you forget to include a variable that really affects $y$, the coefficients of the variables you kept are shifted. This is called **omitted variable bias** (OVB).

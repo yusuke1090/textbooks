@@ -1,82 +1,67 @@
-# Appendix A. Summary of formulas
+# Appendix A. Summary of theorems and formulas
 
-## Vectors (Chapter 1)
-
-| Item | Formula |
-| --- | --- |
-| Magnitude | $\lvert\boldsymbol{a}\rvert = \sqrt{a_1^2 + a_2^2 + a_3^2}$ |
-| Dot product | $\boldsymbol{a} \cdot \boldsymbol{b} = a_1b_1 + a_2b_2 + a_3b_3 = \lvert\boldsymbol{a}\rvert\lvert\boldsymbol{b}\rvert\cos\theta$ |
-| Orthogonal | $\boldsymbol{a} \cdot \boldsymbol{b} = 0$ |
-| Projection | $\dfrac{\boldsymbol{a} \cdot \boldsymbol{b}}{\lvert\boldsymbol{a}\rvert^2}\boldsymbol{a}$ |
-| Cross product | $(a_2b_3 - a_3b_2,\ a_3b_1 - a_1b_3,\ a_1b_2 - a_2b_1)$. Its magnitude is the area of the parallelogram |
-
-## Matrices (Chapters 2 and 3)
-
-| Item | Formula |
-| --- | --- |
-| Shape of a product | $(l \times m)(m \times n) = (l \times n)$ |
-| Commutative law | In general $AB \ne BA$ |
-| Transpose | ${}^t(AB) = {}^tB\,{}^tA$ |
-| 2×2 inverse | $\dfrac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$ ($ad - bc \ne 0$) |
-| Inverse of a product | $(AB)^{-1} = B^{-1}A^{-1}$ |
-| Cayley–Hamilton | $A^2 - (a + d)A + (ad - bc)E = O$ |
-| Rotation | $\begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$ |
-| Composite transformation | Multiply the matrix of the later transformation on the **left** |
-
-## Systems of equations and rank (Chapter 4)
-
-| Condition | Solutions |
-| --- | --- |
-| $\text{rank}\,A = \text{rank}(A \mid \boldsymbol{b}) = n$ | Exactly one |
-| $\text{rank}\,A = \text{rank}(A \mid \boldsymbol{b}) < n$ | Infinitely many ($n - \text{rank}\,A$ free parameters) |
-| $\text{rank}\,A < \text{rank}(A \mid \boldsymbol{b})$ | None |
-
-Inverse: $(A \mid E) \to (E \mid A^{-1})$
-
-## Determinants (Chapter 5)
+## Vectors and matrices (Chapters 1–3)
 
 | Item | Formula / property |
 | --- | --- |
-| Order 2 | $ad - bc$ |
-| Order 3 | Rule of Sarrus |
-| Swapping rows | The sign changes |
-| Multiplying a row by $k$ | Multiplied by $k$ |
-| Adding a multiple of another row to a row | Unchanged |
-| Transpose | Unchanged |
-| Product | $\det(AB) = \det A \det B$ |
-| Cofactor expansion | $\det A = \sum_j a_{ij}\tilde{a}_{ij}$, $\tilde{a}_{ij} = (-1)^{i+j}D_{ij}$ |
-| Inverse | $A^{-1} = \dfrac{1}{\det A}\tilde{A}$ |
-| Cramer | $x_j = \dfrac{\det A_j}{\det A}$ |
+| Cauchy–Schwarz (Theorem 1.2) | $\lvert\boldsymbol{a} \cdot \boldsymbol{b}\rvert \le \lvert\boldsymbol{a}\rvert\lvert\boldsymbol{b}\rvert$ |
+| Triangle inequality (Corollary 1.3) | $\lvert\boldsymbol{a} + \boldsymbol{b}\rvert \le \lvert\boldsymbol{a}\rvert + \lvert\boldsymbol{b}\rvert$ |
+| Projection (Theorem 1.4) | $\dfrac{\boldsymbol{a} \cdot \boldsymbol{b}}{\lvert\boldsymbol{a}\rvert^2}\boldsymbol{a}$ |
+| Cross product (Theorem 1.5) | $\lvert\boldsymbol{a} \times \boldsymbol{b}\rvert^2 = \lvert\boldsymbol{a}\rvert^2\lvert\boldsymbol{b}\rvert^2 - (\boldsymbol{a} \cdot \boldsymbol{b})^2$ |
+| Product | $(AB)_{ij} = \sum_k a_{ik}b_{kj}$; in general $AB \ne BA$ |
+| Transpose (Theorem 2.3) | ${}^t(AB) = {}^tB\,{}^tA$, $(A\boldsymbol{x}) \cdot \boldsymbol{y} = \boldsymbol{x} \cdot ({}^tA\boldsymbol{y})$ |
+| Trace (Theorem 2.4) | $\mathrm{tr}(AB) = \mathrm{tr}(BA)$ |
+| 2×2 inverse (Theorem 3.2) | $\dfrac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$ |
+| Inverse of a product (Proposition 3.3) | $(AB)^{-1} = B^{-1}A^{-1}$ |
+| Rotation (Example 3-6) | $R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$, $R(\beta)R(\alpha) = R(\alpha + \beta)$ |
+| Area (Theorem 3.6) | The parallelogram has area $\lvert ad - bc\rvert$ |
+
+## Systems of equations and determinants (Chapters 4 and 5)
+
+| Item | Formula / property |
+| --- | --- |
+| Existence of solutions (Theorem 4.3) | Solvable $\iff \mathrm{rank}\,A = \mathrm{rank}(A \mid \boldsymbol{b})$; $n - \mathrm{rank}\,A$ free variables |
+| Corollary 4.4 | A homogeneous system with fewer equations than unknowns has a nonzero solution |
+| Inverse (Theorem 4.5) | $(A \mid E) \to (E \mid A^{-1})$ |
+| Permutation formula (Theorem 5.3) | $\det A = \sum_\sigma\mathrm{sgn}(\sigma)\,a_{1\sigma(1)}\cdots a_{n\sigma(n)}$ |
+| Properties (Theorem 5.4) | Swapping rows changes the sign; $\det{}^tA = \det A$; $\det(AB) = \det A\det B$ |
+| Cofactor expansion (Theorem 5.5) | $\det A = \sum_j a_{ij}\tilde{a}_{ij}$, $\tilde{a}_{ij} = (-1)^{i+j}D_{ij}$ |
+| Inverse (Theorem 5.6) | $A^{-1} = \dfrac{1}{\det A}\tilde{A}$ |
+| Cramer (Theorem 5.7) | $x_j = \dfrac{\det A_j}{\det A}$ |
 
 ## Vector spaces and linear maps (Chapters 6 and 7)
 
 | Item | Formula / property |
 | --- | --- |
-| Testing linear independence | Rank of the arranged matrix = number of vectors ($\det \ne 0$ if square) |
-| Dimension | The number of vectors in a basis |
-| Representation matrix | Arrange where the basis vectors go as columns |
-| Rank–nullity theorem | $\dim \text{Ker}\,f + \dim \text{Im}\,f = \dim V$ |
-| Change of basis | $B = P^{-1}AP$ |
+| Dimension (Corollary 6.5) | Every basis has the same number of vectors, $\dim V$ |
+| Dimension formula (Theorem 6.7) | $\dim(W_1 + W_2) = \dim W_1 + \dim W_2 - \dim(W_1 \cap W_2)$ |
+| Representation matrix (Theorem 7.1) | Columns are the coordinates of the images of the basis |
+| Rank–nullity (Theorem 7.4) | $\dim\mathrm{Ker}\,f + \dim\mathrm{Im}\,f = \dim V$ |
+| Rank (Corollary 7.6) | Row rank = column rank |
+| Change of basis (Theorem 7.7) | $B = P^{-1}AP$ |
 
-## Eigenvalues and diagonalization (Chapters 8 and 9)
+## Eigenvalues and inner product spaces (Chapters 8–10)
 
 | Item | Formula / property |
 | --- | --- |
-| Characteristic equation | $\det(A - \lambda E) = 0$ |
-| Sum and product of eigenvalues | Sum $= \text{tr}\,A$, product $= \det A$ |
-| Diagonalization | $P^{-1}AP = \text{diag}(\lambda_1, \dots, \lambda_n)$ ($P$ has the eigenvectors as columns) |
-| $n$th power | $A^n = PD^nP^{-1}$ |
-| Orthogonal matrix | ${}^tPP = E$, $P^{-1} = {}^tP$, $\det P = \pm1$ |
-| Real symmetric matrix | Real eigenvalues, orthogonal eigenvectors, always diagonalizable by an orthogonal matrix |
-| Quadratic form | ${}^t\boldsymbol{x}A\boldsymbol{x} \to \lambda_1X^2 + \lambda_2Y^2$ |
-| Normal equations | ${}^tXX\boldsymbol{\beta} = {}^tX\boldsymbol{y}$ |
+| Characteristic polynomial (Theorem 8.2) | $\varphi_A(\lambda) = \det(\lambda E - A)$; sum of eigenvalues $= \mathrm{tr}\,A$, product $= \det A$ |
+| Diagonalization (Theorems 8.3, 8.6) | A basis of eigenvectors exists $\iff$ geometric = algebraic multiplicity for every eigenvalue |
+| Cayley–Hamilton (Theorem 8.7) | $\varphi_A(A) = O$ |
+| Orthonormal basis (Proposition 9.1) | $\boldsymbol{x} = \sum_i(\boldsymbol{x}, \boldsymbol{u}_i)\,\boldsymbol{u}_i$ |
+| Projection (Theorem 9.3) | $P_W\boldsymbol{x}$ is the point of $W$ closest to $\boldsymbol{x}$ |
+| Orthogonal matrix (Theorem 9.4) | ${}^tPP = E$; preserves inner products; $\det P = \pm 1$ |
+| Spectral theorem (Theorem 9.5) | A real symmetric matrix can be diagonalized by an orthogonal matrix |
+| Quadratic form (Theorem 9.6) | For $\lvert\boldsymbol{x}\rvert = 1$, $\lambda_n \le {}^t\boldsymbol{x}A\boldsymbol{x} \le \lambda_1$ |
+| Normal equations (Theorem 10.2) | ${}^tXX\hat{\boldsymbol{\beta}} = {}^tX\boldsymbol{y}$ |
+| Principal components (Theorem 10.3) | The variance ${}^t\boldsymbol{w}C\boldsymbol{w}$ has maximum $\lambda_1$; total variance $\mathrm{tr}\,C$ |
+| Singular value decomposition (Theorem 10.4) | $A = U\Sigma\,{}^tV$; $\sigma_i^2$ are the eigenvalues of ${}^tAA$ |
 
-## Equivalent statements for an $n \times n$ square matrix $A$
+## Equivalent statements for a square matrix $A$ of order $n$
 
-- $A$ has an inverse
+- $A$ is invertible
 - $\det A \ne 0$
-- $\text{rank}\,A = n$
-- The column (row) vectors of $A$ are linearly independent
-- The only solution of $A\boldsymbol{x} = \boldsymbol{0}$ is $\boldsymbol{0}$ ($\text{Ker} = \{\boldsymbol{0}\}$)
-- For every $\boldsymbol{b}$, $A\boldsymbol{x} = \boldsymbol{b}$ has exactly one solution
+- $\mathrm{rank}\,A = n$
+- The columns (rows) of $A$ are linearly independent
+- $\mathrm{Ker}\,A = \{\boldsymbol{0}\}$
+- $A\boldsymbol{x} = \boldsymbol{b}$ has exactly one solution for every $\boldsymbol{b}$
 - 0 is not an eigenvalue of $A$

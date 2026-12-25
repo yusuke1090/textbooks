@@ -95,9 +95,7 @@
       "ja": "分散・相関・確率分布・期待値から、中心極限定理・回帰分析（OLS）とその注意点（多重共線性・欠落変数バイアス）まで。",
       "en": "From variance, correlation, probability distributions and expected values to the central limit theorem, regression analysis (OLS) and its pitfalls (multicollinearity and omitted variable bias)."
     },
-    "math": true,
-    "glossary": "glossary.json",
-    "glossary_en": "glossary-en.json"
+    "math": true
   },
   {
     "id": "linalg",
@@ -112,12 +110,10 @@
       "en": "Linear Algebra Textbook"
     },
     "desc": {
-      "ja": "ベクトル・行列・逆行列・掃き出し法・行列式から、ベクトル空間・線形写像・固有値と対角化・対称行列まで。例題を1つずつ解きながら進む、大学1〜2年のレベル。最小二乗法と主成分分析とのつながりも。",
-      "en": "From vectors, matrices, inverses, elimination and determinants to vector spaces, linear maps, eigenvalues and diagonalization, and symmetric matrices. First- and second-year university level, working through examples one at a time. Also shows the links to least squares and principal component analysis."
+      "ja": "数学科のレベルで、定義・定理・証明の順に。ベクトル・行列・掃き出し法・行列式から、ベクトル空間・線形写像・固有値と対角化・スペクトル定理まで。最小二乗法・主成分分析・特異値分解も導く。",
+      "en": "At the level of a mathematics degree, in the order definition, theorem, proof. From vectors, matrices, elimination and determinants to vector spaces, linear maps, eigenvalues and diagonalization, and the spectral theorem. Also derives least squares, principal component analysis and the singular value decomposition."
     },
-    "math": true,
-    "glossary": "glossary.json",
-    "glossary_en": "glossary-en.json"
+    "math": true
   },
   {
     "id": "ml",

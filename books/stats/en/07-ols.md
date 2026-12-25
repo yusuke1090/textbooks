@@ -82,23 +82,6 @@ $$\bar{R}^2 = 1 - \frac{\text{RSS} / (n - k - 1)}{\text{TSS} / (n - 1)}$$
 
 $\text{TSS}/(n-1)$ is the unbiased variance of $y$, and $\text{RSS}/(n-k-1)$ estimates the error variance. Just as Chapter 1 used $n-1$ for the one mean, the degrees of freedom drop by the $k+1$ values estimated (the intercept and $k$ slopes). Adding a variable lowers RSS but also lowers $n-k-1$, so a useless variable does not necessarily raise $\bar{R}^2$.
 
-## Calculating in Python
-
-With `statsmodels`, you get the coefficients, standard errors, t values and $R^2$ all at once (the Machine Learning Textbook uses `scikit-learn`'s `LinearRegression`).
-
-```python
-import numpy as np
-import statsmodels.api as sm
-
-x = np.array([1, 2, 3, 4, 5])
-y = np.array([2, 4, 5, 4, 5])
-X = sm.add_constant(x)          # add a column for the intercept
-res = sm.OLS(y, X).fit()
-print(res.params)               # [2.2 0.6]
-print(res.rsquared)             # 0.6
-print(res.summary())            # a table with standard errors, t values, p values and more
-```
-
 ## Summary
 
 - Regression model $y = \beta_0 + \beta_1 x + u$. The error term $u$ is every factor other than $x$

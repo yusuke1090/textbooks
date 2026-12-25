@@ -54,7 +54,7 @@ It has mean 0 and variance 1 because, with $a = 1/\sigma$ and $b = -\mu/\sigma$ 
 | Skewness | $E[Z^3]$ | Lopsidedness. Positive when there is a long tail to the right (such as income) |
 | Kurtosis | $E[Z^4]$ | How heavy the tails are / how peaked it is. 3 for the normal distribution (derived in Chapter 5) |
 
-> Kurtosis is often shown with 3 subtracted so that the normal distribution is 0 (excess kurtosis). `scipy.stats.kurtosis` returns the value with 3 subtracted by default.
+> Kurtosis is often shown with 3 subtracted so that the normal distribution is 0 (excess kurtosis).
 
 ## Covariance and correlation coefficient
 

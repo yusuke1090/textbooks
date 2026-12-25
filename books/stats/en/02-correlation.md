@@ -51,14 +51,6 @@ The left gives $r \le 1$ and the right gives $r \ge -1$. $r = 1$ only when $u_i 
 
 We will use the same data for regression analysis in Chapter 7.
 
-```python
-import numpy as np
-x = np.array([1, 2, 3, 4, 5])
-y = np.array([2, 4, 5, 4, 5])
-print(np.cov(x, y, ddof=0)[0, 1])   # 1.2 (covariance, divided by n)
-print(np.corrcoef(x, y)[0, 1])      # 0.7745...
-```
-
 ## Things to watch out for
 
 - **It only measures straight-line relationships**: even with a U-shaped relationship, $r$ can be close to 0. Always look at a scatter plot too

@@ -8,6 +8,6 @@
   {"part": {"ja": "第3部 ベクトル空間と線形写像", "en": "Part 3: Vector spaces and linear maps"}, "file": "07-linear-map.md", "title": {"ja": "7. 線形写像", "en": "7. Linear maps"}},
   {"part": {"ja": "第4部 固有値と対角化", "en": "Part 4: Eigenvalues and diagonalization"}, "file": "08-eigen.md", "title": {"ja": "8. 固有値と固有ベクトル", "en": "8. Eigenvalues and eigenvectors"}},
   {"part": {"ja": "第4部 固有値と対角化", "en": "Part 4: Eigenvalues and diagonalization"}, "file": "09-symmetric.md", "title": {"ja": "9. 内積空間と対称行列の対角化", "en": "9. Inner product spaces and diagonalizing symmetric matrices"}},
-  {"part": {"ja": "第4部 固有値と対角化", "en": "Part 4: Eigenvalues and diagonalization"}, "file": "10-applications.md", "title": {"ja": "10. NumPy と、統計・機械学習とのつながり", "en": "10. NumPy, and connections to statistics and machine learning"}},
-  {"part": {"ja": "付録", "en": "Appendices"}, "file": "a-formulas.md", "title": {"ja": "付録A. 公式のまとめ", "en": "Appendix A. Summary of formulas"}}
+  {"part": {"ja": "第4部 固有値と対角化", "en": "Part 4: Eigenvalues and diagonalization"}, "file": "10-applications.md", "title": {"ja": "10. 統計・機械学習とのつながり", "en": "10. Links to statistics and machine learning"}},
+  {"part": {"ja": "付録", "en": "Appendices"}, "file": "a-formulas.md", "title": {"ja": "付録A. 定理と公式のまとめ", "en": "Appendix A. Summary of theorems and formulas"}}
 ]

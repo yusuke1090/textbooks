@@ -123,19 +123,20 @@ $$F = \frac{W_1 / k_1}{W_2 / k_2} \sim F(k_1, k_2)$$
 | $t(k)$ | Standard normal ÷ $\sqrt{\chi^2/k}$ | Means, regression coefficients |
 | $F(k_1,k_2)$ | $(\chi^2/k_1) ÷ (\chi^2/k_2)$ | Ratio of variances, the regression as a whole |
 
-## Getting values in Python
+## Commonly used values
 
-Use `ppf` (the inverse of the distribution function: the point below which a given percentage falls) and `cdf` (the distribution function) in `scipy.stats`.
+Tests and confidence intervals use the point that cuts off a given percentage at the top of a distribution.
 
-```python
-from scipy import stats
+| Distribution | Point | Value |
+| --- | --- | --- |
+| $N(0,1)$ | Upper 2.5% (two-sided 5%) | 1.960 |
+| $t(10)$ | Upper 2.5% | 2.228 |
+| $t(24)$ | Upper 2.5% | 2.064 |
+| $\chi^2(5)$ | Upper 5% | 11.07 |
+| $F(2, 10)$ | Upper 5% | 4.103 |
 
-print(stats.norm.ppf(0.975))         # 1.959... (the two-sided 5% point)
-print(stats.t.ppf(0.975, df=10))     # 2.228... (t with 10 degrees of freedom)
-print(stats.chi2.ppf(0.95, df=5))    # 11.07...
-print(stats.f.ppf(0.95, 2, 10))      # 4.102...
-print(stats.norm.cdf(1) - stats.norm.cdf(-1))   # 0.682... (share within ±1σ)
-```
+- The t value approaches 1.960 as the degrees of freedom grow (the section on why the tails are heavy)
+- The share of $N(0,1)$ between $\pm 1$ is $\Phi(1) - \Phi(-1) = 0.683$
 
 ## Summary
 

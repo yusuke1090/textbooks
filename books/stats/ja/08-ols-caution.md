@@ -53,12 +53,6 @@ VIF の出どころ: 重回帰の $\hat\beta_j$ は、$x_j$ のうちほかの�
 
 対処: 似た変数を1つにする・まとめる（主成分など）、正則化（Ridge。機械学習の教科書）、データを増やす。
 
-```python
-from statsmodels.stats.outliers_influence import variance_inflation_factor
-# X は切片の列を含む説明変数の行列（DataFrame）
-vif = [variance_inflation_factor(X.values, j) for j in range(X.shape[1])]
-```
-
 ## 欠落変数バイアス
 
 本当は $y$ に効いている変数をモデルに入れ忘れると、残した変数の係数がずれます。これを**欠落変数バイアス**（OVB: Omitted Variable Bias）といいます。

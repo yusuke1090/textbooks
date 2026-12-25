@@ -82,23 +82,6 @@ $$\bar{R}^2 = 1 - \frac{\text{RSS} / (n - k - 1)}{\text{TSS} / (n - 1)}$$
 
 $\text{TSS}/(n-1)$ は $y$ の不偏分散、$\text{RSS}/(n-k-1)$ は誤差の分散の推定です。1章で平均1個ぶん $n-1$ にしたのと同じで、推定に使った $k+1$ 個（切片と傾き $k$ 個）ぶん自由度が減ります。変数を足すと RSS は減っても $n-k-1$ も減るので、役に立たない変数では $\bar{R}^2$ は上がるとは限りません。
 
-## Python で計算する
-
-`statsmodels` を使うと、係数・標準誤差・t 値・$R^2$ がまとめて出ます（機械学習の教科書では `scikit-learn` の `LinearRegression` を使います）。
-
-```python
-import numpy as np
-import statsmodels.api as sm
-
-x = np.array([1, 2, 3, 4, 5])
-y = np.array([2, 4, 5, 4, 5])
-X = sm.add_constant(x)          # 切片の列を足す
-res = sm.OLS(y, X).fit()
-print(res.params)               # [2.2 0.6]
-print(res.rsquared)             # 0.6
-print(res.summary())            # 標準誤差・t値・p値などの表
-```
-
 ## まとめ
 
 - 回帰モデル $y = \beta_0 + \beta_1 x + u$。誤差項 $u$ は、$x$ 以外の要因全部

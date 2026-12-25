@@ -1,170 +1,152 @@
-# 10. NumPy と、統計・機械学習とのつながり
+# 10. 統計・機械学習とのつながり
 
-「統計の教科書」の回帰分析（OLS）と、「機械学習の教科書」の次元削減（PCA）は、この教科書の線形代数でできています。コードは NumPy 2.5 で確かめました（Python の書き方は「Python の教科書」）。
+「統計の教科書」の回帰分析と、「機械学習の教科書」の主成分分析・特異値分解は、9章までの定理でできています。この章では、それを導きます。
 
-## NumPy で行列を計算する
+## 最小二乗法
 
-```python
-import numpy as np
+データ $(x_k, y_k)$（$k = 1, \dots, n$）に直線 $y = \beta_0 + \beta_1x$ を当てはめるには
 
-A = np.array([[4.0, 1.0],
-              [2.0, 3.0]])
-b = np.array([5.0, 6.0])
+$$X = \begin{pmatrix} 1 & x_1 \\ \vdots & \vdots \\ 1 & x_n \end{pmatrix}, \qquad \boldsymbol{y} = \begin{pmatrix} y_1 \\ \vdots \\ y_n \end{pmatrix}, \qquad \boldsymbol{\beta} = \begin{pmatrix} \beta_0 \\ \beta_1 \end{pmatrix}$$
 
-print(A @ A)                     # 行列の積（* は成分ごとの積なので注意）
-print(A.T)                       # 転置
-print(np.linalg.det(A))          # 行列式
-print(np.linalg.inv(A))          # 逆行列
-print(np.linalg.solve(A, b))     # A x = b を解く
-print(np.linalg.matrix_rank(A))  # ランク
+として $X\boldsymbol{\beta} = \boldsymbol{y}$ を解きたいのですが、$n > 2$ ではふつう解がありません（定理 4.3）。そこで**残差の2乗和** $\lvert\boldsymbol{y} - X\boldsymbol{\beta}\rvert^2$ を最小にします。説明変数が増えても、$X$ を $n \times p$ にするだけです。
 
-vals, vecs = np.linalg.eig(A)    # 固有値と固有ベクトル（列）
-print(vals)
-print(vecs)
-```
+> **補題 10.1** 実行列 $X$ について $\mathrm{Ker}\,{}^tXX = \mathrm{Ker}\,X$。特に、$X$ の列が1次独立なら ${}^tXX$ は正則。
 
-```text
-[[18.  7.]
- [14. 11.]]
-[[4. 2.]
- [1. 3.]]
-10.000000000000002
-[[ 0.3 -0.1]
- [-0.2  0.4]]
-[0.9 1.4]
-2
-[5.+0.j 2.+0.j]
-[[ 0.70710678+0.j -0.4472136 +0.j]
- [ 0.70710678+0.j  0.89442719+0.j]]
-```
+**証明** $X\boldsymbol{v} = \boldsymbol{0}$ なら ${}^tXX\boldsymbol{v} = \boldsymbol{0}$。逆に ${}^tXX\boldsymbol{v} = \boldsymbol{0}$ なら
 
-- 行列式が `10.000000000000002` になるのは、コンピューターの小数の誤差です。$\det A = 12 - 2 = 10$
-- 固有値 5、2 は 8章の例題 8-1 と同じ。固有ベクトルは**長さ1にそろえて**出てきます: $(0.707, 0.707) = \frac{1}{\sqrt{2}}(1, 1)$、$(-0.447, 0.894) = \frac{1}{\sqrt{5}}(-1, 2)$。8章の $(1, 1)$、$(1, -2)$ と同じ向きです（−1倍も同じ固有ベクトル）
-- NumPy 2.5 の `eig` は、固有値が実数でも `5.+0.j` のように複素数の形（虚部が0）で返します。**対称行列なら `np.linalg.eigh`** を使うと、実数で、小さい順に並んで返ります
-- 連立方程式は、`inv(A) @ b` より `solve(A, b)` を使います（速く、誤差も小さい）
+$$0 = {}^t\boldsymbol{v}\,{}^tXX\boldsymbol{v} = {}^t(X\boldsymbol{v})(X\boldsymbol{v}) = \lvert X\boldsymbol{v}\rvert^2$$
 
-## 最小二乗法と正規方程式
+で $X\boldsymbol{v} = \boldsymbol{0}$。列が1次独立なら $\mathrm{Ker}\,X = \{\boldsymbol{0}\}$ なので、${}^tXX$ は正則（定理 4.5）。∎
 
-データに直線 $y = \beta_0 + \beta_1x$ を当てはめる、回帰分析を考えます。データ $(1, 2)$、$(2, 3)$、$(3, 5)$、$(4, 6)$ なら、
+> **定理 10.2** $X$ を $n \times p$、列が1次独立とする。$\lvert\boldsymbol{y} - X\boldsymbol{\beta}\rvert^2$ を最小にする $\boldsymbol{\beta}$ はただ1つで、**正規方程式** ${}^tXX\boldsymbol{\beta} = {}^tX\boldsymbol{y}$ の解
+> $$\hat{\boldsymbol{\beta}} = ({}^tXX)^{-1}\,{}^tX\boldsymbol{y}$$
 
-$$\begin{pmatrix} 1 & 1 \\ 1 & 2 \\ 1 & 3 \\ 1 & 4 \end{pmatrix}\begin{pmatrix} \beta_0 \\ \beta_1 \end{pmatrix} \approx \begin{pmatrix} 2 \\ 3 \\ 5 \\ 6 \end{pmatrix} \qquad (X\boldsymbol{\beta} \approx \boldsymbol{y})$$
+**証明** $\boldsymbol{r} = \boldsymbol{y} - X\hat{\boldsymbol{\beta}}$ とおくと、${}^tX\boldsymbol{r} = {}^tX\boldsymbol{y} - {}^tXX\hat{\boldsymbol{\beta}} = \boldsymbol{0}$。これは $\boldsymbol{r}$ が $X$ のどの列とも直交する、つまり $\boldsymbol{r} \in (\mathrm{Im}\,X)^\perp$ ということです。任意の $\boldsymbol{\beta}$ で
 
-式が4つ、未知数が2つなので、ぴったりの解はありません（4章の「解なし」）。そこで、**残差** $\boldsymbol{y} - X\boldsymbol{\beta}$ の長さ（の2乗）がいちばん小さくなる $\boldsymbol{\beta}$ を選びます。
+$$\boldsymbol{y} - X\boldsymbol{\beta} = \boldsymbol{r} + X(\hat{\boldsymbol{\beta}} - \boldsymbol{\beta})$$
 
-### 正射影で考える
+の後の項は $\mathrm{Im}\,X$ の元なので、三平方の定理から
 
-$X\boldsymbol{\beta}$ は、$X$ の列ベクトルの1次結合なので、$X$ の列で生成される部分空間（7章の $\text{Im}$）の中を動きます。$\boldsymbol{y}$ にいちばん近い点は、$\boldsymbol{y}$ をその部分空間に**正射影**した点です（1章の正射影の延長）。そのとき、残差は部分空間に**直交**します。
+$$\lvert\boldsymbol{y} - X\boldsymbol{\beta}\rvert^2 = \lvert\boldsymbol{r}\rvert^2 + \lvert X(\hat{\boldsymbol{\beta}} - \boldsymbol{\beta})\rvert^2 \ge \lvert\boldsymbol{r}\rvert^2$$
 
-$${}^tX(\boldsymbol{y} - X\boldsymbol{\beta}) = \boldsymbol{0} \quad\Longrightarrow\quad {}^tX X\boldsymbol{\beta} = {}^tX\boldsymbol{y}$$
+等号は $X(\hat{\boldsymbol{\beta}} - \boldsymbol{\beta}) = \boldsymbol{0}$、列が1次独立なので $\boldsymbol{\beta} = \hat{\boldsymbol{\beta}}$ のときだけ。∎
 
-これを**正規方程式**といいます。${}^tXX$ が逆行列を持てば、$\boldsymbol{\beta} = ({}^tXX)^{-1}\,{}^tX\boldsymbol{y}$。
+$X\hat{\boldsymbol{\beta}}$ は $\boldsymbol{y}$ の $\mathrm{Im}\,X$ への正射影で、定理 9.3 (2) そのものです。正射影の行列は $H = X({}^tXX)^{-1}\,{}^tX$ になります。
 
 ### 例題 10-1
 
-上のデータで、回帰直線を求めよ。
+データ $(1, 2)$、$(2, 3)$、$(3, 5)$、$(4, 6)$ に直線を当てはめよ。
 
 **解答**
 
-$${}^tXX = \begin{pmatrix} 4 & 10 \\ 10 & 30 \end{pmatrix}, \qquad {}^tX\boldsymbol{y} = \begin{pmatrix} 16 \\ 47 \end{pmatrix}$$
+$${}^tXX = \begin{pmatrix} 4 & 10 \\ 10 & 30 \end{pmatrix}, \qquad {}^tX\boldsymbol{y} = \begin{pmatrix} 16 \\ 47 \end{pmatrix}, \qquad \hat{\boldsymbol{\beta}} = \frac{1}{20}\begin{pmatrix} 30 & -10 \\ -10 & 4 \end{pmatrix}\begin{pmatrix} 16 \\ 47 \end{pmatrix} = \begin{pmatrix} 0.5 \\ 1.4 \end{pmatrix}$$
 
-$\det({}^tXX) = 120 - 100 = 20$ なので（3章の逆行列の公式）、
+直線は $y = 0.5 + 1.4x$。当てはめた値は $1.9, 3.3, 4.7, 6.1$ で、残差は
 
-$$\boldsymbol{\beta} = \frac{1}{20}\begin{pmatrix} 30 & -10 \\ -10 & 4 \end{pmatrix}\begin{pmatrix} 16 \\ 47 \end{pmatrix} = \frac{1}{20}\begin{pmatrix} 10 \\ 28 \end{pmatrix} = \begin{pmatrix} 0.5 \\ 1.4 \end{pmatrix}$$
+$$\boldsymbol{r} = (0.1, -0.3, 0.3, -0.1), \qquad {}^tX\boldsymbol{r} = \begin{pmatrix} 0.1 - 0.3 + 0.3 - 0.1 \\ 0.1 - 0.6 + 0.9 - 0.4 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix}$$
 
-回帰直線は $y = 0.5 + 1.4x$。
+と、たしかに $X$ の列と直交しています。
 
 ![最小二乗法。残差（赤い点線）の2乗の合計がいちばん小さい直線](images/least-squares.svg)
 
-```python
-import numpy as np
+### 多重共線性
 
-x = np.array([1, 2, 3, 4])
-y = np.array([2, 3, 5, 6])
-X = np.column_stack([np.ones_like(x), x])    # 1列目は切片のための 1
+説明変数 $x$、$z$ を平均 0・分散 1 にそろえ、相関係数を $\rho$ とすると（切片は除く）
 
-beta = np.linalg.solve(X.T @ X, X.T @ y)     # 正規方程式 XᵀX β = Xᵀy
-print(beta)
+$${}^tXX = n\begin{pmatrix} 1 & \rho \\ \rho & 1 \end{pmatrix}, \qquad ({}^tXX)^{-1} = \frac{1}{n(1 - \rho^2)}\begin{pmatrix} 1 & -\rho \\ -\rho & 1 \end{pmatrix}$$
 
-beta2, *_ = np.linalg.lstsq(X, y, rcond=None)  # ふつうはこちら（数値的に安定）
-print(beta2)
+「統計の教科書」8章の $V[\hat{\boldsymbol{\beta}}] = \sigma^2({}^tXX)^{-1}$ から、$V[\hat{\beta}_x] = \frac{\sigma^2}{n} \cdot \frac{1}{1 - \rho^2}$。この $\frac{1}{1 - \rho^2}$ が **VIF** です。$\lvert\rho\rvert \to 1$ で、$\frac{1}{n}{}^tXX$ の固有値 $1 \pm \rho$ の小さいほうが 0 に近づき、${}^tXX$ は正則でなくなりかけ、$\hat{\boldsymbol{\beta}}$ がぶれます。
 
-r = y - X @ beta                             # 残差
-print(X.T @ r)                               # 残差は X の列と直交する（ほぼ 0）
-```
+## 主成分分析
 
-```text
-[0.5 1.4]
-[0.5 1.4]
-[2.66453526e-15 5.77315973e-15]
-```
+$p$ 項目のデータ $\boldsymbol{y}_1, \dots, \boldsymbol{y}_n \in \mathbb{R}^p$ から平均を引いておき（$\sum_k\boldsymbol{y}_k = \boldsymbol{0}$）、これを行に並べた $n \times p$ 行列を $Y$ とします。
 
-- 最後の行は、残差と $X$ の列の内積で、計算の誤差を除けば0。**残差が直交している**ことが確かめられます
-- 説明変数が似すぎていると（**多重共線性**）、$X$ の列がほとんど1次従属になり、${}^tXX$ の行列式が0に近くなって、$\boldsymbol{\beta}$ が大きくぶれます。「統計の教科書」8章の話は、線形代数で見るとこういうことです
+$$C = \frac{1}{n}\,{}^tYY, \qquad C_{ij} = \frac{1}{n}\sum_k y_{ki}\,y_{kj}$$
 
-## 主成分分析（PCA）
+が**分散共分散行列**です（$\frac{1}{n - 1}$ で割っても、固有値が定数倍になるだけ）。$C$ は対称で、固有値は 0 以上（9章の練習問題 5）。固有値を $\lambda_1 \ge \cdots \ge \lambda_p \ge 0$、正規直交な固有ベクトルを $\boldsymbol{u}_1, \dots, \boldsymbol{u}_p$ とします。
 
-たくさんの項目のデータを、少ない軸に**要約**する方法です。
+> **定理 10.3** 単位ベクトル $\boldsymbol{w}$ の方向へ射影した値 $\boldsymbol{w} \cdot \boldsymbol{y}_k$ の分散は ${}^t\boldsymbol{w}C\boldsymbol{w}$。
+> (1) これを最大にする $\boldsymbol{w}$ は $\boldsymbol{u}_1$ で、最大値は $\lambda_1$
+> (2) $\boldsymbol{w} \perp \boldsymbol{u}_1, \dots, \boldsymbol{u}_{j-1}$ の中での最大は $\boldsymbol{w} = \boldsymbol{u}_j$、最大値は $\lambda_j$
+> (3) 全体の分散 $\frac{1}{n}\sum_k\lvert\boldsymbol{y}_k\rvert^2 = \mathrm{tr}\,C = \lambda_1 + \cdots + \lambda_p$
 
-1. データの平均を引く（中心を原点に）
-2. **分散共分散行列** $C$（対称行列）を作る
-3. $C$ の固有値と固有ベクトルを求める（9章の対称行列の対角化）
-4. 固有値の大きい順に並べた固有ベクトルが、**第1主成分・第2主成分…の軸**。固有値は、その軸の方向の**分散**（ばらつきの大きさ）
+**証明** 平均が 0 なので射影の平均も 0、分散は
 
-9章の楕円の図を思い出してください。データの点が斜めの楕円のように広がっているとき、その**長い軸**が第1主成分です。
+$$\frac{1}{n}\sum_k(\boldsymbol{w} \cdot \boldsymbol{y}_k)^2 = \frac{1}{n}\sum_k{}^t\boldsymbol{w}\,\boldsymbol{y}_k\,{}^t\boldsymbol{y}_k\,\boldsymbol{w} = {}^t\boldsymbol{w}\Big(\frac{1}{n}\sum_k\boldsymbol{y}_k\,{}^t\boldsymbol{y}_k\Big)\boldsymbol{w} = {}^t\boldsymbol{w}C\boldsymbol{w}$$
 
-```python
-import numpy as np
+（$\sum_k\boldsymbol{y}_k\,{}^t\boldsymbol{y}_k = {}^tYY$）。(1) は定理 9.6 (2)。(2) $\boldsymbol{w} = \sum_i c_i\boldsymbol{u}_i$ と書くと、条件は $c_1 = \cdots = c_{j-1} = 0$ で、$\sum c_i^2 = 1$ なので
 
-# 5頭の牛の、1日の乳量（kg）と、エサを食べた量（kg）
-data = np.array([[25, 18],
-                 [30, 21],
-                 [28, 20],
-                 [35, 24],
-                 [32, 23]], dtype=float)
+$${}^t\boldsymbol{w}C\boldsymbol{w} = \sum_{i \ge j}\lambda_ic_i^2 \le \lambda_j\sum_{i \ge j}c_i^2 = \lambda_j$$
 
-C = np.cov(data, rowvar=False)        # 分散共分散行列（対称行列）
-print(C)
+(3) 1つめの等号は $C$ の対角成分の和そのもの、2つめは定理 8.2。∎
 
-vals, vecs = np.linalg.eigh(C)        # 対称行列用。固有値は小さい順に並ぶ
-order = vals.argsort()[::-1]          # 大きい順に並べかえる
-vals, vecs = vals[order], vecs[:, order]
-vecs = vecs * np.sign(vecs[0])       # 向きをそろえる（固有ベクトルは −1 倍しても同じ）
-print(vals)
-print(vecs)
-print(vals / vals.sum())              # 寄与率（全体のばらつきのうち、その軸で説明できる割合）
+$\boldsymbol{u}_j$ を**第 $j$ 主成分**の軸、$\lambda_j / \mathrm{tr}\,C$ を**寄与率**といいます。なお三平方の定理で
 
-centered = data - data.mean(axis=0)
-score = centered @ vecs[:, 0]         # 第1主成分の値（1次元に要約した値）
-print(score.round(2))
-```
+$$\sum_k\lvert\boldsymbol{y}_k - (\boldsymbol{w} \cdot \boldsymbol{y}_k)\boldsymbol{w}\rvert^2 = \sum_k\lvert\boldsymbol{y}_k\rvert^2 - \sum_k(\boldsymbol{w} \cdot \boldsymbol{y}_k)^2$$
 
-```text
-[[14.5  9. ]
- [ 9.   5.7]]
-[20.11798383  0.08201617]
-[[ 0.84829539  0.52952331]
- [ 0.52952331 -0.84829539]]
-[0.99593979 0.00406021]
-[-5.94 -0.11 -2.33  5.72  2.65]
-```
+なので、分散を最大にする直線は、点からの距離の2乗和を最小にする直線でもあります。
 
-- 第1主成分の軸は $(0.85, 0.53)$ の向き（乳量もエサも多い方向）。寄与率は **99.6%** で、この2つの項目は、ほぼ「たくさん食べて、たくさん出す」という1つの軸で説明できる、ということです
-- 最後の行は、5頭を1つの数に要約した値です。4頭目（乳量35 kg）がいちばん大きく、1頭目（25 kg）がいちばん小さい
-- 項目の単位がちがうとき（kg と ℃ など）は、先に標準化（平均0・分散1）してから行います。scikit-learn の `PCA` は、中でこの計算をしています（「機械学習の教科書」）
+### 例題 10-2
 
-## 特異値分解（SVD）
+平均を引いたデータ $(-4, -2)$、$(-2, 0)$、$(2, 2)$、$(4, 0)$ の主成分を求めよ。
 
-正方行列でない行列や、対角化できない行列でも、必ずできる分解があります。
+**解答**
 
-$$A = U\Sigma\,{}^tV$$
+$$C = \frac{1}{4}\begin{pmatrix} 16 + 4 + 4 + 16 & 8 + 0 + 4 + 0 \\ 8 + 0 + 4 + 0 & 4 + 0 + 4 + 0 \end{pmatrix} = \begin{pmatrix} 10 & 3 \\ 3 & 2 \end{pmatrix}$$
 
-- $U$、$V$ は直交行列、$\Sigma$ は対角に**特異値**（$\sigma_1 \ge \sigma_2 \ge \cdots \ge 0$）が並ぶ行列です
-- 意味: どんな線形変換も「回転（${}^tV$）→ 各軸方向への伸び縮み（$\Sigma$）→ 回転（$U$）」に分けられる
-- 特異値の大きいものだけを残すと、行列を少ないデータで近似できます（画像の圧縮、おすすめのしくみ、ノイズ除去）。PCA も、データの行列の SVD で計算するのが実際のやり方です
-- NumPy では `U, s, Vt = np.linalg.svd(A)`
+$\varphi_C = \lambda^2 - 12\lambda + 11 = (\lambda - 11)(\lambda - 1)$。
+
+- $\lambda_1 = 11$: $-x + 3y = 0$ より $\boldsymbol{u}_1 = \frac{1}{\sqrt{10}}(3, 1)$
+- $\lambda_2 = 1$: $\boldsymbol{u}_2 = \frac{1}{\sqrt{10}}(1, -3)$
+
+寄与率は $\frac{11}{12} \approx 0.92$。第1主成分の値 $\boldsymbol{u}_1 \cdot \boldsymbol{y}_k$ は $\frac{1}{\sqrt{10}}(-14, -6, 8, 12)$ で、その分散は $\frac{196 + 36 + 64 + 144}{4 \cdot 10} = 11 = \lambda_1$。2次元のデータを、1つの数でばらつきの 92% まで表せます。
+
+## 特異値分解
+
+> **定理 10.4** $A$ を $m \times n$ の実行列、$\mathrm{rank}\,A = r$ とする。直交行列 $U$（$m$ 次）、$V$（$n$ 次）と $\sigma_1 \ge \cdots \ge \sigma_r > 0$ があって
+> $$A = U\Sigma\,{}^tV = \sum_{i=1}^{r}\sigma_i\,\boldsymbol{u}_i\,{}^t\boldsymbol{v}_i$$
+> $\Sigma$ は $(i, i)$ 成分が $\sigma_i$（$i \le r$）で他は 0 の $m \times n$ 行列。$\sigma_i$ を**特異値**という。
+
+**証明** ${}^tAA$ は $n$ 次の対称行列で、固有値は 0 以上（9章の練習問題 5）。正規直交な固有ベクトル $\boldsymbol{v}_1, \dots, \boldsymbol{v}_n$ を、固有値の大きい順にとります。補題 10.1 から $\mathrm{rank}\,{}^tAA = \mathrm{rank}\,A = r$ なので、正の固有値はちょうど $r$ 個で、$\sigma_1^2 \ge \cdots \ge \sigma_r^2 > 0$ と書けます。
+
+$i > r$ では $\lvert A\boldsymbol{v}_i\rvert^2 = {}^t\boldsymbol{v}_i\,{}^tAA\boldsymbol{v}_i = 0$ で $A\boldsymbol{v}_i = \boldsymbol{0}$。$i \le r$ で $\boldsymbol{u}_i = \frac{1}{\sigma_i}A\boldsymbol{v}_i$ とおくと
+
+$$\boldsymbol{u}_i \cdot \boldsymbol{u}_j = \frac{{}^t\boldsymbol{v}_i\,{}^tAA\boldsymbol{v}_j}{\sigma_i\sigma_j} = \frac{\sigma_j^2\,\delta_{ij}}{\sigma_i\sigma_j} = \delta_{ij}$$
+
+で正規直交。これを $\mathbb{R}^m$ の正規直交基底 $\boldsymbol{u}_1, \dots, \boldsymbol{u}_m$ に延ばし（定理 9.2）、$U$、$V$ を列に並べると、$AV = (\sigma_1\boldsymbol{u}_1\ \cdots\ \sigma_r\boldsymbol{u}_r\ \boldsymbol{0}\ \cdots\ \boldsymbol{0}) = U\Sigma$。右から ${}^tV$ をかけます。∎
+
+意味は「$\boldsymbol{v}_i$ の方向を $\boldsymbol{u}_i$ の方向へ、$\sigma_i$ 倍して移す」です。対角化とちがい、正方でない行列にも、対角化できない行列にも使えます。大きい $\sigma_i$ の項だけを残すと、少ない数で $A$ を近似できます（画像の圧縮・推薦・ノイズ除去）。平均を引いたデータ $Y$ の特異値分解の $V$ が主成分の軸で、$\lambda_i = \sigma_i^2 / n$ です。
+
+### 例題 10-3
+
+$A = \begin{pmatrix} 3 & 0 \\ 4 & 5 \end{pmatrix}$ を特異値分解せよ。
+
+**解答** ${}^tAA = \begin{pmatrix} 25 & 20 \\ 20 & 25 \end{pmatrix}$、固有値 $45$、$5$、固有ベクトル $\boldsymbol{v}_1 = \frac{1}{\sqrt{2}}(1, 1)$、$\boldsymbol{v}_2 = \frac{1}{\sqrt{2}}(1, -1)$。$\sigma_1 = 3\sqrt{5}$、$\sigma_2 = \sqrt{5}$。
+
+$$\boldsymbol{u}_1 = \frac{A\boldsymbol{v}_1}{\sigma_1} = \frac{(3, 9)}{\sqrt{2} \cdot 3\sqrt{5}} = \frac{1}{\sqrt{10}}(1, 3), \qquad \boldsymbol{u}_2 = \frac{A\boldsymbol{v}_2}{\sigma_2} = \frac{(3, -1)}{\sqrt{2} \cdot \sqrt{5}} = \frac{1}{\sqrt{10}}(3, -1)$$
+
+$$A = \frac{1}{\sqrt{10}}\begin{pmatrix} 1 & 3 \\ 3 & -1 \end{pmatrix}\begin{pmatrix} 3\sqrt{5} & 0 \\ 0 & \sqrt{5} \end{pmatrix}\frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$$
+
+## 練習問題
+
+1. データ $(0, 1)$、$(1, 1)$、$(2, 3)$ に直線 $y = \beta_0 + \beta_1x$ を当てはめ、残差が $X$ の列と直交することを確かめよ。
+2. （証明）$H = X({}^tXX)^{-1}\,{}^tX$ について、${}^tH = H$、$H^2 = H$、$\mathrm{tr}\,H = p$ を示せ。
+3. （証明）切片のある直線の当てはめでは、残差の和が 0 で、直線は点 $(\bar{x}, \bar{y})$ を通ることを示せ。
+4. 平均を引いたデータ $(-4, -4)$、$(0, 2)$、$(2, 0)$、$(2, 2)$ の分散共分散行列、第1主成分の軸、寄与率を求めよ。
+5. （証明）$\max_{\lvert\boldsymbol{x}\rvert = 1}\lvert A\boldsymbol{x}\rvert = \sigma_1$ を示せ。
+6. $A = \begin{pmatrix} 2 & 2 \\ 1 & 1 \end{pmatrix}$ を特異値分解せよ。
+
+## 練習問題の答え
+
+1. ${}^tXX = \begin{pmatrix} 3 & 3 \\ 3 & 5 \end{pmatrix}$、${}^tX\boldsymbol{y} = (5, 7)$、$\hat{\boldsymbol{\beta}} = \frac{1}{6}\begin{pmatrix} 5 & -3 \\ -3 & 3 \end{pmatrix}\begin{pmatrix} 5 \\ 7 \end{pmatrix} = (\frac{2}{3}, 1)$。$y = \frac{2}{3} + x$。残差 $\frac{1}{3}(1, -2, 1)$ で、和 $0$、$x$ との内積 $\frac{1}{3}(0 - 2 + 2) = 0$
+2. $({}^tXX)^{-1}$ は対称（対称行列の逆行列）なので ${}^tH = H$。$H^2 = X({}^tXX)^{-1}({}^tXX)({}^tXX)^{-1}\,{}^tX = H$。$\mathrm{tr}\,H = \mathrm{tr}\big(({}^tXX)^{-1}\,{}^tXX\big) = \mathrm{tr}\,E_p = p$（定理 2.4）。$n - p$ が「統計の教科書」の残差の自由度です
+3. $X$ の第1列は $(1, \dots, 1)$ なので、${}^tX\boldsymbol{r} = \boldsymbol{0}$ の第1成分が $\sum r_k = 0$。$\sum(y_k - \hat{\beta}_0 - \hat{\beta}_1x_k) = 0$ を $n$ で割ると $\bar{y} = \hat{\beta}_0 + \hat{\beta}_1\bar{x}$
+4. $C = \begin{pmatrix} 6 & 5 \\ 5 & 6 \end{pmatrix}$、固有値 $11$、$1$。軸 $\frac{1}{\sqrt{2}}(1, 1)$、寄与率 $\frac{11}{12}$
+5. $\lvert A\boldsymbol{x}\rvert^2 = {}^t\boldsymbol{x}\,{}^tAA\boldsymbol{x}$。${}^tAA$ の最大の固有値は $\sigma_1^2$ なので、定理 9.6 (2) で最大値 $\sigma_1^2$（$\boldsymbol{x} = \boldsymbol{v}_1$）
+6. ${}^tAA = \begin{pmatrix} 5 & 5 \\ 5 & 5 \end{pmatrix}$、固有値 $10$、$0$。$\sigma_1 = \sqrt{10}$、$\boldsymbol{v}_1 = \frac{1}{\sqrt{2}}(1, 1)$、$\boldsymbol{u}_1 = \frac{A\boldsymbol{v}_1}{\sqrt{10}} = \frac{1}{\sqrt{5}}(2, 1)$。$A = \sqrt{10}\,\boldsymbol{u}_1\,{}^t\boldsymbol{v}_1$（rank 1）。$U$ は $\boldsymbol{u}_2 = \frac{1}{\sqrt{5}}(1, -2)$、$V$ は $\boldsymbol{v}_2 = \frac{1}{\sqrt{2}}(1, -1)$ で補う
 
 ## この先に学ぶこと
 
-- **ジョルダン標準形**: 対角化できない行列の、それに近い形
-- **行列の指数関数** $e^{At}$: 連立の微分方程式（制御工学・ROS 2 と ArduPilot のドローンの制御の理論）
-- **数値線形代数**: 大きな行列を、速く正確に計算する方法（LU 分解・QR 分解・反復法）
+- **ジョルダン標準形**: 一般の $n$ 次で、対角化できない行列の標準形（8章の定理 8.8 の一般化）
+- **行列の指数関数** $e^{At} = \sum\frac{(At)^k}{k!}$: 連立の線形微分方程式 $\boldsymbol{x}' = A\boldsymbol{x}$ の解
+- **無限次元の内積空間**: 関数の空間 $L^2$（「測度論の教科書」）。フーリエ級数は、正規直交基底による展開（命題 9.1）の無限次元版

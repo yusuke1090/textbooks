@@ -1,6 +1,6 @@
 # 1. How spread out data is (variance and standard deviation)
 
-This textbook is based on my study notes ([超基礎統計 (Very basic statistics)](https://note.com/k_1090/n/n920f21843b93) and [計量経済学の自分用まとめ (My econometrics summary)](https://note.com/k_1090/n/n98bcfaa3190b)), with explanations of the formulas and worked examples added. For how to write Python, see the "Python Textbook".
+This textbook is based on my study notes ([超基礎統計 (Very basic statistics)](https://note.com/k_1090/n/n920f21843b93) and [計量経済学の自分用まとめ (My econometrics summary)](https://note.com/k_1090/n/n98bcfaa3190b)), with explanations of the formulas and worked examples added.
 
 ## Mean and deviation
 
@@ -50,20 +50,6 @@ $$s^2_{\text{unbiased}} = \frac{1}{n-1}\sum_{i=1}^{n} (x_i - \bar{x})^2$$
 - $n-1$ is called the **degrees of freedom** (there is one constraint — the deviations add up to 0 — so only $n-1$ of them can move freely)
 - In the example above, it is $32/7 \approx 4.57$
 
-> Different software divides by different numbers. NumPy's `np.var(x)` divides by $n$, and pandas' `df.var()` divides by $n-1$.
-
-```python
-import numpy as np
-import pandas as pd
-
-x = np.array([2, 4, 4, 4, 5, 5, 7, 9])
-print(x.mean())            # 5.0
-print(np.var(x))           # 4.0 (divided by n)
-print(np.var(x, ddof=1))   # 4.571... (divided by n-1)
-print(np.std(x))           # 2.0
-print(pd.Series(x).var())  # 4.571... (pandas uses n-1 by default)
-```
-
 ### Why dividing by n comes out too small
 
 Measure the deviations not from the mean $\bar{x}$ but from some other value $a$. Split $x_i - a = (x_i - \bar{x}) + (\bar{x} - a)$, square and add; since $\sum (x_i - \bar{x}) = 0$, the cross term drops out.
@@ -78,7 +64,7 @@ $$\sum (x_i - a)^2 = \sum (x_i - \bar{x})^2 + n(\bar{x} - a)^2$$
 
 - Square the deviations $x_i-\bar{x}$ and add them to get the total variation; divide by the number of values to get the variance
 - The standard deviation is the square root of the variance, in the same unit as the data
-- To estimate the population variance, divide by $n-1$ (unbiased variance). Check which one your software uses by default
+- To estimate the population variance, divide by $n-1$ (unbiased variance)
 
 ## Exercises
 

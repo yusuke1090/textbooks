@@ -238,6 +238,13 @@ main { padding-bottom: 30px; }
 .qz-in { flex: 1; min-width: 0; padding: 6px 10px; font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; }
 .qz-btn { padding: 6px 16px; font: inherit; font-size: 14px; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 6px; cursor: pointer; white-space: nowrap; }
 .qz-res { margin-top: 8px; font-size: 14px; line-height: 1.7; }
+/* 証明の問題（```proof）。「証明を見る」を押すと開く */
+.pf { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
+#body .pf-n { margin: 0 0 4px; font-weight: bold; color: var(--accent); }
+.pf > details > summary { width: fit-content; padding: 4px 14px; font-size: 14px; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 6px; cursor: pointer; list-style: none; -webkit-user-select: none; user-select: none; }
+.pf > details > summary::-webkit-details-marker { display: none; }
+.pf > details[open] > summary { margin-bottom: 6px; }
+.pf > details > div { padding-left: 10px; border-left: 3px solid var(--border); }
 /* 答えの履歴（折りたたみ。開くと新しい順に並ぶ） */
 .qz-log { margin-top: 8px; font-size: 13px; color: var(--muted); }
 .qz-log summary { display: flex; align-items: center; gap: 8px; width: fit-content; cursor: pointer; list-style: none; -webkit-user-select: none; user-select: none; }
@@ -777,6 +784,7 @@ li > .sticky-bar { margin-top: 4px; }
     ja: { prev: "前の章", next: "次の章", shelf: "📚 教科書", home: "教科書の一覧に戻る", close: "閉じる",
           copy: "コピー", copied: "コピーしました",
           fig: "図 ", load: "読み込み中…", loadErr: "読み込めませんでした",
+          pf: "証明問題", pfShow: "証明を見る",
           qz: "問", qzBtn: "回答", qzPh: "答えを入力", qzOk: "⭕ 正解", qzNg: "❌ ちがいます", qzAns: "答え",
           roleAll: "全部", role_hw: "🔧 ハード担当", role_sw: "💻 ソフト担当", role_both: "🤝 2人",
           lsTitle: "🔊 音声", lsPlay: "▶ 再生", lsStop: "■ 止める", lsSlow: "ゆっくり", lsShow: "スクリプトを見る", lsHide: "スクリプトを隠す",
@@ -792,6 +800,7 @@ li > .sticky-bar { margin-top: 4px; }
     en: { prev: "Previous", next: "Next", shelf: "📚 Textbooks", home: "Back to all textbooks", close: "Close",
           copy: "Copy", copied: "Copied",
           fig: "Fig. ", load: "Loading…", loadErr: "Could not load",
+          pf: "Proof problem", pfShow: "Show the proof",
           qz: "Q", qzBtn: "Check", qzPh: "Type your answer", qzOk: "⭕ Correct", qzNg: "❌ Not quite", qzAns: "Answer",
           roleAll: "All", role_hw: "🔧 Hardware", role_sw: "💻 Software", role_both: "🤝 Both",
           lsTitle: "🔊 Audio", lsPlay: "▶ Play", lsStop: "■ Stop", lsSlow: "Slower", lsShow: "Show script", lsHide: "Hide script",
@@ -1464,6 +1473,14 @@ li > .sticky-bar { margin-top: 4px; }
       + `<div class="qz-res" hidden><p class="qz-mark"></p><p><b>${t("qzAns")}:</b> ${inline(x.a[0] || "")}</p>${x.e ? `<p>${inline(x.e)}</p>` : ""}</div></div>`).join("");
     return { html: `<div class="quiz">${html}</div>`, n: qs.length };
   }
+  // 証明の問題（```proof）。「---」の行より上が問題、下が証明（どちらもふつうの Markdown）。証明は「証明を見る」で開く
+  function proofHtml(lines, n, prefix) {
+    const cut = lines.findIndex((l) => /^---\s*$/.test(l));
+    const q = (cut < 0 ? lines : lines.slice(0, cut)).join("\n").replace(/^Q:\s*/, "");
+    const a = cut < 0 ? "" : lines.slice(cut + 1).join("\n");
+    return `<div class="pf"><p class="pf-n">${t("pf")} ${n}</p>${render(q, prefix).html}`
+      + (a ? `<details><summary>${t("pfShow")}</summary><div>${render(a, prefix).html}</div></details>` : "") + "</div>";
+  }
   // 英文の読み上げ（```listen、題は最初の「# 題」の行）。「名前: 文」の行は、名前ごとに声を変える。
   // スクリプトは「スクリプトを見る」を押すまで隠す（```listen show なら最初から見せる）
   function listenHtml(lines, n, show) {
@@ -1515,7 +1532,7 @@ li > .sticky-bar { margin-top: 4px; }
   }
   function render(src, prefix) {
     const lines = src.replace(/\r\n/g, "\n").split("\n"), out = [], codes = [];
-    let i = 0, m, fig = 0, qn = 0, ln = 0;
+    let i = 0, m, fig = 0, qn = 0, ln = 0, pn = 0;
     const isSep = (l) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(l);
     const cells = (l) => l.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
     while (i < lines.length) {
@@ -1526,6 +1543,7 @@ li > .sticky-bar { margin-top: 4px; }
         while (i < lines.length && !/^```\s*$/.test(lines[i])) code.push(lines[i++]);
         i++;
         if (cl === "quiz") { const q = quizHtml(code, qn); qn += q.n; out.push(q.html); continue; }
+        if (cl === "proof") { pn++; out.push(proofHtml(code, pn, prefix)); continue; }
         if (cl === "listen") { ln++; out.push(listenHtml(code, ln, flags.includes("show"))); continue; }
         if (cl === "words") { out.push(wordsBox(code, flags)); continue; }
         codes.push(code.join("\n"));

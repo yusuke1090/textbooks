@@ -82,16 +82,7 @@ Turning it around is just rearranging the inequality. Multiply $-1.96 \le \dfrac
 
 When you do not know $\sigma$, use the sample's $s$, and use the t distribution value $t_{0.975}(n-1)$ instead of 1.96 (Chapter 5).
 
-```python
-import numpy as np
-from scipy import stats
-
-rng = np.random.default_rng(0)
-x = rng.exponential(scale=2.0, size=50)        # a distribution with a long right tail (population mean is 2)
-mean, s, n = x.mean(), x.std(ddof=1), len(x)
-t = stats.t.ppf(0.975, df=n - 1)
-print(f"mean {mean:.2f}, 95% confidence interval {mean - t*s/np.sqrt(n):.2f} to {mean + t*s/np.sqrt(n):.2f}")
-```
+Example: with $n = 25$, $\bar{x} = 50$ and $s = 10$, $t_{0.975}(24) = 2.064$, so $50 \pm 2.064 \times \dfrac{10}{\sqrt{25}} = 50 \pm 4.13$, that is, 45.87 to 54.13.
 
 ## Summary
 

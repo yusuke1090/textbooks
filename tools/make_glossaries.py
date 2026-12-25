@@ -18,8 +18,6 @@ SRC = ROOT / "tools" / "glossary"
 BOOKS = {
     "python": ["numpy", "pandas", "matplotlib", "shell", "python"],
     "ml": ["sklearn", "numpy", "pandas", "matplotlib", "python"],
-    "stats": ["stats", "numpy", "pandas", "python"],
-    "linalg": ["numpy", "python"],
     "ros": ["ros", "docker", "shell", "python"],
     "cpp": ["cpp", "shell"],
     "docker": ["docker", "shell", "python"],

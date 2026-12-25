@@ -51,14 +51,6 @@ $$0 \le \frac{1}{n}\sum (u_i - v_i)^2 = 1 - 2r + 1 = 2(1 - r) \qquad 0 \le \frac
 
 この同じデータを、7章の回帰分析でも使います。
 
-```python
-import numpy as np
-x = np.array([1, 2, 3, 4, 5])
-y = np.array([2, 4, 5, 4, 5])
-print(np.cov(x, y, ddof=0)[0, 1])   # 1.2（共分散、n で割る）
-print(np.corrcoef(x, y)[0, 1])      # 0.7745...
-```
-
 ## 相関を見るときの注意
 
 - **直線の関係しか測れない**: U 字のような関係があっても、$r$ は 0 に近くなることがある。必ず散布図も見る

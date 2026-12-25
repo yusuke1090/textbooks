@@ -82,16 +82,7 @@ $$\bar{x} \pm 1.96 \times \frac{\sigma}{\sqrt{n}}$$
 
 $\sigma$ がわからないときは標本の $s$ を使い、1.96 の代わりに t 分布の値 $t_{0.975}(n-1)$ を使います（5章）。
 
-```python
-import numpy as np
-from scipy import stats
-
-rng = np.random.default_rng(0)
-x = rng.exponential(scale=2.0, size=50)        # 右にすそを引く分布（母平均は 2）
-mean, s, n = x.mean(), x.std(ddof=1), len(x)
-t = stats.t.ppf(0.975, df=n - 1)
-print(f"平均 {mean:.2f}、95%信頼区間 {mean - t*s/np.sqrt(n):.2f} 〜 {mean + t*s/np.sqrt(n):.2f}")
-```
+例: $n = 25$、$\bar{x} = 50$、$s = 10$ なら、$t_{0.975}(24) = 2.064$ なので $50 \pm 2.064 \times \dfrac{10}{\sqrt{25}} = 50 \pm 4.13$、つまり 45.87 〜 54.13。
 
 ## まとめ
 
