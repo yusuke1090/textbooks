@@ -381,25 +381,23 @@ Grove の4本の線の口は、使いません。この口の SDA・SCL は 5V �
 
 [role:sw]
 
-カラスだけを見つけるモデルは、自分で学習して作ります。学習の写真は、[Roboflow Universe](https://universe.roboflow.com/search?q=crow) で公開されている、カラスに枠の付いた写真を使います。自分で写真を集めて枠を付けるのは、公開の写真で足りないときだけにします（「見逃した写真を足す」）。
+カラスだけを見つけるモデルは、自分で学習して作ります。学習の写真は、[Roboflow Universe](https://universe.roboflow.com/search?q=crow) で公開されている、カラスや人に枠の付いた写真を使います。自分で写真を集めて枠を付けるのは、公開の写真で足りないときだけにします（「見逃した写真を足す」）。
 
-| データセット | 写真 | 写っている物 |
-| --- | --- | --- |
-| [Crow](https://universe.roboflow.com/crowshooter/crow-d1qz0)（CrowShooter） | 961枚 | 木などにとまったカラス |
-| [Crow counter v2](https://universe.roboflow.com/workspace-zuexi/crow-counter-v2) | 2,593枚 | 空を飛ぶ、遠くの小さなカラス |
-| [Crow Detection](https://universe.roboflow.com/codingfdefense/crow-detection-fn08n)（codingFdefense） | 752枚 | カラス・ハト・スズメ |
-| [People Detection](https://universe.roboflow.com/leo-ueno/people-detection-o4rdr) | 7,261枚 | 人（ほかに車なども） |
+| データセット | 写真 | クラスの名前 | 写っている物 |
+| --- | --- | --- | --- |
+| [crow-d1qz0](https://universe.roboflow.com/crowshooter/crow-d1qz0)（CrowShooter） | 1,630枚 | `crow` | 木や地面のカラス |
+| [crow-3punp](https://universe.roboflow.com/crow-zcym5/crow-3punp) | 1,556枚 | `0`・`crow` | 電線に並んだカラス。`0` の枠もカラス |
+| [crow-a8zp8](https://universe.roboflow.com/crow-mcm8j/crow-a8zp8) | 1,000枚 | `crow` | カラス。枠のない写真が 39枚あるが、カラスが写っているので使わない |
+| [crow-detection-xxwmt](https://universe.roboflow.com/crows/crow-detection-xxwmt) | 1,000枚 | `Dakheel - v1 …` | 首の灰色のカラスが多い。名前はおかしいが、枠はカラス |
+| [Human Or Not Human](https://universe.roboflow.com/dataset-cbmvw/human-or-not-human-opsok) | 2,042枚 | `Human` | 防犯カメラに写った、道や店の人 |
+| [People](https://universe.roboflow.com/school-moslk/people-jinpn) | 9,245枚 | `Non-Violence`・`Violence` | 天井のカメラに写った、部屋や廊下の人。暴力の見分け用だが、枠は1人ずつの人。5本の動画のコマなので、500枚だけ使う |
 
-写真の数は 2026年12月のものです。ハトやスズメの写真も入れるのは、カラスでない鳥を `crow` とまちがえないためです（枠は消して、カラスのいない写真として学ぶ）。人は、人がいるときに水を出さないために学びます。
-
-4つとも **CC BY 4.0** です。作った人の名前とリンクを出せば、売る物にも使えます。
+写真の数は 2026年12月の v1 のもので、学習の写真を反転や回転で増やした分も入っています。6つとも **CC BY 4.0** です。作った人の名前とリンクを出せば、売る物にも使えます。人は、人がいるときに水を出さないために学びます。人のデータセットには、非商用だけの写真がまじっているもの（People Detection など）もあるので、足すときはライセンスを見ます。遠くの小さなカラスや、カラスでない鳥（ハト・スズメ）の写真が足りないときは、[Crow counter v2](https://universe.roboflow.com/workspace-zuexi/crow-counter-v2) や [Crow Detection](https://universe.roboflow.com/codingfdefense/crow-detection-fn08n)（codingFdefense）も足します。
 
 1. [Roboflow](https://app.roboflow.com/) のアカウントを作る（無料）
 2. 表のリンクを開き、**Dataset** のタブで一番新しい版を選んで、**Download Dataset** を押す
-3. 形式に **YOLOv8** を選び、**Download zip to computer** を選んで **Continue** を押す。`Crow.v1i.yolov8.zip` のような名前の zip が、ダウンロードのフォルダに来る
-4. 4つの zip を、`~/dev/crow-model/datasets` に移す（フォルダは作る）
-
-zip は開かずに、そのまま置いておきます。
+3. 形式に **YOLOv8** を選び、**Download zip to computer** を選んで **Continue** を押す。`Crow.v1i.yolov8.zip` のような名前の zip が、ダウンロードのフォルダに来る。YOLOv8 は枠の書き方の名前で、YOLOX で学習するときもこれを選ぶ
+4. 6つの zip を、`~/dev/crow-model/datasets` に移す（フォルダは作る）。zip のままでも、開いたフォルダでもよい
 
 枠がどう付いているかを、写真に描いて見ておきます。次の `boxes.py` を `~/dev/crow-model` に作り、`python3 boxes.py datasets/Crow.v1i.yolov8.zip` と打ちます。zip の中の写真を1枚選んで、枠とクラスの名前を描いた `boxes.jpg` を作ります（打つたびに上書き）。zip を開いたフォルダなら、zip の代わりにフォルダを書きます（名前に空白があれば `"` で囲む）。フォルダの中の写真のパスを1つだけ書くと、その写真を描きます（`python3 boxes.py datasets/Crow.v1i.yolov8/train/images/Image_1283_jpg.rf.778777beea190754aa7087030aa12b63.jpg`）。
 
@@ -483,7 +481,7 @@ boxes.jpg に描いた（枠 1個）
 
 | 出たもの | 原因と直し方 |
 | --- | --- |
-| 名前が `crow` でない（`0`、`Dakheel - v1 2023-06-28 8-30am` など） | 作った人が付けた名前。枠がカラスなら、次の `make_data.py` の `CLASSES` に、その名前を小文字で足す（足さないと、その枠は消える） |
+| 名前が `crow` でない（`0`、`Dakheel - v1 2023-06-28 8-30am` など） | 作った人が付けた名前。枠がカラスなら、次の `make_data.py` の `RENAME` に足す（足さないと、その枠は消える。表の3つは足してある） |
 | カラスでない物に枠がある・カラスに枠がない | 枠のまちがい。多ければ、そのデータセットは使わない |
 | `No module named 'PIL'` | 写真を読む道具がない。`sudo apt install python3-pil` で入れる |
 | `can't open file '…/boxes.py'` | `boxes.py` のないフォルダで打った。`cd ~/dev/crow-model` してから打つ |
@@ -525,10 +523,10 @@ python3 -c "import torch; print(torch.cuda.is_available())"
 | `False` | GPU が使えない。`nvidia-smi` で GPU の名前が出るかを見る。出なければ、NVIDIA のドライバを入れる |
 | `No solution found` と `Python>=3.12` | 環境が 3.12 でない。`rm -rf .venv` で消して、`uv venv --python 3.12 .venv` からやり直す |
 
-2. 次の `make_data.py` を `~/dev/crow-model` に作り、`python3 make_data.py datasets/*.zip` と打つ。zip の写真と枠を、`crow`（0）と `person`（1）の2つのクラスにそろえて、YOLOX が読む形で `data` に入れる
+2. 次の `make_data.py` を `~/dev/crow-model` に作り、`python3 make_data.py datasets/*` と打つ。データセットごとにばらばらなクラスの番号を、`crow`（0）と `person`（1）に振り直して、YOLOX が読む形で `data` に入れる
 
 ```python
-# make_data.py  ― 使い方: python3 make_data.py datasets/*.zip
+# make_data.py  ― 使い方: python3 make_data.py datasets/*（zip でも、開いたフォルダでもよい）
 import ast
 import io
 import json
@@ -541,12 +539,39 @@ from pathlib import Path
 
 from PIL import Image               # 写真の大きさを読む（torchvision といっしょに入っている）
 
-CLASSES = {                         # データセットのクラスの名前 → 学習のクラスの番号
-    "crow": 0, "crows": 0,
-    "person": 1, "persons": 1, "people": 1, "human": 1, "pedestrian": 1, "pedestrians": 1,
+CROW, PERSON = 0, 1                 # 学習のクラスの番号。どのデータセットの枠も、この番号に振り直す
+CLASSES = {                         # クラスの名前 → 学習のクラス（どのデータセットにも使う）
+    "crow": CROW, "crows": CROW,
+    "person": PERSON, "persons": PERSON, "people": PERSON, "human": PERSON,
+    "pedestrian": PERSON, "pedestrians": PERSON,
 }
-MAX = 2000                          # 1つの zip から使う写真の数（多いと学習が長くなる）
+RENAME = {                          # データセットごとに足す名前（data.yaml の project → {名前: クラス}）
+    "crow-3punp": {"0": CROW},                                  # 「0」の枠もカラスだった
+    "crow-detection-xxwmt": {"dakheel - v1 2023-06-28 8-30am": CROW},  # 名前はおかしいが、枠はカラス
+    "people-jinpn": {"non-violence": PERSON, "violence": PERSON},   # 暴力の見分け用だが、枠は1人ずつの人
+}
+MAX = 2000                          # 1つのデータセットから使う写真の数（多いと学習が長くなる）
+FEWER = {"people-jinpn": 500}       # MAX より少なく使うデータセット（5本の動画のコマで、場面が少ない）
 OUT = Path("data")
+
+
+class Folder:
+    """開いたフォルダを、zip と同じ形で読む"""
+
+    def __init__(self, path):
+        self.path = path
+
+    def namelist(self):
+        return [p.relative_to(self.path).as_posix() for p in self.path.rglob("*") if p.is_file()]
+
+    def read(self, name):
+        return (self.path / name).read_bytes()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        pass
 
 
 def names_in(text):
@@ -565,40 +590,45 @@ def names_in(text):
 shutil.rmtree(OUT, ignore_errors=True)
 (OUT / "annotations").mkdir(parents=True)
 coco = {split: {"images": [], "annotations": [],
-                "categories": [{"id": 1, "name": "crow"}, {"id": 2, "name": "person"}]}
+                "categories": [{"id": CROW + 1, "name": "crow"}, {"id": PERSON + 1, "name": "person"}]}
         for split in ("train", "val")}
 credits = []
-for path in map(Path, sys.argv[1:]):
-    with zipfile.ZipFile(path) as z:
+for k, path in enumerate(map(Path, sys.argv[1:])):
+    with Folder(path) if path.is_dir() else zipfile.ZipFile(path) as z:
         files = z.namelist()
         meta = next((n for n in files if n.endswith("data.yaml")), None)
-        if meta:                                        # Roboflow の zip
+        project = path.name
+        if meta:                                        # Roboflow のデータセット
             text = z.read(meta).decode()
             names = names_in(text)
-            url = re.search(r"url:\s*(\S+)", text)
-            lic = re.search(r"license:\s*(.+)", text)
-            credits.append(f"{path.name}: {url[1] if url else '?'}  {lic[1].strip() if lic else '?'}")
+            found = {key: re.search(rf"{key}:\s*(.+)", text) for key in ("project", "url", "license")}
+            project = found["project"][1].strip() if found["project"] else project
+            credits.append(f"{project}: " + "  ".join(found[key][1].strip() if found[key] else "?"
+                                                     for key in ("url", "license")))
         else:                                           # Label Studio の zip（自分の写真）
             names = z.read(next(n for n in files if n.endswith("classes.txt"))).decode().splitlines()
+        rename = {**CLASSES, **RENAME.get(project, {})}
+        table = [rename.get(n.strip().lower()) for n in names]   # データセットの番号 → 学習の番号（ない名前は None）
         photos = {(Path(n).parent.parent, Path(n).stem): n for n in files
                   if Path(n).parent.name == "images" and Path(n).suffix.lower() in (".jpg", ".jpeg", ".png")}
         labels = sorted(n for n in files if Path(n).parent.name == "labels" and n.endswith(".txt"))
         random.Random(0).shuffle(labels)
-        used, boxes = 0, [0, 0]
+        used, boxes, empty = 0, [0, 0], 0
         for n in labels:
-            if used == MAX:
+            if used == FEWER.get(project, MAX):
                 break
             p = Path(n)
             photo = photos.get((p.parent.parent, p.stem))
             if photo is None:
                 continue
+            lines = [line.split() for line in z.read(n).decode().splitlines() if len(line.split()) >= 5]
+            if meta and not lines:                      # 公開のデータセットの、枠が1つもない写真は使わない（付け忘れがある）
+                empty += 1
+                continue
             rows = []
-            for line in z.read(n).decode().splitlines():
-                v = line.split()
-                if len(v) < 5:
-                    continue
-                c = CLASSES.get(names[int(v[0])].strip().lower())  # 使わないクラス（ハト・車など）の枠は消す
-                if c is None:
+            for v in lines:
+                c = table[int(v[0])]
+                if c is None:                           # 使わないクラス（ハト・車など）の枠は消す
                     continue
                 v = [float(a) for a in v[1:]]
                 if len(v) > 4:                          # 多角形の枠は、囲む四角にする
@@ -609,17 +639,19 @@ for path in map(Path, sys.argv[1:]):
             split = "val" if p.parent.parent.name in ("valid", "test") else "train"
             data = z.read(photo)
             w, h = Image.open(io.BytesIO(data)).size
-            name = f"{path.stem}-{used}{Path(photo).suffix.lower()}"
+            name = f"{k}-{used}{Path(photo).suffix.lower()}"   # データセットの番号-写真の番号
             (OUT / f"{split}2017").mkdir(exist_ok=True)
             (OUT / f"{split}2017" / name).write_bytes(data)
             images, anns = coco[split]["images"], coco[split]["annotations"]
-            images.append({"id": len(images) + 1, "file_name": name, "width": w, "height": h})
+            images.append({"id": len(images) + 1, "file_name": name, "width": w, "height": h, "source": project})
             for c, x, y, bw, bh in rows:                # 枠を、真ん中と幅（0〜1）から、左上と幅（ドット）に
                 anns.append({"id": len(anns) + 1, "image_id": len(images), "category_id": c + 1,
                              "bbox": [(x - bw / 2) * w, (y - bh / 2) * h, bw * w, bh * h],
                              "area": bw * w * bh * h, "iscrowd": 0})
             used += 1
-    print(f"{path.name}: 写真 {used}枚（カラスの枠 {boxes[0]}・人の枠 {boxes[1]}）")
+    print(f"{project}: 写真 {used}枚（カラスの枠 {boxes[0]}・人の枠 {boxes[1]}）" + (f"、枠のない写真 {empty}枚は使わない" if empty else ""))
+    print("    振り直し: " + "、".join(f"{i}「{n}」→ {['crow', 'person'][c] if c is not None else '消す'}"
+                                   for i, (n, c) in enumerate(zip(names, table))))
 
 for split in coco:
     (OUT / "annotations" / f"{split}.json").write_text(json.dumps(coco[split]))
@@ -627,17 +659,25 @@ for split in coco:
 print(f"data を作った（学習 {len(coco['train']['images'])}枚・確かめ {len(coco['val']['images'])}枚）")
 ```
 
-うまくいくと、zip ごとに使った写真と枠の数が出ます（数は例です）。
+うまくいくと、データセットごとに使った写真と枠の数と、クラスの番号をどう振り直したかが出ます。
 
 ```text
-Crow.v1i.yolov8.zip: 写真 1630枚（カラスの枠 2210・人の枠 0）
-Crow-counter-v2.v2i.yolov8.zip: 写真 2000枚（カラスの枠 6532・人の枠 0）
-Crow-Detection.v3i.yolov8.zip: 写真 1580枚（カラスの枠 1214・人の枠 0）
-People-Detection.v12i.yolov8.zip: 写真 2000枚（カラスの枠 0・人の枠 5873）
-data を作った（学習 6421枚・確かめ 789枚）
+crow-d1qz0: 写真 1630枚（カラスの枠 2320・人の枠 0）
+    振り直し: 0「crow」→ crow
+crow-detection-xxwmt: 写真 1000枚（カラスの枠 1570・人の枠 0）
+    振り直し: 0「Dakheel - v1 2023-06-28 8-30am」→ crow
+crow-3punp: 写真 1556枚（カラスの枠 2226・人の枠 0）
+    振り直し: 0「0」→ crow、1「crow」→ crow
+crow-a8zp8: 写真 961枚（カラスの枠 1395・人の枠 0）、枠のない写真 39枚は使わない
+    振り直し: 0「crow」→ crow
+human-or-not-human-opsok: 写真 2000枚（カラスの枠 0・人の枠 3973）
+    振り直し: 0「Human」→ person
+people-jinpn: 写真 500枚（カラスの枠 0・人の枠 2496）
+    振り直し: 0「Non-Violence」→ person、1「Violence」→ person
+data を作った（学習 5975枚・確かめ 1672枚）
 ```
 
-カラスのデータセットなのに `カラスの枠 0` と出たら、クラスの名前が `crow` ではありません。zip の中の `data.yaml` の `names` を見て、その名前を `CLASSES` に足します。
+`振り直し` の行は、データセットのクラスの番号と名前が、学習のどのクラスになったかです。カラスのデータセットなのに `→ 消す` と出たら、そのクラスの中身を `boxes.py` で見て、カラスなら `RENAME` に足します。`RENAME` のキーは、行の先頭に出る名前（`data.yaml` の `project`）です。2,000枚より多いデータセットは、`MAX` の 2,000枚だけ使います（`FEWER` に書いたものは、その枚数）。公開のデータセットの、枠が1つもない写真は使いません（crow-a8zp8 の 39枚は、カラスが写っているのに枠がなかった）。自分で枠を付けた写真（Label Studio）は、枠がなくても使います。
 
 | できるファイル | いつ・何か |
 | --- | --- |
@@ -646,7 +686,106 @@ data を作った（学習 6421枚・確かめ 789枚）
 | `data/annotations/train.json`・`val.json` | 写真ごとの枠（左上の x・y、幅、高さをドットで）と、クラスの名前 |
 | `data/credits.txt` | 使ったデータセットのリンクとライセンス。売る物では、これを取扱説明書に載せる |
 
-3. 次の `crow_exp.py`（学習の設定）を `~/dev/crow-model` に作る
+3. 枠の抜けを探す。公開の写真には、写っている人に枠が付いていないものがまじっています（カラスの写真に写りこんだ人や、人の写真で一部の人にしか枠がないもの）。そのまま学ぶと「この人は人でない」と覚えるので、COCO で学習ずみのモデル（`yolox_nano.pth`。人がわかる）で探して、学習から外します。次の `check_labels.py` を `~/dev/crow-model` に作り、次のように打つ
+
+```bash
+curl -LO https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.pth
+python3 check_labels.py
+```
+
+```python
+# check_labels.py  ― 使い方: python3 check_labels.py（make_data.py のあと。枠の抜けた人が写っている写真を、学習から外す）
+import json
+from pathlib import Path
+
+import cv2
+import numpy as np
+import torch
+from yolox.data.data_augment import ValTransform
+from yolox.exp import get_exp
+from yolox.utils import postprocess
+
+SCORE = 0.7                         # COCO のモデルが「人」と言う確かさ。これより上で、枠がなければ外す
+SIZE = 416                          # yolox_nano.pth が学んだ写真の大きさ
+D = Path("data")
+
+model = get_exp(None, "yolox-nano").get_model().eval()   # COCO の 80種類で学んだモデル（0 が person）
+model.load_state_dict(torch.load("yolox_nano.pth", map_location="cpu")["model"])
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model.to(device)
+prep = ValTransform(legacy=False)
+
+
+def iou(a, b):                      # 左上と右下の点の枠どうしの重なり
+    w = min(a[2], b[2]) - max(a[0], b[0])
+    h = min(a[3], b[3]) - max(a[1], b[1])
+    inter = max(w, 0) * max(h, 0)
+    return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter + 1e-9)
+
+
+skipped = []
+for split, folder in (("train", "train2017"), ("val", "val2017")):
+    path = D / "annotations" / f"{split}.json"
+    data = json.loads(path.read_text())
+    boxes = {i["id"]: [] for i in data["images"]}
+    for a in data["annotations"]:
+        x, y, w, h = a["bbox"]
+        boxes[a["image_id"]].append((x, y, x + w, y + h))
+    bad = set()
+    for start in range(0, len(data["images"]), 32):            # 32枚ずつ見る
+        batch = data["images"][start:start + 32]
+        photos = [cv2.imread(str(D / folder / i["file_name"])) for i in batch]
+        x = torch.from_numpy(np.stack([prep(p, None, (SIZE, SIZE))[0] for p in photos])).float().to(device)
+        with torch.no_grad():
+            found = postprocess(model(x), 80, SCORE, 0.45)
+        for image, photo, f in zip(batch, photos, found):
+            if f is None:
+                continue
+            r = min(SIZE / photo.shape[0], SIZE / photo.shape[1])  # 416 に縮めた割合
+            for v in f.cpu().numpy():
+                person = [t / r for t in v[:4]]
+                if int(v[6]) == 0 and all(iou(person, b) < 0.3 for b in boxes[image["id"]]):
+                    bad.add(image["id"])
+                    skipped.append(f"{image['file_name']}\t{image.get('source', '?')}\t{v[4] * v[5]:.2f}")
+                    break
+    data["images"] = [i for i in data["images"] if i["id"] not in bad]
+    data["annotations"] = [a for a in data["annotations"] if a["image_id"] not in bad]
+    path.write_text(json.dumps(data))
+    print(f"{split}: 枠のない人が写った写真 {len(bad)}枚を外した（のこり {len(data['images'])}枚）")
+
+(D / "skipped.txt").write_text("\n".join(skipped) + "\n")
+count = {}
+for line in skipped:
+    count[line.split("\t")[1]] = count.get(line.split("\t")[1], 0) + 1
+for name, n in count.items():
+    print(f"    {name}: {n}枚")
+```
+
+うまくいくと、外した写真の数が、データセットごとに出ます（RTX 5060 で30秒ほど）。
+
+```text
+train: 枠のない人が写った写真 41枚を外した（のこり 5934枚）
+val: 枠のない人が写った写真 27枚を外した（のこり 1645枚）
+    crow-d1qz0: 9枚
+    crow-detection-xxwmt: 5枚
+    crow-a8zp8: 4枚
+    human-or-not-human-opsok: 49枚
+    people-jinpn: 1枚
+```
+
+`human-or-not-human-opsok` が多いのは、写真の中の一部の人にしか枠がないものがあるためです。外した写真の名前は `data/skipped.txt` にあるので、何枚かを `xdg-open data/train2017/0-1285.jpg` のように開いて、枠のない人が写っているかを見ます。仮装や絵の人も外れますが、少しなので問題ありません。`make_data.py` を打ち直したら、これも打ち直します（`data` が作り直されるため）。
+
+| できるファイル | いつ・何か |
+| --- | --- |
+| `yolox_nano.pth` | `curl` のあと。Megvii が COCO（80種類の物の写真）で学習したモデル。5 の学習も、ここから学び始める |
+| `data/skipped.txt` | 外した写真の名前、データセット、人の確かさ（1行に1枚） |
+
+| 出たもの | 原因と直し方 |
+| --- | --- |
+| `No module named 'yolox'` | 学習の道具の環境に入っていない。`source .venv/bin/activate` してから打つ |
+| `No such file or directory: 'yolox_nano.pth'` | `curl` を打っていないか、ちがうフォルダで打った。`cd ~/dev/crow-model` して `curl` から打つ |
+
+4. 次の `crow_exp.py`（学習の設定）を `~/dev/crow-model` に作る
 
 ```python
 # crow_exp.py  ― YOLOX の学習の設定（いちばん小さい YOLOX-Nano を、192×192 の写真で学ぶ）
@@ -685,25 +824,24 @@ class Exp(BaseExp):
 
 `input_size` の 192 は、AI カメラが見る写真の大きさ（192×192）です。
 
-4. 学習する
+5. 学習する
 
 ```bash
-curl -LO https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.pth
 python3 -m yolox.tools.train -f crow_exp.py -d 1 -b 32 --fp16 -c yolox_nano.pth
 ```
 
-`yolox_nano.pth` は、Megvii が 80種類の物の写真（COCO）で学習したモデルです。ここから学び始めるので、早く覚えます。RTX 5060（ノート PC 用）では、写真 3,600枚で 20分くらいかかりました。写真が多いほど長くなります。
+3 で落とした `yolox_nano.pth`（COCO で学習したモデル）から学び始めるので、早く覚えます。RTX 5060（ノート PC 用）では、写真 5,900枚で 27分くらいかかりました。写真が多いほど長くなります。
 
 画面には、次のような行が出ます（一部。数は例です）。
 
 ```text
-2026-12-13 22:09:00 | WARNING  | yolox.utils.checkpoint:24 - Shape of head.cls_preds.0.weight in checkpoint is torch.Size([80, 64, 1, 1]), while shape of head.cls_preds.0.weight in model is torch.Size([2, 64, 1, 1]).
-2026-12-13 22:18:24 | INFO     | yolox.core.trainer:270 - epoch: 47/100, iter: 30/114, gpu mem: 511Mb, mem: 5.9Gb, iter_time: 0.080s, data_time: 0.001s, total_loss: 5.8, iou_loss: 2.7, l1_loss: 0.0, conf_loss: 2.4, cls_loss: 0.7, lr: 2.507e-03, size: 160, ETA: 0:10:18
+2026-12-26 06:40:45 | WARNING  | yolox.utils.checkpoint:24 - Shape of head.cls_preds.0.weight in checkpoint is torch.Size([80, 64, 1, 1]), while shape of head.cls_preds.0.weight in model is torch.Size([2, 64, 1, 1]).
+2026-12-26 06:54:11 | INFO     | yolox.core.trainer:270 - epoch: 47/100, iter: 30/186, gpu mem: 511Mb, mem: 7.1Gb, iter_time: 0.078s, data_time: 0.001s, total_loss: 3.5, iou_loss: 1.9, l1_loss: 0.0, conf_loss: 1.1, cls_loss: 0.5, lr: 2.517e-03, size: 128, ETA: 0:14:56
 per class AP:
 | class   | AP     | class   | AP     |
 |:--------|:-------|:--------|:-------|
-| crow    | 10.122 | person  | 14.192 |
-2026-12-13 22:27:13 | INFO     | yolox.core.trainer:200 - Training of experiment is done and the best AP is 12.48
+| crow    | 66.790 | person  | 26.642 |
+2026-12-26 07:07:50 | INFO     | yolox.core.trainer:200 - Training of experiment is done and the best AP is 46.72
 ```
 
 | 出たもの | 意味 |
@@ -724,7 +862,7 @@ per class AP:
 | `YOLOX_outputs/crow/best_ckpt.pth` | 学習の間に、確かめの写真の成績がいちばんよかったときのモデル |
 | `YOLOX_outputs/crow/train_log.txt` | 画面に出たものと同じ記録 |
 
-5. 次の `export.py` を作り、`python3 export.py` と打つ。入り口を AI カメラの写真（RGB の 0〜1）に、出口を AI カメラのファームが読む形（YOLOv8 と同じ 1 × 6 × 756）に合わせて、数を整数（int8）にする
+6. 次の `export.py` を作り、`python3 export.py` と打つ。入り口を AI カメラの写真（RGB の 0〜1）に、出口を AI カメラのファームが読む形（YOLOv8 と同じ 1 × 6 × 756）に合わせて、数を整数（int8）にする
 
 ```python
 # export.py  ― 使い方: python3 export.py（学習のあと。AI カメラで動く int8 の TFLite を作る）
@@ -801,7 +939,7 @@ print("crow_tflite/crow_full_integer_quant.tflite を作った")
 
 1分くらいかかります。途中で `DeprecationWarning`（古い書き出し方を使っている、という知らせ）などが出ますが、最後に `crow_tflite/crow_full_integer_quant.tflite を作った` と出れば成功です。
 
-6. 次の `check.py` を作り、`python3 check.py` と打つ。確かめの写真のカラスを、AI カメラと同じ読み方で数えて、整数にする前のモデルとくらべる
+7. 次の `check.py` を作り、`python3 check.py` と打つ。確かめの写真のカラスを、AI カメラと同じ読み方で数えて、整数にする前のモデルとくらべる
 
 ```python
 # check.py  ― 使い方: python3 check.py（確かめの写真のカラスを、AI カメラと同じ読み方で数える）
@@ -874,9 +1012,9 @@ for name, (hit, wrong) in count.items():
 うまくいくと、次のように出ます（数は例です）。
 
 ```text
-確かめの写真 376枚、カラス 392羽
-小数のモデル（crow.onnx）: 40羽を見つけた・まちがい 11
-AI カメラの形（int8）: 42羽を見つけた・まちがい 13
+確かめの写真 1645枚、カラス 1687羽
+小数のモデル（crow.onnx）: 1386羽を見つけた・まちがい 84
+AI カメラの形（int8）: 1362羽を見つけた・まちがい 103
 ```
 
 | 出た数 | すること |
@@ -884,7 +1022,7 @@ AI カメラの形（int8）: 42羽を見つけた・まちがい 13
 | AI カメラの形が、小数のモデルの9割以上 | 整数にしても崩れていない。次へ |
 | AI カメラの形が、小数のモデルよりずっと少ない | 整数にしたときに崩れている。`crow_exp.py` に `self.act = "relu"` があるかを見て、学習し直す |
 
-7. AI カメラの NPU で動く形にする
+8. AI カメラの NPU で動く形にする
 
 ```bash
 curl -LO https://files.seeedstudio.com/sscma/configs/vela_config.ini
@@ -905,7 +1043,7 @@ NPU operators = 203 (100.0%)
 | `crow_tflite/crow_full_integer_quant.tflite` | `export.py` のあと。数を整数（int8）にして小さくしたモデル |
 | `vela/crow_full_integer_quant_vela.tflite` | `vela` のあと。AI カメラの NPU（Ethos-U55）で動く形。これを AI カメラに送る |
 
-8. SenseCraft AI のページで AI カメラにつなぎ、**Upload Custom AI Model** を押す。名前、ファイル（`vela/crow_full_integer_quant_vela.tflite`）、クラス（`0: crow`、`1: person`）を入れて送る。カラスの写真をカメラに見せて、`crow` の枠が付けば成功
+9. SenseCraft AI のページで AI カメラにつなぎ、**Upload Custom AI Model** を押す。名前、ファイル（`vela/crow_full_integer_quant_vela.tflite`）、クラス（`0: crow`、`1: person`）を入れて送る。カラスの写真をカメラに見せて、`crow` の枠が付けば成功
 
 公開の写真は、AI カメラで撮る写真とは、遠さや明るさ、写り方がちがいます。足りるかは、次の「遠さと暗さを確かめる」で測ります。
 
@@ -1053,7 +1191,7 @@ with serial.Serial(PORT, 921600, timeout=5) as s:
 
 1. 枠を付ける。[Label Studio](https://labelstud.io/) を `uvx --python 3.11 label-studio start` で開き（uv が別の環境に入れて動かす。ブラウザでページが開く）、Object Detection のプロジェクトを作って、ラベルを `crow` と `person` にする。写真を入れ、カラスと人を四角で囲む。まちがえた物には枠を付けない
 2. **Export** で **YOLO** を選んでダウンロードし、zip のまま `~/dev/crow-model/datasets` に入れる
-3. 「学習して AI カメラに入れる」の2（`python3 make_data.py datasets/*.zip`）からやり直す。自分の写真も、公開の写真といっしょに学習に入る
+3. 「学習して AI カメラに入れる」の2（`python3 make_data.py datasets/*`）からやり直す。自分の写真も、公開の写真といっしょに学習に入る
 
 ### 首振りの頭に付ける
 

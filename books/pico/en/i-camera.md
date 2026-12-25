@@ -381,25 +381,23 @@ Do not use the Grove 4-wire socket. Its SDA and SCL work at 5 V, and connecting 
 
 [role:sw]
 
-You make a model that finds only crows by training it yourself. For the training photos, use photos with boxes round the crows that are published on [Roboflow Universe](https://universe.roboflow.com/search?q=crow). Collect and box photos yourself only when the published ones are not enough ("Adding photos it missed").
+You make a model that finds only crows by training it yourself. For the training photos, use photos with boxes round crows and people that are published on [Roboflow Universe](https://universe.roboflow.com/search?q=crow). Collect and box photos yourself only when the published ones are not enough ("Adding photos it missed").
 
-| Dataset | Photos | What is in them |
-| --- | --- | --- |
-| [Crow](https://universe.roboflow.com/crowshooter/crow-d1qz0) (CrowShooter) | 961 | Crows perched in trees and the like |
-| [Crow counter v2](https://universe.roboflow.com/workspace-zuexi/crow-counter-v2) | 2,593 | Small, distant crows flying in the sky |
-| [Crow Detection](https://universe.roboflow.com/codingfdefense/crow-detection-fn08n) (codingFdefense) | 752 | Crows, pigeons and sparrows |
-| [People Detection](https://universe.roboflow.com/leo-ueno/people-detection-o4rdr) | 7,261 | People (and cars and other things) |
+| Dataset | Photos | Class names | What is in them |
+| --- | --- | --- | --- |
+| [crow-d1qz0](https://universe.roboflow.com/crowshooter/crow-d1qz0) (CrowShooter) | 1,630 | `crow` | Crows in trees and on the ground |
+| [crow-3punp](https://universe.roboflow.com/crow-zcym5/crow-3punp) | 1,556 | `0`, `crow` | Crows lined up on wires. The `0` boxes are crows too |
+| [crow-a8zp8](https://universe.roboflow.com/crow-mcm8j/crow-a8zp8) | 1,000 | `crow` | Crows. There are 39 photos with no box, but they have crows in them, so they are not used |
+| [crow-detection-xxwmt](https://universe.roboflow.com/crows/crow-detection-xxwmt) | 1,000 | `Dakheel - v1 …` | Mostly crows with grey necks. An odd name, but the boxes are crows |
+| [Human Or Not Human](https://universe.roboflow.com/dataset-cbmvw/human-or-not-human-opsok) | 2,042 | `Human` | People on streets and in shops, seen by security cameras |
+| [People](https://universe.roboflow.com/school-moslk/people-jinpn) | 9,245 | `Non-Violence`, `Violence` | People in rooms and corridors, seen by ceiling cameras. Made for spotting violence, but the boxes are one person each. Frames of 5 videos, so only 500 are used |
 
-The photo counts are from December 2026. Photos of pigeons and sparrows go in so that it does not take birds that are not crows as `crow` (their boxes are removed, and they are learnt as photos with no crow). People are learnt so that it does not spray when someone is there.
-
-All four are **CC BY 4.0**. If you show the makers' names and links, you can use them in a product too.
+The photo counts are for v1 in December 2026, and include the training photos multiplied by flipping and rotating. All six are **CC BY 4.0**. If you show the makers' names and links, you can use them in a product too. People are learnt so that it does not spray when someone is there. Some datasets of people (People Detection and others) have photos mixed in that are for non-commercial use only, so check the licence when you add one. When there are too few photos of small, distant crows or of birds that are not crows (pigeons, sparrows), add [Crow counter v2](https://universe.roboflow.com/workspace-zuexi/crow-counter-v2) or [Crow Detection](https://universe.roboflow.com/codingfdefense/crow-detection-fn08n) (codingFdefense) too.
 
 1. Make a [Roboflow](https://app.roboflow.com/) account (free)
 2. Open a link in the table, choose the newest version on the **Dataset** tab and press **Download Dataset**
-3. Choose **YOLOv8** as the format, choose **Download zip to computer** and press **Continue**. A zip with a name like `Crow.v1i.yolov8.zip` arrives in your downloads folder
-4. Move the four zips to `~/dev/crow-model/datasets` (make the folder)
-
-Leave the zips as they are, without unpacking them.
+3. Choose **YOLOv8** as the format, choose **Download zip to computer** and press **Continue**. A zip with a name like `Crow.v1i.yolov8.zip` arrives in your downloads folder. YOLOv8 is the name of the way the boxes are written, and you choose it when training with YOLOX too
+4. Move the six zips to `~/dev/crow-model/datasets` (make the folder). They can stay as zips or be unpacked folders
 
 Draw the boxes on a photo to see how they are put on. Make the `boxes.py` below in `~/dev/crow-model` and type `python3 boxes.py datasets/Crow.v1i.yolov8.zip`. It picks one photo in the zip and makes `boxes.jpg` with the boxes and class names drawn on it (overwritten each time). For a folder the zip was unpacked into, write the folder instead of the zip (put it in `"` if its name has spaces). With just the path of one photo in the folder, it draws that photo (`python3 boxes.py datasets/Crow.v1i.yolov8/train/images/Image_1283_jpg.rf.778777beea190754aa7087030aa12b63.jpg`).
 
@@ -483,7 +481,7 @@ Open it with `xdg-open boxes.jpg` and see whether the boxes fit around the crows
 
 | What you see | Cause and fix |
 | --- | --- |
-| The name is not `crow` (`0`, `Dakheel - v1 2023-06-28 8-30am` and so on) | The name its maker gave. If the boxes are crows, add that name in lower case to `CLASSES` in `make_data.py` below (if not, those boxes are dropped) |
+| The name is not `crow` (`0`, `Dakheel - v1 2023-06-28 8-30am` and so on) | The name its maker gave. If the boxes are crows, add it to `RENAME` in `make_data.py` below (if not, those boxes are dropped; the three in the table are already there) |
 | Boxes on things that are not crows, or crows with no box | Wrong boxes. If there are many, do not use that dataset |
 | `No module named 'PIL'` | The tool that reads photos is missing. Install it with `sudo apt install python3-pil` |
 | `can't open file '…/boxes.py'` | You typed it in a folder without `boxes.py`. Type `cd ~/dev/crow-model` first |
@@ -525,10 +523,10 @@ If the last line shows `True`, the GPU can be used. The downloads come to severa
 | `False` | The GPU cannot be used. See whether `nvidia-smi` shows the GPU's name. If not, install the NVIDIA driver |
 | `No solution found` with `Python>=3.12` | The environment is not 3.12. Delete it with `rm -rf .venv` and start again from `uv venv --python 3.12 .venv` |
 
-2. Make the `make_data.py` below in `~/dev/crow-model` and type `python3 make_data.py datasets/*.zip`. It brings the photos and boxes in the zips into two classes, `crow` (0) and `person` (1), and puts them in `data` in the form YOLOX reads
+2. Make the `make_data.py` below in `~/dev/crow-model` and type `python3 make_data.py datasets/*`. It renumbers the class numbers, which differ from dataset to dataset, to `crow` (0) and `person` (1), and puts the photos and boxes in `data` in the form YOLOX reads
 
 ```python
-# make_data.py  ― usage: python3 make_data.py datasets/*.zip
+# make_data.py  ― usage: python3 make_data.py datasets/* (zips or unpacked folders)
 import ast
 import io
 import json
@@ -541,12 +539,39 @@ from pathlib import Path
 
 from PIL import Image               # reads the photo size (comes with torchvision)
 
-CLASSES = {                         # class name in a dataset → class number for training
-    "crow": 0, "crows": 0,
-    "person": 1, "persons": 1, "people": 1, "human": 1, "pedestrian": 1, "pedestrians": 1,
+CROW, PERSON = 0, 1                 # class numbers for training. Boxes from every dataset are renumbered to these
+CLASSES = {                         # class name → training class (used for every dataset)
+    "crow": CROW, "crows": CROW,
+    "person": PERSON, "persons": PERSON, "people": PERSON, "human": PERSON,
+    "pedestrian": PERSON, "pedestrians": PERSON,
 }
-MAX = 2000                          # photos to use from one zip (more makes training longer)
+RENAME = {                          # extra names for one dataset (project in data.yaml → {name: class})
+    "crow-3punp": {"0": CROW},                                  # the "0" boxes were crows too
+    "crow-detection-xxwmt": {"dakheel - v1 2023-06-28 8-30am": CROW},  # an odd name, but the boxes are crows
+    "people-jinpn": {"non-violence": PERSON, "violence": PERSON},   # made for spotting violence, but the boxes are one person each
+}
+MAX = 2000                          # photos to use from one dataset (more makes training longer)
+FEWER = {"people-jinpn": 500}       # datasets to use fewer of than MAX (frames of 5 videos, so few scenes)
 OUT = Path("data")
+
+
+class Folder:
+    """Read an unpacked folder the same way as a zip"""
+
+    def __init__(self, path):
+        self.path = path
+
+    def namelist(self):
+        return [p.relative_to(self.path).as_posix() for p in self.path.rglob("*") if p.is_file()]
+
+    def read(self, name):
+        return (self.path / name).read_bytes()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        pass
 
 
 def names_in(text):
@@ -565,40 +590,45 @@ def names_in(text):
 shutil.rmtree(OUT, ignore_errors=True)
 (OUT / "annotations").mkdir(parents=True)
 coco = {split: {"images": [], "annotations": [],
-                "categories": [{"id": 1, "name": "crow"}, {"id": 2, "name": "person"}]}
+                "categories": [{"id": CROW + 1, "name": "crow"}, {"id": PERSON + 1, "name": "person"}]}
         for split in ("train", "val")}
 credits = []
-for path in map(Path, sys.argv[1:]):
-    with zipfile.ZipFile(path) as z:
+for k, path in enumerate(map(Path, sys.argv[1:])):
+    with Folder(path) if path.is_dir() else zipfile.ZipFile(path) as z:
         files = z.namelist()
         meta = next((n for n in files if n.endswith("data.yaml")), None)
-        if meta:                                        # a Roboflow zip
+        project = path.name
+        if meta:                                        # a Roboflow dataset
             text = z.read(meta).decode()
             names = names_in(text)
-            url = re.search(r"url:\s*(\S+)", text)
-            lic = re.search(r"license:\s*(.+)", text)
-            credits.append(f"{path.name}: {url[1] if url else '?'}  {lic[1].strip() if lic else '?'}")
+            found = {key: re.search(rf"{key}:\s*(.+)", text) for key in ("project", "url", "license")}
+            project = found["project"][1].strip() if found["project"] else project
+            credits.append(f"{project}: " + "  ".join(found[key][1].strip() if found[key] else "?"
+                                                     for key in ("url", "license")))
         else:                                           # a Label Studio zip (your own photos)
             names = z.read(next(n for n in files if n.endswith("classes.txt"))).decode().splitlines()
+        rename = {**CLASSES, **RENAME.get(project, {})}
+        table = [rename.get(n.strip().lower()) for n in names]   # dataset number → training number (None if unknown)
         photos = {(Path(n).parent.parent, Path(n).stem): n for n in files
                   if Path(n).parent.name == "images" and Path(n).suffix.lower() in (".jpg", ".jpeg", ".png")}
         labels = sorted(n for n in files if Path(n).parent.name == "labels" and n.endswith(".txt"))
         random.Random(0).shuffle(labels)
-        used, boxes = 0, [0, 0]
+        used, boxes, empty = 0, [0, 0], 0
         for n in labels:
-            if used == MAX:
+            if used == FEWER.get(project, MAX):
                 break
             p = Path(n)
             photo = photos.get((p.parent.parent, p.stem))
             if photo is None:
                 continue
+            lines = [line.split() for line in z.read(n).decode().splitlines() if len(line.split()) >= 5]
+            if meta and not lines:                      # skip photos with no box at all in published datasets (boxes get missed)
+                empty += 1
+                continue
             rows = []
-            for line in z.read(n).decode().splitlines():
-                v = line.split()
-                if len(v) < 5:
-                    continue
-                c = CLASSES.get(names[int(v[0])].strip().lower())  # drop boxes of unused classes (pigeons, cars…)
-                if c is None:
+            for v in lines:
+                c = table[int(v[0])]
+                if c is None:                           # drop boxes of unused classes (pigeons, cars…)
                     continue
                 v = [float(a) for a in v[1:]]
                 if len(v) > 4:                          # turn a polygon into the box round it
@@ -609,17 +639,19 @@ for path in map(Path, sys.argv[1:]):
             split = "val" if p.parent.parent.name in ("valid", "test") else "train"
             data = z.read(photo)
             w, h = Image.open(io.BytesIO(data)).size
-            name = f"{path.stem}-{used}{Path(photo).suffix.lower()}"
+            name = f"{k}-{used}{Path(photo).suffix.lower()}"   # dataset number-photo number
             (OUT / f"{split}2017").mkdir(exist_ok=True)
             (OUT / f"{split}2017" / name).write_bytes(data)
             images, anns = coco[split]["images"], coco[split]["annotations"]
-            images.append({"id": len(images) + 1, "file_name": name, "width": w, "height": h})
+            images.append({"id": len(images) + 1, "file_name": name, "width": w, "height": h, "source": project})
             for c, x, y, bw, bh in rows:                # box: from centre and size (0–1) to top left and size (dots)
                 anns.append({"id": len(anns) + 1, "image_id": len(images), "category_id": c + 1,
                              "bbox": [(x - bw / 2) * w, (y - bh / 2) * h, bw * w, bh * h],
                              "area": bw * w * bh * h, "iscrowd": 0})
             used += 1
-    print(f"{path.name}: {used} photos ({boxes[0]} crow boxes, {boxes[1]} person boxes)")
+    print(f"{project}: {used} photos ({boxes[0]} crow boxes, {boxes[1]} person boxes)" + (f", {empty} photos with no box not used" if empty else ""))
+    print("    renumbered: " + ", ".join(f"{i} '{n}' → {['crow', 'person'][c] if c is not None else 'dropped'}"
+                                   for i, (n, c) in enumerate(zip(names, table))))
 
 for split in coco:
     (OUT / "annotations" / f"{split}.json").write_text(json.dumps(coco[split]))
@@ -627,17 +659,25 @@ for split in coco:
 print(f"Made data ({len(coco['train']['images'])} for training, {len(coco['val']['images'])} for checking)")
 ```
 
-If it works, it shows the photos and boxes used from each zip (the numbers are examples).
+If it works, it shows the photos and boxes used from each dataset, and how the class numbers were renumbered.
 
 ```text
-Crow.v1i.yolov8.zip: 1630 photos (2210 crow boxes, 0 person boxes)
-Crow-counter-v2.v2i.yolov8.zip: 2000 photos (6532 crow boxes, 0 person boxes)
-Crow-Detection.v3i.yolov8.zip: 1580 photos (1214 crow boxes, 0 person boxes)
-People-Detection.v12i.yolov8.zip: 2000 photos (0 crow boxes, 5873 person boxes)
-Made data (6421 for training, 789 for checking)
+crow-d1qz0: 1630 photos (2320 crow boxes, 0 person boxes)
+    renumbered: 0 'crow' → crow
+crow-detection-xxwmt: 1000 photos (1570 crow boxes, 0 person boxes)
+    renumbered: 0 'Dakheel - v1 2023-06-28 8-30am' → crow
+crow-3punp: 1556 photos (2226 crow boxes, 0 person boxes)
+    renumbered: 0 '0' → crow, 1 'crow' → crow
+crow-a8zp8: 961 photos (1395 crow boxes, 0 person boxes), 39 photos with no box not used
+    renumbered: 0 'crow' → crow
+human-or-not-human-opsok: 2000 photos (0 crow boxes, 3973 person boxes)
+    renumbered: 0 'Human' → person
+people-jinpn: 500 photos (0 crow boxes, 2496 person boxes)
+    renumbered: 0 'Non-Violence' → person, 1 'Violence' → person
+Made data (5975 for training, 1672 for checking)
 ```
 
-If a crow dataset shows `0 crow boxes`, its class name is not `crow`. Look at `names` in the `data.yaml` inside the zip and add that name to `CLASSES`.
+A `renumbered` line shows which training class each class number and name of the dataset became. If a crow dataset shows `→ dropped`, look at that class with `boxes.py`, and if it is crows, add it to `RENAME`. The key of `RENAME` is the name at the start of the line (`project` in `data.yaml`). From a dataset with more than 2,000 photos, only the 2,000 of `MAX` are used (for those in `FEWER`, that number). Photos with no box at all in published datasets are not used (the 39 in crow-a8zp8 had crows but no boxes). Photos you boxed yourself (Label Studio) are used even with no box.
 
 | File made | When, and what it is |
 | --- | --- |
@@ -646,7 +686,106 @@ If a crow dataset shows `0 crow boxes`, its class name is not `crow`. Look at `n
 | `data/annotations/train.json`, `val.json` | The boxes in each photo (x and y of the top left, width, height, in dots) and the class names |
 | `data/credits.txt` | Links and licences of the datasets used. For a product, put this in the user manual |
 
-3. Make the `crow_exp.py` below (the training settings) in `~/dev/crow-model`
+3. Look for missing boxes. Some of the published photos have people in them with no box (people caught in crow photos, or people photos where only some of the people have boxes). Learning from them as they are teaches it that those people are not people, so find them with a model already trained on COCO (`yolox_nano.pth`, which knows people) and take them out of training. Make the `check_labels.py` below in `~/dev/crow-model` and type this
+
+```bash
+curl -LO https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.pth
+python3 check_labels.py
+```
+
+```python
+# check_labels.py  ― usage: python3 check_labels.py (after make_data.py; takes photos with an unboxed person out of training)
+import json
+from pathlib import Path
+
+import cv2
+import numpy as np
+import torch
+from yolox.data.data_augment import ValTransform
+from yolox.exp import get_exp
+from yolox.utils import postprocess
+
+SCORE = 0.7                         # how sure the COCO model is that it is a person; above this with no box, the photo goes
+SIZE = 416                          # the photo size yolox_nano.pth learnt on
+D = Path("data")
+
+model = get_exp(None, "yolox-nano").get_model().eval()   # the model learnt on COCO's 80 kinds (0 is person)
+model.load_state_dict(torch.load("yolox_nano.pth", map_location="cpu")["model"])
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model.to(device)
+prep = ValTransform(legacy=False)
+
+
+def iou(a, b):                      # overlap of two boxes given by top-left and bottom-right points
+    w = min(a[2], b[2]) - max(a[0], b[0])
+    h = min(a[3], b[3]) - max(a[1], b[1])
+    inter = max(w, 0) * max(h, 0)
+    return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter + 1e-9)
+
+
+skipped = []
+for split, folder in (("train", "train2017"), ("val", "val2017")):
+    path = D / "annotations" / f"{split}.json"
+    data = json.loads(path.read_text())
+    boxes = {i["id"]: [] for i in data["images"]}
+    for a in data["annotations"]:
+        x, y, w, h = a["bbox"]
+        boxes[a["image_id"]].append((x, y, x + w, y + h))
+    bad = set()
+    for start in range(0, len(data["images"]), 32):            # look at 32 photos at a time
+        batch = data["images"][start:start + 32]
+        photos = [cv2.imread(str(D / folder / i["file_name"])) for i in batch]
+        x = torch.from_numpy(np.stack([prep(p, None, (SIZE, SIZE))[0] for p in photos])).float().to(device)
+        with torch.no_grad():
+            found = postprocess(model(x), 80, SCORE, 0.45)
+        for image, photo, f in zip(batch, photos, found):
+            if f is None:
+                continue
+            r = min(SIZE / photo.shape[0], SIZE / photo.shape[1])  # how much it was shrunk to 416
+            for v in f.cpu().numpy():
+                person = [t / r for t in v[:4]]
+                if int(v[6]) == 0 and all(iou(person, b) < 0.3 for b in boxes[image["id"]]):
+                    bad.add(image["id"])
+                    skipped.append(f"{image['file_name']}\t{image.get('source', '?')}\t{v[4] * v[5]:.2f}")
+                    break
+    data["images"] = [i for i in data["images"] if i["id"] not in bad]
+    data["annotations"] = [a for a in data["annotations"] if a["image_id"] not in bad]
+    path.write_text(json.dumps(data))
+    print(f"{split}: took out {len(bad)} photos with an unboxed person ({len(data['images'])} left)")
+
+(D / "skipped.txt").write_text("\n".join(skipped) + "\n")
+count = {}
+for line in skipped:
+    count[line.split("\t")[1]] = count.get(line.split("\t")[1], 0) + 1
+for name, n in count.items():
+    print(f"    {name}: {n}")
+```
+
+If it works, it shows how many photos it took out, for each dataset (about 30 seconds on an RTX 5060).
+
+```text
+train: took out 41 photos with an unboxed person (5934 left)
+val: took out 27 photos with an unboxed person (1645 left)
+    crow-d1qz0: 9
+    crow-detection-xxwmt: 5
+    crow-a8zp8: 4
+    human-or-not-human-opsok: 49
+    people-jinpn: 1
+```
+
+There are many from `human-or-not-human-opsok` because some of its photos have boxes on only some of the people. The names of the photos taken out are in `data/skipped.txt`, so open a few, like `xdg-open data/train2017/0-1285.jpg`, and see whether there is a person with no box. People in costumes or pictures go too, but there are few of them, so it does not matter. When you run `make_data.py` again, run this again too (`data` is made afresh).
+
+| File made | When and what |
+| --- | --- |
+| `yolox_nano.pth` | After `curl`. A model Megvii trained on COCO (photos of 80 kinds of thing). Training in step 5 starts from it too |
+| `data/skipped.txt` | The name, dataset and person score of each photo taken out (one per line) |
+
+| What you see | Cause and fix |
+| --- | --- |
+| `No module named 'yolox'` | You are not in the environment with the training tools. Type `source .venv/bin/activate` first |
+| `No such file or directory: 'yolox_nano.pth'` | You did not type `curl`, or typed it in another folder. `cd ~/dev/crow-model` and start from `curl` |
+
+4. Make the `crow_exp.py` below (the training settings) in `~/dev/crow-model`
 
 ```python
 # crow_exp.py  ― YOLOX training settings (the smallest YOLOX-Nano, learning on 192×192 photos)
@@ -685,25 +824,24 @@ class Exp(BaseExp):
 
 The 192 in `input_size` is the size of the picture the AI camera looks at (192×192).
 
-4. Train
+5. Train
 
 ```bash
-curl -LO https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.pth
 python3 -m yolox.tools.train -f crow_exp.py -d 1 -b 32 --fp16 -c yolox_nano.pth
 ```
 
-`yolox_nano.pth` is a model Megvii trained on photos of 80 kinds of things (COCO). Starting from it, the model learns quickly. On an RTX 5060 (laptop), 3,600 photos took about 20 minutes. More photos take longer.
+It starts from the `yolox_nano.pth` downloaded in step 3 (a model trained on COCO), so it learns quickly. On an RTX 5060 (laptop), 5,900 photos took about 27 minutes. More photos take longer.
 
 Lines like these appear on screen (a part; the numbers are examples).
 
 ```text
-2026-12-13 22:09:00 | WARNING  | yolox.utils.checkpoint:24 - Shape of head.cls_preds.0.weight in checkpoint is torch.Size([80, 64, 1, 1]), while shape of head.cls_preds.0.weight in model is torch.Size([2, 64, 1, 1]).
-2026-12-13 22:18:24 | INFO     | yolox.core.trainer:270 - epoch: 47/100, iter: 30/114, gpu mem: 511Mb, mem: 5.9Gb, iter_time: 0.080s, data_time: 0.001s, total_loss: 5.8, iou_loss: 2.7, l1_loss: 0.0, conf_loss: 2.4, cls_loss: 0.7, lr: 2.507e-03, size: 160, ETA: 0:10:18
+2026-12-26 06:40:45 | WARNING  | yolox.utils.checkpoint:24 - Shape of head.cls_preds.0.weight in checkpoint is torch.Size([80, 64, 1, 1]), while shape of head.cls_preds.0.weight in model is torch.Size([2, 64, 1, 1]).
+2026-12-26 06:54:11 | INFO     | yolox.core.trainer:270 - epoch: 47/100, iter: 30/186, gpu mem: 511Mb, mem: 7.1Gb, iter_time: 0.078s, data_time: 0.001s, total_loss: 3.5, iou_loss: 1.9, l1_loss: 0.0, conf_loss: 1.1, cls_loss: 0.5, lr: 2.517e-03, size: 128, ETA: 0:14:56
 per class AP:
 | class   | AP     | class   | AP     |
 |:--------|:-------|:--------|:-------|
-| crow    | 10.122 | person  | 14.192 |
-2026-12-13 22:27:13 | INFO     | yolox.core.trainer:200 - Training of experiment is done and the best AP is 12.48
+| crow    | 66.790 | person  | 26.642 |
+2026-12-26 07:07:50 | INFO     | yolox.core.trainer:200 - Training of experiment is done and the best AP is 46.72
 ```
 
 | What appears | Meaning |
@@ -724,7 +862,7 @@ per class AP:
 | `YOLOX_outputs/crow/best_ckpt.pth` | The model from the point in training where it scored best on the checking photos |
 | `YOLOX_outputs/crow/train_log.txt` | The same record as shown on screen |
 
-5. Make the `export.py` below and type `python3 export.py`. It fits the input to the AI camera's photos (RGB in 0–1) and the output to what the AI camera firmware reads (1 × 6 × 756, the same as YOLOv8), and turns the numbers into integers (int8)
+6. Make the `export.py` below and type `python3 export.py`. It fits the input to the AI camera's photos (RGB in 0–1) and the output to what the AI camera firmware reads (1 × 6 × 756, the same as YOLOv8), and turns the numbers into integers (int8)
 
 ```python
 # export.py  ― usage: python3 export.py (after training; makes an int8 TFLite that runs on the AI camera)
@@ -802,7 +940,7 @@ print("Made crow_tflite/crow_full_integer_quant.tflite")
 
 It takes about a minute. Lines such as a `DeprecationWarning` (a note that an old way of exporting is used) appear along the way; if it ends with `Made crow_tflite/crow_full_integer_quant.tflite`, it worked.
 
-6. Make the `check.py` below and type `python3 check.py`. It counts the crows in the checking photos, read the way the AI camera reads them, and compares with the model before turning it into integers
+7. Make the `check.py` below and type `python3 check.py`. It counts the crows in the checking photos, read the way the AI camera reads them, and compares with the model before turning it into integers
 
 ```python
 # check.py  ― usage: python3 check.py (counts crows in the checking photos, read the way the AI camera reads)
@@ -875,9 +1013,9 @@ for name, (hit, wrong) in count.items():
 If it works, it shows something like this (the numbers are examples).
 
 ```text
-376 checking photos, 392 crows
-Decimal model (crow.onnx): found 40, wrong 11
-AI camera form (int8): found 42, wrong 13
+1645 checking photos, 1687 crows
+Decimal model (crow.onnx): found 1386, wrong 84
+AI camera form (int8): found 1362, wrong 103
 ```
 
 | Numbers shown | What to do |
@@ -885,7 +1023,7 @@ AI camera form (int8): found 42, wrong 13
 | The AI camera form finds 90% or more of what the decimal model finds | Turning it into integers did not break it. Go on |
 | The AI camera form finds far fewer than the decimal model | It broke when turned into integers. Check that `crow_exp.py` has `self.act = "relu"`, and train again |
 
-7. Turn it into a form that runs on the AI camera's NPU
+8. Turn it into a form that runs on the AI camera's NPU
 
 ```bash
 curl -LO https://files.seeedstudio.com/sscma/configs/vela_config.ini
@@ -906,7 +1044,7 @@ NPU operators = 203 (100.0%)
 | `crow_tflite/crow_full_integer_quant.tflite` | After `export.py`. The model made smaller by turning its numbers into integers (int8) |
 | `vela/crow_full_integer_quant_vela.tflite` | After `vela`. The form that runs on the AI camera's NPU (Ethos-U55). This is what you send to the AI camera |
 
-8. Connect to the AI camera on the SenseCraft AI page and press **Upload Custom AI Model**. Enter a name, the file (`vela/crow_full_integer_quant_vela.tflite`) and the classes (`0: crow`, `1: person`) and send it. Show the camera a crow photo: if a `crow` box appears, it worked
+9. Connect to the AI camera on the SenseCraft AI page and press **Upload Custom AI Model**. Enter a name, the file (`vela/crow_full_integer_quant_vela.tflite`) and the classes (`0: crow`, `1: person`) and send it. Show the camera a crow photo: if a `crow` box appears, it worked
 
 The published photos differ from the AI camera's photos in distance, brightness and look. Whether they are enough is measured in the next section, "Checking distance and darkness".
 
@@ -1054,7 +1192,7 @@ Point it where crows come on the balcony and run it: photos pile up every 2 seco
 
 1. Draw boxes. Open [Label Studio](https://labelstud.io/) with `uvx --python 3.11 label-studio start` (uv installs it in a separate environment and runs it; a page opens in the browser), make an Object Detection project and set the labels to `crow` and `person`. Import the photos and draw a box round each crow and person. Draw no box round the things it got wrong
 2. Choose **YOLO** under **Export**, download it and put the zip as it is into `~/dev/crow-model/datasets`
-3. Start again from step 2 of "Training and putting it in the AI camera" (`python3 make_data.py datasets/*.zip`). Your own photos go into training together with the published ones
+3. Start again from step 2 of "Training and putting it in the AI camera" (`python3 make_data.py datasets/*`). Your own photos go into training together with the published ones
 
 ### Fitting it to the pan-tilt head
 
