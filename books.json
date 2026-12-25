@@ -116,6 +116,42 @@
     "math": true
   },
   {
+    "id": "measure",
+    "icon": "📏",
+    "group": "データ",
+    "langs": [
+      "ja",
+      "en"
+    ],
+    "title": {
+      "ja": "測度論の教科書",
+      "en": "Measure Theory Textbook"
+    },
+    "desc": {
+      "ja": "数学科のレベルで、定義・定理・証明の順に。σ加法族と測度、カラテオドリの拡張定理とルベーグ測度から、ルベーグ積分・収束定理・フビニの定理・Lᵖ 空間・ラドン・ニコディムの定理まで。確率論の土台。",
+      "en": "At the level of a mathematics degree, in the order definition, theorem, proof. From σ-algebras and measures, Carathéodory's extension theorem and Lebesgue measure to the Lebesgue integral, the convergence theorems, Fubini's theorem, Lᵖ spaces and the Radon–Nikodym theorem. The foundation of probability theory."
+    },
+    "math": true
+  },
+  {
+    "id": "prob",
+    "icon": "🎲",
+    "group": "データ",
+    "langs": [
+      "ja",
+      "en"
+    ],
+    "title": {
+      "ja": "確率論の教科書",
+      "en": "Probability Theory Textbook"
+    },
+    "desc": {
+      "ja": "数学科のレベルで、測度論の上に。確率空間・独立性・期待値から、大数の法則・特性関数・中心極限定理、条件付き期待値とマルチンゲールまで。",
+      "en": "At the level of a mathematics degree, built on measure theory. From probability spaces, independence and expectation to the laws of large numbers, characteristic functions, the central limit theorem, conditional expectation and martingales."
+    },
+    "math": true
+  },
+  {
     "id": "ml",
     "icon": "🤖",
     "group": "データ",

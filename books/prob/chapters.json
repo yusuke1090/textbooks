@@ -1,0 +1,12 @@
+[
+  {"part": {"ja": "第1部 確率空間と確率変数", "en": "Part 1: Probability spaces and random variables"}, "file": "01-space.md", "title": {"ja": "1. 確率空間", "en": "1. Probability spaces"}},
+  {"part": {"ja": "第1部 確率空間と確率変数", "en": "Part 1: Probability spaces and random variables"}, "file": "02-distribution.md", "title": {"ja": "2. 確率変数と分布", "en": "2. Random variables and distributions"}},
+  {"part": {"ja": "第1部 確率空間と確率変数", "en": "Part 1: Probability spaces and random variables"}, "file": "03-expectation.md", "title": {"ja": "3. 期待値", "en": "3. Expectation"}},
+  {"part": {"ja": "第1部 確率空間と確率変数", "en": "Part 1: Probability spaces and random variables"}, "file": "04-independence.md", "title": {"ja": "4. 独立性", "en": "4. Independence"}},
+  {"part": {"ja": "第2部 極限定理", "en": "Part 2: Limit theorems"}, "file": "05-convergence.md", "title": {"ja": "5. 確率変数の収束", "en": "5. Convergence of random variables"}},
+  {"part": {"ja": "第2部 極限定理", "en": "Part 2: Limit theorems"}, "file": "06-lln.md", "title": {"ja": "6. 大数の法則", "en": "6. Laws of large numbers"}},
+  {"part": {"ja": "第2部 極限定理", "en": "Part 2: Limit theorems"}, "file": "07-characteristic.md", "title": {"ja": "7. 特性関数", "en": "7. Characteristic functions"}},
+  {"part": {"ja": "第2部 極限定理", "en": "Part 2: Limit theorems"}, "file": "08-clt.md", "title": {"ja": "8. 中心極限定理", "en": "8. The central limit theorem"}},
+  {"part": {"ja": "第3部 条件付き期待値とマルチンゲール", "en": "Part 3: Conditional expectation and martingales"}, "file": "09-conditional.md", "title": {"ja": "9. 条件付き期待値", "en": "9. Conditional expectation"}},
+  {"part": {"ja": "第3部 条件付き期待値とマルチンゲール", "en": "Part 3: Conditional expectation and martingales"}, "file": "10-martingale.md", "title": {"ja": "10. マルチンゲール", "en": "10. Martingales"}}
+]

@@ -1,0 +1,12 @@
+[
+  {"part": {"ja": "第1部 測度", "en": "Part 1: Measures"}, "file": "01-sigma.md", "title": {"ja": "1. 集合族とσ加法族", "en": "1. Families of sets and σ-algebras"}},
+  {"part": {"ja": "第1部 測度", "en": "Part 1: Measures"}, "file": "02-measure.md", "title": {"ja": "2. 測度", "en": "2. Measures"}},
+  {"part": {"ja": "第1部 測度", "en": "Part 1: Measures"}, "file": "03-caratheodory.md", "title": {"ja": "3. 外測度とカラテオドリの拡張定理", "en": "3. Outer measures and Carathéodory's extension theorem"}},
+  {"part": {"ja": "第1部 測度", "en": "Part 1: Measures"}, "file": "04-lebesgue.md", "title": {"ja": "4. ルベーグ測度", "en": "4. Lebesgue measure"}},
+  {"part": {"ja": "第2部 積分", "en": "Part 2: Integration"}, "file": "05-measurable.md", "title": {"ja": "5. 可測関数", "en": "5. Measurable functions"}},
+  {"part": {"ja": "第2部 積分", "en": "Part 2: Integration"}, "file": "06-integral.md", "title": {"ja": "6. ルベーグ積分と単調収束定理", "en": "6. The Lebesgue integral and the monotone convergence theorem"}},
+  {"part": {"ja": "第2部 積分", "en": "Part 2: Integration"}, "file": "07-convergence.md", "title": {"ja": "7. ファトゥの補題と優収束定理", "en": "7. Fatou's lemma and the dominated convergence theorem"}},
+  {"part": {"ja": "第2部 積分", "en": "Part 2: Integration"}, "file": "08-fubini.md", "title": {"ja": "8. 直積測度とフビニの定理", "en": "8. Product measures and Fubini's theorem"}},
+  {"part": {"ja": "第3部 関数空間と測度の微分", "en": "Part 3: Function spaces and differentiation of measures"}, "file": "09-lp.md", "title": {"ja": "9. Lᵖ 空間", "en": "9. Lᵖ spaces"}},
+  {"part": {"ja": "第3部 関数空間と測度の微分", "en": "Part 3: Function spaces and differentiation of measures"}, "file": "10-radon-nikodym.md", "title": {"ja": "10. 符号付き測度とラドン・ニコディムの定理", "en": "10. Signed measures and the Radon–Nikodym theorem"}}
+]
