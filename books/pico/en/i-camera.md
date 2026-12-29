@@ -377,7 +377,9 @@ The kit has 4 things in it.
 | Ribbon cable (blue at both ends) | Joins the camera to the blue board | Yes |
 | Small board in a round case (XIAO ESP32C3) | A small microcontroller with Wi-Fi. It plugs into the socket on the blue board's back to receive what was found | No. The Pico receives the results, and the wires to the Pico go into the socket on the back |
 
-1. Connect the camera with the ribbon cable (with the USB-C unplugged). On the AI camera board's socket (the end opposite the USB-C), lift the black latch, push the ribbon all the way in with its blue side up, and close the latch. On the camera board's socket (on the edge of its back), pull the black bar out 1–2 mm by both ends, push the ribbon all the way in with its blue side facing away from the board, and push the bar back. On both, the metal lines face the board. If a light tug does not pull it out, it is in
+![Video: connecting the camera to the AI camera board with the ribbon cable](videos/en/camera-ribbon.mp4)
+
+1. Connect the camera with the ribbon cable (with the USB-C unplugged). On the AI camera board's socket (the end opposite the USB-C), lift the black latch, push the ribbon all the way in with its blue side up, and close the latch. On the camera board's socket (on the edge of its back), pull the black bar out 1–2 mm by both ends, push the ribbon all the way in with its blue side facing away from the board, and push the bar back. On both, the metal lines face the board. The blue part stiffens the end of the ribbon, so do not peel it off. If a light tug does not pull it out, it is in
 2. The black XIAO sockets on the back of the board (female, 2 rows of 7) are already fitted, so no soldering is needed. Use the printing on the board to find **D4 (SDA), D5 (SCL), GND and 5V** (5V is at the end of a row, next to GND)
 3. Connect it to the PC with USB-C and open [SenseCraft AI](https://sensecraft.seeed.cc/ai/) in Chrome. Choose **Grove Vision AI V2**, press **Connect** and choose the port that appears
 4. Choose a ready-made model (such as **Person Detection**, which finds people) and send it. Wait 1–2 minutes without closing the page

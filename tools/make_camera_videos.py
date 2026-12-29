@@ -7,13 +7,15 @@
 - servo-wiring   首振り（サーボ2つ）と 5V の配線と、A でサーボが回るまで
 - pump-wiring    水（12V のポンプと電磁弁・MOSFET モジュール2つ）の配線と、f で水を出すまで
 - sd-wiring      microSD の差し込み口と 5V を測る抵抗2本の配線と、つなぐたびに確かめるところ
+- camera-ribbon  AI カメラの基板とカメラを、帯の線（両端が青）でつなぐところ
 
 ブレッドボードは make_breadboard_figures.py と同じ（ピコは USB を右にして 11〜30列）。
 """
+import math
 import sys
 
 from make_camera_figures import aim_layout, path_d, sd_layout
-from video import Steps, clamp, frame, group, draw_path, render, text
+from video import SUB, Steps, clamp, frame, group, draw_path, render, text
 
 
 def monitor(lines, x=470, y=66, w=316):
@@ -233,7 +235,178 @@ def sd_wiring():
     return f, st.duration
 
 
-VIDEOS = {"servo-wiring": servo_wiring, "pump-wiring": pump_wiring, "sd-wiring": sd_wiring}
+# ---------------------------------------------------------------- カメラの帯の線
+CY = 130                                 # 上から見た図の、帯の中心の高さ
+BLUE, GREEN, FILM, STIFF, GOLD = "#2c4fb8", "#1f7a4d", "#eef1f4", "#3d7fd9", "#d4a017"
+
+
+def ribbon_top(x0, x1, dy=0.0):
+    """上から見た帯。両端の青い板が上（金属の線は下で見えない）"""
+    y0, y1 = CY - 32 + dy, CY + 32 + dy
+    b = [f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{x1 - x0:.1f}" height="64" fill="{FILM}" stroke="#b8c0ca"/>']
+    for k in range(1, 8):
+        y = y0 + 8 * k
+        b.append(f'<line x1="{x0 + 30:.1f}" y1="{y:.1f}" x2="{x1 - 30:.1f}" y2="{y:.1f}" stroke="#d5dae0"/>')
+    b += [f'<rect x="{x0:.1f}" y="{y0:.1f}" width="30" height="64" fill="{STIFF}"/>',
+          f'<rect x="{x1 - 30:.1f}" y="{y0:.1f}" width="30" height="64" fill="{STIFF}"/>']
+    return b
+
+
+def camera_top(face, s=1.0):
+    """上から見たカメラ。face は "front"（レンズ）か "back"（口）。s は裏返す途中の横の縮み"""
+    b = [f'<rect x="70" y="{CY - 58}" width="120" height="116" rx="4" fill="{GREEN}"/>']
+    for x, y in ((80, CY - 48), (180, CY - 48), (80, CY + 48), (180, CY + 48)):
+        b.append(f'<circle cx="{x}" cy="{y}" r="4.5" fill="#e9efe9"/>')
+    if face == "front":
+        b += [f'<rect x="106" y="{CY - 24}" width="48" height="48" rx="4" fill="#2b2f36"/>',
+              f'<circle cx="130" cy="{CY}" r="18" fill="#4a5059"/>', f'<circle cx="130" cy="{CY}" r="9" fill="#14171b"/>']
+    else:
+        for x, y, w, h in ((92, CY - 30, 20, 12), (120, CY - 34, 14, 22), (92, CY + 14, 30, 10), (130, CY + 6, 12, 26)):
+            b.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#2b2f36"/>')
+    return group(b, extra=f" translate(130 0) scale({max(s, 0.001):.3f} 1) translate(-130 0)")
+
+
+def camera_bar(dx):
+    """カメラの口の黒い棒（引き出すと右へ動く）。両端のつまむ所も"""
+    x = 190 + dx
+    return [f'<rect x="166" y="{CY - 40}" width="24" height="80" fill="#f1f1ee" stroke="#9aa1ab"/>',
+            f'<rect x="{x:.1f}" y="{CY - 42}" width="6" height="84" fill="#1e2228"/>',
+            f'<rect x="{x:.1f}" y="{CY - 48}" width="9" height="8" rx="1.5" fill="#1e2228"/>',
+            f'<rect x="{x:.1f}" y="{CY + 40}" width="9" height="8" rx="1.5" fill="#1e2228"/>']
+
+
+def board_top(latch):
+    """上から見た AI カメラの基板（表）。latch はつめの角度（0 で倒れている・90 で起きている）"""
+    b = [f'<rect x="520" y="{CY - 49}" width="180" height="98" rx="5" fill="{BLUE}"/>']
+    for k in range(7):
+        x = 588 + 16 * k
+        b += [f'<circle cx="{x}" cy="{CY - 40}" r="3.5" fill="{GOLD}"/>', f'<circle cx="{x}" cy="{CY + 40}" r="3.5" fill="{GOLD}"/>']
+    for x, y, w, h in ((600, CY - 22, 34, 34), (646, CY - 18, 20, 14), (646, CY + 8, 16, 16), (574, CY + 10, 14, 10)):
+        b.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#1e2228"/>')
+    b += [f'<rect x="692" y="{CY - 17}" width="20" height="34" rx="3" fill="#c0c6ce" stroke="#8a929c"/>',
+          f'<rect x="524" y="{CY - 40}" width="30" height="80" fill="#f1f1ee" stroke="#9aa1ab"/>']
+    w = max(26 * math.cos(math.radians(latch)), 3)
+    b.append(f'<rect x="{552 - w:.1f}" y="{CY - 38}" width="{w:.1f}" height="76" fill="#1e2228"/>')
+    return b
+
+
+def side_ribbon(e, left, y, big=1.0):
+    """横から見た帯。e は端の x。left なら帯は左から来る。青い板は上、金属の線は下"""
+    t, sw, cw = 3 * big, 4 * big, 2 * big
+    ls, lc = 50 * big, 30 * big
+    if left:
+        x0, s0, c0 = 160, e - ls, e - lc
+    else:
+        x0, s0, c0 = e, e, e
+    x1 = e if left else 640
+    b = [f'<rect x="{x0:.1f}" y="{y:.1f}" width="{x1 - x0:.1f}" height="{t:.1f}" fill="{FILM}" stroke="#9aa1ab" stroke-width=".6"/>',
+         f'<rect x="{s0:.1f}" y="{y - sw:.1f}" width="{ls:.1f}" height="{sw:.1f}" fill="{STIFF}"/>',
+         f'<rect x="{c0:.1f}" y="{y + t:.1f}" width="{lc:.1f}" height="{cw:.1f}" fill="{GOLD}"/>']
+    return b
+
+
+def board_side(latch, e):
+    """横から見た AI カメラの基板の口。帯は左から入る。つめは右の端を軸に起きる"""
+    b = [f'<rect x="510" y="350" width="130" height="12" rx="2" fill="{BLUE}"/>',
+         '<rect x="520" y="324" width="90" height="26" fill="#f1f1ee" opacity=".75"/>']
+    b += side_ribbon(e, True, 335, big=1.6)
+    b += ['<rect x="520" y="324" width="90" height="26" fill="none" stroke="#9aa1ab"/>',
+          f'<rect x="550" y="318" width="60" height="6" fill="#1e2228" transform="rotate({latch:.1f} 610 321)"/>',
+          text(540, 302, "黒いつめ", 13, "end", 700), text(575, 384, "基板", 12, "middle", 400, SUB)]
+    return b
+
+
+def camera_side(dx, e):
+    """横から見たカメラの口（レンズは下）。帯は右から入る。黒い棒は右へ引き出す"""
+    b = [f'<rect x="180" y="350" width="290" height="12" rx="2" fill="{GREEN}"/>',
+         '<rect x="300" y="362" width="50" height="20" fill="#2b2f36"/>',
+         text(325, 394, "レンズ（下）", 11, "middle", 400, SUB),
+         '<rect x="380" y="326" width="80" height="24" fill="#f1f1ee" opacity=".75"/>']
+    b += side_ribbon(e, False, 335, big=1.6)
+    b += ['<rect x="380" y="326" width="80" height="24" fill="none" stroke="#9aa1ab"/>',
+          f'<rect x="{460 + dx:.1f}" y="322" width="9" height="26" fill="#1e2228"/>',
+          text(250, 340, "黒い棒", 13, "end", 700),
+          f'<path d="M256 336 L{452 + dx:.1f} 332" stroke="{SUB}" stroke-width="1" fill="none"/>']
+    return b
+
+
+def camera_ribbon():
+    st = Steps([("カメラと AI カメラの基板を、帯の線でつなぐ", 3),
+                ("① USB-C を抜いておく", 3),
+                ("② カメラを裏返し、2つの口を上に向けて並べる", 3.5),
+                ("③ 帯は両端とも、青い面を上にする（金属の線の面が下）", 5),
+                ("④ 基板の口: 黒いつめを上に起こす", 3.5),
+                ("⑤ 帯をまっすぐ奥まで差し、つめを倒す", 5),
+                ("⑥ カメラの口: 黒い棒の両端をつまんで、1〜2mm 引き出す", 4),
+                ("⑦ 帯を奥まで差し、棒を押し戻す", 5),
+                ("⑧ 帯を軽く引いて、抜けなければよい", 4.5)])
+
+    def f(t):
+        i = st.index(t)
+        b = []
+        # カメラ: ②で裏返す
+        q = st.p(t, 2, 1.2) if i >= 2 else 0.0
+        b += camera_top("front" if q < 0.5 else "back", abs(math.cos(math.pi * q)))
+        # 帯の端の場所: ⑤で右を、⑦で左を差す
+        right = 500 + 46 * (st.p(t, 5, 1.0) if i >= 5 else 0.0)
+        left = 214 - 42 * (st.p(t, 7, 1.0) if i >= 7 else 0.0)
+        tug = 3 * math.sin(math.pi * clamp((st.local(t, 8) - 0.6) / 0.8)) if i == 8 else 0.0
+        if i >= 3:
+            qa = st.p(t, 3, 0.8)
+            b += group(ribbon_top(left - tug, right + tug), dy=-20 * (1 - qa), opacity=qa)
+        # カメラの棒: ⑥で引き出し、⑦で押し戻す
+        bar = 8 * (st.p(t, 6, 0.8, 0.4) if i >= 6 else 0.0) * (1 - (st.p(t, 7, 0.6, 1.6) if i >= 7 else 0.0))
+        if q >= 0.5:
+            b += camera_bar(bar)
+        # 基板のつめ: ④で起こし、⑤で倒す
+        latch = 90 * (st.p(t, 4, 0.8) if i >= 4 else 0.0) * (1 - (st.p(t, 5, 0.6, 1.8) if i >= 5 else 0.0))
+        b += board_top(latch)
+        # USB-C の線: ①で抜く
+        u = st.p(t, 1, 0.9) if i >= 1 else 0.0
+        b += group([f'<rect x="712" y="{CY - 19}" width="48" height="38" rx="5" fill="#3a3f47"/>',
+                    f'<rect x="760" y="{CY - 5}" width="60" height="10" fill="#3a3f47"/>'], dx=60 * u, opacity=1 - u)
+        b += [text(130, 214, "カメラ（裏・口）" if q >= 0.5 else "カメラ（表・レンズ）", 13, "middle", 700),
+              text(610, 214, "AI カメラの基板（表）", 13, "middle", 700)]
+        if i < 3:
+            b.append(text(718, CY + 34, "USB-C", 11, "start", 400, SUB))
+        # 今さわる口を、だいだいの枠で示す
+        box = {4: (514, 562), 5: (514, 562), 6: (158, 210), 7: (158, 210)}.get(i)
+        if box:
+            b.append(f'<rect x="{box[0]}" y="{CY - 54}" width="{box[1] - box[0]}" height="108" rx="8" fill="none" '
+                     f'stroke="#f08c00" stroke-width="3" stroke-dasharray="6 4"/>')
+        if i == 8:
+            o = clamp((st.local(t, 8) - 1.6) / 0.4)
+            for x in (178, 540):
+                b += group([f'<circle cx="{x}" cy="{CY - 66}" r="11" fill="#2f9e44"/>',
+                            f'<path d="M{x - 5} {CY - 66} l4 4 l7 -8" stroke="#ffffff" stroke-width="2.5" fill="none"/>'], opacity=o)
+        # 下の窓: 横から見た図
+        if i >= 3:
+            z = [f'<rect x="150" y="238" width="500" height="160" rx="10" fill="#f6f7f9" stroke="#d5dae0"/>']
+            if i == 3:
+                z.append(text(166, 260, "帯の端（横から）", 13, "start", 700))
+                z += side_ribbon(400, True, 318, big=2.6)
+                z += [text(420, 304, "青い面 → 上", 14, "start", 700, STIFF),
+                      text(420, 336, "金属の線 → 下", 14, "start", 700, "#a07a00"),
+                      text(420, 354, "基板の側に向ける", 12, "start", 400, SUB),
+                      text(166, 372, "両端とも同じ向き。ねじらずにまっすぐ", 13, "start", 400, SUB),
+                      text(166, 390, "青い所はシールではない。はがさない", 13, "start", 700, "#c92a2a")]
+            elif i in (4, 5):
+                z.append(text(166, 260, "AI カメラの基板の口（横から）", 13, "start", 700))
+                z += board_side(latch, 480 + 120 * (st.p(t, 5, 1.0) if i >= 5 else 0.0))
+            elif i in (6, 7):
+                z.append(text(166, 260, "カメラの口（横から）", 13, "start", 700))
+                z += camera_side(bar, 500 - 104 * (st.p(t, 7, 1.0) if i >= 7 else 0.0))
+            else:
+                z += [text(400, 300, "どちらの口も", 15, "middle", 700),
+                      text(400, 328, "青い面が外、金属の線が基板の側", 15, "middle", 700),
+                      text(400, 360, "斜めに入っていたら、つめや棒を戻して差し直す", 13, "middle", 400, SUB)]
+            b += group(z, opacity=st.p(t, 3, 0.5, 0.6) if i == 3 else 1.0)
+        return frame(b, st.caption(t))
+    return f, st.duration
+
+
+VIDEOS = {"servo-wiring": servo_wiring, "pump-wiring": pump_wiring, "sd-wiring": sd_wiring,
+          "camera-ribbon": camera_ribbon}
 
 
 def still(out, name, times):
