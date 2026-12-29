@@ -381,11 +381,24 @@ The kit has 4 things in it.
 
 1. Connect the camera with the ribbon cable (with the USB-C unplugged). On the AI camera board's socket (the end opposite the USB-C), lift the black latch, push the ribbon all the way in with its blue side up, and close the latch. On the camera board's socket (on the edge of its back), pull the black bar out 1–2 mm by both ends, push the ribbon all the way in with its blue side facing away from the board, and push the bar back. On both, the metal lines face the board. The blue part stiffens the end of the ribbon, so do not peel it off. If a light tug does not pull it out, it is in
 2. The black XIAO sockets on the back of the board (female, 2 rows of 7) are already fitted, so no soldering is needed. Use the printing on the board to find **D4 (SDA), D5 (SCL), GND and 5V** (5V is at the end of a row, next to GND)
-3. Connect it to the PC with USB-C and open [SenseCraft AI](https://sensecraft.seeed.cc/ai/) in Chrome. Choose **Grove Vision AI V2**, press **Connect** and choose the port that appears
-4. Choose a ready-made model (such as **Person Detection**, which finds people) and send it. Wait 1–2 minutes without closing the page
-5. If the camera's picture appears on the right and a box appears around you, it worked
+3. Connect it to the PC with USB-C and open SenseCraft AI's [Grove Vision AI V2 workspace](https://sensecraft.seeed.cc/ai/device/local/36) in Chrome. Press **Connect** at the top left, choose **USB Single Serial (ttyACM0)** in the small window that appears, and press **Connect** (on Ubuntu, install the udev rule below first)
+4. Press **Select Model…** and choose a ready-made model (**Face Detection**, which finds faces, or **Person Detection**, which finds people). Wait 1–2 minutes without closing the page, until the flashing reaches 100%
+5. If the camera's picture appears in the preview and a box appears around you (with Face Detection, a label like `face: 86`), it worked. The device log at the bottom right also shows lines like `boxes:[[118,159,132,138,86,0]]`: the box's centre x and y, width, height, score and class number
+
+The preview sometimes turns red, goes grey at the bottom, or stops. This is the page dropping parts of the pictures, not the camera or the ribbon cable (300 pictures received directly on the PC had none broken). The Pico receives only the boxes, not the pictures, so it does not affect the repeller.
 
 Do not use the Grove 4-wire socket. Its SDA and SCL work at 5 V, and connecting them to Pico pins can damage the Pico. The SDA and SCL on the XIAO holes are 3.3 V.
+
+On Ubuntu, make the AI camera usable without sudo too. A line for the AI camera has been added to the udev rule from Step 3 of Chapter 2, so install it again. Without it, the port cannot be opened even when you choose it under **Connect**.
+
+```bash
+cd ~/apps/pico-studio
+git pull
+sudo cp 70-pico-studio.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+```
+
+After installing it, unplug the USB-C once and plug it back in.
 
 ### Getting crow photos ready
 
