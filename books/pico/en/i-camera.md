@@ -33,7 +33,7 @@ If you split it into hardware (circuit and body) and software (AI and programs),
 
 | Who | What they make | What they buy |
 | --- | --- | --- |
-| [role:hw] | The pan-tilt and water circuit, the AI camera's wiring and head case, the microSD wiring, waterproofing, fixing it to the handrail | Everything in What you need, plus the pin headers, jumper wires and head case from the AI camera's list, and everything in the record's list |
+| [role:hw] | The pan-tilt and water circuit, the AI camera's wiring and head case, the microSD wiring, waterproofing, fixing it to the handrail | Everything in What you need, plus the jumper wires and head case from the AI camera's list, and everything in the record's list |
 | [role:sw] | The AI that recognises crows (train it on published photos and put it in the AI camera) | The AI camera and camera, and the USB-C cable |
 | [role:both] | The Pico program (decide together who writes it). Lining up the aim and leaving it on guard | — |
 
@@ -360,17 +360,25 @@ On the other hand, while the head is turned one way, it cannot see anywhere else
 | Bought | Item | How many | Who | Where to buy | Notes |
 | --- | --- | --- | --- | --- | --- |
 | [buy:grove-ai] | Grove Vision AI V2 kit (**Vision AI Kit C3**) | 1 | [role:sw] | [AliExpress](https://www.aliexpress.com/item/1005007053329872.html) | Seeed's official store. Pick **Vision AI Kit C3** as the color. It has the AI camera board, the camera (OV5647-62 FOV) and the ribbon cable, so no camera needs to be bought separately (a XIAO ESP32C3 comes too, but is not used). 5,105 yen (December 2026) |
-| [buy:header] | Pin headers (1 row, 7 pins) | 2 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80+1%E5%88%97+2.54mm) · [AliExpress](https://www.aliexpress.com/w/wholesale-pin-header-2.54mm-single-row.html) | Solder them into the AI camera's XIAO holes |
 | [buy:usbc] | USB-C cable (one that carries data) | 1 | [role:sw] | [Amazon](https://www.amazon.co.jp/s?k=USB-C+%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB+%E3%83%87%E3%83%BC%E3%82%BF%E8%BB%A2%E9%80%81) · [AliExpress](https://www.aliexpress.com/w/wholesale-usb-c-data-cable.html) | Only for connecting to the PC (sending the model, measuring distance). On guard, the power comes from the 5 V inside the box, so no charger is needed |
-| [buy:jumper-mf] | Male–female jumper wires | 4 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%83%A1%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-female.html) | Cut them in half and fit them to the two ends of the 4-core cable (female at the AI camera, male at the Pico) |
+| [buy:jumper-mm4] | Male–male jumper wires | 4 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC+%E3%82%AA%E3%82%B9+%E3%82%AA%E3%82%B9) · [AliExpress](https://www.aliexpress.com/w/wholesale-dupont-jumper-wire-male-to-male.html) | Cut them in half and fit them to the two ends of the 4-core cable (the AI camera's socket on the back is female, so both ends are male) |
 | [buy:headcase-ip65] | Small waterproof box with a clear lid (**IP65**, about 6.3×5.8×3.5 cm) | 1 | [role:hw] | [Amazon](https://www.amazon.co.jp/s?k=%E9%98%B2%E6%B0%B4%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+IP65+%E9%80%8F%E6%98%8E+63x58x35) · [AliExpress](https://www.aliexpress.com/w/wholesale-clear-cover-waterproof-box-63x58x35.html) | Holds the AI board and camera, fitted to the pan-tilt head. The camera looks through the clear lid, so no lens hole is needed. About 500–1,000 yen |
 
 ### Getting the AI camera ready
 
 [role:sw]
 
-1. Lift the black latch of the AI camera's ribbon socket, push the camera's ribbon cable all the way in with the gold side facing the board, and close the latch
-2. Solder the pin headers into the XIAO holes on the back of the board (2 rows of 7) (Chapter 2). Use the printing beside the holes to find **D4 (SDA), D5 (SCL), GND and 5V** (5V is at the end of a row, next to GND)
+The kit has 4 things in it.
+
+| In the kit | What it is | Used? |
+| --- | --- | --- |
+| Blue board (Grove Vision AI V2) | The AI camera itself. It finds crows and people in the camera's pictures. On its back are black female XIAO sockets | Yes |
+| Small green board (OV5647-62) | The camera. The side with the lens faces forward | Yes |
+| Ribbon cable (blue at both ends) | Joins the camera to the blue board | Yes |
+| Small board in a round case (XIAO ESP32C3) | A small microcontroller with Wi-Fi. It plugs into the socket on the blue board's back to receive what was found | No. The Pico receives the results, and the wires to the Pico go into the socket on the back |
+
+1. Connect the camera with the ribbon cable (with the USB-C unplugged). On the AI camera board's socket (the end opposite the USB-C), lift the black latch, push the ribbon all the way in with its blue side up, and close the latch. On the camera board's socket (on the edge of its back), pull the black bar out 1–2 mm by both ends, push the ribbon all the way in with its blue side facing away from the board, and push the bar back. On both, the metal lines face the board. If a light tug does not pull it out, it is in
+2. The black XIAO sockets on the back of the board (female, 2 rows of 7) are already fitted, so no soldering is needed. Use the printing on the board to find **D4 (SDA), D5 (SCL), GND and 5V** (5V is at the end of a row, next to GND)
 3. Connect it to the PC with USB-C and open [SenseCraft AI](https://sensecraft.seeed.cc/ai/) in Chrome. Choose **Grove Vision AI V2**, press **Connect** and choose the port that appears
 4. Choose a ready-made model (such as **Person Detection**, which finds people) and send it. Wait 1–2 minutes without closing the page
 5. If the camera's picture appears on the right and a box appears around you, it worked
@@ -1202,8 +1210,8 @@ Put the AI camera (board and camera) in the waterproof box with a clear lid, and
 
 1. Make a 16 mm hole low on the back of the box with the step drill, and fit a PG9 cable gland (rubber ring outside the box, nut inside)
 2. Pour water on it while it is empty and check that the inside stays dry (see "Pouring water on it to check"). Put the AI camera in only after it passes
-3. Cut 60 cm of the 4-core cable and pass it through the gland. Cut the 4 male–female wires in half, solder the female halves to the end inside the box and the male halves to the other end, and cover the joints with heat-shrink tubing. Colours: red is 5V, black is GND, white is SDA, green is SCL
-4. Fix the AI camera board to the back of the box with double-sided tape. Fix the camera with foam double-sided tape, so far forward that the lens almost touches the clear lid (with a gap, reflections make the picture white). Push on the female ends as in the table in "Connecting it to the Pico", and put in 1 packet of desiccant
+3. Cut 60 cm of the 4-core cable and pass it through the gland. Cut the 4 male–male wires in half, solder the male halves to both ends, and cover the joints with heat-shrink tubing. Colours: red is 5V, black is GND, white is SDA, green is SCL
+4. Fix the AI camera board to the back of the box with double-sided tape. Fix the camera with foam double-sided tape, so far forward that the lens almost touches the clear lid (with a gap, reflections make the picture white). Push the male ends inside the box into the black socket on the back of the board as in the table in "Connecting it to the Pico", and put in 1 packet of desiccant
 5. Check on the SenseCraft AI screen that the picture is not upside down and the edge of the lid is not in it. Then unplug USB-C and screw the lid down. Tighten the gland until the cable does not move when you pull it
 6. Fix a piece of plastic along the top edge of the lid, sticking out about 2 cm, as a visor (fewer raindrops land in front of the lens)
 7. With the pan-tilt still hanging upside down, stack these under the tilt servo's bracket: the rubber block (15 mm), the camera's box and the nozzle. Keep the camera's box the right way up, so the picture is the right way up. Pass 2 long cable ties through the holes in the bracket and strap everything together. Seen from the front, the lens and the nozzle should be on one vertical line (in the middle, left to right) and face the same way
@@ -1219,7 +1227,7 @@ Connect the AI camera's 4-core cable to the breadboard.
 
 ![Schematic of the AI camera and the Pico](images/en/ai-sch.svg)
 
-| AI camera (XIAO holes) | Wire colour | Where to |
+| AI camera (XIAO socket on the back) | Wire colour | Where to |
 | --- | --- | --- |
 | D4 (SDA) | White | Pico pin 16 (GP12) column |
 | D5 (SCL) | Green | Pico pin 17 (GP13) column |
