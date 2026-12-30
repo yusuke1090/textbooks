@@ -381,15 +381,7 @@ DS3218 は力が強いので、電源を入れている間は、台の間に指�
 
 1. 帯の線でカメラをつなぐ（USB-C は抜いておく）。AI カメラの基板の差し込み口（USB-C と反対の端）は、黒いつめを上に起こし、帯の青い面を上に向けて奥まで差し、つめを倒す。カメラの基板の差し込み口（裏の端）は、黒い棒の両端をつまんで 1〜2mm 引き出し、帯の青い面を外側に向けて奥まで差し、棒を押し戻す。どちらも、金属の線の面が基板の側になる。青い所は帯の端を固くする板なので、はがさない。帯を軽く引いても抜けなければよい
 2. 基板の裏の、XIAO 用の黒い口（メス、7つずつ2列）は、はじめから付いている（はんだ付けはいらない）。基板の印字で、**D4（SDA）・D5（SCL）・GND・5V** の場所を確かめておく（5V は列の端で、GND のとなり）
-3. USB-C で PC につなぎ、Chrome で SenseCraft AI の [Grove Vision AI V2 のワークスペース](https://sensecraft.seeed.cc/ai/device/local/36) を開く。左上の **接続**（英語の画面では **Connect**）を押し、出てきた小さな窓で **USB Single Serial (ttyACM0)** を選んで **接続** を押す（Ubuntu では、先に下の udev ルールを入れておく）
-4. **モデルを選択…** を押し、できあいのモデル（顔を見つける **Face Detection** や、人を見つける **Person Detection**）を選ぶ。「フラッシュ中…」が 100% になるまで、1〜2分、ページを閉じずに待つ
-5. プレビューにカメラの写真が映り、自分に枠（Face Detection なら `face: 86` のような字）が付けば成功。右下のデバイスログにも、`boxes:[[118,159,132,138,86,0]]` のように、枠の真ん中の x・y、幅、高さ、点数、クラスの番号が出る
-
-プレビューは、ときどき赤くなったり、下が灰色になったり、止まったりします。ページが写真を取りこぼすためで、カメラや帯の線のせいではありません（PC から直接 300枚受けたときは、1枚も壊れなかった）。ピコは写真を受け取らず枠だけを受け取るので、撃退器の動きには関係ありません。
-
-Grove の4本の線の口は、使いません。この口の SDA・SCL は 5V で動くので、ピコのピンにつなぐと、ピコが壊れることがあります。XIAO 用の穴の SDA・SCL は 3.3V です。
-
-Ubuntu では、AI カメラも sudo なしで使えるようにします。2章の手順3の udev ルールに AI カメラの行を足したので、入れ直します。入れないと、**Connect** でポートを選んでも開けません。
+3. Ubuntu で、AI カメラを sudo なしで使えるようにする（1回だけ）。3章の手順3の udev ルールに AI カメラの行を足したので、入れ直す
 
 ```bash
 cd ~/apps/pico-studio
@@ -398,7 +390,73 @@ sudo cp 70-pico-studio.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules
 ```
 
-入れたあとは、USB-C を一度抜いて、つなぎ直します。
+4. AI カメラを USB-C で PC につなぎ（手順3の前からつないでいたら、一度抜いて差し直す）、`ls /dev/ttyACM*` と打つ。`/dev/ttyACM0` と出れば、PC が AI カメラを見つけている。ピコもつないでいると `/dev/ttyACM1` になることがある（そのときは、下のプログラムの `PORT` を直す）。何も出なければ、充電だけのケーブルでないかを見る
+5. 次の `camera_check.py` を `~/dev/crow-model` に作り（フォルダは `mkdir -p ~/dev/crow-model` で作る）、`cd ~/dev/crow-model` してから `python3 camera_check.py` と打つ。モデルが入っていなくても、写真を1枚もらえる
+
+```python
+# camera_check.py  ― 使い方: python3 camera_check.py（AI カメラの基板とカメラが動くかを見る。モデルはいらない）
+import base64
+import json
+import sys
+import time
+
+import serial                       # 3章で apt で入れた pyserial
+
+PORT = "/dev/ttyACM0"               # AI カメラの USB。ls /dev/ttyACM* で確かめる
+
+
+def ask(s, cmd, kind=0):
+    """AT コマンドを送り、返事の data を返す。kind 0 は命令への返事、1 は撮った結果"""
+    s.reset_input_buffer()
+    s.write((cmd + "\r\n").encode())
+    name = cmd[3:].split("=")[0]
+    end = time.time() + 5
+    while time.time() < end:
+        try:
+            msg = json.loads(s.readline())
+        except ValueError:                               # 返事でない行・途中で切れた行
+            continue
+        if msg.get("name") == name and msg.get("type") == kind:
+            if msg.get("code") != 0:
+                sys.exit(f"{cmd} に失敗した: {msg}")
+            return msg["data"]
+    sys.exit(f"{cmd} の返事が来なかった")
+
+
+with serial.Serial(PORT, 921600, timeout=1) as s:
+    s.write(b"AT+BREAK\r\n")                             # 見張っている途中なら止める
+    time.sleep(0.3)
+    version = ask(s, "AT+VER?")
+    print(f"AI カメラ: {ask(s, 'AT+NAME?')}（ソフト {version['software']}）")
+    photo = ask(s, "AT+SAMPLE=1", kind=1)                # 1枚撮ってもらう
+    with open("camera.jpg", "wb") as f:
+        f.write(base64.b64decode(photo["image"]))
+    w, h = photo["resolution"]
+    print(f"写真を camera.jpg に残した（{w}×{h}）")
+```
+
+次の2行が出れば成功です。`xdg-open camera.jpg` で写真を開き、カメラの前の物が写っているかを見ます。ソフトの版の数は、買った時期でちがうことがあります。
+
+```text
+AI カメラ: Grove Vision AI V2（ソフト 2025.01.02）
+写真を camera.jpg に残した（240×240）
+```
+
+| できるファイル | いつ・何か |
+| --- | --- |
+| `camera.jpg` | `camera_check.py` を打つたびに上書き。AI カメラが撮った写真（240×240 ドット） |
+
+| 出たもの | 原因と直し方 |
+| --- | --- |
+| `Permission denied: '/dev/ttyACM0'` | udev ルールが入っていない。手順3をして、USB-C を差し直す |
+| `No such file or directory: '/dev/ttyACM0'` | ポートの名前がちがう。手順4で出た名前を `PORT` に書く |
+| `No module named 'serial'` | pyserial が入っていない。`sudo apt install python3-serial`（3章の手順3） |
+| `AT+VER? の返事が来なかった` | ほかのプログラム（あとで作る `view.py` など）が、同じポートを読んでいる。止めてから打つ。止めても出るなら、USB-C を差し直す |
+| `AT+SAMPLE=1 に失敗した` か `AT+SAMPLE=1 の返事が来なかった` | カメラが写真を撮れない。帯の線が抜けているか、向きが逆。USB-C を抜いて、手順1をやり直す |
+
+Grove の4本の線の口は、使いません。この口の SDA・SCL は 5V で動くので、ピコのピンにつなぐと、ピコが壊れることがあります。XIAO 用の穴の SDA・SCL は 3.3V です。
+
+Chrome の [SenseCraft AI](https://sensecraft.seeed.cc/ai/device/local/36) でも、できあいのモデルを入れて写真を見られますが、この本ではターミナルで行います。ほかのモデルを試すときも、同じコマンドで済みます。
 
 ### カラスの写真を用意する
 
@@ -535,11 +593,11 @@ source .venv/bin/activate
 uv pip install torch==2.11.0 torchvision --index-url https://download.pytorch.org/whl/cu128
 git clone https://github.com/Megvii-BaseDetection/YOLOX.git
 uv pip install --no-deps --no-build-isolation -e ./YOLOX
-uv pip install loguru thop ninja tabulate pycocotools tensorboard "onnx2tf[tensorflow]==2.6.9" ethos-u-vela
+uv pip install loguru thop ninja tabulate pycocotools tensorboard "onnx2tf[tensorflow]==2.6.9" ethos-u-vela pyserial==3.5 xmodem==0.4.7
 python3 -c "import torch; print(torch.cuda.is_available())"
 ```
 
-最後の行で `True` と出れば、GPU が使えます。ダウンロードは数GB あり、`.venv` は 9GB くらいになります。
+最後の行で `True` と出れば、GPU が使えます。ダウンロードは数GB あり、`.venv` は 9GB くらいになります。`pyserial` と `xmodem` は、AI カメラにモデルを書き込み、写真を見るのに使います（手順9・10）。
 
 | 出たもの | 原因と直し方 |
 | --- | --- |
@@ -1066,7 +1124,346 @@ NPU operators = 203 (100.0%)
 | `crow_tflite/crow_full_integer_quant.tflite` | `export.py` のあと。数を整数（int8）にして小さくしたモデル |
 | `vela/crow_full_integer_quant_vela.tflite` | `vela` のあと。AI カメラの NPU（Ethos-U55）で動く形。これを AI カメラに送る |
 
-9. SenseCraft AI のページで AI カメラにつなぎ、**Upload Custom AI Model** を押す。名前、ファイル（`vela/crow_full_integer_quant_vela.tflite`）、クラス（`0: crow`、`1: person`）を入れて送る。カラスの写真をカメラに見せて、`crow` の枠が付けば成功
+9. AI カメラにモデルを書き込む。次の `flash_model.py` を `~/dev/crow-model` に作る。AI カメラを USB-C でつなぎ、学習の環境のまま `python3 flash_model.py vela/crow_full_integer_quant_vela.tflite` と打つ。`→ 基板のリセットボタンを1回押す` と出たら、60秒のうちに、AI カメラの基板のリセットボタンを1回だけ押す。1分半くらいで終わる
+
+```python
+# flash_model.py  ― 使い方: python3 flash_model.py vela/crow_full_integer_quant_vela.tflite（学習の環境で）
+# AI カメラにモデルを書き込み、名前とクラスを覚えさせ、5回見させて確かめる。
+# 送る順は Himax の xmodem_send.py（MIT）と同じ: 書く場所の知らせ → モデル → 起こし直す
+# https://github.com/HimaxWiseEyePlus/Seeed_Grove_Vision_AI_Module_V2/tree/main/xmodem
+import argparse
+import base64
+import hashlib
+import io
+import json
+import sys
+import time
+from pathlib import Path
+
+import serial
+import xmodem
+
+PORT = "/dev/ttyACM0"               # AI カメラの USB
+ADDRESS = 0x400000                  # AI カメラのソフトがモデルを読む場所（AT+MODEL? の address 4194304）
+READY = b"Send data using the xmodem protocol from your terminal"
+AGAIN = b"Do you want to end file transmission and reboot system? (y)"
+
+
+def read_json(s):
+    """1行読んで JSON にする。返事でない行・途中で切れた行は None"""
+    try:
+        return json.loads(s.readline())
+    except ValueError:
+        return None
+
+
+def at(s, cmd, wait=3.0):
+    """AT コマンドを1つ送り、その返事を返す。途中に来る見張りの結果は捨てる"""
+    s.timeout = 0.5
+    s.reset_input_buffer()
+    s.write((cmd + "\r\n").encode())
+    name = cmd[3:].split("=")[0]
+    end = time.time() + wait
+    while time.time() < end:
+        msg = read_json(s)
+        if msg and msg.get("name") == name and msg.get("type") == 0:
+            return msg
+    return None
+
+
+def wait_for(s, text, seconds):
+    """text の行が来るまで待つ。来なければ False"""
+    s.timeout = 1
+    end = time.time() + seconds
+    while time.time() < end:
+        if text in s.readline():
+            return True
+    return False
+
+
+def enter_xmodem(s):
+    """リセットボタンで起こし直してもらい、起きてすぐの間に「1」を送って、書き込みの形に入れる"""
+    print("→ 基板のリセットボタンを1回押す（1回だけ。2回押すと、書き込みの形から抜ける）")
+    s.timeout = 0.05
+    buf, end = b"", time.time() + 60
+    while time.time() < end:
+        buf = (buf + s.read(256))[-400:]
+        if READY in buf:
+            return True
+        s.write(b"1\r")
+    return False
+
+
+def quiet(s, gap=0.5, longest=5):
+    """基板の字が止まるまで読み捨てる。字の途中で送り始めると、xmodem が字を合図とまちがえて失敗する"""
+    s.timeout = gap
+    end = time.time() + longest
+    while s.read(256) and time.time() < end:
+        pass
+
+
+def send(modem, name, data, packet=128):
+    """xmodem で送る。10% ごとに進みを出す"""
+    total, shown = -(-len(data) // packet), [-1]
+
+    def progress(n, ok, err):
+        p = n * 10 // total
+        if p != shown[0]:
+            shown[0] = p
+            print(f"\r  {name}: {p * 10}%（エラー {err}）", end="", flush=True)
+    ok = modem.send(io.BytesIO(data), callback=progress)
+    print()
+    return ok
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("model")
+    p.add_argument("--name", default="crow (YOLOX-Nano 192)")
+    p.add_argument("--classes", nargs="+", default=["crow", "person"])
+    a = p.parse_args()
+    model = Path(a.model).resolve()
+    data = model.read_bytes()
+    print(f"モデル {model.name}（{len(data) / 1024:.0f} KB）、クラス {a.classes}")
+
+    try:
+        s = serial.Serial(PORT, 921600, timeout=0.5)
+    except serial.SerialException as e:
+        sys.exit(f"{PORT} を開けない（view.py などが開いていないか確かめる）: {e}")
+    at(s, "AT+BREAK")                                          # 見張っている途中なら止める
+
+    if not enter_xmodem(s):
+        sys.exit("60秒のうちに書き込みの形に入れなかった。もう一度動かして、リセットボタンを押す")
+    print("書き込みの形に入った")
+    time.sleep(1)                                              # ここからは xmodem_send.py と同じ順
+    s.reset_input_buffer()
+    s.write(b"1\r")
+    time.sleep(1)
+    s.reset_input_buffer()
+    s.write(b"n\r")
+    quiet(s)                                                   # 字が止まるのを待つ
+    s.timeout = 60
+    modem = xmodem.XMODEM(getc=lambda n, timeout=1: s.read(n), putc=lambda d, timeout=1: s.write(d), mode="xmodem")
+    head = bytes([0xC0, 0x5A, *ADDRESS.to_bytes(4, "little"), *(0).to_bytes(4, "little"), 0x5A, 0xC0]) + b"\xff" * 116
+    if not send(modem, f"書く場所の知らせ（{ADDRESS:#x}）", head):
+        sys.exit("書く場所の知らせを送れなかった。基板はそのまま。もう一度")
+    if not wait_for(s, AGAIN, 30):
+        sys.exit("基板から次の合図が来なかった")
+    time.sleep(1)
+    s.reset_input_buffer()
+    s.write(b"n\r")
+    quiet(s)                                                   # 字が止まるのを待つ
+    s.timeout = 60
+    if not send(modem, "モデル", data):
+        sys.exit("モデルを送れなかった。もう一度書き込む（前のモデルは消えているかもしれない）")
+    if not wait_for(s, AGAIN, 60):
+        sys.exit("書き終わりの合図が来なかった")
+    s.write(b"y\r")                                            # 書き終わり。基板を起こし直す
+    print("書き終わった。基板を起こし直す")
+
+    time.sleep(3)
+    info = {"model_id": model.stem, "version": time.strftime("%Y-%m-%d", time.localtime(model.stat().st_mtime)),
+            "model_name": a.name, "model_format": "tfLite", "task": "1", "author": "makini-co", "classes": a.classes,
+            "arguments": {"task": "detect", "size": round(len(data) / 1024, 2), "conf": 60, "iou": 45},
+            "checksum": hashlib.md5(data).hexdigest()}
+    msg = at(s, 'AT+INFO="' + base64.b64encode(json.dumps(info, separators=(",", ":")).encode()).decode() + '"')
+    print("名前とクラスを覚えさせた" if msg and msg["code"] == 0 else f"AT+INFO に失敗した: {msg}")
+
+    s.timeout = 1
+    s.reset_input_buffer()
+    s.write(b"AT+INVOKE=5,0,1\r\n")                            # 5回見させる（写真は送らない）
+    k, end = 0, time.time() + 15
+    while k < 5 and time.time() < end:
+        msg = read_json(s)
+        if not msg or msg.get("name") != "INVOKE":
+            continue
+        if msg.get("code") != 0:
+            print(f"  見させられない: {msg}")
+            break
+        if msg.get("type") == 1:
+            k += 1
+            d = msg["data"]
+            boxes = [f"{a.classes[b[5]] if b[5] < len(a.classes) else b[5]} {b[4]}" for b in d["boxes"]]
+            print(f"  {k}回め 推論 {d['perf'][1]}ミリ秒 枠 {boxes or 'なし'}")
+    s.close()
+
+
+if __name__ == "__main__":
+    main()
+```
+
+送り方は、AI カメラのチップを作った Himax の [xmodem_send.py](https://github.com/HimaxWiseEyePlus/Seeed_Grove_Vision_AI_Module_V2/tree/main/xmodem)（MIT）と同じです。リセットのすぐあとに `1` を送ると、基板は書き込みの形（xmodem）で待つので、書く場所（0x400000。AI カメラのソフトがモデルを読む所）の知らせと、モデルを送ります。書いたあと、モデルの名前とクラスを `AT+INFO` で覚えさせ、5回見させて確かめます。
+
+次のように、`書き終わった` と `名前とクラスを覚えさせた` のあとに5回分の行が出れば成功です。推論（1枚を見分ける時間）は 35ミリ秒くらいです。カメラの前にカラスも人もいなければ、枠は `なし` です。
+
+```text
+モデル crow_full_integer_quant_vela.tflite（919 KB）、クラス ['crow', 'person']
+→ 基板のリセットボタンを1回押す（1回だけ。2回押すと、書き込みの形から抜ける）
+書き込みの形に入った
+  書く場所の知らせ（0x400000）: 100%（エラー 0）
+  モデル: 100%（エラー 0）
+書き終わった。基板を起こし直す
+名前とクラスを覚えさせた
+  1回め 推論 36ミリ秒 枠 なし
+  2回め 推論 35ミリ秒 枠 なし
+  3回め 推論 35ミリ秒 枠 なし
+  4回め 推論 35ミリ秒 枠 なし
+  5回め 推論 35ミリ秒 枠 なし
+```
+
+| 出たもの | 原因と直し方 |
+| --- | --- |
+| `60秒のうちに書き込みの形に入れなかった` | リセットボタンが押されなかった。もう一度打ち、`→` の行が出てから押す |
+| `書く場所の知らせを送れなかった` | リセットボタンを2回押して、書き込みの形から抜けた。基板はそのまま。もう一度打って、1回だけ押す |
+| `モデルを送れなかった` | 送る途中で USB-C が抜けたか、基板が起き直した。もう一度打つ（前のモデルは消えているかもしれないが、書き直せば戻る） |
+| `/dev/ttyACM0 を開けない` | つながっていないか、udev ルールが入っていない（「AI カメラを用意する」の手順3・4） |
+| `No module named 'xmodem'` | 学習の環境に入っていない（`source .venv/bin/activate`）か、手順1で `xmodem` を入れていない |
+| `AT+INFO に失敗した` | 書き込みは済んでいる。もう一度打てば、名前とクラスも入る |
+
+10. 写真と枠を見る。次の `view.py` を `~/dev/crow-model` に作り、学習の環境のまま `python3 view.py` と打つ。AI カメラの写真が3倍（720×720）の窓に出て、見つけた物に枠と点数が付く（`crow` は赤、`person` は黄）。カラスの写真を印刷するか、スマホの画面に出してカメラに見せ、`crow` の枠が付けば成功。**q** で終わり、**s** でそのときの写真を `shots/` に残す
+
+```python
+# view.py  ― 使い方: python3 view.py（学習の環境で。窓に出す。q で終わる。s でその写真を shots/ に残す）
+#                    python3 view.py --save 20（窓は出さず、枠を描いた写真を 20枚 shots/ に残す）
+# AI カメラの写真と枠を見る。クラスの名前は、flash_model.py で覚えさせた名前（AT+INFO）を使う。
+import argparse
+import base64
+import json
+import sys
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+import serial
+
+PORT = "/dev/ttyACM0"               # AI カメラの USB
+COLORS = [(0, 0, 255), (0, 200, 255), (255, 128, 0), (0, 200, 0)]   # crow は赤、person は黄（BGR）
+SHOTS = Path("shots")
+
+
+def read_json(s):
+    """1行読んで JSON にする。返事でない行・途中で切れた行は None"""
+    try:
+        return json.loads(s.readline())
+    except ValueError:
+        return None
+
+
+def classes(s):
+    """AI カメラに覚えさせたクラスの名前"""
+    s.reset_input_buffer()
+    s.write(b"AT+INFO?\r\n")
+    end = time.time() + 3
+    while time.time() < end:
+        msg = read_json(s)
+        if msg and msg.get("name") == "INFO?":
+            try:
+                return json.loads(base64.b64decode(msg["data"]["info"]))["classes"]
+            except (KeyError, ValueError, TypeError):
+                return []
+    return []
+
+
+def draw(img, boxes, names, scale):
+    """枠 [x の真ん中, y の真ん中, 幅, 高さ, 点数, クラス] を、scale 倍にした写真に描く"""
+    img = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST)
+    for cx, cy, w, h, score, c in boxes:
+        x, y = int((cx - w / 2) * scale), int((cy - h / 2) * scale)
+        color = COLORS[c % len(COLORS)]
+        cv2.rectangle(img, (x, y), (x + int(w * scale), y + int(h * scale)), color, 2)
+        label = f"{names[c] if c < len(names) else c} {score}"
+        cv2.putText(img, label, (x + 4, max(y - 6, 16)), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
+    return img
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--save", type=int, default=0, help="窓を出さずに、この枚数を shots/ に残す")
+    p.add_argument("--scale", type=int, default=3, help="写真を何倍にして出すか（240×240 なので 3 で 720）")
+    a = p.parse_args()
+
+    s = serial.Serial(PORT, 921600, timeout=1)
+    s.write(b"AT+BREAK\r\n")                                  # 見張っている途中なら止める
+    time.sleep(0.3)
+    names = classes(s)
+    print(f"クラス {names or '（名前なし）'}")
+    s.reset_input_buffer()
+    s.write(b"AT+INVOKE=-1,0,0\r\n")                          # ずっと見させ、写真も送ってもらう
+    SHOTS.mkdir(exist_ok=True)
+    n, t0 = 0, time.time()
+    try:
+        while True:
+            msg = read_json(s)
+            if msg and msg.get("name") == "INVOKE" and msg.get("code") != 0:
+                sys.exit(f"見させられない（モデルが入っていないかもしれない）: {msg}")
+            if not msg or msg.get("name") != "INVOKE" or msg.get("type") != 1 or "image" not in msg["data"]:
+                continue
+            d = msg["data"]
+            jpg = np.frombuffer(base64.b64decode(d["image"]), np.uint8)
+            img = cv2.imdecode(jpg, cv2.IMREAD_COLOR)        # 文字にした JPEG を、写真に戻す
+            if img is None:
+                continue
+            n += 1
+            shown = draw(img, d["boxes"], names, a.scale)
+            if a.save:
+                path = SHOTS / f"{time.strftime('%Y%m%d-%H%M%S')}-{n:03d}.jpg"
+                cv2.imwrite(str(path), shown)
+                print(f"{n}枚め 推論 {d['perf'][1]}ミリ秒 枠 {d['boxes']} → {path}")
+                if n >= a.save:
+                    break
+                continue
+            cv2.putText(shown, f"{n / (time.time() - t0):.0f} fps  q: end  s: save", (8, shown.shape[0] - 10),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+            cv2.imshow("AI camera", shown)
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord("q") or cv2.getWindowProperty("AI camera", cv2.WND_PROP_VISIBLE) < 1:
+                break
+            if key == ord("s"):
+                path = SHOTS / f"{time.strftime('%Y%m%d-%H%M%S')}.jpg"
+                cv2.imwrite(str(path), shown)
+                print(f"残した: {path}")
+    except KeyboardInterrupt:
+        pass
+    finally:
+        s.write(b"AT+BREAK\r\n")                              # 見張りを止めて終わる
+        s.close()
+        cv2.destroyAllWindows()
+
+
+if __name__ == "__main__":
+    main()
+```
+
+ターミナルには、はじめに次の1行が出て、あとは窓に出ます。窓の左下の `fps` は、1秒に何枚見ているか（10 くらい）です。
+
+```text
+クラス ['crow', 'person']
+```
+
+窓を出せないとき（ssh でつないでいるときなど）は、`python3 view.py --save 5` と打つと、枠を描いた写真を5枚、`shots/` に残します。
+
+```text
+クラス ['crow', 'person']
+1枚め 推論 35ミリ秒 枠 [] → shots/20261230-124604-001.jpg
+2枚め 推論 36ミリ秒 枠 [] → shots/20261230-124604-002.jpg
+3枚め 推論 36ミリ秒 枠 [] → shots/20261230-124604-003.jpg
+4枚め 推論 36ミリ秒 枠 [] → shots/20261230-124605-004.jpg
+5枚め 推論 36ミリ秒 枠 [] → shots/20261230-124605-005.jpg
+```
+
+枠の数は、左から、枠の真ん中の x・y、幅、高さ（AI カメラの写真の 240×240 ドットで）、点数、クラスの番号（0 が crow、1 が person）です。カメラの前に何もなければ `[]` です。
+
+| できるファイル | いつ・何か |
+| --- | --- |
+| `shots/20261230-124604.jpg` | 窓で **s** を押したとき。枠を描いた写真（720×720） |
+| `shots/20261230-124604-001.jpg` … | `--save` のとき。1枚ごとに番号が付く |
+
+| 出たもの | 原因と直し方 |
+| --- | --- |
+| `見させられない（モデルが入っていないかもしれない）` | AI カメラにモデルが入っていない。手順9をやり直す |
+| `クラス （名前なし）` | `flash_model.py` を使わずに入れたモデル（SenseCraft AI で入れたものなど）。枠には、名前の代わりにクラスの番号が出る |
+| `QFontDatabase: Cannot find font directory` や `Ignoring XDG_SESSION_TYPE=wayland` | 気にしなくてよい。窓の字は OpenCV が描くので、窓はそのまま出る |
 
 公開の写真は、AI カメラで撮る写真とは、遠さや明るさ、写り方がちがいます。足りるかは、次の「遠さと暗さを確かめる」で測ります。
 
@@ -1082,7 +1479,7 @@ AI カメラが見分けに使う写真は 192×192 ドットと小さいので�
 
 1. カラスの写真を、くちばしの先から尾の先までが **55cm** くらいになるように印刷する（A3 を2枚つなぐ）。段ボールに貼り、カラスの形に切り抜く。この板は「水が当たる所を測る」でも使う
 2. 広い所（駐車場など）に AI カメラと PC を持っていき、AI カメラを台に固定する。板を、カメラから **3m** の所に横向きに置く
-3. 次の `ai_range.py` を `~/dev/crow-model` に作る。SenseCraft AI のページを閉じ、学習の環境から出て（`deactivate`）、`python3 ai_range.py 3m` と打つ
+3. 次の `ai_range.py` を `~/dev/crow-model` に作る。`view.py` を動かしていたら止め（**q**）、`python3 ai_range.py 3m` と打つ（学習の環境の中でも外でもよい）
 4. 板を 5m・7m・10m に動かして、同じように測る（`python3 ai_range.py 5m` …）
 5. 日の出のころか日の入りのころにも、5m と 10m を測る（`python3 ai_range.py 5m-asa` …）。カラスは朝早くから来る
 
@@ -1093,7 +1490,7 @@ import json
 import sys
 import time
 
-import serial                       # 2章で apt で入れた pyserial
+import serial                       # 3章で apt で入れた pyserial
 
 PORT = "/dev/ttyACM0"               # AI カメラの USB。ls /dev/ttyACM* /dev/ttyUSB* で確かめる
 SHOTS = 20                          # 何枚見分けるか
@@ -1150,10 +1547,10 @@ if found:
 | 10〜17枚 | その遠さで撮った写真を足して、学習し直す（「見逃した写真を足す」） |
 | 9枚以下で、枠の横が 20ドットくらいまで | カラスが小さすぎる。学習し直してもだめなら、写る範囲の狭いレンズに替える（レンズを替えられる OV5647 のカメラがある） |
 | 昼は見つけるのに、暗いときは 9枚以下 | 暗い時間の写真を足して学習し直す（「見逃した写真を足す」）。それでもだめなら、明るい時間だけ見張らせる |
-| `結果が来なかった` | AI カメラにモデルが入っていないか、帯の線が抜けている |
+| `結果が来なかった` | AI カメラにモデルが入っていないか、帯の線が抜けている。`view.py` が動いたままでも出る |
 | `could not open port /dev/ttyACM0` | ポートの名前が違う。`ls /dev/ttyACM* /dev/ttyUSB*` で出た名前を `PORT` に書く |
-| `Device or resource busy` | SenseCraft AI のページが開いている。閉じる |
-| `No module named 'serial'` | 学習の環境に入ったまま。`deactivate` と打ってから動かす |
+| `Device or resource busy` | Chrome の SenseCraft AI のページが、ポートを使っている。閉じる |
+| `No module named 'serial'` | pyserial が入っていない。`sudo apt install python3-serial`（3章の手順3）か、学習の環境に入って（`source .venv/bin/activate`）動かす |
 
 ベランダでは **5m** が 18枚以上なら、次へ進みます。10m は、牛舎で売る物のレンズを決めるための数なので、書き留めておきます。板は動かないので、本物のカラスより見つけやすいことも覚えておいてください。
 
@@ -1161,7 +1558,7 @@ if found:
 
 [role:sw]
 
-公開の写真だけでは見つけられないとき（遠い・暗い・ほかの物をカラスとまちがえる）は、AI カメラで撮った写真を足して学習し直します。AI カメラを USB-C で PC につなぎ、SenseCraft AI のページは閉じておきます（同じポートは1つのソフトしか使えない）。
+公開の写真だけでは見つけられないとき（遠い・暗い・ほかの物をカラスとまちがえる）は、AI カメラで撮った写真を足して学習し直します。AI カメラを USB-C で PC につなぎ、`view.py` は止めておきます（1つのポートを2つのプログラムで読むと、返事を取り合う）。
 
 ```python
 # ai_photos.py  ― 使い方: python3 ai_photos.py（止めるのは Ctrl+C）
@@ -1171,7 +1568,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-import serial                       # 2章で apt で入れた pyserial
+import serial                       # 3章で apt で入れた pyserial
 
 PORT = "/dev/ttyACM0"               # AI カメラの USB。ls /dev/ttyACM* /dev/ttyUSB* で確かめる
 EVERY = 2                           # 何秒ごとに撮るか
@@ -1209,7 +1606,7 @@ with serial.Serial(PORT, 921600, timeout=5) as s:
 | 出たもの | 原因と直し方 |
 | --- | --- |
 | `could not open port /dev/ttyACM0` | ポートの名前が違う。`ls /dev/ttyACM* /dev/ttyUSB*` で出た名前を `PORT` に書く |
-| `Device or resource busy` | SenseCraft AI のページが開いている。閉じる |
+| `Device or resource busy` | Chrome の SenseCraft AI のページが、ポートを使っている。閉じる |
 | `写真が来なかった` がくり返し出る | AI カメラの帯の線が抜けている。差し直して、USB-C を差し直す |
 
 1. 枠を付ける。[Label Studio](https://labelstud.io/) を `uvx --python 3.11 label-studio start` で開き（uv が別の環境に入れて動かす。ブラウザでページが開く）、Object Detection のプロジェクトを作って、ラベルを `crow` と `person` にする。写真を入れ、カラスと人を四角で囲む。まちがえた物には枠を付けない
@@ -1226,7 +1623,7 @@ AI カメラ（基板とカメラ）を、透明なふたの防水の箱に入�
 2. 空のまま水をかけて、中がぬれないかを確かめる（やり方は「水をかけて確かめる」）。AI カメラを入れるのは、合格してから
 3. 4芯のケーブルを 60cm に切り、グランドに通す。オス-オスのワイヤー4本を半分に切り、ケーブルの両端にオスの側を、はんだ付けして熱収縮チューブをかぶせる。色は、赤が 5V、黒が GND、白が SDA、緑が SCL
 4. AI カメラの基板を箱の奥に両面テープで止め、カメラは、レンズが透明なふたにつくくらい前に、スポンジの両面テープで止める（ふたとの間があくと、光が映って写真が白くなる）。箱の中の端のオスを、基板の裏の黒い口に「ピコにつなぐ」の表のとおりに差し、乾燥剤を1袋入れる
-5. SenseCraft AI の画面で、写真が上下さかさまでないか、ふたの縁が写っていないかを確かめてから、USB-C を抜き、ふたのねじを締める。グランドも、ケーブルを引いても動かないまで締める
+5. PC につないで、学習の環境で `python3 view.py` を動かし、窓の写真が上下さかさまでないか、ふたの縁が写っていないかを確かめてから、USB-C を抜き、ふたのねじを締める。グランドも、ケーブルを引いても動かないまで締める
 6. ふたの上の縁に、プラスチックの板を 2cm くらい出して付け、ひさしにする（レンズの前に雨の粒が付きにくい）
 7. 首振りを逆さに吊るしたまま、上下のサーボの金具の下に、ゴムのかたまり（15mm）・カメラの箱・ノズルの順に重ねる。カメラの箱は、写真が正しい向きになるように、さかさまにしない。長い結束バンド2本を金具の穴に通し、全部をまとめて締める。前から見て、レンズとノズルが縦に1本の線（左右の真ん中）に並び、同じ向きを向くようにする
 8. ケーブルとチューブを、首振りのうしろでゆるい輪にして、結束バンドで台に留める。電源を入れる前に、首を手でゆっくり左右・上下いっぱいに回し、線が引っぱられないか、箱がほかの物に当たらないかを見る
@@ -2446,14 +2843,14 @@ const int TX = 122, TY = 151;       // 書き留めた数の例
 | 出たもの | 原因と直し方 |
 | --- | --- |
 | `AI カメラが見つからない` がくり返し出る | SDA（16番）と SCL（17番）の入れ違い、GND、AI カメラの 5V（赤い線）を確かめる。AC アダプターを差していないと、AI カメラに電気が来ない。Grove の口ではなく XIAO 用の穴につないでいるか |
-| 何も出ない（カラスを見せても） | AI カメラにモデルが入っていない。SenseCraft AI のページで、カラスに枠が付くか確かめる |
+| 何も出ない（カラスを見せても） | AI カメラにモデルが入っていない。PC につないで `python3 view.py` を動かし、カラスに枠が付くか確かめる。付かなければ、`flash_model.py` で入れ直す（「学習して AI カメラに入れる」の手順9） |
 | `AI カメラにつながらない` | AI カメラの 5V か GND の線が抜けた。差し直すと `AI カメラが戻った（12秒）` のように途切れた長さが出て、ひとりでに見張りに戻る |
 | `AI カメラが映らない。帯の線を確かめる` | カメラの帯の線が抜けたか、裏返し。AC アダプターを抜いてから帯の線を差し直し、アダプターを差す（AI カメラは、電源を入れたときにカメラを探す）。直ると `AI カメラが映った（…秒）` と出る |
 | `microSD が読めない（1分ごとに試し直す）` | カードが入っていない。記録は残らないが、見張りはそのまま動く（「microSD を確かめる」） |
 | `カラス …` は出るのに、確かさがいつも低い | 学習の写真が足りない。ベランダで撮った写真を足して、学習し直す（「見逃した写真を足す」） |
 | 人にも `カラス` と出る | `crow` と `person` のクラスの番号が逆。`data/data.yaml` の `names` を見て、`CROW`・`PERSON` を直す |
 | `追う …` が何回も出て、首が行ったり来たりする | 1回に動かしすぎている。`GAIN` を小さく（0.4 など）する |
-| 首が、カラスから離れるほうへ動く | `a` で左、`w` で上を向くかを見る。逆なら `PAN_FLIP`・`TILT_FLIP` を変える。合っているなら、カメラが上下さかさま。SenseCraft AI の画面で、写真が正しい向きになるように付け直す |
+| 首が、カラスから離れるほうへ動く | `a` で左、`w` で上を向くかを見る。逆なら `PAN_FLIP`・`TILT_FLIP` を変える。合っているなら、カメラが上下さかさま。PC につないで `python3 view.py` の窓を見ながら、写真が正しい向きになるように付け直す |
 | `合わなかった` がよく出る | カラスが首の範囲（`PAN_MIN` など）の外にいる。とまる所が範囲に入るように、手すりの横のパイプを回して、箱の向きを直す |
 | `見失った（カラスがいない）` がよく出る | 首を動かしたあとの写真がぶれている。`SETTLE_MS` を大きく（500 など）する |
 | 首を回すたびに、何もいないのに `カラス …` と `見失った` が出る | 見回しのあと、首がまだゆれている。`TURN_MS` を大きく（1000 など）する。クランプとサドルバンドのゆるみも見る |

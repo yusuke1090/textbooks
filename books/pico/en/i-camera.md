@@ -381,15 +381,7 @@ The kit has 4 things in it.
 
 1. Connect the camera with the ribbon cable (with the USB-C unplugged). On the AI camera board's socket (the end opposite the USB-C), lift the black latch, push the ribbon all the way in with its blue side up, and close the latch. On the camera board's socket (on the edge of its back), pull the black bar out 1–2 mm by both ends, push the ribbon all the way in with its blue side facing away from the board, and push the bar back. On both, the metal lines face the board. The blue part stiffens the end of the ribbon, so do not peel it off. If a light tug does not pull it out, it is in
 2. The black XIAO sockets on the back of the board (female, 2 rows of 7) are already fitted, so no soldering is needed. Use the printing on the board to find **D4 (SDA), D5 (SCL), GND and 5V** (5V is at the end of a row, next to GND)
-3. Connect it to the PC with USB-C and open SenseCraft AI's [Grove Vision AI V2 workspace](https://sensecraft.seeed.cc/ai/device/local/36) in Chrome. Press **Connect** at the top left, choose **USB Single Serial (ttyACM0)** in the small window that appears, and press **Connect** (on Ubuntu, install the udev rule below first)
-4. Press **Select Model…** and choose a ready-made model (**Face Detection**, which finds faces, or **Person Detection**, which finds people). Wait 1–2 minutes without closing the page, until the flashing reaches 100%
-5. If the camera's picture appears in the preview and a box appears around you (with Face Detection, a label like `face: 86`), it worked. The device log at the bottom right also shows lines like `boxes:[[118,159,132,138,86,0]]`: the box's centre x and y, width, height, score and class number
-
-The preview sometimes turns red, goes grey at the bottom, or stops. This is the page dropping parts of the pictures, not the camera or the ribbon cable (300 pictures received directly on the PC had none broken). The Pico receives only the boxes, not the pictures, so it does not affect the repeller.
-
-Do not use the Grove 4-wire socket. Its SDA and SCL work at 5 V, and connecting them to Pico pins can damage the Pico. The SDA and SCL on the XIAO holes are 3.3 V.
-
-On Ubuntu, make the AI camera usable without sudo too. A line for the AI camera has been added to the udev rule from Step 3 of Chapter 2, so install it again. Without it, the port cannot be opened even when you choose it under **Connect**.
+3. On Ubuntu, make the AI camera usable without sudo (once only). A line for the AI camera has been added to the udev rule from Step 3 of Chapter 3, so install it again
 
 ```bash
 cd ~/apps/pico-studio
@@ -398,7 +390,73 @@ sudo cp 70-pico-studio.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules
 ```
 
-After installing it, unplug the USB-C once and plug it back in.
+4. Connect the AI camera to the PC with USB-C (if it was connected before Step 3, unplug it and plug it back in) and type `ls /dev/ttyACM*`. If `/dev/ttyACM0` appears, the PC has found the AI camera. With the Pico connected too, it may be `/dev/ttyACM1` (then change `PORT` in the programs below). If nothing appears, check that the cable is not a charge-only one
+5. Make the `camera_check.py` below in `~/dev/crow-model` (make the folder with `mkdir -p ~/dev/crow-model`), `cd ~/dev/crow-model`, then type `python3 camera_check.py`. It gets one picture even with no model in the camera
+
+```python
+# camera_check.py  ― usage: python3 camera_check.py (checks that the AI camera board and camera work; no model needed)
+import base64
+import json
+import sys
+import time
+
+import serial                       # the pyserial installed with apt in Chapter 3
+
+PORT = "/dev/ttyACM0"               # the AI camera's USB. Check with ls /dev/ttyACM*
+
+
+def ask(s, cmd, kind=0):
+    """Send an AT command and return the data of its reply. kind 0 is the reply to the command, 1 is the captured result"""
+    s.reset_input_buffer()
+    s.write((cmd + "\r\n").encode())
+    name = cmd[3:].split("=")[0]
+    end = time.time() + 5
+    while time.time() < end:
+        try:
+            msg = json.loads(s.readline())
+        except ValueError:                               # a line that is not a reply, or was cut off
+            continue
+        if msg.get("name") == name and msg.get("type") == kind:
+            if msg.get("code") != 0:
+                sys.exit(f"{cmd} failed: {msg}")
+            return msg["data"]
+    sys.exit(f"No reply to {cmd}")
+
+
+with serial.Serial(PORT, 921600, timeout=1) as s:
+    s.write(b"AT+BREAK\r\n")                             # stop guarding if it is running
+    time.sleep(0.3)
+    version = ask(s, "AT+VER?")
+    print(f"AI camera: {ask(s, 'AT+NAME?')} (software {version['software']})")
+    photo = ask(s, "AT+SAMPLE=1", kind=1)                # have it take one picture
+    with open("camera.jpg", "wb") as f:
+        f.write(base64.b64decode(photo["image"]))
+    w, h = photo["resolution"]
+    print(f"Saved the picture to camera.jpg ({w}×{h})")
+```
+
+If these 2 lines appear, it worked. Open the picture with `xdg-open camera.jpg` and check that what is in front of the camera is in it. The software version may differ depending on when you bought it.
+
+```text
+AI camera: Grove Vision AI V2 (software 2025.01.02)
+Saved the picture to camera.jpg (240×240)
+```
+
+| File made | When and what |
+| --- | --- |
+| `camera.jpg` | Overwritten each time you run `camera_check.py`. The picture the AI camera took (240×240 dots) |
+
+| What appears | Cause and fix |
+| --- | --- |
+| `Permission denied: '/dev/ttyACM0'` | The udev rule is not installed. Do Step 3 and plug the USB-C in again |
+| `No such file or directory: '/dev/ttyACM0'` | The port name is different. Write the name shown in Step 4 into `PORT` |
+| `No module named 'serial'` | pyserial is not installed. `sudo apt install python3-serial` (Step 3 of Chapter 3) |
+| `No reply to AT+VER?` | Another program (such as `view.py`, made later) is reading the same port. Stop it, then run this again. If it still appears, plug the USB-C in again |
+| `AT+SAMPLE=1 failed` or `No reply to AT+SAMPLE=1` | The camera cannot take pictures. The ribbon cable is loose or upside down. Unplug the USB-C and redo Step 1 |
+
+Do not use the Grove 4-wire socket. Its SDA and SCL work at 5 V, and connecting them to Pico pins can damage the Pico. The SDA and SCL on the XIAO holes are 3.3 V.
+
+SenseCraft AI in Chrome ([its page](https://sensecraft.seeed.cc/ai/device/local/36)) can also load ready-made models and show the pictures, but this book does it in the terminal. Trying other models then takes the same commands.
 
 ### Getting crow photos ready
 
@@ -535,11 +593,11 @@ source .venv/bin/activate
 uv pip install torch==2.11.0 torchvision --index-url https://download.pytorch.org/whl/cu128
 git clone https://github.com/Megvii-BaseDetection/YOLOX.git
 uv pip install --no-deps --no-build-isolation -e ./YOLOX
-uv pip install loguru thop ninja tabulate pycocotools tensorboard "onnx2tf[tensorflow]==2.6.9" ethos-u-vela
+uv pip install loguru thop ninja tabulate pycocotools tensorboard "onnx2tf[tensorflow]==2.6.9" ethos-u-vela pyserial==3.5 xmodem==0.4.7
 python3 -c "import torch; print(torch.cuda.is_available())"
 ```
 
-If the last line shows `True`, the GPU can be used. The downloads come to several GB, and `.venv` grows to about 9 GB.
+If the last line shows `True`, the GPU can be used. The downloads come to several GB, and `.venv` grows to about 9 GB. `pyserial` and `xmodem` are for writing the model to the AI camera and looking at its pictures (Steps 9 and 10).
 
 | What appears | Cause and fix |
 | --- | --- |
@@ -1067,7 +1125,346 @@ NPU operators = 203 (100.0%)
 | `crow_tflite/crow_full_integer_quant.tflite` | After `export.py`. The model made smaller by turning its numbers into integers (int8) |
 | `vela/crow_full_integer_quant_vela.tflite` | After `vela`. The form that runs on the AI camera's NPU (Ethos-U55). This is what you send to the AI camera |
 
-9. Connect to the AI camera on the SenseCraft AI page and press **Upload Custom AI Model**. Enter a name, the file (`vela/crow_full_integer_quant_vela.tflite`) and the classes (`0: crow`, `1: person`) and send it. Show the camera a crow photo: if a `crow` box appears, it worked
+9. Write the model to the AI camera. Make the `flash_model.py` below in `~/dev/crow-model`. Connect the AI camera with USB-C and, still in the training environment, type `python3 flash_model.py vela/crow_full_integer_quant_vela.tflite`. When `→ Press the board's reset button once` appears, press the reset button on the AI camera board once only, within 60 seconds. It ends in about a minute and a half
+
+```python
+# flash_model.py  ― usage: python3 flash_model.py vela/crow_full_integer_quant_vela.tflite (in the training environment)
+# Writes a model to the AI camera, stores its name and classes, and checks it by running it 5 times.
+# The order of sending is the same as Himax's xmodem_send.py (MIT): where-to-write notice → model → restart
+# https://github.com/HimaxWiseEyePlus/Seeed_Grove_Vision_AI_Module_V2/tree/main/xmodem
+import argparse
+import base64
+import hashlib
+import io
+import json
+import sys
+import time
+from pathlib import Path
+
+import serial
+import xmodem
+
+PORT = "/dev/ttyACM0"               # the AI camera's USB
+ADDRESS = 0x400000                  # where the AI camera's software reads the model (address 4194304 in AT+MODEL?)
+READY = b"Send data using the xmodem protocol from your terminal"
+AGAIN = b"Do you want to end file transmission and reboot system? (y)"
+
+
+def read_json(s):
+    """Read one line as JSON. None for a line that is not a reply, or was cut off"""
+    try:
+        return json.loads(s.readline())
+    except ValueError:
+        return None
+
+
+def at(s, cmd, wait=3.0):
+    """Send one AT command and return its reply. Guarding results that arrive meanwhile are dropped"""
+    s.timeout = 0.5
+    s.reset_input_buffer()
+    s.write((cmd + "\r\n").encode())
+    name = cmd[3:].split("=")[0]
+    end = time.time() + wait
+    while time.time() < end:
+        msg = read_json(s)
+        if msg and msg.get("name") == name and msg.get("type") == 0:
+            return msg
+    return None
+
+
+def wait_for(s, text, seconds):
+    """Wait until a line with text arrives. False if it does not"""
+    s.timeout = 1
+    end = time.time() + seconds
+    while time.time() < end:
+        if text in s.readline():
+            return True
+    return False
+
+
+def enter_xmodem(s):
+    """Have the board restarted with the reset button, and send "1" right after it wakes, to put it in writing mode"""
+    print("→ Press the board's reset button once (only once; pressing twice leaves writing mode)")
+    s.timeout = 0.05
+    buf, end = b"", time.time() + 60
+    while time.time() < end:
+        buf = (buf + s.read(256))[-400:]
+        if READY in buf:
+            return True
+        s.write(b"1\r")
+    return False
+
+
+def quiet(s, gap=0.5, longest=5):
+    """Read and throw away the board's text until it stops. Starting to send in the middle of it makes xmodem take the text for signals and fail"""
+    s.timeout = gap
+    end = time.time() + longest
+    while s.read(256) and time.time() < end:
+        pass
+
+
+def send(modem, name, data, packet=128):
+    """Send with xmodem, showing progress every 10%"""
+    total, shown = -(-len(data) // packet), [-1]
+
+    def progress(n, ok, err):
+        p = n * 10 // total
+        if p != shown[0]:
+            shown[0] = p
+            print(f"\r  {name}: {p * 10}% (errors {err})", end="", flush=True)
+    ok = modem.send(io.BytesIO(data), callback=progress)
+    print()
+    return ok
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("model")
+    p.add_argument("--name", default="crow (YOLOX-Nano 192)")
+    p.add_argument("--classes", nargs="+", default=["crow", "person"])
+    a = p.parse_args()
+    model = Path(a.model).resolve()
+    data = model.read_bytes()
+    print(f"Model {model.name} ({len(data) / 1024:.0f} KB), classes {a.classes}")
+
+    try:
+        s = serial.Serial(PORT, 921600, timeout=0.5)
+    except serial.SerialException as e:
+        sys.exit(f"Cannot open {PORT} (check that view.py or anything else does not have it open): {e}")
+    at(s, "AT+BREAK")                                          # stop guarding if it is running
+
+    if not enter_xmodem(s):
+        sys.exit("Did not enter writing mode within 60 seconds. Run it again and press the reset button")
+    print("Entered writing mode")
+    time.sleep(1)                                              # from here on, the same order as xmodem_send.py
+    s.reset_input_buffer()
+    s.write(b"1\r")
+    time.sleep(1)
+    s.reset_input_buffer()
+    s.write(b"n\r")
+    quiet(s)                                                   # wait for the text to stop
+    s.timeout = 60
+    modem = xmodem.XMODEM(getc=lambda n, timeout=1: s.read(n), putc=lambda d, timeout=1: s.write(d), mode="xmodem")
+    head = bytes([0xC0, 0x5A, *ADDRESS.to_bytes(4, "little"), *(0).to_bytes(4, "little"), 0x5A, 0xC0]) + b"\xff" * 116
+    if not send(modem, f"Where-to-write notice ({ADDRESS:#x})", head):
+        sys.exit("Could not send the where-to-write notice. The board is unchanged. Try again")
+    if not wait_for(s, AGAIN, 30):
+        sys.exit("The next signal did not come from the board")
+    time.sleep(1)
+    s.reset_input_buffer()
+    s.write(b"n\r")
+    quiet(s)                                                   # wait for the text to stop
+    s.timeout = 60
+    if not send(modem, "Model", data):
+        sys.exit("Could not send the model. Write it again (the old model may be gone)")
+    if not wait_for(s, AGAIN, 60):
+        sys.exit("The end-of-writing signal did not come")
+    s.write(b"y\r")                                            # done writing. Restart the board
+    print("Done writing. Restarting the board")
+
+    time.sleep(3)
+    info = {"model_id": model.stem, "version": time.strftime("%Y-%m-%d", time.localtime(model.stat().st_mtime)),
+            "model_name": a.name, "model_format": "tfLite", "task": "1", "author": "makini-co", "classes": a.classes,
+            "arguments": {"task": "detect", "size": round(len(data) / 1024, 2), "conf": 60, "iou": 45},
+            "checksum": hashlib.md5(data).hexdigest()}
+    msg = at(s, 'AT+INFO="' + base64.b64encode(json.dumps(info, separators=(",", ":")).encode()).decode() + '"')
+    print("Stored the name and classes" if msg and msg["code"] == 0 else f"AT+INFO failed: {msg}")
+
+    s.timeout = 1
+    s.reset_input_buffer()
+    s.write(b"AT+INVOKE=5,0,1\r\n")                            # run it 5 times (without sending pictures)
+    k, end = 0, time.time() + 15
+    while k < 5 and time.time() < end:
+        msg = read_json(s)
+        if not msg or msg.get("name") != "INVOKE":
+            continue
+        if msg.get("code") != 0:
+            print(f"  Cannot run it: {msg}")
+            break
+        if msg.get("type") == 1:
+            k += 1
+            d = msg["data"]
+            boxes = [f"{a.classes[b[5]] if b[5] < len(a.classes) else b[5]} {b[4]}" for b in d["boxes"]]
+            print(f"  run {k}: inference {d['perf'][1]} ms, boxes {boxes or 'none'}")
+    s.close()
+
+
+if __name__ == "__main__":
+    main()
+```
+
+The way it sends is the same as [xmodem_send.py](https://github.com/HimaxWiseEyePlus/Seeed_Grove_Vision_AI_Module_V2/tree/main/xmodem) (MIT) by Himax, who make the AI camera's chip. Sending `1` just after a reset makes the board wait in writing mode (xmodem), so the program sends a notice of where to write (0x400000, where the AI camera's software reads the model) and then the model. After writing, it stores the model's name and classes with `AT+INFO` and checks the model by running it 5 times.
+
+If 5 lines like the ones below appear after `Done writing` and `Stored the name and classes`, it worked. Inference (the time to examine one picture) is about 35 ms. With no crow or person in front of the camera, the boxes are `none`.
+
+```text
+Model crow_full_integer_quant_vela.tflite (919 KB), classes ['crow', 'person']
+→ Press the board's reset button once (only once; pressing twice leaves writing mode)
+Entered writing mode
+  Where-to-write notice (0x400000): 100% (errors 0)
+  Model: 100% (errors 0)
+Done writing. Restarting the board
+Stored the name and classes
+  run 1: inference 36 ms, boxes none
+  run 2: inference 35 ms, boxes none
+  run 3: inference 35 ms, boxes none
+  run 4: inference 35 ms, boxes none
+  run 5: inference 35 ms, boxes none
+```
+
+| What appears | Cause and fix |
+| --- | --- |
+| `Did not enter writing mode within 60 seconds` | The reset button was not pressed. Run it again and press it after the `→` line appears |
+| `Could not send the where-to-write notice` | The reset button was pressed twice, which leaves writing mode. The board is unchanged. Run it again and press once |
+| `Could not send the model` | The USB-C came out while sending, or the board restarted. Run it again (the old model may be gone, but writing again brings it back) |
+| `Cannot open /dev/ttyACM0` | It is not connected, or the udev rule is not installed (Steps 3 and 4 of "Getting the AI camera ready") |
+| `No module named 'xmodem'` | You are not in the training environment (`source .venv/bin/activate`), or `xmodem` was not installed in Step 1 |
+| `AT+INFO failed` | The writing is done. Run it again and the name and classes go in too |
+
+10. Look at the pictures and boxes. Make the `view.py` below in `~/dev/crow-model` and, still in the training environment, type `python3 view.py`. The AI camera's picture appears in a window at 3 times the size (720×720), with a box and score round each thing it finds (`crow` in red, `person` in yellow). Print a crow photo or show one on a phone screen to the camera: if a `crow` box appears, it worked. **q** ends it, and **s** saves that picture to `shots/`
+
+```python
+# view.py  ― usage: python3 view.py (in the training environment. Shows a window. q ends, s saves that picture to shots/)
+#                  python3 view.py --save 20 (no window; saves 20 pictures with boxes drawn to shots/)
+# Shows the AI camera's pictures and boxes. Class names are the ones stored by flash_model.py (AT+INFO).
+import argparse
+import base64
+import json
+import sys
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+import serial
+
+PORT = "/dev/ttyACM0"               # the AI camera's USB
+COLORS = [(0, 0, 255), (0, 200, 255), (255, 128, 0), (0, 200, 0)]   # crow is red, person is yellow (BGR)
+SHOTS = Path("shots")
+
+
+def read_json(s):
+    """Read one line as JSON. None for a line that is not a reply, or was cut off"""
+    try:
+        return json.loads(s.readline())
+    except ValueError:
+        return None
+
+
+def classes(s):
+    """The class names stored in the AI camera"""
+    s.reset_input_buffer()
+    s.write(b"AT+INFO?\r\n")
+    end = time.time() + 3
+    while time.time() < end:
+        msg = read_json(s)
+        if msg and msg.get("name") == "INFO?":
+            try:
+                return json.loads(base64.b64decode(msg["data"]["info"]))["classes"]
+            except (KeyError, ValueError, TypeError):
+                return []
+    return []
+
+
+def draw(img, boxes, names, scale):
+    """Draw boxes [centre x, centre y, width, height, score, class] on the picture enlarged scale times"""
+    img = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST)
+    for cx, cy, w, h, score, c in boxes:
+        x, y = int((cx - w / 2) * scale), int((cy - h / 2) * scale)
+        color = COLORS[c % len(COLORS)]
+        cv2.rectangle(img, (x, y), (x + int(w * scale), y + int(h * scale)), color, 2)
+        label = f"{names[c] if c < len(names) else c} {score}"
+        cv2.putText(img, label, (x + 4, max(y - 6, 16)), cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
+    return img
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--save", type=int, default=0, help="save this many pictures to shots/ without a window")
+    p.add_argument("--scale", type=int, default=3, help="how many times to enlarge the picture (240×240, so 3 gives 720)")
+    a = p.parse_args()
+
+    s = serial.Serial(PORT, 921600, timeout=1)
+    s.write(b"AT+BREAK\r\n")                                  # stop guarding if it is running
+    time.sleep(0.3)
+    names = classes(s)
+    print(f"Classes {names or '(no names)'}")
+    s.reset_input_buffer()
+    s.write(b"AT+INVOKE=-1,0,0\r\n")                          # keep running, and have it send pictures too
+    SHOTS.mkdir(exist_ok=True)
+    n, t0 = 0, time.time()
+    try:
+        while True:
+            msg = read_json(s)
+            if msg and msg.get("name") == "INVOKE" and msg.get("code") != 0:
+                sys.exit(f"Cannot run it (there may be no model): {msg}")
+            if not msg or msg.get("name") != "INVOKE" or msg.get("type") != 1 or "image" not in msg["data"]:
+                continue
+            d = msg["data"]
+            jpg = np.frombuffer(base64.b64decode(d["image"]), np.uint8)
+            img = cv2.imdecode(jpg, cv2.IMREAD_COLOR)        # turn the JPEG sent as text back into a picture
+            if img is None:
+                continue
+            n += 1
+            shown = draw(img, d["boxes"], names, a.scale)
+            if a.save:
+                path = SHOTS / f"{time.strftime('%Y%m%d-%H%M%S')}-{n:03d}.jpg"
+                cv2.imwrite(str(path), shown)
+                print(f"picture {n}: inference {d['perf'][1]} ms, boxes {d['boxes']} → {path}")
+                if n >= a.save:
+                    break
+                continue
+            cv2.putText(shown, f"{n / (time.time() - t0):.0f} fps  q: end  s: save", (8, shown.shape[0] - 10),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+            cv2.imshow("AI camera", shown)
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord("q") or cv2.getWindowProperty("AI camera", cv2.WND_PROP_VISIBLE) < 1:
+                break
+            if key == ord("s"):
+                path = SHOTS / f"{time.strftime('%Y%m%d-%H%M%S')}.jpg"
+                cv2.imwrite(str(path), shown)
+                print(f"Saved: {path}")
+    except KeyboardInterrupt:
+        pass
+    finally:
+        s.write(b"AT+BREAK\r\n")                              # stop guarding and end
+        s.close()
+        cv2.destroyAllWindows()
+
+
+if __name__ == "__main__":
+    main()
+```
+
+The terminal shows the line below first, and after that everything is in the window. The `fps` at the bottom left of the window is how many pictures it examines a second (about 10).
+
+```text
+Classes ['crow', 'person']
+```
+
+When you cannot open a window (when connected over ssh, for example), type `python3 view.py --save 5` to save 5 pictures with boxes drawn to `shots/`.
+
+```text
+Classes ['crow', 'person']
+picture 1: inference 35 ms, boxes [] → shots/20261230-125102-001.jpg
+picture 2: inference 36 ms, boxes [] → shots/20261230-125102-002.jpg
+picture 3: inference 36 ms, boxes [] → shots/20261230-125102-003.jpg
+picture 4: inference 36 ms, boxes [] → shots/20261230-125102-004.jpg
+picture 5: inference 36 ms, boxes [] → shots/20261230-125102-005.jpg
+```
+
+The numbers of a box are, from the left, the box's centre x and y, width and height (in the AI camera's 240×240 dots), score and class number (0 is crow, 1 is person). With nothing in front of the camera it is `[]`.
+
+| File made | When and what |
+| --- | --- |
+| `shots/20261230-124604.jpg` | When you press **s** in the window. The picture with boxes drawn (720×720) |
+| `shots/20261230-124604-001.jpg` … | With `--save`. Each picture gets a number |
+
+| What appears | Cause and fix |
+| --- | --- |
+| `Cannot run it (there may be no model)` | There is no model in the AI camera. Redo Step 9 |
+| `Classes (no names)` | A model put in without `flash_model.py` (one from SenseCraft AI, for example). The boxes show class numbers instead of names |
+| `QFontDatabase: Cannot find font directory` or `Ignoring XDG_SESSION_TYPE=wayland` | Nothing to worry about. OpenCV draws the window's text, so the window still appears |
 
 The published photos differ from the AI camera's photos in distance, brightness and look. Whether they are enough is measured in the next section, "Checking distance and darkness".
 
@@ -1083,7 +1480,7 @@ The picture the AI camera uses for recognising is small, 192×192 dots, so a dis
 
 1. Print a crow photo so that it is about **55 cm** from the tip of the beak to the tip of the tail (join two A3 sheets). Stick it on cardboard and cut out the crow shape. You use this board again in "Measuring where the water hits"
 2. Take the AI camera and the PC to an open place (a car park, for example) and fix the AI camera on a stand. Put the board sideways **3 m** from the camera
-3. Make the `ai_range.py` below in `~/dev/crow-model`. Close the SenseCraft AI page, leave the training environment (`deactivate`) and type `python3 ai_range.py 3m`
+3. Make the `ai_range.py` below in `~/dev/crow-model`. If `view.py` is running, stop it (**q**), then type `python3 ai_range.py 3m` (in or out of the training environment)
 4. Move the board to 5 m, 7 m and 10 m and measure the same way (`python3 ai_range.py 5m` …)
 5. Measure 5 m and 10 m around sunrise or sunset too (`python3 ai_range.py 5m-dawn` …). Crows come from early in the morning
 
@@ -1094,7 +1491,7 @@ import json
 import sys
 import time
 
-import serial                       # pyserial, installed with apt in Chapter 2
+import serial                       # pyserial, installed with apt in Chapter 3
 
 PORT = "/dev/ttyACM0"               # the AI camera's USB. Check with ls /dev/ttyACM* /dev/ttyUSB*
 SHOTS = 20                          # how many pictures to check
@@ -1151,10 +1548,10 @@ These numbers are examples. The box size is in dots of the picture the AI camera
 | 10 to 17 | Add photos taken at that distance and train again ("Adding photos it missed") |
 | 9 or fewer, and the box is up to about 20 dots wide | The crow is too small. If training again does not help, change to a narrower lens (there are OV5647 cameras with interchangeable lenses) |
 | Fine in daytime, but 9 or fewer when dark | Add photos taken in the dark hours and train again ("Adding photos it missed"). If that does not help, guard only while it is light |
-| `No result arrived` | There is no model in the AI camera, or the ribbon cable is loose |
+| `No result arrived` | There is no model in the AI camera, or the ribbon cable is loose. It also appears while `view.py` is running |
 | `could not open port /dev/ttyACM0` | The port name is different. Write the name shown by `ls /dev/ttyACM* /dev/ttyUSB*` into `PORT` |
-| `Device or resource busy` | The SenseCraft AI page is open. Close it |
-| `No module named 'serial'` | You are still in the training environment. Type `deactivate`, then run it |
+| `Device or resource busy` | The SenseCraft AI page in Chrome is using the port. Close it |
+| `No module named 'serial'` | pyserial is not installed. `sudo apt install python3-serial` (Step 3 of Chapter 3), or run it in the training environment (`source .venv/bin/activate`) |
 
 For the balcony, go on once **5 m** gives 18 or more. The 10 m number is for choosing the lens of the product in a cowshed, so write it down. Remember that the board does not move, so it is easier to find than a real crow.
 
@@ -1162,7 +1559,7 @@ For the balcony, go on once **5 m** gives 18 or more. The 10 m number is for cho
 
 [role:sw]
 
-When the published photos alone are not enough to find crows (far away, dark, or taking other things as crows), add photos taken with the AI camera and train again. Connect the AI camera to the PC with USB-C and close the SenseCraft AI page (only one program can use a port at a time).
+When the published photos alone are not enough to find crows (far away, dark, or taking other things as crows), add photos taken with the AI camera and train again. Connect the AI camera to the PC with USB-C and stop `view.py` if it is running (when two programs read one port, they take each other's replies).
 
 ```python
 # ai_photos.py  ― usage: python3 ai_photos.py (stop with Ctrl+C)
@@ -1172,7 +1569,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-import serial                       # pyserial, installed with apt in Chapter 2
+import serial                       # pyserial, installed with apt in Chapter 3
 
 PORT = "/dev/ttyACM0"               # the AI camera's USB. Check with ls /dev/ttyACM* /dev/ttyUSB*
 EVERY = 2                           # take a photo every this many seconds
@@ -1210,7 +1607,7 @@ Point it where crows come on the balcony and run it: photos pile up every 2 seco
 | What appears | Cause and fix |
 | --- | --- |
 | `could not open port /dev/ttyACM0` | The port name is different. Write the name shown by `ls /dev/ttyACM* /dev/ttyUSB*` into `PORT` |
-| `Device or resource busy` | The SenseCraft AI page is open. Close it |
+| `Device or resource busy` | The SenseCraft AI page in Chrome is using the port. Close it |
 | `No photo arrived` again and again | The AI camera's ribbon cable is loose. Push it back in and plug the USB-C in again |
 
 1. Draw boxes. Open [Label Studio](https://labelstud.io/) with `uvx --python 3.11 label-studio start` (uv installs it in a separate environment and runs it; a page opens in the browser), make an Object Detection project and set the labels to `crow` and `person`. Import the photos and draw a box round each crow and person. Draw no box round the things it got wrong
@@ -1227,7 +1624,7 @@ Put the AI camera (board and camera) in the waterproof box with a clear lid, and
 2. Pour water on it while it is empty and check that the inside stays dry (see "Pouring water on it to check"). Put the AI camera in only after it passes
 3. Cut 60 cm of the 4-core cable and pass it through the gland. Cut the 4 male–male wires in half, solder the male halves to both ends, and cover the joints with heat-shrink tubing. Colours: red is 5V, black is GND, white is SDA, green is SCL
 4. Fix the AI camera board to the back of the box with double-sided tape. Fix the camera with foam double-sided tape, so far forward that the lens almost touches the clear lid (with a gap, reflections make the picture white). Push the male ends inside the box into the black socket on the back of the board as in the table in "Connecting it to the Pico", and put in 1 packet of desiccant
-5. Check on the SenseCraft AI screen that the picture is not upside down and the edge of the lid is not in it. Then unplug USB-C and screw the lid down. Tighten the gland until the cable does not move when you pull it
+5. Connect it to the PC, run `python3 view.py` in the training environment, and check in the window that the picture is not upside down and the edge of the lid is not in it. Then unplug USB-C and screw the lid down. Tighten the gland until the cable does not move when you pull it
 6. Fix a piece of plastic along the top edge of the lid, sticking out about 2 cm, as a visor (fewer raindrops land in front of the lens)
 7. With the pan-tilt still hanging upside down, stack these under the tilt servo's bracket: the rubber block (15 mm), the camera's box and the nozzle. Keep the camera's box the right way up, so the picture is the right way up. Pass 2 long cable ties through the holes in the bracket and strap everything together. Seen from the front, the lens and the nozzle should be on one vertical line (in the middle, left to right) and face the same way
 8. Make a loose loop of the cable and tube behind the pan-tilt, and fix it to the base with a cable tie. Before turning the power on, slowly turn the head by hand all the way left, right, up and down, and check that nothing pulls and the box does not hit anything
@@ -2448,14 +2845,14 @@ crow x 126 y 88 confidence 71 (person too)
 | What appears | Cause and fix |
 | --- | --- |
 | `AI camera not found` again and again | Check whether SDA (pin 16) and SCL (pin 17) are swapped, the GND, and the AI camera's 5V (red wire). With the AC adapter unplugged, the AI camera has no power. Make sure you are using the XIAO holes, not the Grove socket |
-| Nothing appears (even when you show it a crow) | There is no model in the AI camera. Check on the SenseCraft AI page that a box appears round a crow |
+| Nothing appears (even when you show it a crow) | There is no model in the AI camera. Connect it to the PC, run `python3 view.py` and check that a box appears round a crow. If not, write the model again with `flash_model.py` (Step 9 of "Training and putting it in the AI camera") |
 | `Lost the AI camera` | The AI camera's 5V or GND wire came out. Put it back in: `AI camera is back (12 s)` appears with how long it was gone, and it goes back to guarding by itself |
 | `AI camera cannot see. Check the ribbon cable` | The camera's ribbon cable came out or is upside down. Unplug the AC adapter, reseat the ribbon cable, then plug the adapter back in (the AI camera looks for its camera at power-on). When fixed, `AI camera can see again (… s)` appears |
 | `Cannot read the microSD (trying again every minute)` | No card is in. Nothing is recorded, but guarding works as before ("Checking the microSD") |
 | `crow …` appears but the confidence is always low | Not enough training photos. Add photos taken on the balcony and train again ("Adding photos it missed") |
 | People are shown as `crow` too | The class numbers of `crow` and `person` are swapped. Look at `names` in `data/data.yaml` and fix `CROW` and `PERSON` |
 | `follow …` appears many times and the head swings back and forth | It moves too far each time. Make `GAIN` smaller (0.4, for example) |
-| The head turns away from the crow | Check that `a` turns it left and `w` turns it up. If not, change `PAN_FLIP` or `TILT_FLIP`. If they are right, the camera is upside down. Refit it so the picture is the right way up on the SenseCraft AI screen |
+| The head turns away from the crow | Check that `a` turns it left and `w` turns it up. If not, change `PAN_FLIP` or `TILT_FLIP`. If they are right, the camera is upside down. Connect it to the PC and, watching the `python3 view.py` window, refit it so the picture is the right way up |
 | `Could not line up` appears often | The crow is outside the head's range (`PAN_MIN` and the others). Turn the pipe beside the handrail so the box faces the perch and it is inside the range |
 | `Lost the crow (no crow)` appears often | The picture is blurred after the head moves. Make `SETTLE_MS` larger (500, for example) |
 | Every time the head turns, `crow …` and `Lost the crow` appear with nothing there | The head is still shaking after it looks around. Make `TURN_MS` larger (1000, for example). Also check that the clamp and the pipe saddles are not loose |
